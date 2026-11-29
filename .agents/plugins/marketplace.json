@@ -93,6 +93,12 @@
       "source": {"source": "local", "path": "./plugins/development/scg-codebase-readiness"},
       "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
       "category": "Productivity"
+    },
+    {
+      "name": "scg-delivery-velocity",
+      "source": {"source": "local", "path": "./plugins/development/scg-delivery-velocity"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "name": "scg-delivery-velocity",
+  "version": "0.1.0",
+  "description": "Assess a development team's delivery pace and working method (deployments, releases, completed tickets and code changes) against a benchmark, and build a plain-language report.",
+  "author": {"name": "Software Combined"},
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "SCG Delivery Velocity",
+    "shortDescription": "See how well a development team delivers.",
+    "longDescription": "Count deployments, releases, completed tickets and code changes for one team over a period you choose, on any code host, tracker or pipeline. Rate the numbers and the team's working method against a benchmark you can edit, have a second agent check the evidence, and build a report anyone can read. It never changes a tracker, repository, pipeline or setting.",
+    "developerName": "Software Combined",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": "Use the delivery-velocity skill to assess how <team> in <organisation and project> delivers."
+  },
+  "repository": "https://github.com/software-combined/SC_AI"
+}

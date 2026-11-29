@@ -1,0 +1,271 @@
+{
+  "id": "delivery-velocity",
+  "name": "Delivery velocity benchmark",
+  "updated": "2026-11-28",
+  "howToEdit": "Copy this file to your delivery-velocity output folder and edit the copy: a plugin update replaces the shipped file. For each metric, 'good' is the value a good team reaches and 'bad' is the value a bad team falls past. A value between the two is average. Set both to null to leave a metric without a band. Keep the metric and signal ids unchanged: the report script matches on them. Each metric and signal belongs to one group in 'groups': the report shows one section for each group.",
+  "bandRule": "When higherIsBetter is true: good if value >= good, bad if value < bad, otherwise average. When it is false: good if value <= good, bad if value > bad, otherwise average. A band uses every week in the window that has data, the same period as the tables in the report. Releases and deployments to production are rated for the middle product, not for the sum of all products.",
+  "sources": [
+    {
+      "id": "dora-2024",
+      "name": "DORA, Accelerate State of DevOps Report 2024: software delivery performance levels",
+      "url": "https://dora.dev/research/2024/dora-report/",
+      "checked": "2026-11-28",
+      "levels": {
+        "elite": {
+          "deploymentFrequency": "On demand (several per day)",
+          "changeLeadTime": "Less than one day",
+          "changeFailureRate": "5%"
+        },
+        "high": {
+          "deploymentFrequency": "Between once per day and once per week",
+          "changeLeadTime": "Between one day and one week",
+          "changeFailureRate": "20%"
+        },
+        "medium": {
+          "deploymentFrequency": "Between once per week and once per month",
+          "changeLeadTime": "Between one week and one month",
+          "changeFailureRate": "10%"
+        },
+        "low": {
+          "deploymentFrequency": "Between once per month and once every six months",
+          "changeLeadTime": "Between one month and six months",
+          "changeFailureRate": "40%"
+        }
+      },
+      "howChecked": "The report is a large PDF that the authoring session could not read directly. The levels come from a published copy of its table (https://octopus.com/blog/2024-devops-performance-clusters). Two other summaries of the report agree with it: low performers have eight times the change failure rate of elite performers, and the medium level has a lower change failure rate than the high level. Read the report itself before you rely on these numbers for a formal decision.",
+      "limits": "DORA sets these levels again each year from survey answers, and its 2025 report replaced the four levels with seven team profiles. Treat them as a reference point, not a fixed standard. DORA warns against using its metrics as targets."
+    },
+    {
+      "id": "dora-questions",
+      "name": "DORA survey questions for software delivery performance",
+      "url": "https://dora.dev/research/core/questions/",
+      "checked": "2026-11-28",
+      "howChecked": "Read directly. The deployment frequency question asks how often the organisation deploys code to production or releases it to end users, so the same thresholds are used for production deployments and for releases. Lead time runs from code committed to code running in production."
+    },
+    {
+      "id": "three-band-mapping",
+      "name": "How four DORA levels become three bands",
+      "howChecked": "A choice made for this benchmark, not a DORA rule: good is the DORA high or elite level, average is the medium level and bad is the low level or worse. Change the thresholds if you want a different mapping."
+    }
+  ],
+  "groups": [
+    {
+      "name": "Speed",
+      "summary": "How much work the team finishes each week."
+    },
+    {
+      "name": "Delivery",
+      "summary": "How often the work reaches customers."
+    },
+    {
+      "name": "Quality",
+      "summary": "How much of the work is repair, and how the team prevents defects."
+    },
+    {
+      "name": "Ways of working",
+      "summary": "How the team tests, reviews and plans its work."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "production-deployments",
+      "name": "Deployments to production",
+      "unit": "per week",
+      "higherIsBetter": true,
+      "good": 1,
+      "bad": 0.23,
+      "basis": "dora-2024",
+      "note": "Good is one deployment to production each week, or more. Bad is less than one each month, which is 0.23 each week. The number is rated for each product, and the card shows the middle product. A sum for all products can look good when one product does not reach customers.",
+      "group": "Delivery",
+      "meaning": "How often the team puts a version into production. Production is the environment that customers use."
+    },
+    {
+      "id": "releases",
+      "name": "Releases",
+      "unit": "per week",
+      "higherIsBetter": true,
+      "good": 1,
+      "bad": 0.23,
+      "basis": "dora-2024",
+      "note": "The limits are the same as for deployments to production, because the DORA question covers the two. Change them for a product with a planned release cycle. The number is rated for each product, and the card shows the middle product. A sum for all products can look good when one product does not reach customers.",
+      "group": "Delivery",
+      "meaning": "How often a product reaches customers. One release is one product that reaches production on one day."
+    },
+    {
+      "id": "all-deployments",
+      "name": "Deployments to all environments",
+      "unit": "per week",
+      "higherIsBetter": true,
+      "good": null,
+      "bad": null,
+      "basis": "owner-to-set",
+      "note": "No external benchmark was found for deployments to test environments. Compare this number with deployments to production. Many deployments to test and few to production is a warning.",
+      "group": "Delivery",
+      "meaning": "How often the team puts a version into an environment. An environment is a place where the software runs, for test or for customers."
+    },
+    {
+      "id": "tickets-per-person",
+      "name": "Tickets done for each person",
+      "unit": "per week",
+      "higherIsBetter": true,
+      "good": null,
+      "bad": null,
+      "basis": "owner-to-set",
+      "note": "This is the tickets done by people on the team, divided by the number of people. Ticket size is different in each team, so no external benchmark applies. Set your limits from your own teams.",
+      "group": "Speed",
+      "meaning": "How many tickets each person on the team finishes in a week."
+    },
+    {
+      "id": "bug-share",
+      "name": "Bug share of tickets done",
+      "unit": "%",
+      "higherIsBetter": false,
+      "good": null,
+      "bad": null,
+      "basis": "owner-to-set",
+      "note": "No external benchmark was verified. A high share shows that the team repairs more than it builds.",
+      "group": "Quality",
+      "meaning": "How much of the finished work is repair. It is the share of tickets done that are bugs."
+    },
+    {
+      "id": "lines-changed-per-person",
+      "name": "Lines changed for each person",
+      "unit": "per week",
+      "higherIsBetter": true,
+      "good": null,
+      "bad": null,
+      "basis": "owner-to-set",
+      "note": "This is lines added plus lines removed by people on the team, divided by the number of people. It shows activity, not value. One large generated change can make it much larger. No external benchmark applies.",
+      "group": "Speed",
+      "meaning": "How many lines of code each person adds or removes in a week."
+    },
+    {
+      "id": "lead-time-days",
+      "name": "Lead time",
+      "unit": "days",
+      "higherIsBetter": false,
+      "good": 7,
+      "bad": 30,
+      "basis": "dora-2024",
+      "note": "This is the median number of days from the first commit, or from the pull request, to production. Good is one week or less. Bad is more than one month. A merged change is counted when the next deployment to production of its product is complete. A change that is not in production is not counted. Also read the number of merged pull requests that are not in production.",
+      "group": "Delivery",
+      "meaning": "How long a code change takes to reach production after the developer starts it."
+    },
+    {
+      "id": "change-failure-rate",
+      "name": "Change failure rate",
+      "unit": "%",
+      "higherIsBetter": false,
+      "good": 20,
+      "bad": 40,
+      "basis": "dora-2024",
+      "note": "Good is the DORA high level (20%) or less. Bad is more than the DORA low level (40%). The DORA levels are not in sequence for this number, because the medium level is 10%. Use these two limits as a start.",
+      "group": "Quality",
+      "meaning": "How often a deployment to production fails. A failed deployment needs a repair or a return to the earlier version."
+    },
+    {
+      "id": "pr-cycle-hours",
+      "name": "Time to merge a pull request",
+      "unit": "hours",
+      "higherIsBetter": false,
+      "good": null,
+      "bad": null,
+      "basis": "owner-to-set",
+      "note": "This is the median number of hours from the time a pull request opens to the time it merges. No external benchmark was verified.",
+      "group": "Speed",
+      "meaning": "How long a pull request stays open. A pull request is a code change that waits for review."
+    }
+  ],
+  "signals": [
+    {
+      "id": "release-cadence-gap",
+      "name": "Releases against deployments to test",
+      "good": "Work that reaches a test environment reaches production in about one week.",
+      "average": "Work reaches production some weeks after it reaches a test environment, on a regular cycle.",
+      "bad": "The team deploys to test environments often, but a release is rare. An example is each day to test and each quarter to production.",
+      "evidence": "Deployments per environment for each week, and the dates of the last production releases.",
+      "group": "Delivery"
+    },
+    {
+      "id": "release-concentration",
+      "name": "Who starts the releases",
+      "good": "Releases start automatically, or three or more people started a release in the window.",
+      "average": "Two people started all the releases in the window.",
+      "bad": "One person started all the releases in the window. The team depends on that person.",
+      "evidence": "Who ran each release day and how production runs started (facts.delivery in results.json).",
+      "group": "Delivery"
+    },
+    {
+      "id": "qa-hand-off",
+      "name": "Waiting for testing",
+      "good": "Tickets are tested in one or two days after development, or tests run automatically.",
+      "average": "Tickets wait some days for a tester after development.",
+      "bad": "Tickets wait one week or more for a tester, or the queue grows each week.",
+      "evidence": "The tracker's testing states (for example Resolved, Validating, Testing, In QA), the median days items spent in them, and the number waiting now.",
+      "group": "Ways of working"
+    },
+    {
+      "id": "bug-inflow",
+      "name": "New bugs against fixed bugs",
+      "good": "The team fixes as many bugs as it gets, or more. The number of open bugs stays low.",
+      "average": "The number of new bugs and the number of fixed bugs are almost equal.",
+      "bad": "The team gets more bugs than it fixes, week after week.",
+      "evidence": "Bugs created and bugs completed for each week, and the open bug count.",
+      "group": "Quality"
+    },
+    {
+      "id": "reopen-rate",
+      "name": "Tickets reopened after they were done",
+      "good": "The team reopens few tickets.",
+      "average": "The team reopens some tickets each week.",
+      "bad": "The team reopens tickets each week, or reopens the same ticket more than one time.",
+      "evidence": "The share of finished items that moved back to an earlier state in the window (facts.work.reopenedSharePercent in results.json).",
+      "group": "Quality"
+    },
+    {
+      "id": "ticket-granularity",
+      "name": "Meaningful work against busy work",
+      "good": "Most tickets done change something that a customer or the business can see.",
+      "average": "The tickets done are a mix of meaningful work and small upkeep.",
+      "bad": "Most tickets done are very small or cosmetic. The number of tickets makes progress look larger than it is.",
+      "evidence": "A kind for each finished ticket (meaningful, upkeep or trivial), judged from its title, type and linked code change. The share of each kind is in facts.work.kindSharePercent in results.json.",
+      "group": "Ways of working"
+    },
+    {
+      "id": "pr-validation",
+      "name": "Checks on pull requests",
+      "good": "Each pull request runs automatic checks, and most checks pass the first time.",
+      "average": "Checks run, but they fail often, or people merge when a check fails.",
+      "bad": "No automatic check runs on pull requests, or most checks fail.",
+      "evidence": "Pull request check runs in the window and their failure share (facts.delivery.prChecks in results.json), and whether a failed check blocks the merge.",
+      "group": "Quality"
+    },
+    {
+      "id": "independent-review",
+      "name": "Review by a second person",
+      "good": "A second person approves almost all pull requests before they merge.",
+      "average": "A second person approves most pull requests, but a regular share merge with no approval.",
+      "bad": "Most pull requests merge with no approval from a second person, or the team does not use pull requests.",
+      "evidence": "The share of merged pull requests with no approval from another person, and the median time those stayed open beside the median for all pull requests (facts.code in results.json).",
+      "group": "Ways of working"
+    },
+    {
+      "id": "automated-tests",
+      "name": "Automated tests in the pipeline",
+      "good": "The pipeline runs automated tests on each change. A failed test stops the deployment.",
+      "average": "Tests exist, but they do not run each time, or a failed test does not stop the deployment.",
+      "bad": "The pipeline runs no automated tests.",
+      "evidence": "Test steps in the pipeline definitions and recent runs that show tests ran.",
+      "group": "Quality"
+    },
+    {
+      "id": "estimation",
+      "name": "Use of estimates",
+      "good": "Most tickets done have an estimate, so the size of the work is clear.",
+      "average": "Some tickets done have an estimate.",
+      "bad": "Almost no tickets done have an estimate. Only the number of tickets is available.",
+      "evidence": "The share of finished items with story points or another estimate filled in (facts.work.estimateSharePercent in results.json).",
+      "group": "Ways of working"
+    }
+  ]
+}

@@ -1,5 +1,33 @@
 # Changelog
 
+## scg-delivery-velocity 0.1.0 (2026-11-28)
+
+- New plugin with the `delivery-velocity` skill. It assesses how well a
+  development team delivers and whether its working method is sound, for a
+  period the user picks. It counts deployments, releases, completed tickets
+  and code changes for each week, on any code host, tracker or pipeline, and
+  never changes them.
+- The scripts do every count and every share: `code_stats.py` measures lines
+  for each week and author from a full Git clone, `merge.py` counts the
+  collected records into weeks, and `build_report.py` rates them and builds
+  the report with the trend against earlier runs. A record counts once, a
+  rebase or cherry-pick copy of a commit is left out, and a week that a
+  source does not reach shows as not checked, never as zero.
+- The benchmark file is the owner's to edit. It ships with thresholds for
+  deployments to production, releases, lead time and change failure rate.
+  They come from the DORA 2024 performance levels, read from a published
+  copy of the report's table and not from the report itself, which the
+  authoring session could not read. The file says so and gives the date of
+  the check. Every other threshold is left for the owner to set.
+- A second agent checks the facts again at the source, by a different method
+  where the platform allows, before the report is built.
+- The report shows an overall band, up to three actions, and one card for
+  each metric and signal in four groups: Speed, Delivery, Quality and Ways of
+  working. Each card keeps its evidence behind a closed control.
+- The report can name people or show them as Developer A, B and so on. An
+  anonymised build stops if any text still holds part of a name or an email
+  address.
+
 ## scg-codebase-readiness 0.1.6 (2026-11-28)
 
 - The standard names the screen design guide `UI-UX.md`, the name that
