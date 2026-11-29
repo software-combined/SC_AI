@@ -71,6 +71,9 @@ It never waives required tests, assertions, coverage, checks, independent review
 security controls or release gates. Change the scope or strength of a performance
 claim rather than weakening verification to fit the budget.
 
+Each section that starts with "If" applies whenever its condition holds.
+The last two sections apply to every change.
+
 ## If changing the job graph
 
 Remove a dependency only after checking artifacts, generated inputs, services,
@@ -108,7 +111,8 @@ fingerprints before comparing them; matching missing or malformed values must fa
 Distinguish a planned job with no work from missing execution evidence.
 For partial reruns, select the latest applicable attempt for each job using trusted
 run and attempt identity. Retain earlier reports without allowing stale success
-to hide a failed, cancelled or incomplete replacement. Test these paths alongside
+to hide a failed, cancelled or incomplete replacement. A rerun can replace
+infrastructure loss, never a test failure on the same candidate. Test these paths alongside
 diagnostic events and job-specific tool setup before claiming retry support.
 
 Validate the affected event and result paths, including failures and cancellation.
@@ -135,6 +139,18 @@ Keep the fake within the narrowest fixture scope and restore state after each te
 Where practical, make unexpected live service calls fail immediately.
 Preserve assertions, healthy and failure cases, intentional timeout tests and real integration coverage.
 
+## If tests are flaky
+
+A check that fails and then passes on unchanged inputs is flaky, and counts as a failure.
+A retry can gather evidence. It never replaces a failed result, and a candidate never lands on a retry.
+Separate infrastructure loss, such as a lost runner or provider outage, from test failure using provider evidence.
+Make each failure report name the test, the failed assertion and a command that reproduces it on the same candidate and environment.
+Record both outcomes, the inputs and the environment. Report the flaky test to its owner.
+Fix the cause, such as shared state, order dependence, timing, unpinned inputs or a live service.
+Do not raise timeouts or add automatic retries to hide it.
+Quarantine a test only with the owner's approval, a named owner and an exit condition.
+Report the quarantined behaviour as a coverage gap until another check covers it.
+
 ## If reducing preparation or build work
 
 Run cheap integrity checks first when dependencies permit.
@@ -148,6 +164,26 @@ Preserve test typechecking, required verification builds and target-configured f
 Remove only work that contributes neither required evidence nor the published artifact.
 Keep final build configuration and required privacy or authentication guards in their existing order.
 
+## If caching dependencies or results
+
+Cache downloads and toolchains, not test outcomes. Reusing a test result follows the equivalence rule
+in "Preserve integration and release evidence".
+Cache keys must account for relevant sources, dependencies, toolchains and environments.
+Prefer the platform's own switch: setup-python `cache: pip`, setup-node `cache: npm`, setup-uv `enable-cache`.
+Audit actual restore and save logs from a bounded, representative run history.
+Record exact hits, fallback restores and misses with keys, tool versions, events
+and branch scope. A configured cache or empty provider inventory is not proof
+of effectiveness; managed runners can use a separate cache service.
+Compare restore, install and save time with the uncached work they replace.
+Check which successful runs can seed future consumers, including new pull requests.
+Do not add recurring warm-up jobs unless their cost is justified by measured reuse.
+Key each cache on the lock or requirements files that resolve it, plus any toolchain version those artifacts need.
+A cache miss must run the same install and the same tests, only slower.
+Check that compilation and runtime caches preserve instrumentation. Use the
+tool's opt-out for precise coverage when cached code reduces its accuracy.
+Verify a cache change with one cold run and one warm run of the same revision, and report both.
+A cache that changes resolved versions, hides a failed install or lets a required check skip is a defect, not an optimisation.
+
 ## If selecting affected checks
 
 Use one verification policy for local and remote entry points where applicable.
@@ -155,6 +191,7 @@ Keep provider event context and reporting in small adapters.
 
 - Map complete owned suites and runtime consumers, including authentication hidden inside feature folders.
 - Include non-imported inputs: fixtures, assets, generated files, templates and dynamic loading.
+- Prefer observed inputs to a hand-kept map where the tooling records what each check reads, such as a sandboxed read trace. Code coverage records executed code only, so keep the non-imported inputs above listed. A check whose inputs the trace cannot see, such as network, containers, secrets, environment variables or time, runs every time.
 - Combine changed scopes as a union. Run shared checks once and include affected consumers and integration checks.
 - Preserve justified universal checks. Backend changes can affect packaging, migrations or infrastructure tests.
 - Use full required verification for shared foundations, dependencies, policy changes, unknown ownership or unproven impact.
@@ -169,6 +206,8 @@ Keep selection policy tests inside the required verification path.
 Test realistic counterexamples: combined scopes, shared callers, hidden authentication,
 filesystem inputs, deletes, unknown paths, missing history, absent tests and command failure.
 Each test must catch a named defect.
+Where a full run already exists, compare its failures with what selection would have chosen for the same change.
+A failure that selection would have skipped is a selection defect.
 
 ## If updating plugin content
 
@@ -190,10 +229,29 @@ Do not repeat unrelated application suites solely because a content update is
 committed, promoted or released. Retain required check names, secret scans,
 independent reviews and release gates. A small text diff never waives them.
 
+## If assessing an outside CI tool
+
+Treat a vendor's speed and selection claims as unverified until measured on the target repository with this method.
+Read its documentation and limits, not only its marketing. Before relying on it, establish:
+
+- How it selects checks or reuses results, and at what granularity.
+- Which inputs it cannot track, and whether those checks always run.
+- Its fallback for unknown impact, and how it detects missed selections.
+- How it treats flaky tests and retries.
+- Where code, results and logs run and are stored, for how long, how deletion works and what security assurance it holds.
+- Whether required check names, branch rules, secret scans, reviews and release gates still apply, with results from trusted provider events.
+
+Sending private code to a new service needs the owner's approval. This skill grants none.
+
 ## Preserve integration and release evidence
 
 Use the correct comparison base for each event. Verify the final combined candidate.
 Refresh the actual target revision when it advances; cached pull-request metadata may lag.
+Reuse a test result only when tested inputs and the relevant environment remain equivalent.
+
+When a merge queue or batch tests several changes together, verify the combined tree that will land, not each branch alone.
+If a batch fails, find the cause by testing subsets on the same base.
+Removing a change creates a new candidate; it must pass before it lands.
 
 For deployment verification over accumulated changes, compare against the last proven deployment to that environment.
 Prefer an authoritative deployed-revision receipt.
@@ -210,29 +268,9 @@ Where artifacts are reused, compare runtime content, configuration and startup b
 Read back the authorised deployment's artifact identity, runtime health and published assets where applicable.
 A stable fingerprint alone does not prove a correct deployment.
 
-Cache keys must account for relevant sources, dependencies, toolchains and environments.
-Reusing downloaded dependencies differs from reusing a passing test result.
-Reuse results only when tested inputs and the relevant environment remain equivalent.
-
-## Cache downloads, not results
-
-Cache downloads and toolchains, not test outcomes; result reuse stays governed by the equivalence rule above.
-Prefer the platform's own switch: setup-python `cache: pip`, setup-node `cache: npm`, setup-uv `enable-cache`.
-Audit actual restore and save logs from a bounded, representative run history.
-Record exact hits, fallback restores and misses with keys, tool versions, events
-and branch scope. A configured cache or empty provider inventory is not proof
-of effectiveness; managed runners can use a separate cache service.
-Compare restore, install and save time with the uncached work they replace.
-Check which successful runs can seed future consumers, including new pull requests.
-Do not add recurring warm-up jobs unless their cost is justified by measured reuse.
-Key each cache on the lock or requirements files that resolve it, plus any toolchain version those artifacts need.
-A cache miss must run the same install and the same tests, only slower.
-Check that compilation and runtime caches preserve instrumentation. Use the
-tool's opt-out for precise coverage when cached code reduces its accuracy.
-Verify a cache change with one cold run and one warm run of the same revision, and report both.
-A cache that changes resolved versions, hides a failed install or lets a required check skip is a defect, not an optimisation.
-
 ## Validate and benchmark
+
+### Compare equivalent workloads
 
 Freeze each candidate during measurement. Keep setup environments outside scanned source directories.
 Compare equivalent workloads and disclose changed conditions, including added regression tests.
@@ -251,6 +289,8 @@ Declare expected platform skips before execution and retain their reasons.
 Verify active execution of the same behaviour on a supported platform.
 Refuse unexplained missing cases or reports; an absent result is not a skip.
 Neither inventories nor summary counts establish line or branch coverage.
+
+### Control the measurement
 
 Set a finite sampling and replacement rule before execution. Interleave comparable runs when practical.
 Record every warm-up, failed attempt and rerun.
@@ -276,10 +316,14 @@ For affected verification, compare a full control with representative selections
 Include a scope-union check when selection applies. Full-only verification needs no artificial selection experiment.
 Record added safety-test overhead, including shared checks on affected paths.
 
+### Check the real path
+
 Check local execution and the actual authorised remote path.
 Confirm reports identify the intended candidate, expected suites, skips and completed results.
 A simulation proves its model; it does not prove provider execution or deployment.
 Verify the integrated tree matches the passing candidate before claiming integration complete.
+
+### Report results
 
 Report elapsed time and aggregate execution separately, with every sample, medians, ranges and cache limitations as applicable.
 Separate the changed job's duration from setup and unrelated-job variation.
@@ -296,6 +340,8 @@ The model neither proves environment equivalence nor bounds unobserved variation
 Required input checks and functional acceptance still apply.
 Use additional comparable samples when variability could change the decision; avoid rerunning solely for reassurance.
 Do not weaken assertions, timeouts or failure reporting to obtain a better number.
+
+### Stop
 
 Stop when required checks pass and evidence addresses the chosen bottleneck.
 Report the change, before/after measures, preserved gates, limitations and integration state.

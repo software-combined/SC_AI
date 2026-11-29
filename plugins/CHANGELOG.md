@@ -1,5 +1,24 @@
 # Changelog
 
+## scg-optimise-ci 0.1.16 (2026-11-29)
+
+- Add rules for flaky tests: a fail-then-pass counts as a failure, a change
+  never lands on a retry, and failure reports name the test, the assertion
+  and a reproduce command.
+- Prefer recorded test inputs over a hand-kept map when selecting affected
+  checks. Checks with untraceable inputs always run, and code coverage alone
+  does not count as a record of file reads. Compare selection with an existing
+  full run to find missed checks.
+- A rerun can replace infrastructure loss, never a test failure on the same
+  candidate.
+- Verify the combined tree in a merge queue or batch, and re-verify after a
+  failing change is removed.
+- Add a checklist for assessing outside CI tools before relying on them.
+- Reorganise the skill: the "If" sections come together, followed by the two
+  sections that apply to every change. Cache setup rules now sit in one
+  section; the result-reuse rule still applies to every change. Benchmarking
+  has subheadings.
+
 ## scg-delivery-velocity 0.1.0 (2026-11-28)
 
 - New plugin with the `delivery-velocity` skill. It assesses how well a
