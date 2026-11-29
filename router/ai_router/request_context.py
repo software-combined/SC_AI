@@ -13,6 +13,7 @@ its own spelling; the native adapters forward it unchanged.
 import copy
 import types
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Any, Mapping
 
@@ -38,6 +39,7 @@ class Resolved:
     slug: Any  # the resolved slug, or the client's own value when unresolved
     row: Any  # the slug's row in `catalogue`, or None
     catalogue: Mapping  # the generation every consumer of this request reads
+    record_compaction_spend: Callable | None = None
 
 
 def resolve(requested, catalogue, slug=None):

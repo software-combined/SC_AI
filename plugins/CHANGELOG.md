@@ -98,9 +98,28 @@
   reused checkout path cannot transfer approval. The merge workflow still runs
   the pinned secret scan and project checks.
 
+## scg-chat-spend 0.1.3 (2026-11-29)
+
+- Show spend recovered for older Codex chats. Identify charges that may overlap
+  with existing records and show where exact values are still unavailable.
+
+## scg-chat-spend 0.1.2 (2026-11-27)
+
+- Cross out known API equivalent subscription amounts and label included usage.
+
 ## scg-codebase-readiness 0.1.4 (2026-11-26)
 
 - Ship the measurement and report scripts with Router installations and updates.
+
+## scg-chat-spend 0.1.1 (2026-11-26)
+
+- Show reported charges by requested effort, direct subagent model costs and
+  a separate split of request attempts with unknown dollar costs.
+- Explain the figures, coverage limits and source links in the panel.
+
+## scg-chat-spend 0.1.0 (2026-11-26)
+
+- Add a native Codex conversation tab with the local Router total and model breakdown.
 
 ## scg-subagents 0.9.3 (2026-11-25)
 
@@ -910,7 +929,6 @@
 
 - Write review verdicts for people: `✅ All Clear`, `📝 Proceed With Notes`, `❌ Block`. Keep `ALL_CLEAR` and `PROCEED_WITH_NOTES` only as Git-hook `--decision` tokens.
 - Each lane names the model that ran it. The main agent recaps lane verdicts, models, and accepted notes as short bullets.
-
 
 ## scg-subagents 0.5.3 — 2026-09-14
 

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex thread spend</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main class="spend" aria-label="Codex thread spend">
+    <details>
+      <summary>
+        <span class="scope">
+          <span id="thread">Codex thread</span>
+          <span id="demo" class="badge" hidden>Demo</span>
+        </span>
+        <span class="amount">
+          <span id="headline">Waiting for usage</span>
+          <span id="coverage" class="badge" hidden>Partial</span>
+          <span id="paused" class="badge" hidden>Updates paused</span>
+        </span>
+        <span class="basis">OpenRouter reported spend</span>
+        <span class="chevron" aria-hidden="true"></span>
+      </summary>
+      <section class="breakdown" aria-labelledby="breakdown-title">
+        <h1 id="breakdown-title">Spend by model</h1>
+        <p class="tracking">Usage observed since tracking began.</p>
+        <div id="chart" class="chart" hidden>
+          <canvas id="donut" width="256" height="256" aria-hidden="true"></canvas>
+          <table aria-label="OpenRouter spend by model">
+            <thead>
+              <tr><th scope="col">Model</th><th scope="col">USD</th><th scope="col">Share</th></tr>
+            </thead>
+            <tbody id="models"></tbody>
+          </table>
+        </div>
+        <p id="plan" class="usage" hidden></p>
+        <p id="unavailable" class="usage" hidden></p>
+        <p id="reported" class="usage" hidden></p>
+        <p id="updated" class="updated" hidden>Last checked <time id="checked-at"></time></p>
+      </section>
+    </details>
+    <p id="announcement" class="sr-only" role="status" aria-atomic="true"></p>
+  </main>
+</body>
+</html>

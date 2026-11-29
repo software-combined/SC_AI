@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import loader  # noqa: E402
+from native_payload import retain_directory  # noqa: E402
 
 
 def _version(text):
@@ -82,7 +83,7 @@ def install(home, source, *, activate=True, allow_rollback=False):
                 if hashlib.sha256((destination / name).read_bytes()).hexdigest() != digest:
                     raise ValueError('installed controller files changed')
         else:
-            stage.rename(destination)
+            retain_directory(stage, destination)
     if activate:
         _point(home, version)
     return destination / 'packaging' / 'install.py'

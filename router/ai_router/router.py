@@ -9,7 +9,7 @@ from compression import zstd
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import (auto_routing, client_close, errors, ingress, local_services, model_prompt_page,
                media_origin, provider_defs, relay, setup, subscription_recovery,
-               subscription_fallback, transport, turn_budget, request_evidence, request_lease)
+               subscription_fallback, thread_spend, transport, turn_budget, request_evidence, request_lease)
 from .credentials import Credentials
 from .protocols import route as resolve_route, select as select_protocol
 from .errors import InvalidSize, PreparationError
@@ -219,7 +219,9 @@ class Handler(BaseHTTPRequestHandler):
             context, provider = resolve_route(policy, model, path, self.server.state, mode,
                 payload, self.headers, self.server.media_turns,
                 lambda ctx: subscription_recovery.request_models(self, ctx.slug, path, ctx.catalogue))
-            context = replace(context, request_id=self.lease_facts['request_id'])
+            request_id = self.lease_facts['request_id']
+            record_spend = thread_spend.compaction_recorder(self, request_id, provider.name, log_event)
+            context = replace(context, request_id=request_id, record_compaction_spend=record_spend)
             if provider.kind == provider_defs.EXTERNAL: reject_opaque_agent_items(payload.get('input'))
             if provider.kind == provider_defs.SUBSCRIPTION and not via_path:
                 return self.error(errors.bearer_for_no_subscription_only())

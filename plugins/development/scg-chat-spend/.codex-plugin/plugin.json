@@ -1,0 +1,25 @@
+{
+  "name": "scg-chat-spend",
+  "version": "0.1.3",
+  "description": "See observed model spend for a local chat tracked by SCG Router.",
+  "author": {
+    "name": "Software Combined"
+  },
+  "repository": "https://github.com/software-combined/SC_AI",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "mcpServers": "./codex-mcp.json",
+  "requires_local_executor": true,
+  "interface": {
+    "defaultPrompt": [
+      "Show me the spend for this chat.",
+      "What models have I spent on in this thread?"
+    ],
+    "category": "Productivity",
+    "longDescription": "Shows the total observed model spend for this local Codex chat, split by model with share, request attempts and human prompts, plus requested effort, linked subagents, and methodology and sources. Data comes from the local Router ledger and retained Codex usage records.",
+    "displayName": "Chat spend",
+    "capabilities": [],
+    "shortDescription": "See observed model spend for this chat.",
+    "developerName": "Software Combined"
+  }
+}

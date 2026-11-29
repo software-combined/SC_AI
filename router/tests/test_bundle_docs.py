@@ -83,6 +83,14 @@ class BundleDocsTests(unittest.TestCase):
         self.assertTrue(bundled_docs)
         self.assertTrue(all(name.endswith('.md') for name in bundled_docs))
 
+    def test_thread_spend_companion_assets_ship_with_its_viewer(self):
+        names = set(_bundled(ROOT))
+        self.assertIn('ai_router/thread_spend_view.py', names)
+        for asset in ('index.html', 'style.css', 'app.mjs'):
+            name = 'ai_router/thread_spend_ui/' + asset
+            self.assertIn(name, names)
+            self.assertTrue((ROOT / name).is_file())
+
     def test_the_shipped_docs_set_is_exactly_the_repository_set(self):
         # Asserted, not inferred: the bundle carries every docs page and
         # nothing else is claimed to.

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "scg_chat_spend": {
+      "command": "python3.14",
+      "args": ["-I", "-B", "./server.py"],
+      "cwd": ".",
+      "tool_timeout_sec": 8
+    }
+  }
+}

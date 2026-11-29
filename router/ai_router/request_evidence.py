@@ -2,12 +2,15 @@
 import re
 import time
 from dataclasses import replace
+from decimal import Decimal
 from functools import partial
-from . import auto_routing, outcome
+from . import auto_routing, outcome, provider_defs, subscription_value
 
 EFFORTS = frozenset(('none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'))
 RESPONSE_EVENTS = frozenset(('response.created', 'response.in_progress',
     'response.completed', 'response.failed', 'response.incomplete'))
+CHARGE_SOURCES = frozenset(('response', 'response.completed.response',
+                            'response.failed.response', 'response.incomplete.response'))
 MAX_REPORTS = 8
 ERROR_TYPES = frozenset(('TimeoutError', 'ConnectionResetError', 'ConnectionAbortedError', 'BrokenPipeError',
     'RemoteDisconnected', 'IncompleteRead', 'SSLError', 'SSLCertVerificationError',
@@ -39,9 +42,35 @@ def requested_effort(payload):
     return None
 
 
+def response_charge(payload):
+    """OpenRouter Responses cost only, paired with its reported model."""
+    if not isinstance(payload, dict) or payload.get('status') not in (None, 'completed', 'incomplete', 'failed'):
+        return None
+    usage = payload.get('usage')
+    cost = usage.get('cost') if isinstance(usage, dict) else None
+    if type(cost) not in (float, int):
+        return None
+    amount = Decimal(str(cost))
+    if not amount.is_finite() or amount < 0 or amount.adjusted() > 308:
+        return None
+    return identifier(payload.get('model')), amount.copy_abs()
+
+
 def observe(notes, payload, source):
     record = notes.get('attempt_evidence') if isinstance(notes, dict) else None
     if isinstance(record, Attempt) and isinstance(payload, dict):
+        if (record['route'] == provider_defs.OPENROUTER.id
+                and record['protocol'] == provider_defs.RESPONSES and source in CHARGE_SOURCES):
+            record.observe_charge(payload)
+        if (record['route'] == provider_defs.OPENAI.id and record['protocol'] == provider_defs.RESPONSES
+                and source in ('response', 'response.completed.response')
+                and payload.get('status') in (None, 'completed')):
+            model = identifier(payload.get('model')) or record['upstream_model']
+            amount = subscription_value.estimate(model, payload.get('usage'))
+            if amount is not None:
+                record.subscription = model, amount
+        if record['protocol'] == provider_defs.RESPONSES and source in CHARGE_SOURCES:
+            record.observe_response_id(payload.get('id'))
         record.report('model', payload.get('model'), source + '.model')
         if source.startswith('response'):
             reasoning = payload.get('reasoning')
@@ -92,6 +121,31 @@ class Attempt(dict):
         self.started = self.phase_started = time.monotonic()
         self.last_data = self.ended = None
         self.observed = False
+        self.charge = None
+        self.response_id = None
+        self.response_id_conflict = False
+        self.subscription = None
+        self.charge_conflict = False
+
+    def observe_response_id(self, value):
+        value = identifier(value)
+        if value is None or self.response_id_conflict:
+            return
+        if self.response_id is not None and self.response_id != value:
+            self.response_id = None
+            self.response_id_conflict = True
+        else:
+            self.response_id = value
+
+    def observe_charge(self, payload):
+        charge = response_charge(payload)
+        if charge is None or self.charge_conflict:
+            return
+        if self.charge is not None and charge != self.charge:
+            self.charge = None
+            self.charge_conflict = True
+        else:
+            self.charge = charge
 
     def verdict(self, settled):
         if settled.category == outcome.CANCELLED:

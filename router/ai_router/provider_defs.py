@@ -64,7 +64,7 @@ class ProviderDef:
     """
 
     __slots__ = ('id', 'label', 'kind', 'host', 'responses_path',
-                 'messages_path', 'images_path', 'videos_path',
+                 'messages_path', 'images_path', 'videos_path', 'generation_path',
                  'key', 'catalogue_url', 'catalogue_shape',
                  'key_info_url', 'key_info_shape', 'dialect', 'native_prefixes',
                  'request_headers', 'subscription_label', 'decisions_path',
@@ -79,7 +79,8 @@ class ProviderDef:
                  subscription_label=None,
                  decisions_path=None, decisions_model=None,
                  native_prefixes=(), request_headers=(),
-                 availability_path=None, required=True, regional=False, messages_token_count=True):
+                 availability_path=None, required=True, regional=False, messages_token_count=True,
+                 generation_path=None):
         if kind not in (EXTERNAL, SUBSCRIPTION):
             raise ValueError(f'{id}: bad kind {kind!r}')
         dialect = dialect or id
@@ -91,7 +92,7 @@ class ProviderDef:
             raise ValueError(f'{id}: an external provider needs a key spec')
         if kind == SUBSCRIPTION and key is not None:
             raise ValueError(f'{id}: a subscription provider holds no key')
-        paths = (responses_path, messages_path, images_path, videos_path)
+        paths = (responses_path, messages_path, images_path, videos_path, generation_path)
         if all(path is None for path in paths):
             raise ValueError(f'{id}: serves no protocol')
         native_prefixes = tuple(native_prefixes)
@@ -100,7 +101,7 @@ class ProviderDef:
                 raise ValueError(f'{id}: bad native prefix {prefix!r}')
         self.id, self.label, self.kind, self.host = id, label, kind, host
         self.responses_path, self.messages_path = responses_path, messages_path
-        self.images_path, self.videos_path = images_path, videos_path
+        self.images_path, self.videos_path, self.generation_path = images_path, videos_path, generation_path
         self.key, self.catalogue_url = key, catalogue_url
         self.catalogue_shape, self.key_info_url = catalogue_shape, key_info_url
         self.key_info_shape, self.dialect = key_info_shape, dialect
@@ -135,7 +136,8 @@ class ProviderDef:
 
     def _prefix(self, protocol):
         return {RESPONSES: self.responses_path, MESSAGES: self.messages_path,
-                IMAGES: self.images_path, VIDEOS: self.videos_path}.get(protocol)
+                IMAGES: self.images_path, VIDEOS: self.videos_path,
+                'generation': self.generation_path}.get(protocol)
 
     def path_for(self, protocol, path):
         """Upstream path for a client path on that protocol."""
@@ -158,7 +160,7 @@ class ProviderDef:
 
 OPENROUTER = ProviderDef(
     id='openrouter', label='OpenRouter', kind=EXTERNAL, host='openrouter.ai',
-    responses_path='/api/v1', messages_path='/api',
+    responses_path='/api/v1', messages_path='/api', generation_path='/api/v1/generation',
     images_path='/api/v1/images', videos_path='/api/v1/videos',
     key=KeySpec('OPENROUTER_API_KEY', 'openrouter.key', state_key='openrouter',
                 example='sk-or-v1-...'),

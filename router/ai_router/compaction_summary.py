@@ -4,8 +4,8 @@ import json
 import threading
 import time
 
-from . import (availability, compaction as comp, compaction_result,
-               history_items, provider_defs, registry, transport)
+from . import availability, compaction as comp, compaction_result, history_items
+from . import provider_defs, registry, request_evidence, transport
 from .capabilities import CANONICAL_ORDER
 from .events import log_event as _log_event
 from .registry import upstream_id_for
@@ -139,7 +139,7 @@ def _fetch_summary(provider, key, body, timeout, deadline, attempt_deadline,
         _bounded_call(conn.connect, bound, monotonic, conn.close)
         _remaining_time(bound, monotonic)
         if dispatched is not None:
-            dispatched.append(True)
+            dispatched.append(None)  # A sent request can have an unknown charge.
         _bounded_call(conn.request, bound, monotonic, conn.close, 'POST',
                       provider.defn.path_for(provider_defs.RESPONSES, '/responses'),
                       body=req, headers=headers)
@@ -152,6 +152,8 @@ def _fetch_summary(provider, key, body, timeout, deadline, attempt_deadline,
             data = json.loads(raw)
         except ValueError:
             raise OSError('Summarizer returned invalid JSON')
+        if dispatched is not None and resp.status == 200 and provider.defn.id == provider_defs.OPENROUTER.id:
+            dispatched[0] = request_evidence.response_charge(data)
         _remaining_time(bound, monotonic)
         return compaction_result.extract_summary(
             resp.status, data, expected_model=body['model'])
@@ -161,7 +163,7 @@ def _fetch_summary(provider, key, body, timeout, deadline, attempt_deadline,
 
 def summarize(provider, key, payload_items, catalogue=None, allowed=None,
               active_model=None, lookup=None, log=None, monotonic=None,
-              availability_snapshot=None):
+              availability_snapshot=None, record_spend=None):
     """Return a bounded summary from MiMo Flash, then DeepSeek Flash."""
     lookup = lookup or registry.by_slug
     log = log or _log_event
@@ -187,9 +189,7 @@ def summarize(provider, key, payload_items, catalogue=None, allowed=None,
     if not entries:
         complete('unavailable')
         raise ValueError('Compaction summary models unavailable')
-
-    attempt = 0
-    last_error = None
+    attempt, last_error = 0, None
     for entry_index, entry in enumerate(entries):
         budgets = _summary_budgets(entry)
         levels = getattr(entry, 'reasoning', ())
@@ -212,10 +212,8 @@ def summarize(provider, key, payload_items, catalogue=None, allowed=None,
                     'input': [history_items.user_message_item(prompt)],
                     'max_output_tokens': budget}
             if effort:
-                # Never let default high effort burn the whole budget on reasoning.
                 body['reasoning'] = {'effort': effort}
             dispatched = []
-
             def record(outcome, commitment):
                 attempts.append({'attempt': attempt,
                                  'summary_model': entry.slug,
@@ -260,7 +258,9 @@ def summarize(provider, key, payload_items, catalogue=None, allowed=None,
                 record('completed', 'committed')
                 complete('completed', summary, entry.slug)
                 return summary
-
+            finally:
+                if record_spend is not None and dispatched:
+                    record_spend(attempt, dispatched[0], entry.slug, effort)
     complete('rejected' if isinstance(last_error, compaction_result.IncompleteSummary)
              else 'timeout', summary_model=entries[-1].slug)
     raise last_error

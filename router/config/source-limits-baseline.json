@@ -77,5 +77,6 @@
   "ai_router/availability.py": 375,
   "ai_router/ingress.py": 265,
   "ai_router/registry.py": 285,
-  "tests/test_availability.py": 320
+  "tests/test_availability.py": 320,
+  "tests/test_thread_spend.py": 354
 }

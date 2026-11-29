@@ -11,6 +11,24 @@ release), `releases/` (current plus two priors for rollback depth), `logs/`,
 external provider (`openrouter.key` by default, mode 600).
 The code may live anywhere; only this directory matters at runtime.
 
+## Codex thread spend
+
+Router creates `thread-spend/attempts.sqlite3` in its home when it first
+records a supported request with a Codex thread ID. Each row holds the local
+request ID and attempt number, thread and parent IDs, an amount and serving
+model when OpenRouter reports them, and the kind of spend evidence. Additional
+attempt details identify the route, resolved model, requested effort and response
+ID when available; older records keep those details unknown. Recovered charges
+store only a generation ID, served model and amount. These records contain no
+chat content, tool content or keys.
+The store requires owner access and lives outside the log and release folders.
+It persists across Router updates and restarts.
+
+The [thread spend companion](clients/thread-spend.md) reads one selected chat
+and its explicitly linked subagents. It adds reported charges across attempts
+and shows plan or unavailable usage separately. It reads usage records from
+local Codex sessions and links recovered charges by exact ID.
+
 ## Codex usage-limit record
 
 The router writes `codex-usage-limit.json` in its home when ChatGPT refuses a

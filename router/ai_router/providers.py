@@ -221,7 +221,8 @@ class ExternalResponsesProvider(ExternalProvider):
                           catalogue=None if context is None else context.catalogue,
                           allowed=allowed, active_model=model, lookup=by_slug,
                           log=log_event, monotonic=time.monotonic,
-                          availability_snapshot=snapshot)
+                          availability_snapshot=snapshot,
+                          record_spend=None if context is None else context.record_compaction_spend)
 
 
 class LocalServicesProvider:

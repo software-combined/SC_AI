@@ -18,7 +18,7 @@ client versions on this page.
 
 | Client | Version |
 | --- | --- |
-| Codex desktop | Codex desktop `26.1120.41243` (build `30607`, bundled CLI `0.171.0-alpha.13.2`) |
+| Codex desktop | Codex desktop `26.1120.50957` (build `30866`, bundled CLI `0.171.0-alpha.13.2`) |
 | Claude Code | Claude Code `2.1.318` |
 
 `tools/check_acceptance_ledger.py` reads the highest backticked version of each
@@ -27,26 +27,30 @@ each recorded version.
 
 ## Latest release checks
 
-The Router 1.5.2 release candidate passed the OpenRouter checks below. The
-subscription checks used the signed-in clients on the same machine. Each
-route requested Low effort.
+The Router 1.6.0 release candidate passed the OpenRouter checks below. The
+subscription checks used the signed-in clients on the same Mac. Each route
+requested low effort.
 
 | Client and route | Model requested | Result |
 | --- | --- | --- |
 | Codex through OpenRouter | `deepseek/deepseek-v4.1-flash-1017` | Two upstream requests and one tool call. The final marker matched. |
 | Codex through ChatGPT | `gpt-6-luna` | One tool call through the signed-in subscription. The final marker matched. |
-| Claude Code through OpenRouter | `deepseek/deepseek-v4.1-flash-1017` | Two turns and one Read. The final marker matched. |
+| Claude Code through OpenRouter | `deepseek/deepseek-v4.1-flash-1017` | Three turns and two Read calls. The final marker matched. |
 | Claude Code through its subscription | Sonnet | Two turns and one Read. The final marker matched. The client reported `claude-sonnet-5-5`. |
 
 The Codex legs used `tools/probe_codex_runtime.py --effort low`. The
 OpenRouter leg used an isolated custom-provider configuration. The ChatGPT
-leg used `--live-home` through the installed Router 1.5.1 beta. The Claude
-OpenRouter leg used `tools/probe_claude_code.py --candidate` with a 0.10 USD
-cap. Both OpenRouter legs ran bounded candidate listeners. The Claude
-subscription leg ran from a terminal.
+leg used `--live-home`. The Claude OpenRouter leg used
+`tools/probe_claude_code.py --candidate` with a 0.10 USD cap. Both OpenRouter
+legs ran bounded candidate listeners. The Claude subscription leg ran from
+a terminal.
 
-The [acceptance ledger](acceptance-ledger.json) binds OpenRouter results to
-the model and the Router runtime fingerprint.
+The bundled Codex CLI captured the dynamic tool, model switch and compaction
+scenarios without a model call. The request field names and input item types
+matched the previous capture. The developer message fingerprints changed.
+
+The [acceptance ledger](acceptance-ledger.json) records model onboarding
+results and their Router runtime fingerprints.
 
 ## What these checks do not show
 

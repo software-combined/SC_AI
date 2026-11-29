@@ -34,7 +34,7 @@ PACKAGING_FILES = (
     'packaging/notice.py', 'packaging/notice_text.py', 'packaging/notice_windows.py',
     # Plan 179: the router carries the agent skills, so a machine needs no
     # git account and no marketplace command to receive them.
-    'packaging/agent_skills.py',
+    'packaging/agent_skills.py', 'packaging/chat_spend_binding.py',
     'packaging/client_executable.py', 'packaging/setup_completion.py',
     'packaging/install_delivery.py', 'packaging/repair_ui.py', 'packaging/native_payload.py',
     'packaging/windows_installation.py', 'packaging/windows_repeat.py',
@@ -105,6 +105,7 @@ PACKAGING_FILES = (
 # Installed operator helpers only. Development probes, capture utilities and
 # publication tools belong to a source checkout, never an end-user release.
 OPERATOR_TOOLS = ('disable.py', 'global_instructions.py', 'provision_key.py', 'classify_attachments.py')
+THREAD_SPEND_ASSETS = ('index.html', 'style.css', 'app.mjs')
 
 
 def source_file(root, name):
@@ -122,6 +123,7 @@ def bundle_files(root):
         sorted(p.relative_to(root).as_posix() for p in (root / 'ai_router').rglob('*.py'))
         + sorted(p.relative_to(root).as_posix() for p in (root / 'ai_router').glob('*.txt'))
         + sorted(p.relative_to(root).as_posix() for p in (root / 'ai_router').glob('*.json'))
+        + ['ai_router/thread_spend_ui/' + name for name in THREAD_SPEND_ASSETS]
         + ['tools/' + name for name in OPERATOR_TOOLS]
         # Plan 134: an installed host had no documentation at all. The README
         # and the markdown docs travel with the release so an operator reads

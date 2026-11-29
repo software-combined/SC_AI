@@ -188,7 +188,7 @@ def prepare(home, tarball, latest, manifest, state, python, backend, delivery=No
 def activate(home, delivery, python):
     if delivery and delivery.get('cohort'):
         python = _load('windows_installation').activate(home, delivery['cohort'], delivery['backend'])
-        delivery['maintenance_done'] = True
+        delivery.update(maintenance_done=True, python=python)
     return python
 
 
@@ -256,8 +256,8 @@ def finish(home, run=subprocess.run, native=None, fetch=None, *,
         source = controller_source or source
         attached = clients(home, state)
         skills = _load('agent_skills')
-        print('agent skills: ' + skills.sync(state, source / 'plugins',
-                                             clients=attached, run=run))
+        print('agent skills: ' + skills.sync(state, source / 'plugins', clients=attached, run=run,
+                                             router_home=home, python=python))
         _management(source, skills, state, attached, run)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
         print('SCG setup tools need repair; open SCG Router to retry.')

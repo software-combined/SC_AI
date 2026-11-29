@@ -23,6 +23,15 @@ to `software-combined/SC_AI_Router-archive`, the private archive of the
 `software-combined/SC_AI_Router` source; reading it needs authorised access.
 Router's local-marketplace migration recognises existing marketplace source
 registrations.
+
+Codex thread spend uses the Router's observed provider responses and validated
+thread IDs. The `scg-chat-spend` plugin serves a Codex conversation tab over
+local MCP and reads the active release's read-only snapshot. The tab uses the
+chat ID that Codex supplies with each request. It does not need the Router's
+HTTP listener or token. The snapshot combines Router records with retained
+Codex usage metadata. The separate `spend_recovery` command looks up exact
+OpenRouter charges and saves them in the local ledger; opening the panel does
+not contact OpenRouter.
 A clone of `software-combined/SC_AI_Router` cannot fast-forward to this source,
 because the histories differ. Keep local work and use a fresh clone; do not
 force-reset an existing checkout.
@@ -120,6 +129,9 @@ handler's injected `log_event`), and nothing else under `ai_router/` does.
 
 ## Transitional owners (do not entrench)
 
+- `packaging/agent_skills.py` materialises and registers the bundled plugins;
+  `packaging/chat_spend_binding.py` supplies the local Chat spend MCP command
+  and Router home during that copy.
 - `packaging/service.py` keeps the feed/state/cross-platform helpers
   (`health`, `wait_version`, `ensure_serving`, `install_lock`, `rotate_log`) and
   thin delegations for the installer's launchd bindings; the launchd

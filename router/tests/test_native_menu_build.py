@@ -36,6 +36,34 @@ class NativeMenuBuildTests(unittest.TestCase):
             self.assertEqual(damaged.read_bytes(), b'damaged')
             self.assertEqual(payload.metadata(repaired), doc)
 
+    def test_retention_retries_windows_file_locks_without_replacing_the_destination(self):
+        for code in (5, 32, 123):
+            with self.subTest(code=code):
+                denied = PermissionError('synthetic Windows failure')
+                denied.winerror = code
+                staged = mock.Mock()
+                staged.rename.side_effect = [denied, None]
+                with mock.patch.object(payload.time, 'sleep') as sleep:
+                    if code == 123:
+                        with self.assertRaises(PermissionError):
+                            payload.retain_directory(staged, 'destination')
+                        staged.rename.assert_called_once_with('destination')
+                        sleep.assert_not_called()
+                    else:
+                        payload.retain_directory(staged, 'destination')
+                        self.assertEqual(staged.rename.call_args_list, [mock.call('destination')] * 2)
+                        sleep.assert_called_once()
+
+    def test_retention_does_not_retry_a_persistent_windows_lock_forever(self):
+        denied = PermissionError('synthetic Windows failure')
+        denied.winerror = 5
+        staged = mock.Mock()
+        staged.rename.side_effect = denied
+        with mock.patch.object(payload.time, 'monotonic', side_effect=[0, 4]):
+            with self.assertRaises(PermissionError):
+                payload.retain_directory(staged, 'destination')
+        staged.rename.assert_called_once_with('destination')
+
     def test_foreign_runner_is_refused_before_build_output(self):
         with tempfile.TemporaryDirectory() as temporary:
             resources = Path(temporary)

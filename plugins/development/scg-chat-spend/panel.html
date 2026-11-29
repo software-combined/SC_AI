@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat spend</title>
+<style>
+  :root { color-scheme: light dark; font: 0.875rem/1.5 system-ui, sans-serif; }
+  [hidden] { display: none !important; }
+  body { margin: 0; color: var(--color-text-primary, CanvasText); }
+  main { max-width: 34rem; margin: auto; padding: 1rem; overflow-wrap: anywhere; }
+  p { margin: .25rem 0; }
+  #basis, #coverage, #plan, #unknown { color: var(--color-text-secondary, GrayText); }
+  #total { margin: 0; font-size: 1.75rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  details { border-block: 1px solid var(--color-border-primary, GrayText); margin: 1rem 0; }
+  summary { cursor: pointer; padding: .75rem 0; font-weight: 650; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  #chart { display: block; margin: .25rem auto 1rem; width: min(100%, 7rem); }
+  .table-wrap { overflow-x: auto; }
+  table { text-align: left; width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: .35rem 0; vertical-align: top; }
+  tbody tr { border-top: 1px solid var(--color-border-primary, GrayText); }
+  tbody th { font-weight: 500; }
+  td, th:not(:first-child) { padding-left: .5rem; text-align: right; }
+  .key { width: .65em; height: .65em; display: inline-block; margin-right: .35em; border-radius: 50%; }
+  @media (forced-colors: active) { #chart, .key { display: none; } }
+</style>
+</head>
+<body>
+<main aria-label="Chat spend">
+  <p id="basis" hidden>OpenRouter reported</p>
+  <h1 id="total">Checking chat spend…</h1>
+  <p id="full" hidden></p>
+  <p id="status" role="status"></p>
+  <button id="retry" type="button" hidden>Try again</button>
+  <details id="breakdown" open hidden>
+    <summary>Spend by model</summary>
+    <svg id="chart" viewBox="0 0 36 36" aria-hidden="true"></svg>
+    <div class="table-wrap"><table aria-label="OpenRouter reported spend by serving model">
+      <thead><tr><th scope="col">Model</th><th scope="col">USD</th><th scope="col">Share of reported USD</th><th scope="col">Reported request attempts</th><th scope="col">Human prompts</th></tr></thead>
+      <tbody id="models"></tbody>
+    </table></div>
+  </details>
+  <p id="plan" hidden></p>
+  <p id="unknown" hidden></p>
+  <section id="history" aria-label="Historical usage" hidden></section>
+  <p id="coverage" hidden>Covers linked Router activity since tracking began.</p>
+  <p id="prompts" hidden>Human prompts: unavailable. Request attempts can include retries and compaction.</p>
+  <section id="activity" hidden aria-labelledby="activity-title">
+    <h2 id="activity-title">Request attempts by source and model</h2>
+    <p>Models are resolved for each attempt; reported charges use the serving model when available. USD unavailable does not mean zero.</p>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Source</th><th scope="col">Model</th><th scope="col">Attempts</th><th scope="col">Reported</th><th scope="col">Plan</th><th scope="col">Cost unavailable</th></tr></thead><tbody id="attempts"></tbody></table></div>
+  </section>
+  <section id="effort-section" hidden aria-labelledby="effort-title">
+    <h2 id="effort-title">Reported spend by requested effort</h2>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Serving model</th><th scope="col">Requested effort</th><th scope="col">USD</th><th scope="col">Reported attempts</th></tr></thead><tbody id="efforts"></tbody></table></div>
+  </section>
+  <section id="subagent-section" hidden aria-labelledby="subagent-title">
+    <h2 id="subagent-title">Linked subagents</h2>
+    <p>Direct activity for each subagent; included in the chat total above.</p>
+    <div id="subagents"></div>
+  </section>
+  <details id="methodology" hidden><summary>Methodology and sources</summary>
+    <p>OpenRouter reported charges are added once per recorded request attempt, including retries and compaction. Shares use only reported USD; plan and unavailable costs are excluded. A reported zero is shown as zero.</p>
+    <p>Subscription usage adds no per-call charge to this total. Where token counts and a model rate are known, the crossed-out estimate uses <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">OpenAI standard text API rates</a>, including known caching and long-context rates. Speed tiers and tool fees are excluded. Older records may lack the data needed to estimate.</p>
+    <p>Human prompts cannot be counted from request attempts. Requested effort may be unavailable; it does not confirm the effort served.</p>
+    <p>Linked subagent activity is included when Router can attribute it. Backfill reads usage metadata from retained local Codex files. OpenRouter lookups use generation IDs. Recovered charges with possible overlap are shown separately from the total.</p>
+    <p><a href="https://openrouter.ai/docs/api/api-reference/responses/create-responses" target="_blank" rel="noopener noreferrer">OpenRouter response usage documentation</a>; <a href="https://openrouter.ai/docs/api/api-reference/generations/get-generation" target="_blank" rel="noopener noreferrer">OpenRouter generation lookup</a>; <a href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan" target="_blank" rel="noopener noreferrer">OpenAI: Codex with your ChatGPT plan</a></p>
+  </details>
+</main>
+<!-- panel-script -->
+</body>
+</html>

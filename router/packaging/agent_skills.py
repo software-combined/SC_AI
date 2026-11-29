@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import client_executable
+import chat_spend_binding
 
 client_path = client_executable.client_path
 
@@ -74,7 +75,7 @@ def plugin_sources(plugins_dir):
     return sources
 
 
-def write_marketplace(root, plugins_dir, marketplace=MARKETPLACE):
+def write_marketplace(root, plugins_dir, marketplace=MARKETPLACE, *, router_home=None, python=None):
     """Materialise the local marketplace. Returns the plugin names written.
 
     The router owns this directory. A non-empty root without our marker was
@@ -104,7 +105,9 @@ def write_marketplace(root, plugins_dir, marketplace=MARKETPLACE):
         staging = root / 'plugins' / ('.tmp.' + name)
         if staging.exists():
             shutil.rmtree(staging)
-        shutil.copytree(sources[name], staging)
+        shutil.copytree(sources[name], staging, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+        if name == 'scg-chat-spend' and router_home is not None:
+            chat_spend_binding.bind(staging, router_home, python)
         if target.exists():
             shutil.rmtree(target)
         os.replace(staging, target)
@@ -360,14 +363,15 @@ def _digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def sync(state, plugins_dir, base=None, run=subprocess.run, which=shutil.which, clients=None, marketplace=MARKETPLACE):
+def sync(state, plugins_dir, base=None, run=subprocess.run, which=shutil.which, clients=None,
+         marketplace=MARKETPLACE, *, router_home=None, python=None):
     """One install's skills pass. Returns a short line for the install log."""
     clients = attached_clients(state) if clients is None else clients
     if not clients:
         return 'no attached client'
     try:
         root = marketplace_root(base)
-        names = write_marketplace(root, plugins_dir, marketplace)
+        names = write_marketplace(root, plugins_dir, marketplace, router_home=router_home, python=python)
         if not names:
             return 'bundle carries none'
         results = [register(c, root, names, run=run, which=which, marketplace=marketplace) for c in clients]

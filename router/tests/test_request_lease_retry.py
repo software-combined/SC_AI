@@ -171,8 +171,16 @@ class RequestLeaseRetryTests(LeaseServerCase):
 
     def test_drain_before_retry_reacquisition_returns_a_defined_error(self):
         reached, resume = threading.Event(), threading.Event()
+        handled = threading.Event()
         self.addCleanup(resume.set)
         events = []
+        original_post = router.Handler.do_POST
+
+        def completed(handler):
+            try:
+                return original_post(handler)
+            finally:
+                handled.set()
 
         class Rejected(FakeUpstream):
             def read(inner, amt=None):
@@ -182,7 +190,7 @@ class RequestLeaseRetryTests(LeaseServerCase):
                 return super().read(amt)
 
         recorded = install_fake(self, lambda: Rejected(400, UNNAMED, []))
-        with scaled_limits(CAP, CEILING), mock.patch.object(
+        with scaled_limits(CAP, CEILING), mock.patch.object(router.Handler, 'do_POST', completed), mock.patch.object(
                 router, 'log_event', lambda event, **fields:
                 events.append(dict(event=event, **fields))):
             thread, result, finished = self.background('external responses', self.reduced())
@@ -193,6 +201,7 @@ class RequestLeaseRetryTests(LeaseServerCase):
                 self.server.large_request_condition.notify_all()
             resume.set()
             self.assertTrue(finished.wait(2))
+            self.assertTrue(handled.wait(2), 'server did not finish request cleanup')
             thread.join(5)
         self.assertEqual(result, {'status': 503})
         self.assertEqual(len(recorded), 1, 'retry was sent after drain began')

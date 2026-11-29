@@ -34,6 +34,7 @@ models and billing. These pages go deeper.
 | Page | Use it for |
 |---|---|
 | [Codex](clients/codex.md) | Switch Codex, subscription chats after a restart, global instructions and new model notices |
+| [Codex thread spend](clients/thread-spend.md) | Open a live OpenRouter spend breakdown for one local Codex chat |
 | [Claude Code setup](clients/claude-code.md) | Pointing the Claude Code terminal client at the router |
 | [Claude Code reference](clients/claude-code-reference.md) | Discovery, model choice, the attachment contract, limits and verification |
 | [Claude desktop app](clients/claude-desktop.md) | Attaching and switching the desktop app, and task sharing |

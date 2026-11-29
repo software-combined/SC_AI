@@ -3,7 +3,7 @@ import http.client
 import json
 import time
 from types import SimpleNamespace
-from . import attempt_policy, errors, local_services, messages_errors, provider_defs, setup, stream_errors, stream_relay, strip_retry, subscription_fallback, transport, upstream, wire_shape
+from . import attempt_policy, errors, local_services, messages_errors, provider_defs, setup, stream_errors, stream_relay, strip_retry, subscription_fallback, thread_spend, transport, upstream, wire_shape
 from .providers import is_native_service
 def _error(handler, ledger, error, **kwargs):
     if getattr(handler, 'response_committed', False):
@@ -37,11 +37,11 @@ def relay(handler, provider, prepared, metrics, started, has_image=False, *, log
     ledger = attempt_policy.Ledger(provider, metrics)
     route = attempt_policy.Route(provider, prepared, metrics, has_image)
     try:
-        # One ledger bounds both routes; fallback hands back its twin instead of recursing.
         while isinstance(route, attempt_policy.Route):
             route = _route(handler, *route, started, ledger, log_event, admit)
     finally:
         ledger.close()
+        thread_spend.record_relay(handler, ledger, log_event)
         log_event('attempt_ledger', **ledger.facts())
 
 def _route(handler, provider, prepared, metrics, has_image, started, ledger, log_event,

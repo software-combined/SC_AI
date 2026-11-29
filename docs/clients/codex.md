@@ -2,6 +2,8 @@
 
 Router features specific to Codex. Codex fixes are in [Codex troubleshooting](../troubleshooting/codex.md).
 
+To see what a chat spent on OpenRouter, open the [Chat spend tab](thread-spend.md).
+
 ## Switch Codex
 
 Open the [SCG Router menu](../start/desktop-menu.md) and choose an explicit Codex connection.

@@ -63,7 +63,20 @@ still apply.
 | Claude desktop probes | [Bounded desktop verification](clients/claude-desktop-limits.md#bounded-desktop-verification) |
 | Media routes | [Media generation verification](models/media-generation.md#verification) |
 | Context recovery | [Context recovery verification](clients/context-recovery.md#verification) |
+| Codex thread spend | Router, native panel and viewer contracts in `tests/test_thread_spend*.py` |
 | Client versions and the latest release checks | [Compatibility](release/compatibility.md) |
+
+To check the spend companion's browser coverage with a recent Node.js version,
+run from `router/`:
+
+```sh
+node --test --experimental-test-coverage --test-coverage-include=ai_router/thread_spend_ui/app.mjs \
+  --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \
+  tests/thread_spend_ui.test.mjs
+```
+
+The native panel tests run in the core suite when Node.js is available.
+They require full line, branch and function coverage of the panel module.
 
 ## Live probes
 

@@ -12,6 +12,7 @@ import shutil
 import sys
 import sysconfig
 import tempfile
+import time
 import uuid
 from pathlib import Path
 
@@ -120,6 +121,19 @@ def windows_helper_env(home, resources, doc=None):
         raise OSError('The menu is unavailable.') from exc
 
 
+def retain_directory(staged, destination):
+    """Publish a verified directory, allowing a brief Windows file lock to clear."""
+    deadline = time.monotonic() + 3
+    while True:
+        try:
+            staged.rename(destination)
+            return
+        except PermissionError as exc:
+            if getattr(exc, 'winerror', None) not in (5, 32) or time.monotonic() >= deadline:
+                raise
+            time.sleep(0.1)
+
+
 def retained(resources, home, expected_target=None, *, repair=False):
     """Stage and atomically retain one immutable package; returns its path."""
     resources, home = Path(resources).resolve(), Path(home).expanduser()
@@ -156,7 +170,7 @@ def retained(resources, home, expected_target=None, *, repair=False):
         staged = Path(temporary) / 'Resources'
         shutil.copytree(resources, staged)
         metadata(staged, expected_target)
-        staged.rename(destination)
+        retain_directory(staged, destination)
     return destination
 
 
