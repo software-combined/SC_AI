@@ -167,8 +167,13 @@ def tickets(records, names):
 def code_weeks(folder, code, names, window, settings):
     """Lines per week and person, added up over every repository's code_stats.py file."""
     weeks, large = {}, []
-    for repository in code.get("repositories", []):
-        name = pathlib.Path(repository["file"]).name  # a file in this folder only
+    repositories = code.get("repositories", [])
+    files = [pathlib.Path(repository["file"]).name for repository in repositories]  # a file in this folder only
+    shared = sorted({name for name in files if files.count(name) > 1})
+    if shared:  # two repositories in one file: one is lost and the other counted twice
+        fail("code.json: these files are named by more than one repository: " + ", ".join(shared)
+             + ". Name each file code-<owner>-<repo>.json, so that each repository has its own file.")
+    for repository, name in zip(repositories, files):
         stats = read(folder / name, needed=True)
         covers = (stats.get("since") == window.first.isoformat() and str(stats.get("until", "")) > window.last.isoformat()
                   and stats.get("timeZone") == settings["timeZone"])
@@ -265,6 +270,11 @@ FLAGS = ("production", "release", "failed", "reopened", "hasEstimate", "approved
 NOT_READ = ("unreadable", "limit")  # a query that stopped at its limit is as incomplete as one that failed
 
 
+def absent(lane):
+    """The gaps that say a platform does not hold a thing, such as a date. The report lists them too."""
+    return [gap for gap in (lane or {}).get("gaps") or [] if isinstance(gap, dict) and gap.get("why") == "absent"]
+
+
 def unreadable(lane):
     """The gaps a lane could not read in full, as records. A gap that only says a thing is absent is not one of them."""
     return [gap for gap in (lane or {}).get("gaps") or [] if isinstance(gap, dict) and gap.get("why") in NOT_READ]
@@ -272,9 +282,10 @@ def unreadable(lane):
 
 def delivery_facts(delivery, live, window, weeks):
     checks = (delivery.get("signals") or {}).get("prValidation") or {}
+    partial = bool(unreadable(delivery))  # runs from a source read in part are not the team's runs
     return {"weeksCovered": weeks, "releasesByProduct": by_product(delivery, live, window, weeks),
-            "productionRunsByTrigger": Counter(r.get("trigger") or "unknown" for r in live),
-            "releaseDaysByPerson": Counter(release_events(live, window).values()),
+            "productionRunsByTrigger": None if partial else Counter(r.get("trigger") or "unknown" for r in live),
+            "releaseDaysByPerson": None if partial else Counter(release_events(live, window).values()),
             "prChecks": {"runs": checks.get("runs"), "failed": checks.get("failed"),
                          "failedSharePercent": None if checks.get("failed") is None
                          else percent(checks["failed"], checks.get("runs"))}}
@@ -331,7 +342,9 @@ def merge(folder):
     facts = {"missingLanes": [name for name, lane in lanes.items() if lane is None],
              "notCoveredBefore": {name: start for name, start in starts.items() if start},
              # What a lane could not read, such as one product or one repository: the report lists each one.
-             "notRead": {name: unreadable(lane) for name, lane in lanes.items() if unreadable(lane)}}
+             "notRead": {name: unreadable(lane) for name, lane in lanes.items() if unreadable(lane)},
+             # What a platform cannot give at all, such as the date an item entered a board column.
+             "notAvailable": {name: absent(lane) for name, lane in lanes.items() if absent(lane)}}
     parts = {key: {} for key in [*window.keys, AFTER]}
 
     def add(lane, groups, build):

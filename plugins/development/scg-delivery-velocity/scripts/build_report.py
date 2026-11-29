@@ -201,7 +201,8 @@ def hide_names(results, summary):
     results = relabel(results)
     code, delivery = (get(results, "facts", lane) or {} for lane in ("code", "delivery"))
     prose = [results.get(field) for field in PROSE] + [code.get("largeCommits"), code.get("repositoriesLeftOut"),
-                                                         get(results, "facts", "notRead")]
+                                                         get(results, "facts", "notRead"),
+                                                         get(results, "facts", "notAvailable")]
     # The report also prints these names, which come from the platform: an environment can be 'alex-sandbox'.
     printed = [delivery.get("releasesByProduct"), delivery.get("productionRunsByTrigger")]
     for week in [*results["weeks"], results.get("afterWindow") or {}]:
@@ -600,6 +601,9 @@ def not_checked(results):
         notes += [f'{e(gap.get("what") or gap.get("product") or gap.get("repository") or "One source")}: '
                   + (f'the {e(lane)} query stopped at its limit, so the data is incomplete.' if gap.get("why") == "limit"
                      else f'the {e(lane)} data could not be read.') for gap in gaps]
+    for lane, gaps in (facts.get("notAvailable") or {}).items():  # a thing the platform does not hold
+        notes += [f'{e(gap.get("what") or gap.get("product") or gap.get("repository") or "One item")}: '
+                  f'the platform does not hold this, so the {e(lane)} data leaves it out.' for gap in gaps]
     return "".join(f"<li>{note}</li>" for note in notes)
 
 

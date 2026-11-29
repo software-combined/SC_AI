@@ -1,5 +1,20 @@
 # Changelog
 
+## scg-delivery-velocity 0.1.1 (2026-11-29)
+
+- Two repositories with the same short name no longer share one output file.
+  The code lane names each file `code-<owner>-<repo>.json`, and `merge.py`
+  stops when two repositories name the same file.
+- When a delivery source is read in part, the counts of production runs by
+  trigger and of releases by person show as not checked. Before, they came
+  from the part that was read.
+- A gap that says the platform does not hold a thing, such as the date an
+  item entered a board column, now shows under "Not checked" in the report.
+- `code_stats.py` takes `--out` and writes UTF-8. A `>` redirect in Windows
+  PowerShell 5.1 writes UTF-16, which `merge.py` cannot read.
+- The time zone message and the skill say to install `tzdata` for all users.
+  A copy in the user's own folder is not seen when Python runs with `-I`.
+
 ## scg-optimise-ci 0.1.16 (2026-11-29)
 
 - Add rules for flaky tests: a fail-then-pass counts as a failure, a change

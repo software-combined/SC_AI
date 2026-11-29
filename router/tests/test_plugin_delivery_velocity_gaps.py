@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from tests import test_plugin_delivery_velocity as base
 from tests.test_plugin_delivery_velocity import SKILL, ZONES, run, run_file, write
 
 
@@ -99,6 +100,46 @@ class GapTests(unittest.TestCase):
         self.assertEqual(refused.returncode, 1, 'an older copy must not drop a card without a word')
         first = json.loads((SKILL / 'references/benchmarks.json').read_text(encoding='utf-8'))['signals'][0]['id']
         self.assertIn(first, refused.stderr)
+
+    @unittest.skipUnless(ZONES, 'this host has no time zone data')
+    def test_shared_files_partial_runs_and_platform_limits_are_shown(self):
+        settings = run_file()
+        del settings['weeks']
+        write(self.results, settings)
+        folder = self.results.parent
+        release = {'id': 'r1', 'finishedAt': '2026-11-26T09:00:00+11:00', 'environment': 'production',
+                   'production': True, 'product': 'app', 'trigger': 'manual', 'by': 'Alex Example'}
+        write(folder / 'delivery.json', {'records': [release], 'gaps': [{'what': 'Old releases', 'why': 'limit'}]})
+        board = {'what': 'Dates that items entered the testing column', 'why': 'absent'}
+        write(folder / 'work.json', {'records': [], 'gaps': [board]})
+        self.assertEqual(run('merge.py', folder).returncode, 0)
+        merged = json.loads(self.results.read_text(encoding='utf-8'))
+        delivery = merged['facts']['delivery']
+        self.assertEqual((delivery['productionRunsByTrigger'], delivery['releaseDaysByPerson']), (None, None),
+                         'runs from a source read in part are not the team\'s runs')
+        self.assertEqual(self.build(merged).returncode, 0)
+        page = self.results.with_name('report.html').read_text(encoding='utf-8')
+        self.assertIn('Dates that items entered the testing column: the platform does not hold this', page)
+        stats = {'since': '2026-11-16', 'until': '2026-12-01', 'timeZone': 'Australia/Sydney', 'weeks': []}
+        write(folder / 'code-app.json', stats)
+        same_file_repos = [{'name': 'one/app', 'file': 'code-app.json'}, {'name': 'two/app', 'file': 'code-app.json'}]
+        write(folder / 'code.json', {'repositories': same_file_repos, 'records': []})
+        shared = run('merge.py', folder)
+        self.assertEqual(shared.returncode, 1, 'two repositories in one file: one is lost, one counted twice')
+        self.assertIn('code-app.json', shared.stderr)
+
+
+@unittest.skipUnless(ZONES, 'this host has no time zone data')
+class OutTests(unittest.TestCase):
+    # Borrow the helpers, not the class: a class imported by name would run its tests again here.
+    setUp, git, commit, stats = (getattr(base.CodeStatsTests, name) for name in ('setUp', 'git', 'commit', 'stats'))
+
+    def test_out_writes_utf8_json_that_merge_can_read(self):
+        self.commit({'a.py': 3}, 'first')
+        target = self.work / 'code-owner-app.json'
+        done = self.stats('--out', target)
+        self.assertEqual((done.returncode, done.stdout), (0, ''), done.stderr)
+        self.assertEqual(json.loads(target.read_text(encoding='utf-8'))['since'], '2026-11-16')
 
 
 if __name__ == '__main__':

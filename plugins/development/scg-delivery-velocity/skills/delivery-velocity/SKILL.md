@@ -36,7 +36,7 @@ Never ask for, print, copy or store a password, token, key or cookie. Use the si
 | When a platform is detected | Only that platform's note: [Azure DevOps](references/platforms/azure-devops.md), [GitHub](references/platforms/github.md), [GitLab](references/platforms/gitlab.md), [Bitbucket](references/platforms/bitbucket.md), [Jira](references/platforms/jira.md), [Linear](references/platforms/linear.md), [Jenkins](references/platforms/jenkins.md), [AWS](references/platforms/aws.md) |
 | Before the report | [Verify](references/verify.md): how a second agent checks the facts |
 
-The scripts are in the installed plugin root, two folders above this skill's folder. Call them by that absolute path, as `python3 -I <plugin-root>/scripts/<name>.py`. On Windows, use `py -3 -I`. If a script says it has no time zone data, ask the user to install the `tzdata` package (`py -3 -m pip install tzdata`). Do not install it yourself.
+The scripts are in the installed plugin root, two folders above this skill's folder. Call them by that absolute path, as `python3 -I <plugin-root>/scripts/<name>.py`. On Windows, use `py -3 -I`. If a script says it has no time zone data, ask the user to install the `tzdata` package for all users from an administrator shell (`py -3 -m pip install tzdata`). A copy in the user's own folder is not seen when Python runs with `-I`. Do not install it yourself.
 
 ## Models
 

@@ -33,11 +33,11 @@ Git gives the same answer on every code host, so use Git when you can.
    - Never run Git in a copied or downloaded folder: its local settings can run programs. A bare clone has no working files, so nothing in the repository can run.
    - Never make a shallow clone (`--depth` or `--shallow-since`). Git reports the first commit after the cut as if it added every file, so one small change can count as thousands of lines. The script stops if the clone is cut inside the window.
    - Do not use a clone made with `--filter`: the script needs file contents and never fetches.
-2. **Credit squash merges to the author.** On some code hosts, the author of a squash-merge commit is the person who completed the pull request. That person did not write the change. List the merged pull requests first (see below). Then write `<output>/credit-<repo>.json` as `{"<full merge commit ID>": "<pull request author>"}` and pass it with `--credit`. Write that file with the file tool, or with a script that reads the saved pull request list. Never put an author name on a command line.
+2. **Credit squash merges to the author.** On some code hosts, the author of a squash-merge commit is the person who completed the pull request. That person did not write the change. List the merged pull requests first (see below). Then write `<output>/credit-<owner>-<repo>.json` as `{"<full merge commit ID>": "<pull request author>"}` and pass it with `--credit`. Write that file with the file tool, or with a script that reads the saved pull request list. Never put an author name on a command line.
 3. **Run the script** once for each repository, from a folder outside the repository:
 
    ```bash
-   python3 -I <plugin-root>/scripts/code_stats.py '<clone>' --since <window from> --until <tomorrow> --tz '<team time zone>' --branch '<branch>' --branch '<branch>' --credit '<output>/credit-<repo>.json' --skip-commit <full commit ID> > '<output>/code-<repo>.json'
+   python3 -I <plugin-root>/scripts/code_stats.py '<clone>' --since <window from> --until <tomorrow> --tz '<team time zone>' --branch '<branch>' --branch '<branch>' --credit '<output>/credit-<owner>-<repo>.json' --skip-commit <full commit ID> --out '<output>/code-<owner>-<repo>.json'
    ```
 
    - Put each branch name, path and repository name in single quotes, as shown. A branch name comes from the code host and can hold shell characters. The script refuses a branch name that holds a character outside letters, digits, `.`, `_`, `/` and `-`.
@@ -57,10 +57,10 @@ Git gives the same answer on every code host, so use Git when you can.
 
 The script joins author names that share an email address or a name, and leaves out robots. It never joins on a placeholder name such as `root` or `Unknown`. One person can still appear twice: a personal and a work address, or the same name in different spellings.
 
-1. Read `authors` in each `code-<repo>.json`. Match each author to a person on the team list.
+1. Read `authors` in each `code-<owner>-<repo>.json`. Match each author to a person on the team list.
 2. Join authors that are clearly the same person. If you are not sure, ask the user. Never guess.
 3. Leave authors who are not on the team out of the mapping: `merge.py` puts them under `(others)`.
-4. Return the mapping with names only. Email addresses stay in `code-<repo>.json` and go no further.
+4. Return the mapping with names only. Email addresses stay in `code-<owner>-<repo>.json` and go no further.
 
 ## Pull requests
 
@@ -89,13 +89,13 @@ If the team does not use pull requests, return no records and say so in `gaps` w
 
 ## What the lane returns
 
-Write only this JSON to `code.json`, beside the `code-<repo>.json` files. No bands, no prose.
+Write only this JSON to `code.json`, beside the `code-<owner>-<repo>.json` files. No bands, no prose.
 
 ```json
 {
   "lane": "code",
   "sources": [ { "platform": "GitHub", "route": "Git and CLI", "scope": "example/app, branches main and development", "queries": ["code_stats.py --since 2026-09-07 --until 2026-12-01 --tz Australia/Sydney --branch main --branch development", "gh pr list --state merged --search merged:>=2026-09-07 --limit 1000 --json number,title,author,createdAt,mergedAt,mergeCommit,headRefName,baseRefName,reviews,url"] } ],
-  "repositories": [ { "name": "app", "file": "code-app.json", "branches": ["main", "development"], "excluded": ["docs/api/**: generated API reference"], "skippedCommits": ["Release pull requests from development into main: 3 squash commits"], "authors": { "a1": "Alex Example", "a4": "Alex Example", "a2": "Sam Example" } } ],
+  "repositories": [ { "name": "app", "file": "code-example-app.json", "branches": ["main", "development"], "excluded": ["docs/api/**: generated API reference"], "skippedCommits": ["Release pull requests from development into main: 3 squash commits"], "authors": { "a1": "Alex Example", "a4": "Alex Example", "a2": "Sam Example" } } ],
   "repositoriesLeftOut": [ { "name": "handbook", "why": "Documents only." } ],
   "identities": [ { "person": "Alex Example", "aliases": ["alex example", "A. Example"] } ],
   "records": [ { "id": "PR 88", "url": "https://example.invalid/pull/88", "title": "Card payments", "person": "Alex Example", "openedAt": "2026-11-24T10:00:00+11:00", "mergedAt": "2026-11-25T16:00:00+11:00", "firstCommitAt": "2026-11-20T09:30:00+11:00", "mergeCommit": "<full commit ID>", "sourceBranch": "feature/card", "targetBranch": "development", "approvedByOther": true, "product": "app", "tickets": ["ABC-123"] } ],

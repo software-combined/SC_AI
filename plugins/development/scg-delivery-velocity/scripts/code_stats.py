@@ -2,9 +2,9 @@
 
 Usage:  python3 -I code_stats.py <clone> --since YYYY-MM-DD --until YYYY-MM-DD --tz <zone>
                                  [--branch <ref>]... [--exclude <glob>]... [--credit FILE]
-                                 [--skip-commit <sha>]... [--large LINES] > code-<repo>.json
+                                 [--skip-commit <sha>]... [--large LINES] [--out code-<owner>-<repo>.json]
 
-Reads commit history only and prints JSON. --since is the Monday the window
+Reads commit history only and prints JSON, or writes it as UTF-8 to the --out file. --since is the Monday the window
 starts; --until is the first day after it. --tz is the team's time zone as a
 name, such as Australia/Sydney. Weeks start on Monday in that zone and a commit
 belongs to the week of its commit date. Only commits reachable from the named
@@ -29,6 +29,7 @@ import datetime
 import fnmatch
 import json
 import os
+import pathlib
 import re
 import subprocess
 import sys
@@ -80,7 +81,8 @@ def zone(text):
         return zoneinfo.ZoneInfo(text)
     except Exception:  # an offset, an unknown name, or a host with no time zone data
         fail(f"time zone '{text}' is not usable here. Use a zone name such as Australia/Sydney. "
-             "On a host with no time zone data, install the Python package 'tzdata'.")
+             "On a host with no time zone data, install the Python package 'tzdata' for all users, from an "
+             "administrator shell: a copy in the user's own folder is not seen when Python runs with -I.")
 
 
 def day(text):
@@ -303,13 +305,17 @@ def main():
     parser.add_argument("--skip-commit", action="append", default=[])
     parser.add_argument("--credit")
     parser.add_argument("--large", type=int, default=5000)
+    parser.add_argument("--out", help="write the result to this file as UTF-8 (a PowerShell 5.1 '>' writes UTF-16)")
     args = parser.parse_args()
     for branch in args.branch:  # a branch name comes from the code host, so it is checked before git sees it
         if not SAFE_REF.fullmatch(branch) or branch.startswith("-") or ".." in branch:
             fail(f"branch name {branch!r} is refused. A name may hold letters, digits, '.', '_', '/' and '-' only, "
                  "must not start with '-' and must not hold '..'. Always pass it to the shell in single quotes.")
-    json.dump(measure(args), sys.stdout, indent=1)
-    print()
+    text = json.dumps(measure(args), indent=1) + "\n"
+    if args.out:
+        pathlib.Path(args.out).write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
     return 0
 
 
