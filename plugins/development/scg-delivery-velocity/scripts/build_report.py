@@ -30,6 +30,7 @@ from collections import Counter
 # This script sits in <plugin-root>/scripts; the skill folder holds the benchmark and the style.
 SKILL = pathlib.Path(__file__).resolve().parent.parent / "skills" / "delivery-velocity"
 # The fields an agent writes as prose, plus the names: the only text an anonymised report is checked for.
+RETIRED = {"independent-review"}  # signals removed from the shipped benchmark; older owner copies still list them
 PROSE = ("team", "scope", "summary", "overall", "people", "production", "sources", "actions", "signals",
          "topChanges", "peopleTop", "notChecked", "verification")
 LETTERS = re.compile(r"[^\W\d_]+")
@@ -123,7 +124,11 @@ def load(path, benchmark, need_summary):
         fail("each week may appear once in 'weeks'.")
     results["weeks"].sort(key=lambda week: week["weekStart"])
     known = {signal["id"] for signal in benchmark["signals"]}
-    for signal in results.get("signals", []):
+    # A run written before a signal was retired may still rate it, or name it in an action: leave it out, never stop.
+    results["signals"] = [signal for signal in results.get("signals", []) if signal.get("id") not in RETIRED]
+    for action in results.get("actions", []):
+        action["cardIds"] = [card_id for card_id in action.get("cardIds", []) if card_id not in RETIRED]
+    for signal in results["signals"]:
         if signal.get("id") not in known or signal.get("band") not in ("good", "average", "bad", "not-measured"):
             fail(f"signal '{signal.get('id')}' needs an id from the benchmark and a band of good, average, bad or not-measured.")
         if not signal.get("line"):
@@ -424,7 +429,7 @@ def fact_lines(results):
     if code.get("leadTimeNotMeasured"):
         add("lead-time-days", f'Pull requests with no product, so no lead time: {num(code["leadTimeNotMeasured"])}.')
     if code.get("withoutOtherApprovalSharePercent") is not None:
-        add("independent-review pr-cycle-hours",
+        add("pr-cycle-hours",
             f'Pull requests merged with no approval from a second person: {num(code["withoutOtherApproval"])} '
             f'({num(code["withoutOtherApprovalSharePercent"], "%")}). They stayed open for a median of '
             f'{num(code["medianHoursOpenWithoutOtherApproval"], "hours")}. The median for all pull requests is '
@@ -462,6 +467,24 @@ def limits(rule):
         return "To rate this number, put your limits in the benchmark file."
     more, less = ("or more", "less than") if rule["higherIsBetter"] else ("or less", "more than")
     return f'Good: {num(rule["good"], rule["unit"])} {more}. Bad: {less} {num(rule["bad"], rule["unit"])}.'
+
+
+def benchmark_table(benchmark):
+    """Every metric's limits and their source in one place, so the owner can see what each band rests on."""
+    sources = {source["id"]: source.get("name", source["id"]) for source in benchmark.get("sources", [])}
+    rows = []
+    for rule in benchmark["metrics"]:
+        more, less = ("or more", "less than") if rule.get("higherIsBetter") else ("or less", "more than")
+        unset = rule.get("good") is None or rule.get("bad") is None
+        good = "Set your own" if unset else f'{num(rule["good"], rule["unit"])} {more}'
+        bad = "Set your own" if unset else f'{less} {num(rule["bad"], rule["unit"])}'
+        source = "None: set your own limits" if unset else sources.get(rule.get("basis"), rule.get("basis", ""))
+        rows.append(f'<tr><th scope="row">{e(rule["name"])}</th><td>{e(good)}</td><td>{e(bad)}</td>'
+                    f'<td>{e(source)}</td></tr>')
+    return ('<section><div class="dim-head"><h2>Benchmarks used</h2></div><p class="dim-summary">Edit the limits in '
+            'your copy of the benchmark file. A value between good and bad is average.</p><div class="scroll"><table>'
+            '<thead><tr><th scope="col">Metric</th><th scope="col">Good</th><th scope="col">Bad</th>'
+            f'<th scope="col">Source</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
 
 
 def card(name, band, value, line, descriptor, evidence):
@@ -675,6 +698,7 @@ def render(results, benchmark, rated, runs):
 <section><div class="dim-head"><h2>People</h2></div><p class="dim-summary">These numbers show activity. They do not show the value of a person's work.</p>{people_table(results)}</section>
 {f'<section><div class="dim-head"><h2>Top 10 changes</h2></div><div class="panel"><ol class="actions">{top}</ol></div></section>' if top else ''}
 {f'<section><div class="dim-head"><h2>{each}</h2></div><div class="cards">{per_person}</div></section>' if per_person else ''}
+{benchmark_table(benchmark)}
 {f'<div class="panel"><h3>Not checked</h3><ul class="notes">{notes}</ul></div>' if notes else ''}
 {checked(results.get("verification"), results.get("sources", []))}
 </main><footer>Each card shows Good, Average or Bad from the limits in the benchmark file. The overall band is a judgement from the cards that most affect customers and risk. Its reason is below the summary. Benchmark: {e(benchmark["id"])}, from the file {e(benchmark.get("file", "benchmarks.json"))}, updated {e(when(benchmark["updated"]))}.</footer></div></body></html>
@@ -700,6 +724,8 @@ def main():
     if any(rule.get("group") not in groups for rule in [*benchmark["metrics"], *benchmark["signals"]]):
         fail("each metric and signal in the benchmark file needs a 'group' that 'groups' lists. "
              "Copy 'groups' and each 'group' from the benchmark file shipped with the skill.")
+    # A signal retired in a later version stays in an owner's older copy: leave it out, so no empty card shows.
+    benchmark["signals"] = [rule for rule in benchmark.get("signals", []) if rule.get("id") not in RETIRED]
     # An owner's copy made before a plugin update can lack a newer metric or signal: say so, never drop its card.
     shipped = json.loads((SKILL / "references" / "benchmarks.json").read_text(encoding="utf-8"))
     missing = sorted({r["id"] for kind in ("metrics", "signals") for r in shipped[kind]}

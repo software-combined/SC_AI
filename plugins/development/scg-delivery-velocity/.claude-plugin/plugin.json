@@ -1,6 +1,6 @@
 {
   "name": "scg-delivery-velocity",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Assess a development team's delivery pace and working method (deployments, releases, completed tickets and code changes) against a benchmark, and build a plain-language report.",
   "author": {"name": "Software Combined"},
   "license": "Apache-2.0"

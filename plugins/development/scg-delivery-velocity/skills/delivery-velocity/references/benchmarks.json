@@ -241,15 +241,6 @@
       "group": "Quality"
     },
     {
-      "id": "independent-review",
-      "name": "Review by a second person",
-      "good": "A second person approves almost all pull requests before they merge.",
-      "average": "A second person approves most pull requests, but a regular share merge with no approval.",
-      "bad": "Most pull requests merge with no approval from a second person, or the team does not use pull requests.",
-      "evidence": "The share of merged pull requests with no approval from another person, and the median time those stayed open beside the median for all pull requests (facts.code in results.json).",
-      "group": "Ways of working"
-    },
-    {
       "id": "automated-tests",
       "name": "Automated tests in the pipeline",
       "good": "The pipeline runs automated tests on each change. A failed test stops the deployment.",

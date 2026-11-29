@@ -100,6 +100,14 @@ class GapTests(unittest.TestCase):
         self.assertEqual(refused.returncode, 1, 'an older copy must not drop a card without a word')
         first = json.loads((SKILL / 'references/benchmarks.json').read_text(encoding='utf-8'))['signals'][0]['id']
         self.assertIn(first, refused.stderr)
+        older = json.loads((SKILL / 'references/benchmarks.json').read_text(encoding='utf-8'))
+        older['signals'].append(dict(older['signals'][0], id='independent-review', name='Review by a second person'))
+        write(own, older)
+        self.assertEqual(self.build(run_file(), '--benchmarks', own).returncode, 0)
+        page = self.results.with_name('report.html').read_text(encoding='utf-8')
+        self.assertNotIn('Review by a second person', page, 'a retired signal in an older copy shows no card')
+        old_run = dict(run_file(), signals=[{'id': 'independent-review', 'band': 'bad', 'line': 'Few reviews.'}])
+        self.assertEqual(self.build(old_run).returncode, 0, 'a run that rated a retired signal still builds')
 
     @unittest.skipUnless(ZONES, 'this host has no time zone data')
     def test_shared_files_partial_runs_and_platform_limits_are_shown(self):
@@ -120,6 +128,9 @@ class GapTests(unittest.TestCase):
         self.assertEqual(self.build(merged).returncode, 0)
         page = self.results.with_name('report.html').read_text(encoding='utf-8')
         self.assertIn('Dates that items entered the testing column: the platform does not hold this', page)
+        self.assertIn('<h2>Benchmarks used</h2>', page)
+        self.assertIn('Set your own', page, 'a metric with no limits says so in the benchmark table')
+        self.assertNotIn('Review by a second person', page, 'second-person review is a fact, not a rated card')
         stats = {'since': '2026-11-16', 'until': '2026-12-01', 'timeZone': 'Australia/Sydney', 'weeks': []}
         write(folder / 'code-app.json', stats)
         same_file_repos = [{'name': 'one/app', 'file': 'code-app.json'}, {'name': 'two/app', 'file': 'code-app.json'}]

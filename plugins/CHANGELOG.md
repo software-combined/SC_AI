@@ -1,5 +1,17 @@
 # Changelog
 
+## scg-delivery-velocity 0.1.2 (2026-11-29)
+
+- Review by a second person is no longer a rated signal. The share of pull
+  requests that no other person approved stays as a fact on the pull request
+  card, and the skill does not suggest a second reviewer unless asked.
+- The report has a "Benchmarks used" table with each metric's good and bad
+  limits and their source. Metrics without limits say "Set your own".
+- The skill forbids setting a ticket's kind with a keyword list or a script.
+  Each ticket is judged on its own, or its kind is left out.
+- To roll back to 0.1.1, first copy the `independent-review` entry from the
+  0.1.1 benchmark into your own copy. The 0.1.1 script needs it.
+
 ## scg-delivery-velocity 0.1.1 (2026-11-29)
 
 - Two repositories with the same short name no longer share one output file.
