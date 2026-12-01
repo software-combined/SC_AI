@@ -1,7 +1,7 @@
 """End-to-end coverage for the shared hook adapter's receipt gate.
 
 The gate, approve and status paths run on every platform; the harness isolates
-both HOME and USERPROFILE. Two scanner tests use a /bin/sh stub and stay
+both HOME and USERPROFILE. Scanner tests using a /bin/sh stub stay
 POSIX-only; the portability module covers scanner contracts on both platforms.
 """
 from __future__ import annotations
@@ -283,6 +283,29 @@ class ReviewGateTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("SCG secret scan passed", result.stdout)
         self.assertIn(self.tree(), result.stdout)
+
+    @unittest.skipIf(os.name == "nt", "drives a /bin/sh scanner stub")
+    def test_scan_requires_legacy_override_removal_in_the_worktree_and_index(self) -> None:
+        self.pin_scanner(self.write_fake_scanner())
+        overrides = (".gitleaks.toml", ".gitleaksignore")
+        for name in overrides:
+            (self.repo / name).write_text("legacy override\n")
+        self.git("add", "--", *overrides)
+        self.git("commit", "-m", "Add legacy scanner overrides")
+        for name in overrides:
+            (self.repo / name).unlink()
+
+        with self.subTest("unstaged removal"):
+            result = self.helper("scan")
+            self.assertNotEqual(result.returncode, 0)
+            for name in overrides:
+                self.assertIn(f"repository supplies {name}", result.stderr)
+
+        self.git("add", "-u", "--", *overrides)
+        with self.subTest("staged removal"):
+            result = self.helper("scan")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(self.tree(), result.stdout)
 
     def test_scan_blocks_without_pin(self) -> None:
         result = self.helper("scan")

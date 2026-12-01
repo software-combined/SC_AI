@@ -1,6 +1,6 @@
 """Scanner-path portability and pin integrity, with no scanner execution.
 
-``test_review_gate.py`` now covers the receipt gate on every platform; its two
+``test_review_gate.py`` covers the receipt gate on every platform. Its
 scanner tests stay POSIX-only because they drive a ``/bin/sh`` stub. The
 configured scanner claims native Windows support, so the pin path and the
 scanner argv need coverage that runs on every platform. These tests exercise
@@ -94,6 +94,7 @@ class GitleaksPinPortabilityTest(unittest.TestCase):
         }
         with mock.patch.object(self.module, "load_config", return_value=config), \
              mock.patch.object(self.module, "repo_info", return_value=info), \
+             mock.patch.object(self.module, "git", return_value=""), \
              mock.patch.object(self.module.subprocess, "run", side_effect=stub_run), \
              mock.patch.dict(os.environ, env or {}, clear=False):
             for var in ("GITLEAKS_CONFIG", "GITLEAKS_CONFIG_TOML"):

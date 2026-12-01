@@ -310,8 +310,13 @@ def scan(_: argparse.Namespace) -> None:
     for var in ("GITLEAKS_CONFIG", "GITLEAKS_CONFIG_TOML"):
         if os.environ.get(var):
             problems.append(f"{var} is set; only the pinned adapter configuration is allowed")
-    for name in (".gitleaks.toml", ".gitleaksignore"):
-        if (root / name).exists() or name in info["staged_files"]:
+    override_names = (".gitleaks.toml", ".gitleaksignore")
+    staged_overrides = git(
+        ["ls-tree", "--full-tree", "--name-only", "-z", info["tree"], "--", *override_names],
+        verbatim=True,
+    ).split("\0")
+    for name in override_names:
+        if os.path.lexists(root / name) or name in staged_overrides:
             problems.append(f"repository supplies {name}; only the pinned adapter configuration is allowed")
     binary: Path = pin["binary"]
     if not binary.is_file() or not os.access(binary, os.X_OK):
