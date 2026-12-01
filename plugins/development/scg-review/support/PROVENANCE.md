@@ -54,6 +54,9 @@ The merge carry-over check in `scg_review_receipts.py` verifies the incoming
 commit receipts, disjoint paths and exact staged result. The reliability
 tests use disposable Git repositories to exercise the shared hooks.
 
+The scanner checks for repository overrides in the worktree and the staged
+tree. Staging a deletion clears the check when both trees omit the file.
+
 `support/git-hooks/tests/test_gitleaks_pin_portability.py` and
 `support/git-hooks/tests/test_interpreter_selection.py` are new in this
 repository rather than imported; they are the portability and
@@ -71,8 +74,8 @@ directories. Their plugin copies change only packaging and dependency routing.
 | `support/git-hooks/lib/scg_review_receipts.py` | `f3d655f3976a6315760a11325360c65acadf0b2434e2ee3d74e9e6d694efa7b7` |
 | `support/git-hooks/pre-commit` | `2b33623f31fc1acddba480987fbd6769d88e232b2bd3494145d0723be741d98b` |
 | `support/git-hooks/pre-merge-commit` | `388c1103d3fa84b870cc5bf8a108cc141335e19b1995702c7fb52bf7adb79efe` |
-| `support/git-hooks/tests/test_review_gate.py` | `3bb1db985898559c78cb56988cda8b079fec669afaf8efdcfda3cea2c5b2558d` |
-| `support/git-hooks/tests/test_gitleaks_pin_portability.py` | `949ed10f5e273254a0f4306f02c0cef26981781923f1269f0a14c93f87be9348` |
+| `support/git-hooks/tests/test_review_gate.py` | `e25d2d3230a8fb371b3cad38f32314c515846e6fa83f2a0bece2ccbccbe14c38` |
+| `support/git-hooks/tests/test_gitleaks_pin_portability.py` | `10d418a1478f97b5564dd08630a1edcbf6f0abf3bba201652a719047c7198ca0` |
 | `support/git-hooks/tests/test_interpreter_selection.py` | `6ee93ee55dfc9b0c2f47681c1089bc0163d25be4fb293e98e507d9de281506e5` |
 | `support/git-hooks/tests/test_merge_reuse.py` | `c71ac6ce8bbf3b1ac235c47a839af92f369eec28e1359fc18f2cb003d065524c` |
 | `support/git-hooks/tests/test_review_reliability.py` | `820fed096c64c84d2be4635d88f37868fd84b8f8a02cd2a5a121abf987a2950f` |
