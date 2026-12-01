@@ -138,6 +138,12 @@ without dispatching reviewers or writing a new receipt. The hook checks the
 proof again during the commit. If the status does not confirm reuse, follow
 the full review from Step 2. See [merge receipt requirements](../../references/setup.md#prepared-merge-receipts).
 
+If the status prints `merge carry-over refused: <reason>`, the reason names
+the first check that failed. Do not change receipts or the configuration to
+get past it. The optional `merge_reuse` rules (receipts of any age for
+incoming commits, mechanical merges, clean overlaps and a stable repository
+ID) are owner settings; see [optional merge reuse rules](../../references/setup.md#optional-merge-reuse-rules).
+
 ## Step 2: Stage only the intended change
 
 Run `git status --short`. Stage only this commit's scope, and move unrelated staged work out first. Apply the host or project size rule. Otherwise keep a commit within 800 meaningful changed lines (additions plus deletions), not counting generated, vendored and mechanical files. An unavoidable oversized but coherent change needs a short written justification before review; unjustified oversize is `❌ Block`. Then decide the risk profile: normal, or elevated (see Models and runtimes) with the reason.

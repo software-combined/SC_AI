@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.6.1
+
+- Ship scg-review 0.7.8. It adds opt-in reuse of review receipts for prepared
+  merges and accepts staged removal of legacy scanner overrides.
+
 ## 1.6.0
 
 - Open **Chat spend** from a local Codex chat's right pane. It adds up the

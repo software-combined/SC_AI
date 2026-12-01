@@ -20,8 +20,9 @@ if __name__ == "__main__" and sys.flags.safe_path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from scg_review_receipts import (
-    ALLOW_DECISIONS, STATE_VERSION, git_repository_id, load_candidate_states, repo_identity,
-    reusable_merge, state_is_valid, state_path,
+    ALLOW_DECISIONS, NO_MERGE, STATE_VERSION, MergeReuse, git_repository_id, load_candidate_states,
+    merge_reuse_settings, repo_identity, repository_uuid, reusable_merge, state_is_valid, state_path,
+    uuid_state_path,
 )
 
 
@@ -101,6 +102,13 @@ def required_lanes(config: dict[str, Any]) -> list[str]:
     return normalized
 
 
+def merge_reuse(config: dict[str, Any]) -> MergeReuse:
+    try:
+        return merge_reuse_settings(config.get("merge_reuse"))
+    except ValueError as exc:
+        fail(f"SCG git hook config merge_reuse is invalid: {exc}")
+
+
 def review_models(config: dict[str, Any], client: str) -> dict[str, list[str]]:
     """Return the machine owner's ordered model@effort choices, without defaults."""
     profiles = config.get("review_models")
@@ -144,6 +152,7 @@ def write_state(args: argparse.Namespace) -> None:
     lanes = required_lanes(config)
     passes = parse_passes(args.passes, lanes)
     decision = normalize_decision(args.decision)
+    reuse = merge_reuse(config)
     info = repo_info()
     now = int(time.time())
     payload = {
@@ -165,16 +174,25 @@ def write_state(args: argparse.Namespace) -> None:
         "staged_file_count": len(info["staged_files"]),
         "summary": args.summary or "",
     }
-    target = state_path(info["repo_id"], info["tree"], info["base_commit"])
-    target.parent.mkdir(parents=True, exist_ok=True)
-    tmp = target.with_suffix(target.suffix + ".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
-    tmp.replace(target)
+    state_file = state_path(info["repo_id"], info["tree"], info["base_commit"])
+    targets = [state_file]
+    repository = repository_uuid(create=True) if reuse.stable_repository_id else None
+    if repository:
+        payload["scg_repository_id"] = repository
+        targets.append(uuid_state_path(repository, info["tree"], info["base_commit"]))
+    elif reuse.stable_repository_id:
+        print("Warning: cannot create or read a valid repository ID file; no stable receipt copy written.",
+              file=sys.stderr)
+    for target in targets:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_suffix(target.suffix + ".tmp")
+        tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+        tmp.replace(target)
     print(f"Recorded {decision} review state:")
     print(f"  repo: {info['repo_root']}")
     print(f"  branch: {info['branch']}")
     print(f"  tree: {info['tree']}")
-    print(f"  state: {target}")
+    print(f"  state: {state_file}")
 
 
 def chain_local_hook(hook_name: str, extra_args: list[str]) -> int:
@@ -230,6 +248,7 @@ def reviewed_hook(hook_name: str, extra_args: list[str]) -> None:
     info = repo_info()
     lanes = required_lanes(config)
     ttl_seconds = int(config.get("review_state_ttl_seconds", 86400))
+    reuse = merge_reuse(config)
     states = load_candidate_states(info)
     reasons: list[str] = []
     receipt = None
@@ -244,8 +263,10 @@ def reviewed_hook(hook_name: str, extra_args: list[str]) -> None:
             break
         reasons.append(f"{path.name}: {reason}")
     if receipt is None:
-        incoming = reusable_merge(info, lanes, ttl_seconds)
+        incoming, refusal = reusable_merge(info, lanes, ttl_seconds, reuse)
         if incoming is None:
+            if refusal != NO_MERGE:
+                reasons.append(f"merge carry-over refused: {refusal}")
             fail(required_review_message(info, config, reasons))
 
     chained = chain_local_hook(hook_name, extra_args)
@@ -255,7 +276,7 @@ def reviewed_hook(hook_name: str, extra_args: list[str]) -> None:
     if receipt is not None:
         valid, reason = state_is_valid(receipt, current, lanes, ttl_seconds)
     else:
-        valid = current == info and reusable_merge(current, lanes, ttl_seconds) == incoming
+        valid = current == info and reusable_merge(current, lanes, ttl_seconds, reuse)[0] == incoming
         reason = "merge tree, parents or review receipts changed"
     if not valid:
         fail(f"SCG review scope changed after the chained {hook_name} hook: {reason}. "
@@ -310,8 +331,13 @@ def scan(_: argparse.Namespace) -> None:
     for var in ("GITLEAKS_CONFIG", "GITLEAKS_CONFIG_TOML"):
         if os.environ.get(var):
             problems.append(f"{var} is set; only the pinned adapter configuration is allowed")
-    for name in (".gitleaks.toml", ".gitleaksignore"):
-        if (root / name).exists() or name in info["staged_files"]:
+    override_names = (".gitleaks.toml", ".gitleaksignore")
+    staged_overrides = git(
+        ["ls-tree", "--full-tree", "--name-only", "-z", info["tree"], "--", *override_names],
+        verbatim=True,
+    ).split("\0")
+    for name in override_names:
+        if os.path.lexists(root / name) or name in staged_overrides:
             problems.append(f"repository supplies {name}; only the pinned adapter configuration is allowed")
     binary: Path = pin["binary"]
     if not binary.is_file() or not os.access(binary, os.X_OK):
@@ -394,9 +420,12 @@ def status(_: argparse.Namespace) -> None:
     print(f"Repo: {info['repo_root']}")
     print(f"Branch: {info['branch']}")
     print(f"Staged tree: {info['tree']}")
-    if reusable_merge(info, lanes, ttl_seconds) is not None:
+    incoming, refusal = reusable_merge(info, lanes, ttl_seconds, merge_reuse(config))
+    if incoming is not None:
         print("Review state: merge carry-over")
-    elif not states:
+    elif refusal != NO_MERGE:
+        print(f"merge carry-over refused: {refusal}")
+    if incoming is None and not states:
         print("Review state: none")
     for path, state, load_status in states:
         if load_status != "loaded":
