@@ -120,6 +120,54 @@ Receipts recorded before this change contain a checkout path only. They
 continue to support direct approval. Merge reuse starts with receipts that
 record the Git repository identity.
 
+When a prepared merge cannot reuse approval, `status` prints
+`merge carry-over refused: <reason>`, and the blocked hook shows the same
+reason. Use the reason to decide what needs a full review.
+
+### Optional merge reuse rules
+
+The `merge_reuse` block in `config.json` is optional. When it is absent, or
+every value is the default, the rules above apply, with one stricter rule: a
+`BLOCK` receipt in the receipt folder of any current worktree stops reuse. An unknown
+key or a wrong value type stops every hook with an error, so fix the block
+before you commit.
+
+```json
+"merge_reuse": {
+  "reuse_any_age_receipts": true,
+  "allow_clean_overlap": true,
+  "overlap_review_paths": ["infra/*", ".github/*"],
+  "stable_repository_id": true,
+  "own_receipt_ttl_seconds": 259200,
+  "patch_id_reuse": false
+}
+```
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `reuse_any_age_receipts` | `false` | When `true`, a receipt for an incoming commit's exact tree and first parent is valid at any age. An incoming two-parent merge commit needs no receipt when its tree is Git's own conflict-free merge of its parents; if both parents changed the same file, `allow_clean_overlap` must also be `true`. Octopus merges are refused. Direct commits keep the normal lifetime. |
+| `allow_clean_overlap` | `false` | When `true`, both sides can change the same file if the result is exactly Git's conflict-free merge (`git merge-tree --write-tree`). |
+| `overlap_review_paths` | `[]` | Glob patterns. A path that both sides changed, or that differs from both parents in the result (for example a rename target), always needs a full review when it matches. `*` also matches `/`. |
+| `own_receipt_ttl_seconds` | the receipt lifetime | A separate lifetime for receipts of incoming commits during merge reuse only, from 1 second to 7 days. `reuse_any_age_receipts` overrides it. |
+| `stable_repository_id` | `false` | When `true`, `approve` creates a random ID in `<git-common-dir>/scg-repository-id` once, records it as `scg_repository_id` and writes a copy of every receipt under `~/.cache/scg-agent-git-hooks/reviews/repo/<id>/`. Merge reuse then finds receipts after a folder move or a worktree removal. A new clone gets a different ID. |
+| `patch_id_reuse` | `false` | Not available yet. `true` is an error. |
+
+No setting trusts a branch or remote-tracking ref. Refs and their reflogs are
+local data that anyone can change, so they never prove a review.
+
+The mechanical merge proof is refused when Git config sets a merge driver
+(`merge.<name>.driver` or `merge.default`) or `attr.tree`. It is also refused
+when a `merge` attribute on a changed path selects a driver other than `text`
+or `binary`, in the result tree or in the worktree (including untracked
+`.gitattributes` files). A hand-resolved conflict, a hand edit and staged
+conflict markers all fail the proof. Shallow history, grafts and more than one
+merge base always need a full review. A `BLOCK` receipt for the same tree and
+base stops reuse, even when another folder holds an approval. Reuse reads the
+receipt folder of every worktree that `git worktree list` shows, and the stable
+store when `stable_repository_id` is `true`; a removed worktree's folder is not
+read. The proof needs Git 2.40 or later (`git merge-tree --write-tree` and
+`git check-attr --source`); an older Git refuses the merge. The project checks must still pass for the merge.
+
 ## Owner-managed non-secret adjudications
 
 The pinned scanner still runs across the full staged diff. Repository ignore

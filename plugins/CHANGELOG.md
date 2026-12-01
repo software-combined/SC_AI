@@ -1,5 +1,21 @@
 # Changelog
 
+## scg-review 0.7.8 (2026-12-02)
+
+- When a prepared merge cannot reuse approval, `status` and the blocked hook
+  show `merge carry-over refused: <reason>`.
+- A `BLOCK` receipt for the merge tree or an incoming commit in any receipt
+  folder of the repository now stops merge reuse.
+- Add an optional `merge_reuse` block in the hook `config.json`. It is off by
+  default. It can accept older receipts for incoming commits, receipt-less
+  incoming merges and clean overlaps that are exactly Git's conflict-free
+  merge, and a stable repository ID that keeps receipts after a folder move or
+  a worktree removal. Merge drivers and non-standard `merge` attributes stop
+  this proof.
+- The secret scan now refuses a `.gitleaks.toml` or `.gitleaksignore` that is
+  already in the staged tree or that is a broken symbolic link in the
+  worktree, not only a newly staged file.
+
 ## scg-delivery-velocity 0.1.2 (2026-11-29)
 
 - Review by a second person is no longer a rated signal. The share of pull

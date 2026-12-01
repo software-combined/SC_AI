@@ -42,6 +42,12 @@ class ReviewReliabilityTest(unittest.TestCase):
         config.write_text(json.dumps(data))
         self.fixture.git("config", "core.hooksPath", str(target))
 
+    def set_merge_reuse(self, **settings):
+        config = self.fixture.home / ".config/scg-agent-git-hooks/config.json"
+        data = json.loads(config.read_text())
+        data["merge_reuse"] = settings
+        config.write_text(json.dumps(data))
+
     def local_hook(self, name, body):
         hook = self.fixture.repo / ".git/hooks" / name
         hook.write_text(f"#!{Path(sys.executable).as_posix()}\n" + body)
@@ -175,6 +181,7 @@ class ReviewReliabilityTest(unittest.TestCase):
         tree = self.fixture.tree()
         status = self.fixture.helper("status")
         self.assertIn("Review state: merge carry-over", status.stdout)
+        self.assertNotIn("refused", status.stdout)
         first = self.run_git("commit", "-m", "Merge other")
         self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
         self.assertEqual(git("log", "-1", "--format=%P").stdout.split(), before)
@@ -211,8 +218,11 @@ class ReviewReliabilityTest(unittest.TestCase):
 
     def test_clean_merge_with_overlapping_paths_requires_full_review(self):
         self.prepare_reviewed_merge(overlap=True)
+        self.assertIn("merge carry-over refused: both sides changed the same paths",
+                      self.fixture.helper("status").stdout)
         done = self.run_git("commit", "-m", "Merge other")
         self.assertIn("blocked this commit", done.stderr)
+        self.assertIn("merge carry-over refused", done.stderr)
         self.assertNotEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.fixture.approve().returncode, 0)
         self.fixture.git("commit", "-m", "Merge other")

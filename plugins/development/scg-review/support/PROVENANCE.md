@@ -70,15 +70,16 @@ directories. Their plugin copies change only packaging and dependency routing.
 | --- | --- |
 | `support/git-hooks/bin/scg-review-state` | `0963d64953ef111793352370dd2886b995132e9ea97261276e53ed86b788e869` |
 | `support/git-hooks/commit-msg` | `2cbaa16377d52c890c3d64488d7e8b404859f44f059420388ae0c599a3528362` |
-| `support/git-hooks/lib/scg_agent_git_hooks.py` | `70df61212900fa12ae57729cb5ff8105101f3190e51f6df41eaf399f9bd2c628` |
-| `support/git-hooks/lib/scg_review_receipts.py` | `051aabe818adabd19d63e4a1e9b49704da7f108a57594952964ca26485ce055c` |
+| `support/git-hooks/lib/scg_agent_git_hooks.py` | `3a8f1c9c19b118a99df2dc15a97e0b029bf7aa4488a69b4e5607c87f3ce810f5` |
+| `support/git-hooks/lib/scg_review_receipts.py` | `f3d655f3976a6315760a11325360c65acadf0b2434e2ee3d74e9e6d694efa7b7` |
 | `support/git-hooks/pre-commit` | `2b33623f31fc1acddba480987fbd6769d88e232b2bd3494145d0723be741d98b` |
 | `support/git-hooks/pre-merge-commit` | `388c1103d3fa84b870cc5bf8a108cc141335e19b1995702c7fb52bf7adb79efe` |
 | `support/git-hooks/tests/test_review_gate.py` | `e25d2d3230a8fb371b3cad38f32314c515846e6fa83f2a0bece2ccbccbe14c38` |
-| `support/git-hooks/tests/test_gitleaks_pin_portability.py` | `1176bc529de237db5d6d61f1ff7b41fffcfb429a71ca7e6645d66326e56ba7d5` |
+| `support/git-hooks/tests/test_gitleaks_pin_portability.py` | `10d418a1478f97b5564dd08630a1edcbf6f0abf3bba201652a719047c7198ca0` |
 | `support/git-hooks/tests/test_interpreter_selection.py` | `6ee93ee55dfc9b0c2f47681c1089bc0163d25be4fb293e98e507d9de281506e5` |
-| `support/git-hooks/tests/test_review_reliability.py` | `6cd0a8b144dfb3865c6072886f08a678b6cadbaab210f56c1f3de9d2e824ac64` |
-| `support/git-hooks/tests/test_review_worktree_provenance.py` | `89231c6971345e57c97c53bcb6b1366e82a60532a39db45efc97c84f113196d4` |
+| `support/git-hooks/tests/test_merge_reuse.py` | `c71ac6ce8bbf3b1ac235c47a839af92f369eec28e1359fc18f2cb003d065524c` |
+| `support/git-hooks/tests/test_review_reliability.py` | `820fed096c64c84d2be4635d88f37868fd84b8f8a02cd2a5a121abf987a2950f` |
+| `support/git-hooks/tests/test_review_worktree_provenance.py` | `3e3494f94661a1ae03341d18970b2dd538d96ac9bb8dfecd02e40c2965b611c9` |
 
 Every row is the current content of this repository. The helper was imported as
 `cdfd1a571df8eff2f37e9466fba01ca04684525ef92400094c19ca483c72266d`.
