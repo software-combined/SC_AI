@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.6.2
+
+- Select Amazon Ergo 1.0 in Codex and Claude Code through OpenRouter.
+
 ## 1.6.1
 
 - Ship scg-review 0.7.8. It adds opt-in reuse of review receipts for prepared

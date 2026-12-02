@@ -42,6 +42,18 @@ RETIRED_TERRA, SUBSCRIPTION_TERRA = 'openai/gpt-5.6-terra', 'gpt-5.6-terra'
 
 
 class ModelRosterTests(unittest.TestCase):
+    def test_ergo_pickers_keep_documented_efforts_when_openrouter_omits_them(self):
+        slug = 'amazon/ergo-1.0'
+        catalog = merge({'models': []}, available={slug})
+        refreshed = apply(catalog, {slug: {'reasoning': {'mandatory': True}}})
+        ergo = next(row for row in refreshed['models'] if row['slug'] == slug)
+        self.assertEqual(ergo['display_name'], 'Amazon: Ergo · OpenRouter')
+        self.assertEqual(ergo['default_reasoning_level'], 'low')
+        self.assertEqual([row['effort'] for row in ergo['supported_reasoning_levels']],
+                         ['low', 'medium', 'high', 'xhigh', 'max'])
+        with mock.patch.object(availability, 'combined_ids', return_value={slug}):
+            self.assertIn(slug, {claude.resolve(row['id']) for row in claude.models_listing()['data']})
+
     def test_neon_is_optional_in_both_client_pickers(self):
         slug = 'google/gemini-4-neon'
         base = {'models': [{'slug': 'gpt-6-astra', 'default_reasoning_level': 'high'}]}
