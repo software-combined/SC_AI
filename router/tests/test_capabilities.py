@@ -10,7 +10,7 @@ class CapabilityTests(unittest.TestCase):
                           if m.provider in ('openrouter', 'bedrock')})
 
     def test_text_only_set_matches_the_qualified_roster(self):
-        text_only = {'z-ai/glm-5.3', 'deepseek/deepseek-v4-pro-0813',
+        text_only = {'amazon/ergo-1.0', 'z-ai/glm-5.3', 'deepseek/deepseek-v4-pro-0813',
                      'openrouter/auto', 'openrouter/auto-code'}
         for slug in text_only:
             self.assertEqual(input_modalities(slug), ['text'])
