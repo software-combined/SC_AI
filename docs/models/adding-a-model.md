@@ -196,3 +196,5 @@ Models with optional reasoning but no advertised effort controls use
 `none` (reasoning disabled); non-reasoning models also use `none`. Mandatory
 reasoning without known effort controls is refused. This does not invent
 Low/High options for older Claude models that only support token budgets.
+OpenRouter omits the effort levels for `amazon/ergo-1.0`. Its row defaults to `low` and uses the five levels in
+[Amazon's model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html).

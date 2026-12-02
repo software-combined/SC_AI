@@ -4651,5 +4651,102 @@
       "result": "pass"
     }
   ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-02T01:26:40.213286+00:00",
+  "model": "amazon/ergo-1.0",
+  "provider": "openrouter",
+  "capability_fingerprint": "0768083932f58c483a0f5d834528b8553598c5aef6016f94e4fe76c4ff9a6686",
+  "runtime_fingerprint": "8a22b229c2bb6757cc6be2fdb029be3a636734cf466b015be41a9ed40ebcc115",
+  "router_version": "1.6.2",
+  "router_revision": "181fd9862ef4c40b51a45977e92b8ee3704ab46e",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.171.0-alpha.13.2",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "amazon/ergo-1.0",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "amazon/ergo-1.0",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "amazon/ergo-1.0",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "amazon/ergo-1.0",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "amazon/ergo-1.0",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "amazon/ergo-1.0",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "amazon/ergo-1.0",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "amazon/ergo-1.0",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "amazon/ergo-1.0",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
 }
 ]
