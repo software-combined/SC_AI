@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.6.3
+
+- Ship scg-optimise-ci 0.1.17. It adds guidance on repeated work across
+  events, setup skips, job packing, test pruning and gate tails.
+
 ## 1.6.2
 
 - Select Amazon Ergo 1.0 in Codex and Claude Code through OpenRouter.
