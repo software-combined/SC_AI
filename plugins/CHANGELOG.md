@@ -1,5 +1,26 @@
 # Changelog
 
+## scg-optimise-ci 0.1.17 (2026-12-07)
+
+- Check whether work needs to run before making it faster. Record compute in the
+  provider's billing unit, count cancelled and superseded runs, and report cost
+  with elapsed time.
+- Add guidance for checks that repeat across pull request, push, schedule and
+  release events, for reusing a verified tree on promotion, and for cancelling
+  superseded runs.
+- Note that removing work off the critical path saves compute, not feedback
+  time. Count the serial tail of gate jobs, and report deliberate holds apart
+  from failures.
+- Skip setup only from a proven empty plan bound to the execution fingerprint.
+  Fetch only what a job needs.
+- Pack small jobs when setup dominates, balance them by measured duration and
+  size each runner for its job.
+- Seed expensive shared test state once per fixture scope and copy it per test.
+- Add rules for pruning tests that give no independent evidence, with owner
+  approval and a check that the retained test fails when the behaviour breaks.
+- Limit shared cache writes to trusted runs, and run new selectors in shadow
+  before they may skip tests.
+
 ## scg-review 0.7.8 (2026-12-02)
 
 - When a prepared merge cannot reuse approval, `status` and the blocked hook

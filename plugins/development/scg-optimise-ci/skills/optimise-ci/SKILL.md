@@ -36,12 +36,18 @@ runner classes, worker settings, cache conditions, commands, coverage, skips and
 Record actual checkout revisions and trees, or artifact digests, alongside event head metadata.
 For temporary merge commits, compare the tested tree with the reviewed and integrated trees.
 Use precise timestamp boundaries. Summed job time is not a bill across different runner classes.
+For compute use, record each runner class's billing unit, such as vCPU-minutes,
+and how the provider rounds each job. Include failed, cancelled and superseded runs in
+compute totals: they use compute but give no answer.
+Report compute cost alongside elapsed time; improving one can worsen the other.
 Historical statistics provide context; they do not establish a controlled improvement.
 
+First ask whether the work needs to run at all, then make the remaining work faster.
 Choose the smallest change that addresses the measured bottleneck.
 Consider dependency cleanup, correct caching, duplicate work, worker counts,
 equivalent result reuse or affected checks. Reuse the existing task graph.
 A longer individual job may be off the critical path; speeding it up may not help completion.
+Removing work off the critical path can cut compute while feedback time stays the same.
 
 ## Keep proof effort proportionate
 
@@ -74,6 +80,27 @@ claim rather than weakening verification to fit the budget.
 Each section that starts with "If" applies whenever its condition holds.
 The last two sections apply to every change.
 
+## If the same work repeats across events
+
+List each event that starts verification: pull request revision, push to the integration
+branch, merge queue, schedule, promotion and release. Find suites that repeat on an equivalent tree.
+Decide which answer each event needs. A pull request needs its required answer before merge.
+A push can run small guards. A scheduled run can cover broader combinations on a named revision.
+Reuse a result across events only under the equivalence rule in "Preserve integration and release evidence".
+A promotion or release push often carries the exact tree its pull request already verified.
+Confirm that tree identity from trusted provider events, reuse the result for identical checks and run only the checks
+the deployment adds. A moved target or a changed tree needs a fresh run.
+
+A scheduled or background check needs an owner, a named revision, retained results
+and a failure report that reaches someone who can repair it. An old passing run never
+proves a newer commit. Keep release gates attached to the version being shipped.
+Moving a check changes when its answer arrives, never whether a required answer exists.
+Changing required checks or branch rules needs the owner's approval.
+
+Cancel a run when a newer revision of the same branch supersedes it, before runner
+allocation where the provider allows. Never cancel a running deployment, or a run that
+acceptance or release evidence depends on. A newer run does not replace an older tree's evidence.
+
 ## If changing the job graph
 
 Remove a dependency only after checking artifacts, generated inputs, services,
@@ -90,6 +117,17 @@ Preserve fixture groups, ordering requirements and duplicate test executions.
 Account for extra setup, artifact transfers and work performed before another check fails.
 Splitting jobs changes timeout and retry boundaries; verify that required work can still complete.
 
+More jobs are not always faster. When fixed setup dominates, pack small groups into
+fewer jobs so each setup covers enough work. Then balance the groups by measured duration
+so jobs finish together: the slowest job sets the wait. Keep isolation boundaries and
+rebalance from fresh timings.
+Size each runner class for its job. A serial job gains little from more cores;
+a memory-heavy job can need a larger machine. A cheaper runner can lengthen the wait.
+Lanes split by ownership rarely finish together; compare each lane with the slowest.
+Count the serial tail after the last verification job. Each extra aggregation or gate
+job pays allocation and setup on every run. Fold report checks into the final required
+job where the provider's required-check rules allow.
+
 When splitting a verification plan, compare resolved command and suite identities
 across jobs with the unsplit plan. Preserve execution counts, including intentional
 duplicates; identify shared prerequisites that each fresh runner must repeat.
@@ -100,6 +138,8 @@ silently narrow a nested full check or prevent its intended execution.
 Preserve required check names, event filters, path scope, branch rules and matrix coverage.
 Check the provider's actual semantics for failed, cancelled, timed-out and skipped prerequisites.
 An intentionally skipped job and missing required evidence need different treatment.
+Report a deliberate hold, such as a release freeze, as its own outcome with the reason in
+the log. A hold that looks like a failure teaches people to ignore real failures.
 The final gate must require every applicable result and block incomplete or failed verification.
 Diagnostic overrides and metadata-only events must not create passing acceptance evidence.
 Establish acceptance authority from trusted provider events, check identity and permissions.
@@ -139,6 +179,32 @@ Keep the fake within the narrowest fixture scope and restore state after each te
 Where practical, make unexpected live service calls fail immediately.
 Preserve assertions, healthy and failure cases, intentional timeout tests and real integration coverage.
 
+Build expensive shared state once per fixture scope, such as a seeded database template,
+then give each test its own copy. Copies keep isolation that one shared instance would lose.
+Register cleanup before the first step that can fail, so a failed seed leaks no process or file.
+Engine settings tuned for long production work can slow short test workloads.
+Change them only in test configuration, and compare the same cases before and after.
+
+## If pruning tests
+
+Removing a test that gives no independent evidence can save more than making it faster.
+It is a coverage change, not a speed change, so review it in narrow pull requests.
+
+- Read the production code before its tests. Name the behaviour each test protects
+  and a realistic defect that would make it fail.
+- Find the strongest test that owns each behaviour. Remove only duplicate coverage,
+  assertions that restate the implementation, obsolete cases and unused fixtures or mocks.
+  Keep platform, integration and failure-path tests that protect distinct behaviour.
+- Before removing a duplicate, introduce a realistic defect on purpose and confirm the retained test fails.
+- Never delete the only guard for a behaviour, or delete a test to make a failure disappear.
+  Repair a valuable flaky test as "If tests are flaky" describes.
+- Each removal needs the code owner's approval. Report removed cases, the tests that still
+  own each behaviour, and coverage before and after. Fewer lines alone do not prove an improvement.
+
+Do not chase a deletion count. Where agents add tests quickly, a visible test-growth budget
+with recorded exceptions keeps consolidation in the definition of done. It limits volume;
+it never removes a required regression test.
+
 ## If tests are flaky
 
 A check that fails and then passes on unchanged inputs is flaky, and counts as a failure.
@@ -158,6 +224,19 @@ Prove required failures block downstream work, and retain failed reports.
 If results persist, invalidate stale success before an attempt while retaining prior reports.
 Faster failure feedback does not prove a faster passing run.
 
+Put each skip at the earliest stage with enough information to decide it correctly.
+A job condition avoids runner allocation; a step condition after setup saves only later work.
+A planner that needs installed dependencies cannot avoid installing them.
+A lighter pre-setup plan may skip setup only when it proves the job has no work
+using inputs available before setup. Otherwise it gives no answer and setup runs as before.
+Bind that decision to the plan fingerprint that execution recomputes, so drift fails.
+Keep the job and its report so the final gate still sees every applicable job.
+Test the proven empty path, an uncertain base, inputs that need the skipped setup, and drift.
+
+Fetch only what a job needs. A blobless clone keeps history for comparisons and fetches
+file contents on demand; a shallow clone can omit the merge base. Confirm the diff is
+correct and that on-demand fetches do not erase the saving.
+
 Prepare shared outputs once per invocation when consumers can safely reuse them.
 Keep standalone commands self-contained and verify changed inputs rebuild before their consumers.
 Preserve test typechecking, required verification builds and target-configured final builds.
@@ -170,6 +249,8 @@ Cache downloads and toolchains, not test outcomes. Reusing a test result follows
 in "Preserve integration and release evidence".
 Cache keys must account for relevant sources, dependencies, toolchains and environments.
 Prefer the platform's own switch: setup-python `cache: pip`, setup-node `cache: npm`, setup-uv `enable-cache`.
+Let only trusted runs, such as protected branches, write shared caches.
+Configure untrusted or fork runs to restore only, so they cannot poison later results.
 Audit actual restore and save logs from a bounded, representative run history.
 Record exact hits, fallback restores and misses with keys, tool versions, events
 and branch scope. A configured cache or empty provider inventory is not proof
@@ -208,6 +289,11 @@ filesystem inputs, deletes, unknown paths, missing history, absent tests and com
 Each test must catch a named defect.
 Where a full run already exists, compare its failures with what selection would have chosen for the same change.
 A failure that selection would have skipped is a selection defect.
+
+Before a new selector, model or history-based ranking may skip tests, run it in shadow.
+Record its choice before execution, run the full set, and count failures it would have missed.
+Zero misses across N independent faulty changes still allows a miss rate near 3/N.
+Set a miss budget and an off switch before granting it any skip authority.
 
 ## If updating plugin content
 
@@ -354,3 +440,6 @@ For measured examples and pitfalls, consult the Router's
 [Windows suite split](https://github.com/software-combined/SC_AI/blob/023dbe5f752b29a083028e132b09986c82a9419b/docs/windows-ci-benchmark.md), or
 [offline fixture comparison](references/offline-fixture-benchmark.md) when relevant.
 Their provider, commands and layouts are examples, not requirements for another repository.
+For a public example that removed weak tests, selected affected tests and packed jobs, read
+[OpenClaw's CI cost reduction](https://vincent.build/openclaw-ci-cost-reduction/).
+Its savings are estimates across a changing workload, not a controlled comparison.
