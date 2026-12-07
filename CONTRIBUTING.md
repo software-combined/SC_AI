@@ -77,6 +77,17 @@ regressions explicitly disable UTF-8 mode to cover the default runtime.
   `development`, except release pull requests from `development` to `main` and
   the [scoped plugin release](docs/plugins/agent-plugins.md#scoped-plugin-release-to-main).
   Never push directly to `main`.
+- Keep in sync, because several people and agents push to `development` each
+  day. Fetch `origin` at session start, before you stage a commit and before
+  you push. Catch up with your own `origin/<branch>` first: use
+  `git merge --ff-only origin/<branch>` if only the remote has new commits,
+  otherwise prepare a merge. Then catch up with the branch's base:
+  `origin/development` for normal work. For a scoped release based on `main`,
+  catch up only with `origin/main`, never with `origin/development`. Prepare
+  each merge with `git merge --no-commit --no-ff <ref>` and commit it through
+  the `pre-commit-review` skill's prepared-merge step before you stage your own
+  change. A plain `git merge` or `git pull` commits at once and skips that
+  review. Do not rebase or force-push a pushed branch without explicit approval.
 - Never run `git reset --hard` or `git checkout --` without explicit approval.
 
 ### Existing clones after the branch rename

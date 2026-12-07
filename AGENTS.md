@@ -12,6 +12,11 @@ and the standard library only. See [README.md](README.md) for setup.
   ([public repository rules](docs/RULES.md#public-repository-and-security)).
 - Use one writable worktree per agent session, based on `development`. Never
   edit the primary checkout or push to `main` ([agent sessions](CONTRIBUTING.md#agent-sessions)).
+- Fetch at session start, before you stage a commit and before each push. Catch
+  up in the order and with the base set out in
+  [agent sessions](CONTRIBUTING.md#agent-sessions), never with a plain
+  `git pull`, and do not rebase or force-push a pushed branch without explicit
+  approval.
 - Never run `git reset --hard` or `git checkout --` without explicit approval.
 - Read the installed `scg-ponytail:ponytail` skill in full before coding or
   reviewing code.
