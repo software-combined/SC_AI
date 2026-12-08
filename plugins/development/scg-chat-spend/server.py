@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 URI = 'ui://scg-chat-spend/panel.html'
-VERSION = '0.1.3'
+VERSION = '0.1.4'
 PROTOCOLS = {'2025-06-18', '2025-11-25'}
 CHAT = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 TOOL = {

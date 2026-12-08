@@ -5,68 +5,518 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chat spend</title>
 <style>
-  :root { color-scheme: light dark; font: 0.875rem/1.5 system-ui, sans-serif; }
+  :root {
+    color-scheme: light dark;
+    --bg-canvas: var(--color-background-primary, Canvas);
+    --bg-surface: var(--color-background-secondary, color-mix(in srgb, Canvas 95%, CanvasText 5%));
+    --bg-subtle: var(--color-background-tertiary, color-mix(in srgb, Canvas 91%, CanvasText 9%));
+    --bg-hover: color-mix(in srgb, CanvasText 7%, transparent);
+    --bg-active: var(--bg-canvas);
+    --bg-info: light-dark(#eaf2ff, #1d2d47);
+    --bg-warn: light-dark(#fef5e0, #332713);
+    --text-primary: var(--color-text-primary, CanvasText);
+    --text-secondary: var(--color-text-secondary, GrayText);
+    --text-info: light-dark(#1b4aa0, #93c0ff);
+    --text-warn: light-dark(#734506, #f8ca74);
+    --border-subtle: var(--color-border-primary, color-mix(in srgb, CanvasText 14%, transparent));
+    --border-warn: light-dark(rgba(168, 108, 12, 0.34), rgba(245, 158, 11, 0.36));
+    --focus-ring: var(--color-ring, Highlight);
+    --shadow-card:
+      0 0 0 1px oklch(0 0 0 / 0.06),
+      0 1px 2px -1px oklch(0 0 0 / 0.06),
+      0 2px 4px 0 oklch(0 0 0 / 0.04);
+    --shadow-tab:
+      0 0 0 1px oklch(0 0 0 / 0.06),
+      0 1px 2px 0 oklch(0 0 0 / 0.08);
+    --bar-neutral: color-mix(in srgb, var(--text-secondary) 55%, transparent);
+    font: 0.875rem/1.5 system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --shadow-card: 0 0 0 1px oklch(1 0 0 / 0.09);
+      --shadow-tab: 0 0 0 1px oklch(1 0 0 / 0.14);
+    }
+  }
+  * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; color: var(--color-text-primary, CanvasText); }
-  main { max-width: 34rem; margin: auto; padding: 1rem; overflow-wrap: anywhere; }
-  p { margin: .25rem 0; }
-  #basis, #coverage, #plan, #unknown { color: var(--color-text-secondary, GrayText); }
-  #total { margin: 0; font-size: 1.75rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
-  details { border-block: 1px solid var(--color-border-primary, GrayText); margin: 1rem 0; }
-  summary { cursor: pointer; padding: .75rem 0; font-weight: 650; }
-  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
-  #chart { display: block; margin: .25rem auto 1rem; width: min(100%, 7rem); }
+  body {
+    margin: 0;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    overscroll-behavior: contain;
+  }
+  main {
+    width: 100%;
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 0.875rem;
+    display: grid;
+    gap: 0.875rem;
+    container-type: inline-size;
+  }
+  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Surfaces: Better UI shadows with transparent border fallback for forced-colors */
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+    padding: 0.875rem 1rem;
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  /* Hero */
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  #basis {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  #total {
+    margin: 0.125rem 0 0;
+    font-size: 1.75rem;
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.5625rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 550;
+    line-height: 1.2;
+    white-space: nowrap;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+  }
+  .pill.info { background: var(--bg-info); color: var(--text-info); }
+  .pill.warn { background: var(--bg-warn); color: var(--text-warn); }
+  #full {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .fact-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .fact-cell { display: grid; gap: 0.125rem; min-width: 0; }
+  .fact-label { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.3; }
+  .fact-value {
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.375rem;
+  }
+  .struck { text-decoration: line-through; color: var(--text-secondary); font-weight: 500; }
+
+  /* Contextual alert banner (caveats + paused retry) */
+  .banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.625rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 10px;
+    background: var(--bg-warn);
+    border: 1px solid var(--border-warn);
+    color: var(--text-warn);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .banner-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.25rem;
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+  .banner-item { display: flex; align-items: flex-start; gap: 0.5rem; }
+  .banner-item svg { flex: 0 0 auto; margin-top: 0.125rem; }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 550;
+    padding: 0.375rem 0.75rem;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 140ms ease-out;
+  }
+  @media (hover: hover) {
+    .btn:hover { background: var(--bg-hover); }
+  }
+
+  /* Concentric segmented tabs: outer 12px, border 1px, padding 4px -> inner 7px */
+  .tab-bar {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    background: var(--bg-subtle);
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+  }
+  .tab-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 550;
+    line-height: 1.25;
+    padding: 0.4375rem 0.25rem;
+    min-height: 2.125rem;
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 140ms ease-out, color 140ms ease-out, box-shadow 140ms ease-out;
+  }
+  .tab-btn[aria-selected="true"] {
+    background: var(--bg-active);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-tab);
+  }
+  @media (hover: hover) {
+    .tab-btn[aria-selected="false"]:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+  }
+  .tab-count {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 0.0625rem 0.3125rem;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+  }
+  .tab-btn[aria-selected="true"] .tab-count { color: var(--text-primary); }
+  @container (max-width: 330px) {
+    .tab-count { display: none; }
+  }
+
+  /* Panels and typography */
+  .panel-stack { display: grid; gap: 0.75rem; min-width: 0; }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  h2 { margin: 0; font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
+  .muted { margin: 0; font-size: 0.75rem; color: var(--text-secondary); line-height: 1.45; }
+  .note-copy { margin: 0; font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.45; }
+
+  /* Proportional bar (flex-grow avoids sub-pixel clipping) */
+  .share-bar {
+    display: flex;
+    height: 8px;
+    border-radius: 999px;
+    overflow: hidden;
+    gap: 2px;
+    background: var(--bg-subtle);
+  }
+  .share-seg { height: 100%; min-width: 2px; border-radius: 2px; }
+
+  /* Model rows: wrap long names cleanly at 300px without losing suffixes */
+  .list { margin: 0; padding: 0; list-style: none; display: grid; }
+  .model-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.125rem 0.75rem;
+    padding: 0.625rem 0;
+    border-top: 1px solid var(--border-subtle);
+    align-items: baseline;
+  }
+  .model-row:first-child { border-top: 0; padding-top: 0; }
+  .model-row:last-child { padding-bottom: 0; }
+  .model-head { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
+  .swatch { width: 0.5rem; height: 0.5rem; border-radius: 50%; flex: 0 0 auto; transform: translateY(-1px); }
+  .model-name { font-weight: 550; overflow-wrap: anywhere; }
+  .model-cost { font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+  .model-sub {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .model-sub.indented { padding-inline-start: 1rem; }
+
+  /* Calls table */
   .table-wrap { overflow-x: auto; }
-  table { text-align: left; width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { padding: .35rem 0; vertical-align: top; }
-  tbody tr { border-top: 1px solid var(--color-border-primary, GrayText); }
-  tbody th { font-weight: 500; }
-  td, th:not(:first-child) { padding-left: .5rem; text-align: right; }
-  .key { width: .65em; height: .65em; display: inline-block; margin-right: .35em; border-radius: 50%; }
-  @media (forced-colors: active) { #chart, .key { display: none; } }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+    text-align: start;
+  }
+  th, td { padding: 0.5rem 0; vertical-align: top; text-align: start; }
+  thead th { font-size: 0.75rem; font-weight: 550; color: var(--text-secondary); padding-top: 0; }
+  tbody tr { border-top: 1px solid var(--border-subtle); }
+  tbody th { font-weight: 550; overflow-wrap: anywhere; }
+  th:not(:first-child), td:not(:first-child) { text-align: end; padding-inline-start: 0.625rem; white-space: nowrap; }
+  .sub-line { display: block; font-size: 0.6875rem; font-weight: 450; color: var(--text-secondary); margin-top: 0.125rem; }
+  .sub-line.warn { color: var(--text-warn); }
+
+  /* Effort rows (neutral fill, natural case for screen readers) */
+  .effort-list { display: grid; gap: 0.625rem; }
+  .effort-row { display: grid; gap: 0.25rem; }
+  .effort-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .effort-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.375rem; min-width: 0; }
+  .effort-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.0625rem 0.375rem;
+    border-radius: 5px;
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+  }
+  .effort-model { color: var(--text-secondary); overflow-wrap: anywhere; }
+  .effort-amt { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .effort-track { height: 4px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+  .effort-fill { height: 100%; border-radius: 999px; background: var(--bar-neutral); }
+
+  /* Subagent accordions */
+  .agent-item {
+    background: var(--bg-surface);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .agent-item summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.75rem 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .agent-item summary::-webkit-details-marker { display: none; }
+  .agent-item summary:focus-visible { outline-offset: -2px; border-radius: 12px; }
+  @media (hover: hover) {
+    .agent-item summary:hover { background: var(--bg-hover); }
+  }
+  .agent-title { font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
+  .agent-sub { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.0625rem; overflow-wrap: anywhere; }
+  .agent-amt { font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chevron { color: var(--text-secondary); transition: transform 150ms ease-out; }
+  .agent-item[open] .chevron { transform: rotate(180deg); }
+  .agent-body {
+    padding: 0.75rem 1rem 0.875rem;
+    border-top: 1px solid var(--border-subtle);
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .agent-block { display: grid; gap: 0.25rem; }
+  .agent-label { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); }
+  .kv-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; }
+  .kv-k { color: var(--text-secondary); overflow-wrap: anywhere; }
+  .kv-v { font-weight: 550; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+
+  /* Notes, History and Rules */
+  .note-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; font-size: 0.8125rem; line-height: 1.45; }
+  .note-list li { color: var(--text-secondary); }
+  .note-list strong { color: var(--text-primary); font-weight: 600; }
+  .note-list li.warn { color: var(--text-warn); }
+  .links {
+    display: grid;
+    gap: 0.375rem;
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.8125rem;
+  }
+  a {
+    color: var(--text-info);
+    text-underline-offset: 2px;
+  }
+  .links a {
+    text-decoration: none;
+    width: fit-content;
+  }
+  @media (hover: hover) {
+    .links a:hover { text-decoration: underline; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+  }
+  @media (forced-colors: active) {
+    .share-bar, .swatch, .effort-track { display: none; }
+    .card, .agent-item, .tab-btn[aria-selected="true"] { border-color: CanvasText; }
+  }
 </style>
 </head>
 <body>
 <main aria-label="Chat spend">
-  <p id="basis" hidden>OpenRouter reported</p>
-  <h1 id="total">Checking chat spend…</h1>
-  <p id="full" hidden></p>
-  <p id="status" role="status"></p>
-  <button id="retry" type="button" hidden>Try again</button>
-  <details id="breakdown" open hidden>
-    <summary>Spend by model</summary>
-    <svg id="chart" viewBox="0 0 36 36" aria-hidden="true"></svg>
-    <div class="table-wrap"><table aria-label="OpenRouter reported spend by serving model">
-      <thead><tr><th scope="col">Model</th><th scope="col">USD</th><th scope="col">Share of reported USD</th><th scope="col">Reported request attempts</th><th scope="col">Human prompts</th></tr></thead>
-      <tbody id="models"></tbody>
-    </table></div>
-  </details>
-  <p id="plan" hidden></p>
-  <p id="unknown" hidden></p>
-  <section id="history" aria-label="Historical usage" hidden></section>
-  <p id="coverage" hidden>Covers linked Router activity since tracking began.</p>
-  <p id="prompts" hidden>Human prompts: unavailable. Request attempts can include retries and compaction.</p>
-  <section id="activity" hidden aria-labelledby="activity-title">
-    <h2 id="activity-title">Request attempts by source and model</h2>
-    <p>Models are resolved for each attempt; reported charges use the serving model when available. USD unavailable does not mean zero.</p>
-    <div class="table-wrap"><table><thead><tr><th scope="col">Source</th><th scope="col">Model</th><th scope="col">Attempts</th><th scope="col">Reported</th><th scope="col">Plan</th><th scope="col">Cost unavailable</th></tr></thead><tbody id="attempts"></tbody></table></div>
+  <p id="status" class="sr-only" role="status"></p>
+
+  <section class="card" aria-label="Chat total">
+    <div class="hero-top">
+      <div>
+        <p id="basis" hidden>OpenRouter cost</p>
+        <h1 id="total">Checking chat spend…</h1>
+      </div>
+      <span id="pill" class="pill" hidden></span>
+    </div>
+    <p id="full" hidden></p>
+    <div id="facts" class="fact-strip" hidden>
+      <div class="fact-cell">
+        <span class="fact-label">ChatGPT plan</span>
+        <span id="plan" class="fact-value"></span>
+      </div>
+      <div class="fact-cell">
+        <span id="second-label" class="fact-label">No price</span>
+        <span id="unknown" class="fact-value"></span>
+      </div>
+    </div>
+    <p id="coverage" class="muted" hidden>Covers linked Router activity since tracking began.</p>
   </section>
-  <section id="effort-section" hidden aria-labelledby="effort-title">
-    <h2 id="effort-title">Reported spend by requested effort</h2>
-    <div class="table-wrap"><table><thead><tr><th scope="col">Serving model</th><th scope="col">Requested effort</th><th scope="col">USD</th><th scope="col">Reported attempts</th></tr></thead><tbody id="efforts"></tbody></table></div>
+
+  <section id="banner" class="banner" aria-label="Notice" hidden>
+    <ul id="banner-list" class="banner-list"></ul>
+    <button id="retry" class="btn" type="button" hidden>Try again</button>
   </section>
-  <section id="subagent-section" hidden aria-labelledby="subagent-title">
-    <h2 id="subagent-title">Linked subagents</h2>
-    <p>Direct activity for each subagent; included in the chat total above.</p>
-    <div id="subagents"></div>
+
+  <div id="tabs" class="tab-bar" role="tablist" aria-label="Spend views" hidden>
+    <button id="tab-models" class="tab-btn" role="tab" type="button" aria-controls="panel-models" aria-selected="true" tabindex="0"><span>Models</span><span id="count-models" class="tab-count" hidden></span></button>
+    <button id="tab-calls" class="tab-btn" role="tab" type="button" aria-controls="panel-calls" aria-selected="false" tabindex="-1"><span>Calls</span><span id="count-calls" class="tab-count" hidden></span></button>
+    <button id="tab-agents" class="tab-btn" role="tab" type="button" aria-controls="panel-agents" aria-selected="false" tabindex="-1" hidden><span>Agents</span><span id="count-agents" class="tab-count" hidden></span></button>
+    <button id="tab-notes" class="tab-btn" role="tab" type="button" aria-controls="panel-notes" aria-selected="false" tabindex="-1"><span>Notes</span></button>
+  </div>
+
+  <section id="panel-models" class="panel-stack" role="tabpanel" aria-labelledby="tab-models" hidden>
+    <div id="breakdown" class="card" hidden>
+      <div class="card-head">
+        <h2>OpenRouter cost by model</h2>
+        <span id="models-total" class="muted"></span>
+      </div>
+      <div id="chart" class="share-bar" aria-hidden="true" hidden></div>
+      <ul id="models" class="list" aria-label="OpenRouter cost by serving model"></ul>
+    </div>
+    <div id="models-empty" class="card" hidden>
+      <h2>No OpenRouter cost</h2>
+      <p id="models-empty-copy" class="note-copy"></p>
+    </div>
   </section>
-  <details id="methodology" hidden><summary>Methodology and sources</summary>
-    <p>OpenRouter reported charges are added once per recorded request attempt, including retries and compaction. Shares use only reported USD; plan and unavailable costs are excluded. A reported zero is shown as zero.</p>
-    <p>Subscription usage adds no per-call charge to this total. Where token counts and a model rate are known, the crossed-out estimate uses <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">OpenAI standard text API rates</a>, including known caching and long-context rates. Speed tiers and tool fees are excluded. Older records may lack the data needed to estimate.</p>
-    <p>Human prompts cannot be counted from request attempts. Requested effort may be unavailable; it does not confirm the effort served.</p>
-    <p>Linked subagent activity is included when Router can attribute it. Backfill reads usage metadata from retained local Codex files. OpenRouter lookups use generation IDs. Recovered charges with possible overlap are shown separately from the total.</p>
-    <p><a href="https://openrouter.ai/docs/api/api-reference/responses/create-responses" target="_blank" rel="noopener noreferrer">OpenRouter response usage documentation</a>; <a href="https://openrouter.ai/docs/api/api-reference/generations/get-generation" target="_blank" rel="noopener noreferrer">OpenRouter generation lookup</a>; <a href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan" target="_blank" rel="noopener noreferrer">OpenAI: Codex with your ChatGPT plan</a></p>
-  </details>
+
+  <section id="panel-calls" class="panel-stack" role="tabpanel" aria-labelledby="tab-calls" hidden>
+    <div id="activity" class="card" hidden>
+      <div class="card-head">
+        <h2>Calls by source</h2>
+        <span id="calls-total" class="muted"></span>
+      </div>
+      <p class="muted">Calls group by requested model (or recorded model for older rows). Models groups reported cost by serving model. No price does not mean free.</p>
+      <div class="table-wrap">
+        <table aria-label="Calls by source and model">
+          <thead><tr><th scope="col">Model and source</th><th scope="col">Calls</th><th scope="col">Reported cost</th></tr></thead>
+          <tbody id="attempts"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="effort-section" class="card" hidden>
+      <div class="card-head">
+        <h2>Cost by reasoning level</h2>
+        <span class="muted">Requested</span>
+      </div>
+      <div id="efforts" class="effort-list"></div>
+      <p class="muted">Requested level may not be available and does not confirm the level served.</p>
+    </div>
+    <div id="calls-empty" class="card" hidden>
+      <h2>No calls recorded</h2>
+      <p class="note-copy">Covers linked Router activity since tracking began.</p>
+    </div>
+  </section>
+
+  <section id="panel-agents" class="panel-stack" role="tabpanel" aria-labelledby="tab-agents" hidden>
+    <p class="muted">Paid subagent costs are part of the chat total.</p>
+    <div id="subagents" class="panel-stack"></div>
+  </section>
+
+  <section id="panel-notes" class="panel-stack" role="tabpanel" aria-labelledby="tab-notes" hidden>
+    <div id="history-card" class="card" hidden>
+      <h2>Recovered history</h2>
+      <ul id="history" class="note-list" aria-label="Historical usage"></ul>
+    </div>
+    <div id="methodology" class="card">
+      <h2>How totals work</h2>
+      <ul class="note-list">
+        <li><strong>OpenRouter cost:</strong> Adds reported OpenRouter charges once per call, including retries and compaction. A reported zero shows as $0.00.</li>
+        <li><strong>Model shares:</strong> Divide only reported OpenRouter USD. Plan and no-price calls are excluded.</li>
+        <li><strong>ChatGPT plan:</strong> Plan calls add $0.00 to paid cost. Crossed-out amounts estimate <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">OpenAI standard text API rates</a>, including known caching and long-context rates, without speed tiers or tool fees.</li>
+        <li><strong>Calls vs prompts:</strong> One call is one model request, including retries and compaction. Human prompts cannot be counted from calls.</li>
+        <li><strong>Subagents and history:</strong> Linked subagents are included when Router can attribute them. History reads retained local Codex files and matches OpenRouter generation IDs. Possible overlap stays out of the total.</li>
+      </ul>
+      <div class="links">
+        <a href="https://openrouter.ai/docs/api/api-reference/responses/create-responses" target="_blank" rel="noopener noreferrer">OpenRouter response usage documentation</a>
+        <a href="https://openrouter.ai/docs/api/api-reference/generations/get-generation" target="_blank" rel="noopener noreferrer">OpenRouter generation lookup</a>
+        <a href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan" target="_blank" rel="noopener noreferrer">OpenAI: Codex with your ChatGPT plan</a>
+      </div>
+    </div>
+  </section>
 </main>
 <!-- panel-script -->
 </body>
