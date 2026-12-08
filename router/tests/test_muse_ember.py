@@ -3,10 +3,23 @@ import unittest
 from unittest import mock
 
 from ai_router import availability, catalogue, claude, providers
-from ai_router.registry import by_slug
+from ai_router.registry import by_slug, upstream_id_for
 
 
 class MuseEmberTests(unittest.TestCase):
+    def test_free_variant_keeps_its_id_in_both_pickers(self):
+        slug = 'meta/muse-ember-1.1:free'
+        model = by_slug(slug)
+        self.assertIsNotNone(model)
+        self.assertEqual(upstream_id_for(model), slug)
+        self.assertFalse(model.web_search)
+
+        entries = {row['slug']: row for row in catalogue.merge({'models': []})['models']}
+        self.assertIn('meta/muse-ember', entries)
+        self.assertEqual(entries[slug]['display_name'], 'Meta: Muse Ember 1.1 (free) · OpenRouter')
+        with mock.patch.object(availability, 'combined_ids', return_value={slug}):
+            self.assertIn(slug, {claude.resolve(row['id']) for row in claude.models_listing()['data']})
+
     def test_picker_listing_and_routes_respect_availability_and_policy(self):
         slug = 'meta/muse-ember'
         model = by_slug(slug)
