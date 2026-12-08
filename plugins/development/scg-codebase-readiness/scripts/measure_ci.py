@@ -4,27 +4,31 @@ import re
 
 CONFIG_NAMES = re.compile(
     r"(^|/)(package\.json|pyproject\.toml|setup\.cfg|tox\.ini|ruff\.toml|\.coveragerc|biome\.json|Makefile|justfile|"
-    r"\.pre-commit-config\.ya?ml|lefthook\.ya?ml|\.golangci\.ya?ml|Directory\.Build\.props|[^/]*\.csproj|"
+    r"\.pre-commit-config\.ya?ml|lefthook\.ya?ml|\.golangci\.ya?ml|Directory\.(Build|Packages)\.props|[^/]*\.csproj|"
     r"\.dependency-cruiser\.[cm]?js|eslint\.config\.[cm]?js|\.eslintrc[^/]*|\.gitleaks\.toml|[^/]*\.config\.[cm]?[jt]s|"
-    r"CODEOWNERS|tsconfig[^/]*\.json|mypy\.ini|\.?knip\.jsonc?|\.jscpd\.json)$|^\.github/workflows/|^\.husky/|"
+    r"CODEOWNERS|tsconfig[^/]*\.json|mypy\.ini|\.?knip\.jsonc?|\.jscpd\.json|dotnet-tools\.json)$|^\.github/workflows/|^\.husky/|"
     r"^(azure-pipelines|bitbucket-pipelines|\.gitlab-ci)\.ya?ml$|"
     r"^\.azure/pipelines/[^/]+\.ya?ml$|^\.azuredevops/(pipelines/)?[^/]+\.ya?ml$")
 SIGNALS = {
-    "architecture_test": r"dependency-cruiser|depcruise|arch-test|archunit|import-linter|eslint-plugin-boundaries",
+    "architecture_test": r"dependency-cruiser|depcruise|arch-test|archunit|netarchtest|import-linter|eslint-plugin-boundaries",
     "size_check": r"source-limits|max-lines|check:size|file-size-limit|check_source_limits",
-    "lint": r"eslint|\bruff\b|flake8|pylint|rubocop|golangci|stylecop|biome",
-    "type_check": r"tsc --noEmit|\"typecheck\"|mypy|pyright",
+    "lint": r"eslint|\bruff\b|flake8|pylint|rubocop|golangci|stylecop|biome|dotnet[ -]format|BannedApiAnalyzers",
+    "type_check": r"tsc --noEmit|\"typecheck\"|mypy|pyright|dotnet (build|test)\b",
     "coverage": r"--coverage|\bc8\b|\bnyc\b|pytest-cov|coverlet|jacoco|codecov|coverageThreshold|thresholds\s*:|fail[_-]under|--experimental-test-coverage",
     "secret_scan": r"gitleaks|trufflehog|detect-secrets|ggshield|secretlint|git-secrets",
     "doc_link_check": r"check-doc-links|check-docs|markdown-link-check|lychee",
-    "strict_types": r"\"strict\"\s*:\s*true|\bstrict\s*=\s*true|mypy --strict",
+    "strict_types": r"\"strict\"\s*:\s*true|\bstrict\s*=\s*true|mypy --strict|<Nullable>\s*enable",
+    "warnings_as_errors": r"TreatWarningsAsErrors\s*[>=]\s*true|[-/]warnaserror\b|--max-warnings[ =]+0\b",
     "dead_code_check": r"\bknip\b|ts-prune|unimported|vulture|jscpd|deadcode",
     "contract_check": r"oasdiff|openapi-diff|buf breaking|@pact-foundation",
+    "mutation_test": r"stryker|\bmutmut\b|cosmic-ray",
+    "property_test": r"\bhypothesis\b|fast-check|\bfscheck\b|\bcscheck\b",
 }
 LOCKFILE = re.compile(r"(^|/)(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|poetry\.lock|uv\.lock|"
                       r"Pipfile\.lock|Cargo\.lock|go\.sum|Gemfile\.lock|composer\.lock|packages\.lock\.json|pubspec\.lock|Package\.resolved|"
                       r"Podfile\.lock|deno\.lock)$")
 UPDATE_TOOL = re.compile(r"^(\.github/dependabot\.ya?ml|(\.github/)?renovate\.json5?|\.renovaterc(\.json5?)?)$")
+TOOLCHAIN_PIN = re.compile(r"(^|/)(\.nvmrc|\.node-version|\.python-version|\.tool-versions|\.?mise\.toml)$|^global\.json$")
 # A local action, an action pinned to a full commit hash, or a Docker image pinned to an @sha256: digest
 # cannot change under the workflow. A tag or branch can move, so it counts as unpinned.
 UNPINNED = re.compile(r"^[ \t]+(?:-[ \t]*)?uses:[ \t]*[\"']?(?!\./)(?!docker://[^@\s\"']*@sha256:)"
@@ -91,6 +95,7 @@ def signals(root, files, read, git):
         "codeowners": next((f for f in files if re.match(r"^(\.github/|docs/)?CODEOWNERS$", f)), None),
         "lockfiles": [f for f in files if LOCKFILE.search(f)][:20],
         "update_tool": next((f for f in files if UPDATE_TOOL.match(f)), None),
+        "toolchain_pin": [f for f in files if TOOLCHAIN_PIN.search(f)][:20],
         "env_example_files": [f for f in files if re.search(r"(^|/)\.env\.(example|sample|template)$", f)][:20],
         "api_schema_files": [f for f in files if re.search(r"(^|/)(openapi|swagger)[^/]*\.(ya?ml|json)$|\.proto$", f, re.I)][:20],
         "hook_files_in_repo": [f for f in files if re.match(r"^(\.husky/|\.pre-commit-config\.ya?ml|\.githooks/|lefthook\.ya?ml)", f)],
