@@ -75,13 +75,15 @@ class ChatSpendProtocol(unittest.TestCase):
     def test_embedded_panel_ends_with_methodology_and_official_sources(self):
         resource = server.reply(call('resources/read', {'uri': server.URI}), None)['result']['contents'][0]
         html = resource['text']
-        _, methodology = html.split('<details id="methodology"', 1)
-        footer, after = methodology.split('</details>', 1)
-        self.assertIn('<p id="prompts" hidden>Human prompts: unavailable.', html)
-        self.assertIn('Methodology and sources', footer)
-        self.assertIn('Shares use only reported USD', footer)
-        self.assertIn('Human prompts cannot be counted from request attempts', footer)
+        _, methodology = html.split('<div id="methodology"', 1)
+        footer, after = methodology.split('</section>', 1)
+        self.assertIn('role="tablist"', html)
+        self.assertIn('How totals work', footer)
+        self.assertIn('Divide only reported OpenRouter USD', footer)
+        self.assertIn('Human prompts cannot be counted from calls', footer)
         for url in ('https://openrouter.ai/docs/api/api-reference/responses/create-responses',
+                    'https://openrouter.ai/docs/api/api-reference/generations/get-generation',
+                    'https://developers.openai.com/api/docs/pricing',
                     'https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan'):
             self.assertIn(f'href="{url}"', footer)
         self.assertTrue(after.lstrip().startswith('</main>'))

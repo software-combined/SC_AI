@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { connect, decode, dollars, makeView } from "../../plugins/development/scg-chat-spend/panel.mjs";
+import { connect, decode, dollars, makeView, viewModel } from "../../plugins/development/scg-chat-spend/panel.mjs";
 
 const a = "00000000-0000-4000-8000-000000000001";
 const b = "00000000-0000-4000-8000-000000000002";
@@ -11,25 +11,46 @@ const data = (total, values = [], changes = {}) => ({
 });
 const envelope = (snapshot, status = "ok") => ({ _meta: { chatSpend: { status, snapshot } } });
 
-test("model breakdown starts expanded", () => {
+test("panel markup defines static tablist, live status region, and official links", () => {
   const html = readFileSync(new URL("../../plugins/development/scg-chat-spend/panel.html", import.meta.url), "utf8");
-  assert.match(html, /<details\s+id="breakdown"\s+open\s+hidden>/);
+  assert.match(html, /<p id="status" class="sr-only" role="status"><\/p>/);
+  assert.match(html, /<div id="tabs" class="tab-bar" role="tablist"/);
+  for (const id of ["tab-models", "tab-calls", "tab-agents", "tab-notes"]) {
+    assert.match(html, new RegExp(`id="${id}"[^>]*role="tab"`));
+  }
+  assert.match(html, /\.agent-item summary:focus-visible \{ outline-offset: -2px;/);
+  assert.match(html, /id="methodology"/);
 });
 
 class Element {
   children = [];
   style = {};
+  dataset = {};
   handlers = {};
+  focused = false;
   addEventListener(name, fn) { this.handlers[name] = fn; }
   append(...items) { this.children.push(...items); }
   replaceChildren(...items) { this.children = items; }
   setAttribute(name, value) { this[name] = value; }
+  focus(opts) { this.focused = true; this.focusOptions = opts; }
+}
+
+function textOf(node) {
+  if (typeof node === "string") return node;
+  let out = node.textContent ?? "";
+  for (const child of node.children ?? []) out += textOf(child);
+  return out;
+}
+
+class SvgElement extends Element {
+  set className(_value) { throw new TypeError("SVGElement.className is read-only"); }
 }
 
 function dom() {
   const doc = new Element();
   const elements = new Map();
-  doc.createElementNS = doc.createElement = () => new Element();
+  doc.createElement = () => new Element();
+  doc.createElementNS = () => new SvgElement();
   doc.getElementById = (id) => {
     if (!elements.has(id)) elements.set(id, new Element());
     return elements.get(id);
@@ -97,43 +118,101 @@ test("rejects malformed requested effort, routing counts, and subagent spend", (
   ]) assert.throws(() => decode(envelope(data("0.01", [["Serving A", "0.01"]], changes))));
 });
 
-test("model breakdown and accessible state labels", () => {
+test("model breakdown, adaptive tabs, keyboard navigation, and accessible states", () => {
   const [doc, view] = dom();
   const display = makeView(doc);
   display(null, false);
   assert.equal(view("total").textContent, "Checking chat spend…");
+  assert.equal(view("tabs").hidden, true);
+  assert.equal(view("banner").hidden, true);
+  // Keydown before any tabs are visible is a safe no-op.
+  view("tab-models").handlers.keydown({ key: "ArrowRight" });
   display(null, true);
   assert.equal(view("total").textContent, "Chat spend unavailable");
   assert.equal(view("retry").hidden, false);
+  assert.equal(view("banner").hidden, false);
+  assert.match(view("status").textContent, /Could not load spend/);
+
   display(decode(envelope(data(null))), false);
   assert.equal(view("total").textContent, "No tracked usage");
+  assert.equal(view("basis").hidden, true);
+  assert.equal(view("coverage").hidden, false);
+  assert.equal(view("panel-notes").hidden, false);
+  assert.equal(view("tab-agents").hidden, true);
+
+  // Same chat receiving first usage keeps Notes open instead of yanking focus away.
   display(decode(envelope(data(null, [], { plan_calls: 1 }))), false);
+  assert.equal(view("panel-notes").hidden, false);
+  // Fresh plan-only chat defaults to Calls.
+  display(decode(envelope(data(null, [], { thread_id: b, plan_calls: 1 }))), false);
   assert.equal(view("total").textContent, "Plan usage");
-  assert.equal(view("plan").textContent, "Usage included in subscription · 1 call");
+  assert.equal(view("pill").textContent, "Included in plan");
+  assert.equal(view("plan").textContent, "1 call");
+  assert.equal(view("second-label").textContent, "Total calls");
+  assert.equal(view("unknown").textContent, "1 call");
+  assert.equal(view("panel-calls").hidden, false);
+
   display(decode(envelope(data(null, [], { unavailable_calls: 2 }))), false);
   assert.equal(view("total").textContent, "Cost unavailable");
-  assert.equal(view("unknown").textContent, "Cost unavailable · 2 calls");
+  assert.equal(view("unknown").textContent, "2 calls");
+  assert.match(view("status").textContent, /2 calls have no price/);
+
   display(decode(envelope(data("0", [[null, "0"]]))), false);
   assert.equal(view("total").textContent, "$0.00 USD");
   assert.equal(view("chart").hidden, true);
-  assert.equal(view("models").children[0].children[2]["aria-label"], "Not applicable");
-  const partial = decode(envelope(data("1", [["A", "0.9999"], ["B", "0.0001"]], { unavailable_calls: 1 })));
+  assert.equal(view("models").children[0].children[2].children[1]["aria-label"], "Not applicable");
+
+  // Fresh thread with reported models opens on Models.
+  const partial = decode(envelope(data("1", [["A", "0.9999"], ["B", "0.0001"]], { thread_id: b.slice(0, -1) + "7", unavailable_calls: 1 })));
   display(partial, false);
   assert.equal(view("chart").children.length, 2);
-  assert.equal(view("models").children[1].children[2].textContent, "<0.1%");
-  assert.equal(view("status").textContent, "Some tracked costs are unavailable.");
+  assert.equal(view("models").children[1].children[2].children[1].textContent, "<0.1%");
+  assert.equal(view("pill").textContent, "Partial data");
+  assert.match(view("status").textContent, /1 call has no price/);
   display(partial, true);
-  assert.equal(view("status").textContent, "Some tracked costs are unavailable. Updates paused");
-  display(decode(envelope(data("1", Array.from({ length: 10 }, (_, i) => [String(i), "0.1"])))), false);
+  assert.match(view("status").textContent, /Updates stopped.*1 call has no price/);
+
+  // Keyboard navigation across visible tabs: models -> calls -> notes -> models.
+  let prevented = false;
+  const keyEvent = (key) => ({ key, preventDefault() { prevented = true; } });
+  view("tab-models").handlers.keydown(keyEvent("Enter"));
+  assert.equal(prevented, false);
+  view("tab-models").handlers.keydown(keyEvent("ArrowRight"));
+  assert.equal(prevented, true);
+  assert.equal(view("tab-calls")["aria-selected"], "true");
+  assert.equal(view("tab-calls").focused, true);
+  view("tab-calls").handlers.keydown(keyEvent("End"));
+  assert.equal(view("tab-notes")["aria-selected"], "true");
+  view("tab-notes").handlers.keydown(keyEvent("Home"));
+  assert.equal(view("tab-models")["aria-selected"], "true");
+  view("tab-models").handlers.keydown(keyEvent("ArrowLeft"));
+  assert.equal(view("tab-notes")["aria-selected"], "true");
+
+  // User's chosen tab persists on refresh for same thread, resets on thread change.
+  const sameThreadUpdate = decode(envelope(data("1", [["Only", "1"]], { thread_id: b.slice(0, -1) + "7" })));
+  display(sameThreadUpdate, false);
   assert.equal(view("chart").hidden, true);
-  display(decode(envelope(data("1", [["Only", "1"]]))), false);
+  assert.equal(view("tab-notes")["aria-selected"], "true");
+  display(decode(envelope(data("1", Array.from({ length: 10 }, (_, i) => [String(i), "0.1"]), { thread_id: b }))), false);
   assert.equal(view("chart").hidden, true);
+  assert.equal(view("tab-models")["aria-selected"], "true");
+
+  // Selecting an agents tab then receiving a snapshot without subagents falls back cleanly.
+  const withAgent = decode(envelope(data("0.10", [["A", "0.10"]], {
+    subagents: [{ thread_id: b, total_usd: "0.02", models: [{ model: "A", usd: "0.02" }] }],
+  })));
+  display(withAgent, false);
+  view("tab-agents").handlers.click();
+  assert.equal(view("tab-agents")["aria-selected"], "true");
+  display(decode(envelope(data("0.10", [["A", "0.10"]]))), false);
+  assert.equal(view("tab-models")["aria-selected"], "true");
+
   display(undefined, true);
-  assert.equal(view("breakdown").hidden, true);
+  assert.equal(view("tabs").hidden, true);
   assert.equal(view("models").children.length, 0);
 });
 
-test("strikes through the API equivalent and leaves subscription usage out of spend", () => {
+test("strikes through the API equivalent with screen-reader label and leaves subscription out of spend", () => {
   const [doc, view] = dom();
   const display = makeView(doc);
   const estimate = { subscription_usd: "0.05", full_usd: "0.05" };
@@ -143,18 +222,21 @@ test("strikes through the API equivalent and leaves subscription usage out of sp
     routed_attempts: [route] };
   display(decode(envelope(data(null, [], { ...estimate, plan_calls: 1, subagents: [agent] }))), false);
   assert.equal(view("total").textContent, "$0.00 USD");
+  assert.equal(view("basis").hidden, true);
   assert.equal(view("full").children[0].textContent, "~$0.05");
-  assert.equal(view("plan").children.at(-2).textContent, "(i)");
-  assert.equal(view("subagents").children[0].children.at(-1).children[0].textContent, "~$0.05");
+  assert.match(textOf(view("full")), /estimate at API rates/);
+  assert.match(textOf(view("plan")), /~\$0\.05/);
+  assert.match(textOf(view("subagents").children[0]), /~\$0\.05/);
   const mixed = data("0.10", [["Paid model", "0.10"]], { ...estimate, full_usd: "0.15",
     plan_calls: 1, routed_attempts: [route] });
   display(decode(envelope(mixed)), false);
   assert.equal(view("total").textContent, "$0.10 USD");
+  assert.equal(view("basis").hidden, false);
   assert.equal(view("full").children[0].textContent, "~$0.15");
   assert.throws(() => decode(envelope({ ...mixed, routed_attempts: [{ ...route, subscription_usd: "-" }] })));
 });
 
-test("historical charges and coverage are visible without adding uncertain overlap", () => {
+test("historical charges, overlap, and unrecovered caveats surface in top banner and Notes", () => {
   const [doc, view] = dom();
   const display = makeView(doc);
   const history = { responses: 5, token_only: 0, recovered_calls: 0, reconciled_calls: 0,
@@ -163,21 +245,25 @@ test("historical charges and coverage are visible without adding uncertain overl
     total === null ? [] : [["Backfilled model", total]], { history: { ...history, ...changes } }))), false);
   show({}, "0.12");
   assert.equal(view("history").children.length, 1);
+  assert.equal(view("banner").hidden, true);
   show({ token_only: 90, recovered_calls: 2, reconciled_calls: 1, overlap_calls: 1,
     overlap_usd: "4.20", unrecovered_calls: 1, historical_plan_usd: "0.05" }, "0.12");
   const rows = view("history").children;
   assert.equal(rows.length, 6);
-  assert.match(rows[1].textContent, /90 tokens/);
-  assert.match(rows[2].textContent, /3 recovered OpenRouter charges/);
-  assert.match(rows[3].textContent, /\$4.20.*overlap/);
-  assert.match(rows[4].textContent, /1 OpenRouter charge/);
+  assert.match(rows[1].textContent, /90 older tokens/);
+  assert.match(rows[2].textContent, /3 calls recovered/);
+  assert.match(rows[3].textContent, /\$4\.20.*overlap/);
+  assert.match(rows[4].textContent, /1 call still needs/);
   assert.equal(rows[5].children[0].textContent, "~$0.05");
   assert.equal(view("total").textContent, "$0.12 USD");
   assert.equal(view("coverage").hidden, true);
-  show({ unrecovered_calls: 1 });
+  assert.equal(view("pill").textContent, "Partial data");
+  assert.equal(view("banner-list").children.length, 3);
+  show({ unrecovered_calls: 2 });
   assert.equal(view("total").textContent, "Cost unavailable");
+  assert.match(view("history").children[1].textContent, /2 calls still need/);
   show({ reconciled_calls: 1 }, "0.01");
-  assert.match(view("history").children[1].textContent, /1 recovered OpenRouter charge/);
+  assert.match(view("history").children[1].textContent, /1 call recovered from OpenRouter is included/);
   const bad = [null, { ...history, responses: -1 }, { ...history, token_only: -1 },
     { ...history, unrecovered_calls: null }, { ...history, overlap_calls: 1 },
     { ...history, historical_plan_usd: "bad" }];
@@ -186,10 +272,11 @@ test("historical charges and coverage are visible without adding uncertain overl
     const snapshot = data(null, [], { plan_calls: 1, full_usd: "0.2", history: { ...history, ...incomplete } });
     display(decode(envelope(snapshot)), false);
     assert.notEqual(view("total").textContent, "$0.00 USD");
+    assert.equal(view("pill").textContent, "Partial data");
   }
 });
 
-test("chart shares use reported USD while attempts and prompts have separate counts", () => {
+test("model shares, mixed calls rows, reasoning levels, and subagent open-state persistence", () => {
   const [doc, view] = dom();
   const display = makeView(doc);
   const effort = (model, name, usd) => ({ model, effort: name, usd, calls: 1 });
@@ -211,7 +298,7 @@ test("chart shares use reported USD while attempts and prompts have separate cou
     routed_attempts: [
       route("bedrock", "Other provider model", 0, 0, 1, null),
       route("openai", "Subscription model", 0, 1, 0, null),
-      route("openrouter", "Requested A", 3, 0, 1, "0.07"),
+      route("openrouter", "Requested A", 3, 1, 1, "0.07"),
       route("openrouter", "Requested B", 2, 0, 0, "0.03"),
       route(null, null, 0, 0, 1, null),
       route("additional-provider", null, 0, 0, 1, null),
@@ -224,40 +311,76 @@ test("chart shares use reported USD while attempts and prompts have separate cou
         routed_attempts: [route("openai", "Subscription model", 0, 1, 0, null)] },
     ],
   });
-  display(decode(envelope(snapshot)), false);
-  const cells = (id) => view(id).children.map((row) => row.children.map((cell) => cell.textContent));
+  const decoded = decode(envelope(snapshot));
+  display(decoded, false);
   assert.equal(view("total").textContent, "$0.10 USD");
   assert.equal(view("chart").hidden, false);
-  assert.deepEqual(view("chart").children.map((ring) => ring["stroke-dasharray"]), ["70 100", "30 100"]);
-  assert.deepEqual(cells("models").map((row) => row.slice(1)), [
-    ["$0.07", "70%", "4", "Unavailable"], ["$0.03", "30%", "1", "Unavailable"],
-  ]);
-  assert.deepEqual(cells("attempts"), [
-    ["Bedrock", "Other provider model", "1", "0", "0", "1"],
-    ["ChatGPT plan", "Subscription model", "1", "0", "1", "0"],
-    ["OpenRouter", "Requested A", "4", "3", "0", "1"],
-    ["OpenRouter", "Requested B", "2", "2", "0", "0"],
-    ["Source unavailable", "Model unavailable", "1", "0", "0", "1"],
-    ["additional-provider", "Model unavailable", "1", "0", "0", "1"],
-  ]);
-  assert.deepEqual(cells("efforts").map((row) => row.slice(1)), [
-    ["xhigh", "$0.04", "1"], ["Unavailable", "$0.03", "1"], ["high", "$0.02", "1"],
-    ["medium", "$0.01", "1"], ["Unavailable", "$0.00", "1"],
-  ]);
-  assert.match(cells("subagents")[0][0], /\$0\.02 reported USD/);
-  assert.match(cells("subagents")[0][1], /Serving A: \$0\.02 reported USD/);
-  assert.match(cells("subagents")[0][2], /Requested A: 2 request attempts.*1 reported.*1 cost unavailable/);
-  assert.match(cells("subagents")[1][0], /\$0\.04 reported USD/);
-  assert.match(cells("subagents")[2][0], /Usage included in subscription/);
-  assert.match(cells("subagents")[2][2], /ChatGPT plan; Subscription model: 1 request attempt.*included in subscription/);
-  assert.equal(view("plan").textContent, "Usage included in subscription · 1 call");
-  assert.equal(view("unknown").textContent, "Cost unavailable · 4 calls");
-  assert.equal(view("prompts").hidden, false);
-  assert.equal(view("methodology").hidden, false);
-  display(decode(envelope(data(null, [], {
-    subagents: [{ thread_id: b, total_usd: null, models: [], plan_calls: 1, unavailable_calls: 1 }],
+  assert.equal(view("chart").children.length, 2);
+  assert.equal(view("chart").children[0].style.flexGrow, "0.7");
+  assert.equal(view("chart").children[1].style.flexGrow, "0.3");
+  assert.match(textOf(view("models").children[0]), /Serving A.*\$0\.07.*4 reported calls.*70%/);
+  assert.match(textOf(view("models").children[1]), /Serving B.*\$0\.03.*1 reported call.*30%/);
+
+  const attemptTexts = view("attempts").children.map(textOf);
+  assert.match(attemptTexts[0], /Other provider modelBedrock1No price/);
+  assert.match(attemptTexts[1], /Subscription modelChatGPT plan1Plan/);
+  assert.match(attemptTexts[2], /Requested AOpenRouter53 reported · 1 plan · 1 no price\$0\.071 no price/);
+  assert.match(attemptTexts[3], /Requested BOpenRouter2\$0\.03/);
+  assert.match(attemptTexts[4], /Model unavailableSource unavailable1No price/);
+  assert.match(attemptTexts[5], /Model unavailableadditional-provider1No price/);
+
+  const effortTexts = view("efforts").children.map(textOf);
+  assert.match(effortTexts[0], /xhighServing A\$0\.04 · 1 reported call/);
+  assert.match(effortTexts[1], /Not availableServing B\$0\.03 · 1 reported call/);
+
+  // Toggle first subagent open and confirm open state and summary focus survive refresh.
+  assert.equal(view("coverage").hidden, false);
+  const firstAgent = view("subagents").children[0];
+  firstAgent.open = true;
+  firstAgent.handlers.toggle();
+  doc.activeElement = firstAgent.children[0];
+  const secondSnapshot = decode(envelope({ ...snapshot, reported_calls: 6,
+    models: [{ model: "Serving A", usd: "0.08" }, { model: "Serving B", usd: "0.03" }], total_usd: "0.11" }));
+  display(secondSnapshot, false);
+  assert.equal(view("subagents").children[0].open, true);
+  assert.equal(view("subagents").children[0].children[0].focused, true);
+  assert.deepEqual(view("subagents").children[0].children[0].focusOptions, { preventScroll: true });
+  doc.activeElement = null;
+  view("subagents").children[0].open = false;
+  view("subagents").children[0].handlers.toggle();
+
+  assert.match(textOf(view("subagents").children[0]), /Subagent 1.*\$0\.02.*1 reported, 1 no price/);
+  assert.match(textOf(view("subagents").children[1]), /Subagent 2.*\$0\.04/);
+  assert.match(textOf(view("subagents").children[2]), /Subagent 3.*Plan.*ChatGPT plan/);
+
+  // Zero-dollar effort rows and subagent with mixed plan + unavailable show clean fallbacks.
+  display(decode(envelope(data("0", [["Zero", "0"]], {
+    efforts: [effort("Zero", null, "0")],
+    subagents: [
+      { thread_id: b, total_usd: null, models: [], plan_calls: 1, unavailable_calls: 1 },
+      { thread_id: b.slice(0, -1) + "9", total_usd: null, models: [], unavailable_calls: 1 },
+    ],
   }))), false);
-  assert.match(cells("subagents")[0][0], /Cost unavailable/);
+  assert.equal(view("efforts").children[0].children[1].children[0].style.width, "0%");
+  assert.match(textOf(view("subagents").children[0]), /No price/);
+  assert.match(textOf(view("subagents").children[1]), /No reported models.*1 call.*No price/);
+
+  // Zero-dollar model and effort entries render no positive bars; tiny fractional decimals preserve exact ratio.
+  display(decode(envelope(data("0.0000003", [["Tiny A", "0.0000002"], ["Tiny B", "0.0000001"], ["Free C", "0"]], {
+    efforts: [effort("Tiny A", "high", "0.0000002"), effort("Tiny B", "low", "0.0000001"), effort("Free C", null, "0")],
+  }))), false);
+  assert.equal(view("chart").children.length, 2);
+  assert.equal(view("efforts").children[0].children[1].children[0].style.width, "100%");
+  assert.equal(view("efforts").children[1].children[1].children[0].style.width, "50%");
+  assert.equal(view("efforts").children[2].children[1].children[0].style.width, "0%");
+
+  // Mixed plan + unavailable calls do not claim all calls used the ChatGPT plan.
+  display(decode(envelope(data(null, [], { plan_calls: 2, unavailable_calls: 1 }))), false);
+  assert.equal(view("models-empty-copy").textContent, "No reported OpenRouter cost for this chat yet.");
+
+  // Direct viewModel unit check for empty chat.
+  const vm = viewModel(decode(envelope(data(null))), false);
+  assert.equal(vm.defaultTab, "notes");
 });
 
 test("host bridge reads and refreshes only in the visible pane and rejects another chat", async () => {
