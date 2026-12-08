@@ -1,9 +1,20 @@
-"""Single source for retired subscription slugs (Plan 100).
+"""Single source for retired subscription and external model slugs.
 
-Slugs withdrawn from the picker. ai_router/catalogue.py imports this leaf
-normally and packaging/service.py spec-loads it (a package import would
-break the installed launchers, which spec-load service before any sys.path
-insert). Retiring a slug is one edit here. Plain frozenset, no annotations:
-must stay parseable as Python 3.9 for the installer surface gate.
+The catalogue and Claude route selection import this leaf. The installed
+service loads it by file path before setting up imports. Keep it parseable
+as Python 3.9 for the installer.
 """
 SUBSCRIPTION = frozenset({'gpt-reserve', 'gpt-5.6-sol', 'gpt-5.6-luna'})
+
+EXTERNAL = frozenset({
+    '~anthropic/claude-sonnet-latest', '~anthropic/claude-fable-latest',
+    '~anthropic/claude-haiku-latest', '~anthropic/claude-opus-latest',
+    '~google/gemini-flash-latest', '~google/gemini-pro-latest', '~x-ai/grok-latest',
+    'x-ai/grok-4.6', 'moonshotai/kimi-k3', 'anthropic/claude-opus-5',
+    'anthropic/claude-sonnet-5', 'anthropic/claude-haiku-4.5', 'openai/gpt-5.6-sol',
+    'openai/gpt-6-sol', 'openai/gpt-6.1-sol', 'openai/gpt-6-astra', 'openai/gpt-5.6-luna',
+    'openai/gpt-5.6-terra', 'deepseek/deepseek-v4.1-flash', 'deepseek/deepseek-v4-pro',
+    'deepseek/deepseek-v4-flash', 'deepseek/deepseek-v4-flash-0731', '~deepseek/deepseek-v4-flash-latest',
+    'deepseek/deepseek-v4-flash-vision-exp', 'minimax/minimax-m3.1-flash:free',
+    'anthropic/claude-fable-5.1', 'stepfun/step-5-preview',
+})

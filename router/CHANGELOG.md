@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.6.6
+
+- Select Meta Muse Ember 1.1 (free) through OpenRouter in Codex and Claude Code.
+- Remove Step 5 Preview after OpenRouter stopped serving it.
+
 ## 1.6.5
 
 - Ship scg-chat-spend 0.1.4. Redesign the Codex Chat spend panel with a top
