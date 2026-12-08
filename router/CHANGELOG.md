@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.6.4
+
+- Ship scg-codebase-readiness 0.1.7. Readiness audits now check that
+  boundary rules are enforced and that each entry point has a real-caller
+  test, and they detect .NET tooling.
+
 ## 1.6.3
 
 - Ship scg-optimise-ci 0.1.17. It adds guidance on repeated work across

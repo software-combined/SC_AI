@@ -33,10 +33,10 @@
             {"level": 1, "text": "No boundaries. Screens, business rules and database code import each other freely, or sit in the same files."},
             {"level": 2, "text": "Layers or services exist by convention only. Nothing is written down and cross-imports are common."},
             {"level": 3, "text": "Boundaries are written down and mostly followed, but no automatic test checks them."},
-            {"level": 4, "text": "An automatic architecture test checks the main boundaries, but it has known exceptions or does not block a merge on every branch that leads to production."},
-            {"level": 5, "text": "Entry points are independent, imports go one way, domain rules do not import infrastructure, and a required check blocks the merge on every branch that leads to production when a boundary breaks."}
+            {"level": 4, "text": "An automatic architecture test checks the main boundaries, but some written boundary rules have no check, it has known exceptions, or it does not block a merge on every branch that leads to production."},
+            {"level": 5, "text": "Entry points are independent, imports go one way, domain rules do not import infrastructure, every sampled boundary rule in the architecture guide has a check, and a required check blocks the merge on every branch that leads to production when a boundary breaks."}
           ],
-          "evidenceToLookFor": "Architecture guide, dependency-cruiser or similar config and its rules, the CI step that runs it, sampled imports across apps and packages.",
+          "evidenceToLookFor": "Architecture guide, dependency-cruiser, import-linter, NetArchTest or similar config and its rules, the CI step that runs it, sampled imports across apps and packages. For each of the first five boundary rules in recon.json, find the check that enforces it: an architecture test, a list of banned names such as BannedApiAnalyzers, or a lint rule such as no-restricted-imports. Record partial when the check covers only part of the rule, or none when there is no check. A partial check counts as no check for level 5. Old breaches kept on a baseline that cannot grow are known exceptions.",
           "naAllowed": false
         },
         {
@@ -105,7 +105,7 @@
             {"level": 4, "text": "One command runs the checks locally and CI runs the same command, but it does not block a merge on every branch that leads to production."},
             {"level": 5, "text": "One command runs the checks locally, CI runs the same command, and a required check blocks the merge on every branch that leads to production when it fails."}
           ],
-          "evidenceToLookFor": "The scripts in the package or build file, a single check command, whether CI runs that same command, and whether its CI job is a required check on every branch that leads to production. Which checks it contains is scored in 1.2 and 1.3.",
+          "evidenceToLookFor": "The scripts in the package or build file, a single check command, whether CI runs that same command, and whether its CI job is a required check on every branch that leads to production. Which checks it contains is scored in 1.2 and 1.3. A pinned runtime version (signals.toolchain_pin in measure.json) shows that local and CI runs use the same tools; it is evidence, never a requirement.",
           "naAllowed": false
         },
         {
@@ -210,10 +210,10 @@
             {"level": 1, "text": "No automated tests, or tests exist but do not run."},
             {"level": 2, "text": "A few tests cover a small part of the code. Coverage is not measured."},
             {"level": 3, "text": "Tests cover the main behaviour and run in CI. Coverage is not measured, or has no target."},
-            {"level": 4, "text": "Coverage is measured and reported in CI with a written target, but CI does not fail below it, or key areas are under it."},
-            {"level": 5, "text": "Coverage is measured, meets a written target, and CI fails below it. Of the last 10 fix commits, each adds or changes a test."}
+            {"level": 4, "text": "Coverage is measured and reported in CI with a written target, but CI does not fail below it, key areas are under it, or some entry points have no test that uses them the way a real caller would."},
+            {"level": 5, "text": "Coverage is measured, meets a written target, and CI fails below it. Every entry point (web, API, worker, command line) has at least one test that uses it the way a real caller would, and CI runs it. Of the last 10 fix commits, each adds or changes a test."}
           ],
-          "evidenceToLookFor": "Ratio of test files to production files, test folders by type, a coverage tool and threshold in config or CI, the latest coverage number if available, and whether each of the last 10 fix commits touches a test.",
+          "evidenceToLookFor": "Ratio of test files to production files, test folders by type, a coverage tool and threshold in config or CI, the latest coverage number if available, and whether each of the last 10 fix commits touches a test. The entry points in recon.json that no test uses: a test uses an entry point when it calls it as a real caller would, for example a request to the API, a run of the command line, a page load or a job given to the worker, not only the parts behind it with the rest mocked. A test that runs only on a manual or scheduled run does not count. Mutation tests and property-based tests (signals.mutation_test and signals.property_test in measure.json) are strong evidence that the tests catch bugs, but never required.",
           "naAllowed": false
         },
         {
@@ -297,7 +297,7 @@
             {"level": 4, "text": "A merge deploys to a staging environment automatically. Production needs manual steps beyond one approval, or has no recorded check after release."},
             {"level": 5, "text": "A merge deploys to staging automatically, production is one approved action, each deployment is recorded and checked after release, and the rollback steps are written down."}
           ],
-          "evidenceToLookFor": "CI workflows that deploy and what triggers them, deployment environments and recent deployment records on the code host, the release guide, rollback steps, whether a deploy needs a person's own machine or credentials.",
+          "evidenceToLookFor": "CI workflows that deploy and what triggers them, deployment environments and recent deployment records on the code host, the release guide, rollback steps, whether a deploy needs a person's own machine or credentials. Checked after release means a smoke or health check that runs after each deploy, or an error-reporting tool in the app. A release guide alone is a written rule, not a check. Feature flags and canary releases count as rollback evidence, never as a requirement. Alert routing lives outside the repository: list it in notChecked.",
           "naAllowed": true
         }
       ]
@@ -375,7 +375,7 @@
             {"level": 4, "text": "Strict typing and lint run with few warnings, settings live in one config module with a documented example file, and dead code and copies are rare."},
             {"level": 5, "text": "Strict typing and lint run with zero warnings, a dead-code or duplication check runs, settings live in one config module with an example file, and a new warning fails a required check on every branch that leads to production."}
           ],
-          "evidenceToLookFor": "Type-check strictness (tsconfig strict, mypy strict), lint warning count, dead-code and duplication tools (knip, vulture, jscpd), a .env.example or config guide, hard-coded URLs or environment names, TODO and commented-out code counts.",
+          "evidenceToLookFor": "Type-check strictness (tsconfig strict, mypy strict, C# nullable reference types), lint warning count, warnings that fail the build (signals.warnings_as_errors in measure.json), dead-code and duplication tools (knip, vulture, jscpd), a .env.example or config guide, hard-coded URLs or environment names, TODO and commented-out code counts.",
           "naAllowed": false
         },
         {

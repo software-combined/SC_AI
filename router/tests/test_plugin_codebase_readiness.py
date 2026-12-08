@@ -207,7 +207,7 @@ class CodebaseReadinessTests(unittest.TestCase):
         git(self.repo, 'add', '-A')
         result = self.measure()
         self.assertEqual(result['ci']['other_ci_files'], ['.azure/pipelines/ci-build.yml'])
-        self.assertTrue(result['signals']['lint'])
+        self.assertEqual((result['signals']['lint'], result['signals']['warnings_as_errors']), (True, True))
         self.assertTrue(json.loads(run('measure.py', self.repo, '--path', 'docs').stdout)['signals']['lint'])
 
     def test_root_plans_and_ui_are_measured(self):

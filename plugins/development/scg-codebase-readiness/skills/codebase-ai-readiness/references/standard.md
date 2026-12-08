@@ -14,7 +14,7 @@ The numbers are defaults. A repository may set different limits, but it must wri
 
 **A clean root.** The repository root holds only entry files (README, `AGENTS.md`, `CLAUDE.md`, licence), configuration and build files, and top-level folders by purpose. Notes, design documents, scripts and old plans live in their own folders, not loose at the root.
 
-**Clear service and layer boundaries.** Entry points (web, API, worker) do not import each other. Shared packages do not import apps. Pure domain rules do not import the database, HTTP or cloud code. An automatic architecture test (for example dependency-cruiser) runs as a required check, so a change that breaks a boundary cannot merge.
+**Clear service and layer boundaries.** Entry points (web, API, worker) do not import each other. Shared packages do not import apps. Pure domain rules do not import the database, HTTP or cloud code. An automatic architecture test (for example dependency-cruiser) runs as a required check, so a change that breaks a boundary cannot merge. Every boundary rule the architecture guide writes down has a check behind it, such as an architecture test or a list of names one project may not use. An agent can miss a written rule, but it cannot merge past a failing check. Old breaches may stay on a baseline, but new ones fail.
 
 **Small files, one job each.**
 
@@ -32,7 +32,7 @@ An old large file may stay on a baseline, but it cannot grow. A script in the re
 
 **The code follows the rules.** Files in different domains have the same shape and naming. A new file can copy the pattern of its nearest neighbour.
 
-**The machine enforces the rules.** One command (for example `pnpm check`) runs lint, type checks, the architecture test, the size check and the build. CI runs the same command, and it is a required check, so a failing change cannot merge.
+**The machine enforces the rules.** One command (for example `pnpm check`) runs lint, type checks, the architecture test, the size check and the build. CI runs the same command, and it is a required check, so a failing change cannot merge. The runtime version is pinned in the repository (for example `.nvmrc`, `.python-version` or `global.json`), so the command behaves the same on every machine and in CI.
 
 **Screens look and work the same everywhere.** One design rules document says how screens stay clear, consistent, aligned and simple for a person who is not technical, and `AGENTS.md` routes screen work to it. One theme holds the colours, spacing and type. Screens reuse shared components (buttons, dialogs, row menus, the page frame) instead of building their own, and a check stops hard-coded colours.
 
@@ -63,9 +63,9 @@ An old large file may stay on a baseline, but it cannot grow. A script in the re
 
 **CI is fast and scoped.** CI works out what a change touched and runs only the checks that change needs. Independent jobs run in parallel. A newer push cancels the older run. Dependencies are cached. One final job decides pass or fail.
 
-**Tests cover the behaviour and coverage is measured.** Tests sit next to the code or in a clear test folder. Coverage is measured, has a written target, and CI fails below it. Every bug fix adds a test.
+**Tests cover the behaviour and coverage is measured.** Tests sit next to the code or in a clear test folder. Coverage is measured, has a written target, and CI fails below it. Every bug fix adds a test. Coverage alone can mislead, because a test can run every line and check nothing. So every entry point (web, API, worker, command line) has at least one test that uses it the way a real caller would, and CI runs it. Mutation tests, which plant small bugs to see if the tests notice, and property-based tests, which try many generated inputs, are strong evidence on risky code but are not required.
 
-**Checks run before the change leaves the laptop.** A pre-commit review and a secret scan run on every commit. The same check command runs locally and in CI.
+**Checks run before the change leaves the laptop.** A pre-commit review and a secret scan run on every commit. The same check command runs locally and in CI. The testing guide shows how to run one test or the tests for one area, so an agent can check its change in seconds.
 
 **Anyone can run and see a change.** One documented command starts the app locally with sample data and no real credentials. Each pull request gets a preview or staging link, so the person who asked for the change can see it working before it merges.
 
@@ -75,7 +75,7 @@ An old large file may stay on a baseline, but it cannot grow. A script in the re
 
 **Branches are clean and named the same way.** A written rule gives the naming convention, for example `feat/…`, `fix/…`, `docs/…`. A branch is short-lived and is deleted when it merges. Few branches are open at one time and none is stale.
 
-**Deployment is automatic.** A merge deploys to a staging environment with no manual step. Production is one approved action, not a set of commands that one person knows. Each deployment is recorded and checked after release, and the way to roll back is written down.
+**Deployment is automatic.** A merge deploys to a staging environment with no manual step. Production is one approved action, not a set of commands that one person knows. Each deployment is recorded and checked after release, for example by a health check that runs after each deploy or an error-reporting tool, and the way to roll back is written down.
 
 ## 6. Contracts and API
 
