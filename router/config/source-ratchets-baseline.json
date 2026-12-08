@@ -1,7 +1,6 @@
 {
   "long_lines": {
     "ai_router/__main__.py": 1,
-    "ai_router/catalogue.py": 2,
     "ai_router/compaction.py": 1,
     "ai_router/errors.py": 3,
     "ai_router/inspect_requests.py": 10,

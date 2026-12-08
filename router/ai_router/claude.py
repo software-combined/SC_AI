@@ -21,6 +21,7 @@ from .errors import ClaudeSubscriptionRequired, PreparationError, UnknownModel, 
 from . import registry
 from .clients import registry as client_table
 from .registry import by_slug, row_serves, upstream_id_for
+from .retired_slugs import EXTERNAL as RETIRED_EXTERNAL
 
 # POST-only Messages paths; a future GET-only route (like /v1/models) must
 # not silently become POST-routable.
@@ -214,7 +215,9 @@ def select(model, path, openai_mode='subscription', anthropic_mode=None,
            allowed=None, catalogue=None):
     rows = request_context.capture() if catalogue is None else catalogue
     slug = resolve(model, rows)
-    if isinstance(model, str) and model.startswith(CLAUDE_ALIAS_PREFIX) and slug == model:
+    if isinstance(model, str) and slug == model and (
+            model.startswith(CLAUDE_ALIAS_PREFIX)
+            or (model in RETIRED_EXTERNAL and model not in rows)):
         raise UnknownModel(model, ())
     entry = rows.get(slug) if isinstance(model, str) else None
     defn = provider_defs.get(entry.provider) if entry is not None else None

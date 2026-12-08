@@ -4748,5 +4748,368 @@
       "result": "pass"
     }
   ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-08T22:04:27.651419+00:00",
+  "model": "meta/muse-ember-1.1:free",
+  "provider": "openrouter",
+  "capability_fingerprint": "8bc51011ff1374faebb09a8ecedf1b41c96867c3c3bde9921ff9cfced88463e7",
+  "runtime_fingerprint": "8a22b229c2bb6757cc6be2fdb029be3a636734cf466b015be41a9ed40ebcc115",
+  "router_version": "1.6.5",
+  "router_revision": "107d1fc6c1257962be70667cad6d5315750fefcf",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.173.0-alpha.4.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-08T22:06:48.170701+00:00",
+  "model": "meta/muse-ember-1.1:free",
+  "provider": "openrouter",
+  "capability_fingerprint": "8bc51011ff1374faebb09a8ecedf1b41c96867c3c3bde9921ff9cfced88463e7",
+  "runtime_fingerprint": "ab8738323fede75ebf8dd46edfca603d55ba83bb01cbf020eac92d81d9852ddb",
+  "router_version": "1.6.6",
+  "router_revision": "107d1fc6c1257962be70667cad6d5315750fefcf",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.173.0-alpha.4.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-08T22:22:58.016461+00:00",
+  "model": "meta/muse-ember-1.1:free",
+  "provider": "openrouter",
+  "capability_fingerprint": "8bc51011ff1374faebb09a8ecedf1b41c96867c3c3bde9921ff9cfced88463e7",
+  "runtime_fingerprint": "986ccd2d01fc3cce44dedd44dee9fb1ff3d1a9af9377538182464bc0ab3a1db7",
+  "router_version": "1.6.6",
+  "router_revision": "107d1fc6c1257962be70667cad6d5315750fefcf",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.173.0-alpha.4.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1:free",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
 }
 ]

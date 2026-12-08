@@ -125,18 +125,17 @@ The current roster pins exact ids from the
 Sonnet 5.5, Fable 5.2 and Haiku 5.5; Gemini 4 Carbon, Argon, Hydrogen and Neon, Gemini 3.8 Flash and
 Gemini 3.1 Pro Preview; Grok 4.7; the Xiaomi MiMo 2.6 Pro and Flash rows; and the DeepSeek
 V4.1 Flash (newest Flash, image-capable) and V4 Pro 0813 (newest Pro,
-text-only) rows; MoonshotAI Kimi K3.1 Pro; and StepFun Step 5 Preview. The router does not follow
-upstream `latest` movement on its own: when a new version ships, add its
+text-only) rows. It also pins MoonshotAI Kimi K3.1 Pro and Meta Muse Ember
+1.1 (free). When a new version ships, add its
 pinned row, probe it, and put the superseded slug in `RETIRED_SLUGS` so
 upgrades drop it from the picker. Rows land as `preview` until the isolated
 `--probe` route checks pass and the run is recorded in the acceptance ledger.
-Prepare retirement rules before the final probe: changing a Python runtime
-file invalidates its recorded fingerprint. Keep the predecessor visible until
-the replacement passes, then retire it from the picker before reviewing the
-release. If the old upstream remains available, an unlisted retired row can
-preserve saved chats on their exact original model. Fable 5.1 uses this path;
-its saved requests do not silently change to Fable 5.2. Verify continuation
-through both clients as well as the new picker entry.
+Prepare retirement rules before the final probe. Any Python runtime edit
+invalidates the fingerprint. Keep a predecessor visible until its replacement
+passes. An unlisted retired row such as Fable 5.1 can serve saved chats while
+its upstream still serves it. Verify both clients before release.
+When upstream withdraws the id, remove its row and keep it in `RETIRED_SLUGS`.
+Codex drops it from cached pickers. Claude returns `UNKNOWN_MODEL`.
 A row that needs capabilities set before probing, such as `drop_images`,
 must first be authored as unlisted preview. Then
 `python3.14 -m ai_router.candidate <slug> --probe --confirm` bills the legs
