@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.6.5
+
+- Ship scg-chat-spend 0.1.4. Redesign the Codex Chat spend panel with a top
+  summary card, adaptive tabs (Models, Calls, Agents, Notes), plain ASD-STE100
+  wording and narrow-pane layout polish.
+
 ## 1.6.4
 
 - Ship scg-codebase-readiness 0.1.7. Readiness audits now check that

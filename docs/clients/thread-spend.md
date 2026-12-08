@@ -27,11 +27,15 @@ or that a provider used exactly the requested amount of reasoning. The panel
 lists each linked subagent's direct charges and models separately. Those
 charges are already included in the chat total.
 
-The request split shows ChatGPT plan usage separately. When saved token counts
-and a known model price are available, a crossed-out amount gives the estimated
-API equivalent. That amount adds nothing to paid spend. A missing paid charge
-stays unknown. Request attempts include retries and agent work, so the
-human-prompt column says **Unavailable**.
+The panel organizes details into four tabs: **Models** (reported OpenRouter
+cost by serving model), **Calls** (calls by source, requested model and
+requested reasoning level), **Agents** (linked subagents when present), and
+**Notes** (recovered history and how totals work). ChatGPT plan usage stays
+separate from paid spend. When saved token counts and a known model price are
+available, a crossed-out amount gives the estimated API equivalent and adds
+nothing to paid spend. Calls with no price data stay out of the total and
+appear in the top notice banner. Because call counts include retries and agent
+work, human prompt counts stay unavailable.
 
 ## Recover charges for older chats
 

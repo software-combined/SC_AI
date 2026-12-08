@@ -1,5 +1,15 @@
 # Changelog
 
+## scg-chat-spend 0.1.4 (2026-12-08)
+
+- Redesign the Codex desktop Chat spend side panel into a glanceable summary
+  card and adaptive keyboard-accessible tabs (**Models**, **Calls**, **Agents**,
+  and **Notes**) so narrow side panes stay readable without broken table columns.
+- Simplify labels and notices into plain ASD-STE100 wording, surface missing
+  price and historical overlap caveats in the top notice banner, preserve open
+  subagent sections and tab selection across live refreshes, and align surfaces
+  with Codex host theme tokens and Better UI spacing and shadow rules.
+
 ## scg-codebase-readiness 0.1.7 (2026-12-08)
 
 - Question 1.2 now samples the first five boundary rules in the architecture
