@@ -112,6 +112,9 @@ def version(binary):
 
 def codex(row, home, catalog):
     with tempfile.TemporaryDirectory(prefix='candidate-codex-home-') as folder:
+        # A background marketplace clone can race cleanup of the synthetic home.
+        (Path(folder) / 'config.toml').write_text(
+            '[features]\nplugins = false\nremote_plugin = false\n', encoding='utf-8')
         cmd = [sys.executable, str(ROOT / 'tools/probe_codex_runtime.py'), row.slug,
                '--router-state', str(home / 'mixed-router-state.json'),
                '--catalog', str(catalog), '--codex-home', folder,

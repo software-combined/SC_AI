@@ -4,6 +4,7 @@ from dataclasses import replace
 import json
 from pathlib import Path
 import tempfile
+import tomllib
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -107,7 +108,15 @@ class ClientTests(unittest.TestCase):
                           context_window=262144)
             done = SimpleNamespace(returncode=0,
                                    stdout='{"desktop_runtime_tool_round_trip": "passed"}')
-            with patch.object(probe.subprocess, 'run', return_value=done) as run:
+
+            def launch(cmd, **kwargs):
+                home = Path(cmd[cmd.index('--codex-home') + 1])
+                features = tomllib.loads((home / 'config.toml').read_text())['features']
+                self.assertFalse(features['plugins'])
+                self.assertFalse(features['remote_plugin'])
+                return done
+
+            with patch.object(probe.subprocess, 'run', side_effect=launch) as run:
                 self.assertTrue(probe.codex(row, Path('/tmp/probe'), Path('/tmp/catalog')))
             cmd = run.call_args.args[0]
             self.assertEqual('--image' in cmd, images)
