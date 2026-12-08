@@ -1,5 +1,33 @@
 # Changelog
 
+## scg-codebase-readiness 0.1.7 (2026-12-08)
+
+- Question 1.2 now samples the first five boundary rules in the architecture
+  guide and needs a check behind each one at level 5. An agent can miss a rule
+  that only lives in a document, but it cannot merge past a failing check.
+- Question 4.2 level 5 now needs a test that CI runs through every entry point
+  (web, API, worker, command line), because coverage alone can be met by tests
+  that check nothing. Mutation and property-based tests count as strong
+  evidence, never as a requirement.
+- Question 5.3 says what counts as checked after release: a health check after
+  each deploy or an error-reporting tool. A release guide alone does not count.
+- The recon map records the boundary rules with the check that enforces each,
+  and the entry points that no test uses. Boundary rules come from the
+  architecture guide the root `AGENTS.md` links first, and a check that covers
+  only part of a rule is `partial`. An entry point is a program that starts on
+  its own, counted once per kind in each app or package, and a test counts only
+  if pull requests trigger the CI job that runs it.
+- The standard adds a pinned runtime version and a testing guide that shows how
+  to run one test or one area.
+- `measure.py` reports mutation tests, property-based tests, pinned runtime
+  versions (`toolchain_pin`) and warnings that fail the build
+  (`warnings_as_errors`). It now finds NetArchTest, BannedApiAnalyzers, C#
+  nullable types, `dotnet build`, `dotnet test` and `dotnet format`, and reads
+  `Directory.Packages.props` and `dotnet-tools.json`.
+- Earlier scores of 5 on 1.2 and 4.2 may now be 4. The level descriptions of
+  the other questions are unchanged, but the clearer evidence for 5.3 and 7.1
+  can move their scores.
+
 ## scg-optimise-ci 0.1.17 (2026-12-07)
 
 - Check whether work needs to run before making it faster. Record compute in the

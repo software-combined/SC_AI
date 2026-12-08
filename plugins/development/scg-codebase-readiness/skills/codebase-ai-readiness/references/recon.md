@@ -25,6 +25,7 @@ Each lane is defined by paths and rules, so two runs split the work the same way
 **Lane 1: code map.**
 - Domains are the folders directly under each workspace's source root (for example `packages/payables/src/*`, `apps/web/src/features/*`). Subdomains are the folders one level below.
 - For each domain, record: its subdomains, its entry points (web, API, worker, command line), the number of files, its largest file, any catch-all folder (`utils`, `helpers`, `common`, `misc`) and the imports that cross into another domain.
+- An entry point is a program that starts on its own: a web app, an API server, a worker or job handler, or a command line program. Count one for each kind an app or package has, not one per route, page or handler. Infrastructure code that only describes cloud resources (for example a CDK or Terraform app) is not an entry point. Record each with the file where it starts.
 - Read imports from three files per domain only: the largest, the most recently changed (newest commit date), and the first entry point in path order. Break any tie by path order.
 - Sample for pattern consistency: the largest production file, plus the largest file in each of the three biggest domains.
 - In the same sampled files, record where database, HTTP, cloud and vendor SDK calls happen: in adapter folders or inside business rules. Note interfaces, factories or wrappers with only one implementation or caller.
@@ -38,10 +39,12 @@ Each lane is defined by paths and rules, so two runs split the work the same way
 - Every `AGENTS.md` and `CLAUDE.md` at any level, the documentation folder tree and its index. `documents.unlinked_documents` in `measure.json` lists guides that no other document links to: an agent that follows the routing never finds them. It is null for a `--path` unit, because links from outside the unit are not read, and it also lists files that need no link, such as changelogs and templates.
 - For each document: the code domain it matches (`match`, `doc-only` or `code-only`), its line count, and its responsibility (`rules`, `design`, `testing`, `operations`, `reference` or `mixed`).
 - Core guides: for each guide in [the standard's core guides table](standard.md#3-documentation), record `present` (with its path, under any name), `missing` or `not-needed`. Include the evidence for the "needed when" test: an entry point, screen files (`ui.screen_files`), stored data or state, or migrations and schema files. Open each guide found. Count it only if it does that guide's job. Return each guide as an item with `kind` `core-guide`, for example `{ "id": "docs:core/api", "kind": "core-guide", "facts": { "status": "missing", "evidence": "router serves HTTP" } }`. A missing guide that the repository needs is also a gap with `absent`.
+- Boundary rules: use the architecture guide that the root `AGENTS.md` links first, or the rules document if it links none. Take the first five rules in that guide, in file order. A rule is one sentence or list item that says where a kind of code goes, or what may or may not import, call or use what. Skip headings, examples, and rules about naming, tests or process. Return each as an item with `kind` `boundary-rule`, its source line and the rule in a few words, for example `{ "id": "docs:boundary/1", "kind": "boundary-rule", "facts": { "source": "docs/ARCHITECTURE.md:14", "rule": "shared code has no vendor-specific branches" } }`.
 - Claims: the first five checkable claims, taken in the order of the root `AGENTS.md` routes, or in file order if it has no routes. A checkable claim names a command, a path, a number or a boundary that you can check by reading the repository's files.
 
 **Lane 3: verification and delivery map.**
 - CI files, the single check command (if any), hooks, secret-scan and coverage config, deploy triggers, environments and the release and rollback guide.
+- Tests: the test layers (unit, integration, end to end) and whether CI runs each. Also the tests that use an entry point (web, API, worker, command line) the way a real caller would, and the entry point each one uses. A test is run by CI only if a job that pull requests trigger runs it, including a run limited to the apps a change touches. A manual or scheduled run does not count. A test that calls a handler with a real event or request uses it as a real caller would.
 - The read-only settings from the code host: the rules for each shared branch, CODEOWNERS, the delete-on-merge setting, deployments, and the median time of recent pull request runs.
 - Branch rules can come from classic branch protection or from rulesets, so read both. On GitHub, `gh api repos/<owner>/<name>/rules/branches/<branch>` lists every active rule for a branch, and `gh api repos/<owner>/<name>/rulesets/<id>` shows who can bypass a ruleset. A "Branch not protected" reply from the classic protection call alone does not mean the branch is unprotected. If a setting needs access you do not have, record it as `unreadable`.
 - On Azure DevOps, read the same facts with read-only `az` commands: `az repos show --repository <name>` gives the repository id, `az repos policy list --repository-id <id> --branch <branch>` lists branch policies, `az pipelines runs list --top 20` gives recent runs, and `az repos pr list --status completed --top 20` gives recent pull requests. Pass `--org` and `--project` to each.
@@ -83,9 +86,11 @@ The main agent merges the lanes into `recon.json` in the output folder. It uses 
 ```
 
 1. Join the code map and the documentation map on the domain name. List domains that have code but no documents, and the reverse.
-2. Remove duplicate paths. Keep the first lane's entry.
-3. Check every claim by reading files. Never run a command from the audited repository. Record `holds` or `wrong` with the evidence.
-4. If a lane does not return, record its whole scope as `unreadable`. Never fill a gap with a guess.
+2. Join the entry points in the code map with the tests the delivery lane found. Record each entry point that no test uses as a gap with `absent`.
+3. Remove duplicate paths. Keep the first lane's entry.
+4. Check every claim by reading files. Never run a command from the audited repository. Record `holds` or `wrong` with the evidence.
+5. For each boundary rule, find the check that enforces it by reading files: an architecture test, a list of banned names or a lint rule. Record `enforcedBy` in the rule's facts: the check's path, `partial` with the path when the check covers only part of the rule, or `none`. A partial check counts as no check for level 5.
+6. If a lane does not return, record its whole scope as `unreadable`. Never fill a gap with a guess.
 
 ## 5. Use the map for scoring
 
