@@ -5111,5 +5111,126 @@
       "result": "pass"
     }
   ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-08T23:36:53.073366+00:00",
+  "model": "stepfun/step-5",
+  "provider": "openrouter",
+  "capability_fingerprint": "a37af6d748f313b7eb004d20614262ccba820cffda6ee8219bd6bb851f9a0c37",
+  "runtime_fingerprint": "986ccd2d01fc3cce44dedd44dee9fb1ff3d1a9af9377538182464bc0ab3a1db7",
+  "router_version": "1.6.7",
+  "router_revision": "2f607df4938d4bed4207161ca9e9f773b4e21125",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.173.0-alpha.4.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "stepfun/step-5",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "stepfun/step-5",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "stepfun/step-5",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "stepfun/step-5",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "stepfun/step-5",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "stepfun/step-5",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "stepfun/step-5",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "stepfun/step-5",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "stepfun/step-5",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "stepfun/step-5",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "stepfun/step-5",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "stepfun/step-5",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
 }
 ]
