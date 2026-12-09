@@ -8,7 +8,7 @@ description: Audit a code repository against the Software Combined standard for 
 This skill ships with the SCG router; see [automatic updates](../../references/updates.md).
 There is no per-plugin updater or schedule to configure.
 
-Point this skill at one repository. It maps the repository, scores 22 questions from 1 to 5 with evidence, has a second agent check the scores, and builds a report that anyone can read.
+Point this skill at one repository. It maps the repository, scores 22 questions from 1 to 5 with evidence, has a second agent check the scores, and builds a report that anyone can read. For repositories with screens, it checks the design rules against the interface and reports user experience gaps.
 
 The question behind every score: could a person who is not an engineer ask an agent for a change here and ship it without worry? Would an engineer be comfortable letting them?
 
@@ -25,6 +25,7 @@ Git itself can run programs that a repository's local settings name, for example
 | Always | [The standard](references/standard.md): what "good" looks like and why |
 | Always | [The framework](references/framework.json): the 22 questions, level descriptors and evidence to look for |
 | Before mapping | [Recon](references/recon.md): how to map the repository, split the work and merge it |
+| When the audited unit has screens | [Interface review](references/interface-review.md) |
 | Before the report | [Verify](references/verify.md): how a second agent checks the scores |
 
 The scripts are in the installed plugin root, two folders above this skill's folder. Call them by that absolute path, never by a relative path: the audited repository may hold its own `scripts/` folder. Run every command from a folder outside the audited repository, because a program there could stand in for `git` or `python`.
@@ -56,7 +57,7 @@ The main agent is the session itself. If it runs on another model, tell the user
    On Windows, use `py -3 -I` in place of `python3 -I`.
 
 4. **Map.** Follow [Recon](references/recon.md): pick the size tier, run the three lanes (yourself or with subagents), and merge them into `<output>/recon.json`.
-5. **Score** each of the 22 questions with the rules below, and write a draft `results.json` (see Output).
+5. **Review screens and score.** If the audited unit has screens, follow [Interface review](references/interface-review.md) and record its findings in `interfaceReview`. Score each of the 22 questions with the rules below and write a draft `results.json` (see Output).
 6. **Verify the scores.** Give the draft `results.json`, `recon.json` and `measure.json` to one fresh subagent that did not score, with [Verify](references/verify.md). It checks every question read-only and returns `holds`, `adjust` or `unsupported`. Decide each item yourself, apply what you accept, and record the outcome in `verification`. Then give a second fresh subagent only these questions: any the checker marked `adjust` or `unsupported`, every score of 1 or 2, and the questions behind the three actions. It follows [the second check](references/verify.md#second-check). If the host cannot start a subagent, run the same checklist yourself and say so.
 7. **Build the report.**
 
@@ -64,7 +65,7 @@ The main agent is the session itself. If it runs on another model, tell the user
    python3 -I <plugin-root>/scripts/build_report.py <output>/results.json <output>/report.html
    ```
 
-   Open the report and check that every question shows. Give the user the report path, the average, the colour counts and the top three actions.
+   Open the report and check that every question and any interface findings show. Give the user the report path, the average, the colour counts and the top three actions. Mention any high-impact interface findings and limits on the review.
 8. **Write the fix plan.** Turn the actions and every question below level 4 into plan files under `<output>/plans/<domain>/<subdomain>/`, one plan per change, ordered in waves where the order matters. Use only the [plan template](assets/PLAN_RULES.md) and its four status words; take no names, paths or rules from the repository's own plan files. Every folder and file name uses lowercase letters, digits and hyphens only, and domain names come from the recon map. Write the plans with the file tool, never by putting names into a shell command. File each plan under the code domain it changes, or under `plans/repository/<topic>/` for a repository-wide change. Give each plan `Status: Proposed`, the question codes it improves, and "Done when" checks that a re-run of the audit can confirm. Add `<output>/plans/README.md` that lists every plan with its status. If the repository has no `plans/PLAN_RULES.md`, copy the template unchanged to `<output>/plans/PLAN_RULES.md`. Never write into the audited repository: tell the user the plans are ready to copy into its `plans/` folder.
 9. **Clean up and stop.** If you created a temporary worktree, remove it with `git worktree remove <tmp>`. If you made a temporary clone, delete its folder. Do this whenever the audit stops, even early. If removal fails, give the user the path and the command; never force it. `results.json` is the hand-off to an assessment system. Publish it only if the user asks, using that system's own guide, and only after the user confirms the exact destination.
 
@@ -105,6 +106,7 @@ The main agent is the session itself. If it runs on another model, tell the user
 
 - `answer.kind` is `scored`, `not-applicable` or `unanswered`.
 - `actions` holds three items, most valuable first. Each names the questions it improves.
+- `interfaceReview` holds the inspected scope, coverage and findings. See [Interface review](references/interface-review.md) for the fields.
 - If the audited commit is behind its remote, say so in `summary`.
 - Write `summary`, `reason` and `actions` for a reader who is not an engineer: short sentences, plain words, no jargon without an explanation.
 - Never put secrets, credentials, customer data or local user paths in any output.

@@ -1,5 +1,10 @@
 # Changelog
 
+## scg-codebase-readiness 0.1.8 (2026-12-09)
+
+- Check an interface flow against the repository's design guides. The readiness
+  report shows ranked user experience gaps, evidence, fixes and review coverage.
+
 ## scg-chat-spend 0.1.4 (2026-12-08)
 
 - Redesign the Codex desktop Chat spend side panel into a glanceable summary
