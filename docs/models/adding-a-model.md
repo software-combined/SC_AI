@@ -125,8 +125,8 @@ The current roster pins exact ids from the
 Sonnet 5.5, Fable 5.2 and Haiku 5.5; Gemini 4 Carbon, Argon, Hydrogen and Neon, Gemini 3.8 Flash and
 Gemini 3.1 Pro Preview; Grok 4.7; the Xiaomi MiMo 2.6 Pro and Flash rows; and the DeepSeek
 V4.1 Flash (newest Flash, image-capable) and V4 Pro 0813 (newest Pro,
-text-only) rows. It also pins MoonshotAI Kimi K3.1 Pro and Meta Muse Ember
-1.1 (free). When a new version ships, add its
+text-only) rows. It also pins MoonshotAI Kimi K3.1 Pro, Meta Muse Ember 1.1
+(free) and StepFun Step 5. When a new version ships, add its
 pinned row, probe it, and put the superseded slug in `RETIRED_SLUGS` so
 upgrades drop it from the picker. Rows land as `preview` until the isolated
 `--probe` route checks pass and the run is recorded in the acceptance ledger.

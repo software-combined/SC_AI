@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.6.7
+
+- Select StepFun Step 5 through OpenRouter in Codex and Claude Code.
+
 ## 1.6.6
 
 - Select Meta Muse Ember 1.1 (free) through OpenRouter in Codex and Claude Code.
