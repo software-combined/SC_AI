@@ -25,6 +25,21 @@ def fail(message):
     sys.exit(1)
 
 
+def validate_interface_review(review):
+    if not isinstance(review, dict) or not all(isinstance(review.get(key), str) for key in ("scope", "coverage")):
+        fail("interfaceReview needs scope and coverage text.")
+    findings = review.get("findings")
+    if not isinstance(findings, list):
+        fail("interfaceReview needs a findings list.")
+    for finding in findings:
+        if not isinstance(finding, dict) or not all(
+            isinstance(finding.get(key), str) for key in ("title", "evidence", "fix")
+        ):
+            fail("Each interfaceReview finding needs title, evidence and fix text.")
+        if finding.get("severity") not in ("High", "Medium", "Low"):
+            fail("Each interfaceReview finding needs a severity of High, Medium or Low.")
+
+
 def load(results_path):
     framework = json.loads((SKILL / "references" / "framework.json").read_text(encoding="utf-8"))
     results = json.loads(pathlib.Path(results_path).read_text(encoding="utf-8"))
@@ -50,6 +65,8 @@ def load(results_path):
     for field in ("repository", "commit", "assessedAt", "summary"):
         if not results.get(field):
             fail(f"results.json needs '{field}'.")
+    if "interfaceReview" in results:
+        validate_interface_review(results["interfaceReview"])
     return framework, results, answers
 
 
@@ -106,6 +123,21 @@ def second(verification):
             f"{e(str(check.get('held', '?')))} held.")
 
 
+def interface_review(review):
+    if review is None:
+        return ""
+    rows = "".join(
+        f'<li><strong>{e(finding["severity"])} · {e(finding["title"])}</strong>'
+        f'<p>{e(finding["evidence"])}</p><p>{e(finding["fix"])}</p></li>'
+        for finding in review["findings"]
+    )
+    findings = f'<ul class="notes">{rows}</ul>' if rows else '<p>No actionable findings in the reviewed scope.</p>'
+    return (
+        f'<section class="panel"><h2>Interface review</h2><p>{e(review["scope"])}</p>'
+        f'<p class="muted">{e(review["coverage"])}</p>{findings}</section>'
+    )
+
+
 def render(framework, results, answers):
     levels = [a["answer"]["level"] for a in answers.values() if a["answer"]["kind"] == "scored"]
     counts = {c: sum(1 for lv in levels if COLOUR[lv] == c) for c in ("green", "amber", "red")}
@@ -134,6 +166,7 @@ def render(framework, results, answers):
 <p class="context"><span>Unit: {e(results.get("unit", "repository"))}</span><span>Commit {e(results["commit"])}</span><span>Assessed {e(when(results["assessedAt"]))}</span><span>{e(framework["name"])}, {len(answers)} questions</span></p></header>
 <main id="results"><div class="tiles">{tiles}</div>
 {f'<div class="panel actions-panel"><h3>Top actions</h3><ol class="actions">{actions}</ol></div>' if actions else ''}
+{interface_review(results.get("interfaceReview"))}
 {dimensions}
 {f'<div class="panel"><h3>Not checked</h3><ul class="notes">{notes}</ul></div>' if notes else ''}
 {check}

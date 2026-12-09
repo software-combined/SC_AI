@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.6.8
+
+- Ship scg-codebase-readiness 0.1.8 with an interface review against repository
+  design guides and ranked user experience findings.
+
 ## 1.6.7
 
 - Select StepFun Step 5 through OpenRouter in Codex and Claude Code.
