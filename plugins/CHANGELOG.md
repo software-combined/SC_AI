@@ -1,5 +1,11 @@
 # Changelog
 
+## scg-codebase-readiness 0.1.9 (2026-12-11)
+
+- Include all the interface review instructions in the skill's own guide,
+  with a checklist, severity rules and evidence requirements.
+- Keep generated Dart and native test sources out of production source counts.
+
 ## scg-codebase-readiness 0.1.8 (2026-12-09)
 
 - Check an interface flow against the repository's design guides. The readiness

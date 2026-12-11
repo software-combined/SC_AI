@@ -10,7 +10,7 @@ A fresh checker reads the draft scores and the evidence, and looks for scores th
 
 ## The checklist, for every question
 
-1. **The evidence exists.** Each cited path, number and map ID is real. Numbers match `measure.json`.
+1. **The evidence exists.** Each cited path, number and map ID is real. Compare measured numbers with `measure.json`. For a corrected count, verify the original number and reproduce the file-selection rule recorded in the recon map at the audited commit.
 2. **The evidence supports the level.** The chosen descriptor matches the evidence, and the next level up does not. If the evidence sits between two levels, the lower one is chosen.
 3. **Absent and unreadable are not mixed up.** A setting that could not be read is `unanswered` with `Not checked:`, never level 1. A thing that was looked for and not found is scored.
 4. **"Blocks" is real.** A level that needs blocking cites a required check, from branch protection or a ruleset, on every branch that leads to production.
