@@ -17,6 +17,7 @@ A fresh checker reads the draft scores and the evidence, and looks for scores th
 5. **Same evidence, same weight.** The same fact does not lift or sink several questions beyond what each descriptor asks.
 6. **The reason is plain and true.** The one-line reason matches the evidence and a non-engineer can follow it.
 7. **Nothing private.** No secrets, credentials, customer data or local user paths appear in any output.
+8. **The findings cover the evidence.** Check that confirmed gaps from the claims you read appear in `findings`, even when the question scored 4 or 5. Check the issue, plan and closure check describe the same work. Ask for evidence if a finding is marked verified. Keep access and evidence limits in `notChecked`.
 
 Check at most three claims per question by reading the repository. Stop there: this is a check, not a second audit.
 

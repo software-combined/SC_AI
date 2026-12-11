@@ -5,6 +5,7 @@
 - Include all the interface review instructions in the skill's own guide,
   with a checklist, severity rules and evidence requirements.
 - Keep generated Dart and native test sources out of production source counts.
+- List every confirmed audit finding with its evidence, fix plan and closure check.
 
 ## scg-codebase-readiness 0.1.8 (2026-12-09)
 

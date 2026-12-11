@@ -11,6 +11,7 @@ import datetime
 import html
 import json
 import pathlib
+import re
 import sys
 
 # This script sits in <plugin-root>/scripts; the skill folder holds the framework and the style.
@@ -40,6 +41,30 @@ def validate_interface_review(review):
             fail("Each interfaceReview finding needs a severity of High, Medium or Low.")
 
 
+def validate_findings(findings, codes):
+    if not isinstance(findings, list):
+        fail("findings must be a list.")
+    seen = set()
+    for finding in findings:
+        if not isinstance(finding, dict) or not all(
+            isinstance(finding.get(key), str) and finding[key].strip()
+            for key in ("id", "title", "evidence", "status", "plan", "doneWhen")
+        ):
+            fail("Each findings entry needs id, title, evidence, status, plan and doneWhen text.")
+        if finding["id"] in seen:
+            fail("findings needs a unique id for each entry.")
+        seen.add(finding["id"])
+        related = finding.get("itemCodes")
+        if not isinstance(related, list) or not related or not all(
+            isinstance(code, str) and code in codes for code in related
+        ):
+            fail("Each findings entry needs one or more valid question codes.")
+        if finding["status"] not in ("open", "blocked", "verified"):
+            fail("Each findings entry needs a status of open, blocked or verified.")
+        if not re.fullmatch(r"plans/(?:[a-z0-9-]+/){2}[0-9]{3}-[a-z0-9-]+\.md", finding["plan"]):
+            fail("Each findings plan must follow plans/domain/subdomain/NNN-name.md.")
+
+
 def load(results_path):
     framework = json.loads((SKILL / "references" / "framework.json").read_text(encoding="utf-8"))
     results = json.loads(pathlib.Path(results_path).read_text(encoding="utf-8"))
@@ -67,6 +92,8 @@ def load(results_path):
             fail(f"results.json needs '{field}'.")
     if "interfaceReview" in results:
         validate_interface_review(results["interfaceReview"])
+    if "findings" in results:
+        validate_findings(results["findings"], items)
     return framework, results, answers
 
 
@@ -138,6 +165,20 @@ def interface_review(review):
     )
 
 
+def findings_section(findings):
+    if findings is None:
+        return ""
+    rows = "".join(
+        f'<li><strong>{e(item["id"])} · {e(item["title"])}</strong> '
+        f'<span class="muted">{e(item["status"].capitalize())} · {e(", ".join(item["itemCodes"]))}</span>'
+        f'<p>{e(item["evidence"])}</p><p><strong>Closure check</strong> {e(item["doneWhen"])}</p>'
+        f'<p><a href="{e(item["plan"])}">Plan for {e(item["id"])}</a></p></li>'
+        for item in findings
+    )
+    body = f'<ul class="notes">{rows}</ul>' if rows else '<p>No confirmed issues in the reviewed scope.</p>'
+    return f'<section class="panel" id="findings"><h2>Audit findings</h2>{body}</section>'
+
+
 def render(framework, results, answers):
     levels = [a["answer"]["level"] for a in answers.values() if a["answer"]["kind"] == "scored"]
     counts = {c: sum(1 for lv in levels if COLOUR[lv] == c) for c in ("green", "amber", "red")}
@@ -166,6 +207,7 @@ def render(framework, results, answers):
 <p class="context"><span>Unit: {e(results.get("unit", "repository"))}</span><span>Commit {e(results["commit"])}</span><span>Assessed {e(when(results["assessedAt"]))}</span><span>{e(framework["name"])}, {len(answers)} questions</span></p></header>
 <main id="results"><div class="tiles">{tiles}</div>
 {f'<div class="panel actions-panel"><h3>Top actions</h3><ol class="actions">{actions}</ol></div>' if actions else ''}
+{findings_section(results.get("findings"))}
 {interface_review(results.get("interfaceReview"))}
 {dimensions}
 {f'<div class="panel"><h3>Not checked</h3><ul class="notes">{notes}</ul></div>' if notes else ''}
