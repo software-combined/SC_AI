@@ -1,5 +1,13 @@
 # Changelog
 
+## scg-codebase-readiness 0.1.10 (2026-12-12)
+
+- Show each question's target, checks met, remaining work and evidence.
+  Require an independent reassessment before confirming a target.
+- Show the average to two decimal places, the scored question count and
+  progress on findings. Compare previous scores on the same questions.
+  Existing audit files still open.
+
 ## scg-codebase-readiness 0.1.9 (2026-12-11)
 
 - Include all the interface review instructions in the skill's own guide,
