@@ -1,5 +1,10 @@
 # Changelog
 
+## scg-optimise-ci 0.1.18 (2026-12-12)
+
+- Trace parallel commands inside a slow job to find which one sets the wait.
+  Check the whole job again after changing it.
+
 ## scg-codebase-readiness 0.1.11 (2026-12-12)
 
 - Recheck targets after changes to the reason, evidence or map references.
