@@ -6,6 +6,7 @@ import json
 import shutil
 import subprocess
 import sys
+import threading
 import traceback
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -16,6 +17,31 @@ from tests.windows_native_fixture import NativeChild, cleanup, create_shortcut
 
 NAME = 'SCG-CI-' + 'a' * 32
 POWERSHELL = shutil.which('powershell' if sys.platform == 'win32' else 'pwsh')
+
+
+class MigrationSetupTests(unittest.TestCase):
+    def test_setup_joins_independent_tasks_and_propagates_registration_failure(self):
+        from tests import test_windows_migration_native as migration
+
+        case = migration.NativeMigrationTests()
+        case.names = [NAME, NAME + '-Update', NAME + '-Express']
+        ready = threading.Barrier(3, timeout=5)
+        finished = {}
+
+        def register(name, render, *, start):
+            ready.wait()
+            finished[name] = (render, start)
+            if name == case.names[1]:
+                raise RuntimeError("registration failed")
+
+        case.register_legacy = register
+        with self.assertRaisesRegex(RuntimeError, "registration failed"):
+            case.prepare_legacy()
+        self.assertEqual(finished, {
+            NAME: (migration.backend.render_router_xml, True),
+            NAME + '-Update': (migration.backend.render_update_xml, True),
+            NAME + '-Express': (migration.backend.render_express_xml, False),
+        })
 
 
 class ShortcutCreationDiagnosticsTests(unittest.TestCase):
