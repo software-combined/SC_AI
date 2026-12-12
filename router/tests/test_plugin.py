@@ -92,6 +92,19 @@ class PluginTest(unittest.TestCase):
         self.assertIn("Do not reconstruct trees", review)
         self.assertIn("same model with the same brief", review)
 
+    def test_review_resumes_incomplete_and_affected_lanes(self):
+        review = (PLUGIN / "skills/pre-commit-review/SKILL.md").read_text(encoding="utf-8")
+        resume = review.split("## Step 9:", 1)[1].split("## Step 10:", 1)[0]
+        for rule in (
+            "without asking permission to retry",
+            "only the outstanding lanes",
+            "add the affected lanes",
+            "Never reset dispatch limits",
+            "A changed base requires a fresh review",
+        ):
+            self.assertIn(rule, " ".join(resume.split()))
+        self.assertNotIn("If they match, no re-review is needed", review)
+
     def test_simplification_wait_guidance_prevents_duplicate_passes(self):
         review = (PLUGIN / "skills/pre-commit-review/SKILL.md").read_text(encoding='utf-8')
         simplifier = (PLUGIN / "skills/code-simplifier/SKILL.md").read_text(encoding='utf-8')

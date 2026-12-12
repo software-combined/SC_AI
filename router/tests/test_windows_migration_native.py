@@ -6,6 +6,7 @@ import tempfile
 import time
 import unittest
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 from unittest import mock
@@ -38,9 +39,7 @@ class NativeMigrationTests(unittest.TestCase):
                 write_launcher(self.home, script, FIXTURE_LIFETIME)
             service.install_task_launcher(self.home, RELEASE_DIR)
             try:
-                self.register_legacy(router, backend.render_router_xml, start=True)
-                self.register_legacy(update, backend.render_update_xml, start=True)
-                self.register_legacy(express, backend.render_express_xml, start=False)
+                self.prepare_legacy()
                 self.parent = self.task(update, 'disable', legacy=True)['instances']
                 self.parent_child = NativeChild.capture(self.home / 'update_launch.alive')
                 children.append(self.parent_child)
@@ -64,6 +63,19 @@ class NativeMigrationTests(unittest.TestCase):
             time.sleep(0.2)
         self.fail('disposable migration task did not start')
 
+    def prepare_legacy(self):
+        # Each task has its own name, launcher, gate and heartbeat. Join all
+        # workers before disabling the parent or cleaning up a failed setup.
+        router, update, express = self.names
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            futures = (
+                pool.submit(self.register_legacy, router, backend.render_router_xml, start=True),
+                pool.submit(self.register_legacy, update, backend.render_update_xml, start=True),
+                pool.submit(self.register_legacy, express, backend.render_express_xml, start=False),
+            )
+            for future in futures:
+                future.result()
+
     def register_legacy(self, name, render, *, start):
         self.task(name, 'register', legacy=True, xml=render(sys.executable, self.home, self.sid))
         if start:
@@ -79,10 +91,10 @@ class NativeMigrationTests(unittest.TestCase):
     def migrate_and_check_live_parent(self):
         _, update, express = self.names
         self.obj.install(sys.executable, self.home, {}, RELEASE_DIR, None, expected_version='1.0.0')
-        updater = self.task(update)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            updater, expedited = pool.map(self.task, (update, express))
         self.assertFalse(updater['enabled'])
         self.assertFalse(updater['pending'])
-        expedited = self.task(express)
         self.assertTrue(expedited['enabled'])
         self.assertFalse(expedited['pending'])
         self.parent_child.assert_alive('after-migration')
@@ -122,5 +134,8 @@ class NativeMigrationTests(unittest.TestCase):
             (self.home / 'update_launch.gate').unlink()
             self.assertTrue(self.obj._wait_stopped(update, 15, self.home, legacy=True))
             self.obj.recover_pending(sys.executable, self.home, RELEASE_DIR, '1.0.0')
-            self.assertIsNone(self.task(update, legacy=True))
-            self.assertFalse(self.task(update)['enabled'])
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                legacy = pool.submit(self.task, update, legacy=True)
+                current = pool.submit(self.task, update)
+                self.assertIsNone(legacy.result())
+                self.assertFalse(current.result()['enabled'])

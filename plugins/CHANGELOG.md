@@ -1,5 +1,10 @@
 # Changelog
 
+## scg-review 0.7.11 (2026-12-12)
+
+- Resume blocked reviews automatically. Retry outstanding lanes and add
+  reviewers affected by later changes. Keep valid reports and retry limits.
+
 ## scg-codebase-readiness 0.1.11 (2026-12-12)
 
 - Recheck targets after changes to the reason, evidence or map references.
