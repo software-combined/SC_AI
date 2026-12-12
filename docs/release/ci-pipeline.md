@@ -40,7 +40,11 @@ runs the full installer selection in one job. Windows ARM64 runs five jobs
 in parallel. The general job runs the remaining installer tests and PowerShell
 contracts. Four jobs cover ownership, restart, migration recovery and migration
 retry. Each uses its own runner, task names and child processes.
-The tests release each child through a gate file after checking its process state.
+The migration and retry fixtures prepare the three independent tasks in
+parallel. Each task keeps its operation order. Setup waits for all workers
+before migration or cleanup. Independent state queries can overlap after
+the installer returns. The tests release each child through a gate file
+after checking its process state.
 The required `Test` check waits for all five jobs. The selector's test compares
 the ARM64 selections with the complete Windows installer inventory.
 The Windows notice tests check that a held worker lock prevents a second
