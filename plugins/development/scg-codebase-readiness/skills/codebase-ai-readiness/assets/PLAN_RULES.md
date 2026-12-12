@@ -30,6 +30,8 @@ One or two sentences: the problem and who it affects.
 
 ## Done when
 - The checks that prove the plan is finished.
+- For readiness work, list the question, assessed and target levels, assigned checks,
+  evidence needed and remaining checks owned by other plans.
 
 ## Links
 - Related plans, pull requests and evidence.
@@ -42,7 +44,14 @@ One or two sentences: the problem and who it affects.
 - **Done:** every "Done when" check passed. Keep the file: it records the decision.
 - **Dropped:** not going ahead. Add one line that says why.
 
-Change the status, and the index, in the same pull request as the work.
+For readiness work, require independent reassessment of the assigned checks on
+the delivered commit before marking a plan Done. A plan for a whole level also
+needs confirmation of every requirement for that level. Show partial progress
+and unresolved evidence in the index until the checker confirms the result.
+
+Keep the plan and index in sync. If the delivered commit exists only after
+merge, record In progress with the change and update both after verification
+in a follow-up. During a read-only audit update only the external plan set.
 
 ## Size
 
