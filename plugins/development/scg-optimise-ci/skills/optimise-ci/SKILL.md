@@ -25,6 +25,12 @@ State the first observable proof, such as a complete required pipeline finishing
 
 Inspect a representative successful run and its dependency graph.
 Find the critical path: the dependent jobs that determine completion time.
+If a slow job reports one duration for several parallel commands, use its logs
+to line up their start and finish times. Include commands waiting for a worker.
+Identify which command or sequence finishes last and how much earlier the next
+one finishes. For example, if two commands start together and take 16 and 4 minutes,
+halving the shorter one saves no elapsed time unless it frees a shared resource.
+After a change, check which command now sets the wait and measure the whole job.
 Separate queue time, setup, verification, total pipeline elapsed and aggregate job execution.
 Record failures, cancellations and retries separately from successful samples.
 Measure complete commands, including normal cleanup.
