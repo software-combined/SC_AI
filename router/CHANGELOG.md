@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.6.11
+
+- Ship scg-review 0.7.11. Resume blocked reviews without a new permission
+  prompt and rerun outstanding lanes plus those affected by later changes.
+
 ## 1.6.10
 
 - Ship scg-review 0.7.10 with distinct checks for caller behaviour, conflicting
