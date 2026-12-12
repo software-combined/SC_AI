@@ -104,6 +104,17 @@ class PluginTest(unittest.TestCase):
         self.assertIn("do not cancel, interrupt, respawn", review)
         self.assertIn("Do not cancel or\nrestart an active simplifier", simplifier)
 
+    def test_lane_guide_assigns_distinct_checks_and_requires_evidence(self):
+        guide = (PLUGIN / "references/lanes.md").read_text(encoding="utf-8")
+        for lane, focus in (("Correctness", "real caller"), ("Quality", "same rule"),
+                            ("Adversarial", "partial failure"), ("Security", "documented controls")):
+            with self.subTest(lane=lane):
+                section = guide.split(f"## {lane} lane\n", 1)[1].split("\n## ", 1)[0]
+                self.assertIn(focus, section)
+        report = guide.split("## Lane report format", 1)[1]
+        self.assertIn("evidence line", report)
+        self.assertIn("even on a clean review", report)
+
     def test_lane_verdicts_keep_their_label_and_emoji_in_every_relay(self):
         review = (PLUGIN / "skills/pre-commit-review/SKILL.md").read_text(encoding='utf-8')
         for verdict in ("`✅ All Clear`", "`📝 Proceed With Notes`", "`❌ Block`"):

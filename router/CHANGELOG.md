@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 1.6.10
+
+- Ship scg-review 0.7.10 with distinct checks for caller behaviour, conflicting
+  rules and recovery. Security checks documented controls.
+- Ship scg-codebase-readiness 0.1.11 with built-in interface review, native
+  file classification and progress against independently verified targets.
+
+## 1.6.9
+
+- Ship scg-review 0.7.9. The security reviewer checks documented controls
+  against staged changes and recorded test results.
+
 ## 1.6.8
 
 - Ship scg-codebase-readiness 0.1.8 with an interface review against repository

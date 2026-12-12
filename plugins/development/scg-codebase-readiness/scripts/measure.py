@@ -27,8 +27,12 @@ SOURCE_EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".cs", ".java
               ".swift", ".kt", ".rs", ".dart", ".vue", ".svelte", ".sql", ".css", ".scss"}
 SKIP_DIRS = {"node_modules", "dist", "vendor", "fixtures", "__snapshots__", "coverage", "obj", "target", ".next"}
 SKIP_FILE = re.compile(r"(\.generated\.|\.gen\.|\.min\.|\.d\.ts$|\.designer\.cs$|-lock\.|\.lock$)", re.I)
-TEST_FILE = re.compile(r"(\.test\.|\.spec\.|_test\.|_spec\.|_integration\.|\.integration\.|(^|/)test_[^/]*$|conftest\.py$|tests?\.(cs|java|kt)$"
+DART_GENERATED_HEADER = re.compile(r"^// GENERATED CODE - DO NOT MODIFY BY HAND\r?\n", re.M)
+TEST_FILE = re.compile(r"(\.test\.|\.spec\.|_test\.|_spec\.|_integration\.|\.integration\.|(^|/)test_[^/]*$|conftest\.py$"
+                       r"|(?:(^|/)tests?|(?-i:Tests?))\.(cs|java|kt)$"
+                       r"|(^|/)integration_test/.*\.dart$|(^|/)androidtest/.*\.(java|kt)$"
                        r"|(^|/)(tests?|__tests__|e2e|spec)/|\.tests?/)", re.I)
+SWIFT_TEST_PATH = re.compile(r"(^|/)[^/]*Tests/|Tests?\.swift$|(^|/)tests?\.swift$")
 CONFIG_FILE = re.compile(r"(^|/)[^/]*\.config\.[cm]?[jt]s$|(^|/)(setup|conftest)\.py$", re.I)
 CATCH_ALL = {"utils", "util", "helpers", "common", "misc", "lib", "shared"}
 # Files that belong at a repository root: entry documents, licences, dotfiles, manifests and configuration.
@@ -90,16 +94,31 @@ def tracked(root):
     return [p for mode, p in entries if mode in ("100644", "100755")], [p for mode, p in entries if mode == "120000"]
 
 
-def read(path):
+def read(path, limit=-1):
     # Never read through a link at any level, even one made after checkout. Root is a real path.
     # Returns None when the file cannot be read, so callers report it instead of counting zero.
     if os.path.realpath(path) != os.path.normpath(path):
         return None
     try:
         with open(path, encoding="utf-8", errors="replace", newline="") as handle:
-            return handle.read()
+            return handle.read(limit)
     except OSError:
         return None
+
+
+def is_generated_dart(root, file):
+    if not file.lower().endswith((".freezed.dart", ".g.dart")):
+        return False
+    header = read(os.path.join(root, file), limit=1024)
+    return bool(header and DART_GENERATED_HEADER.search(header))
+
+
+def is_test_file(file):
+    if TEST_FILE.search(file):
+        return True
+    lower = file.lower()
+    return (lower.endswith(".swift") and "sources" not in lower.split("/")[:-1]
+            and bool(SWIFT_TEST_PATH.search(file)))
 
 
 def source_lines(text):
@@ -205,7 +224,7 @@ def layout_stats(root, files):
 
 def ui_stats(root, kept, files):
     """Screens: hard-coded colours outside the theme, and design rules that the entry files route to."""
-    screens = [f for f in kept if os.path.splitext(f)[1].lower() in SCREEN_EXT and not TEST_FILE.search(f) and ".stories." not in f]
+    screens = [f for f in kept if os.path.splitext(f)[1].lower() in SCREEN_EXT and not is_test_file(f) and ".stories." not in f]
     colours, unreadable = collections.Counter(), 0
     for f in screens:
         text = read(os.path.join(root, f))
@@ -218,7 +237,7 @@ def ui_stats(root, kept, files):
     routed = any(posixpath.normpath(posixpath.join("" if t.startswith("/") else posixpath.dirname(f), t.lstrip("/"))) in design
                  for f, text in entry if text for _, t in link_targets(text))
     # A shared theme often sits outside a --path unit, so it is looked for in the whole repository.
-    theme = [f for f in files if THEME_PATH.search(f) and not TEST_FILE.search(f) and not {p.lower() for p in f.split("/")[:-1]} & SKIP_DIRS
+    theme = [f for f in files if THEME_PATH.search(f) and not is_test_file(f) and not {p.lower() for p in f.split("/")[:-1]} & SKIP_DIRS
              and os.path.splitext(f)[1].lower() in SCREEN_EXT | {".ts", ".js", ".json"}]
     in_unit = set(kept)
     theme.sort(key=lambda f: f not in in_unit)  # the unit's own theme files first
@@ -308,13 +327,14 @@ def main(argv):
         print(f"measure.py: no tracked files under '{unit}'.", file=sys.stderr)
         return 2
     in_scope = [f for f in in_unit if not ({p.lower() for p in f.split("/")[:-1]} & SKIP_DIRS)]
-    kept = [f for f in in_scope if not SKIP_FILE.search(f)]
+    kept = [f for f in in_scope if not SKIP_FILE.search(f) and not is_generated_dart(root, f)]
     # Checks count only inside the unit, plus root files and CI or hook folders that serve every unit.
     shared = {f for f in files if "/" not in f or f.startswith((".github/", ".husky/", ".githooks/", ".azure/", ".azuredevops/")) or f == "docs/CODEOWNERS"}
     source = [f for f in kept if os.path.splitext(f)[1].lower() in SOURCE_EXT]
-    tests = [f for f in source if TEST_FILE.search(f)]
-    config = [f for f in source if not TEST_FILE.search(f) and CONFIG_FILE.search(f)]
-    excluded = set(tests) | set(config)
+    tests = [f for f in source if is_test_file(f)]
+    excluded = set(tests)
+    config = [f for f in source if f not in excluded and CONFIG_FILE.search(f)]
+    excluded.update(config)
     production = [f for f in source if f not in excluded]
     folders = collections.Counter("/".join(f.split("/")[:4]) if f.count("/") >= 4 else os.path.dirname(f) or "." for f in production)
     remote, state = repo_state(root)

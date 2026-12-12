@@ -1,5 +1,37 @@
 # Changelog
 
+## scg-codebase-readiness 0.1.11 (2026-12-12)
+
+- Recheck targets after changes to the reason, evidence or map references.
+  Show the prior commit and compare scores only for matching scopes and rules.
+
+## scg-review 0.7.10 (2026-12-12)
+
+- Focus correctness on caller results, quality on rules that can drift apart
+  and operational review on retries and recovery. Each reviewer cites evidence
+  even when there are no findings.
+
+## scg-review 0.7.9 (2026-12-12)
+
+- Check staged changes against documented controls in Codex and Claude Code.
+  Keep the security reviewer independent and require evidence for each comparison.
+  Missing required evidence still blocks approval.
+
+## scg-codebase-readiness 0.1.10 (2026-12-12)
+
+- Show each question's target, checks met, remaining work and evidence.
+  Require an independent reassessment before confirming a target.
+- Show the average to two decimal places, the scored question count and
+  progress on findings. Compare previous scores on the same questions.
+  Existing audit files still open.
+
+## scg-codebase-readiness 0.1.9 (2026-12-11)
+
+- Include all the interface review instructions in the skill's own guide,
+  with a checklist, severity rules and evidence requirements.
+- Keep generated Dart and native test sources out of production source counts.
+- List every confirmed audit finding with its evidence, fix plan and closure check.
+
 ## scg-codebase-readiness 0.1.8 (2026-12-09)
 
 - Check an interface flow against the repository's design guides. The readiness

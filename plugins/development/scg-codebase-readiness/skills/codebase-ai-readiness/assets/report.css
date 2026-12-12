@@ -32,6 +32,10 @@ h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:400;line-heigh
 .card-green .dot.on{background:var(--done);border-color:var(--done)}.card-amber .dot.on{background:var(--action);border-color:var(--action)}.card-red .dot.on{background:var(--warn);border-color:var(--warn)}
 .level-text{font-size:.9rem}details{border-top:1px solid var(--line);padding-top:8px;margin-top:auto}summary{font-size:.88rem;color:var(--link);min-height:32px}details p{font-size:.88rem;color:var(--muted);margin:6px 0 0}
 .notes{margin:0;padding-left:1.2em}.notes li+li{margin-top:6px}
+.progress{margin:10px 0}.score,.related{display:flex;flex-wrap:wrap;gap:8px 12px}
+.related,.target li{font-size:.88rem}.related a{overflow-wrap:anywhere}.target+details{margin-top:0}
+.cards:has(details[open]){align-items:start}
+.card,.card details{min-width:0;overflow-wrap:anywhere}.notes li:target{outline:2px solid var(--focus);outline-offset:3px;scroll-margin:12px}
 footer{margin-top:40px;color:var(--muted);font-size:.8rem}
 @media(max-width:900px){.tiles{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.shell{padding:0 16px 40px}.cards{grid-template-columns:1fr}}

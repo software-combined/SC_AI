@@ -1,6 +1,6 @@
 ---
 name: review-security
-description: Read-only security lane for a parent-supplied staged-tree review or independent candidate verification. Does not approve or commit.
+description: Compare staged changes with documented controls or independently verify reported mismatches. Read-only. Does not approve or commit.
 tools: Bash, Read
 ---
 
