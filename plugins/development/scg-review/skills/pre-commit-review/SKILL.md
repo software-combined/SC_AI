@@ -14,6 +14,7 @@ This skill is the gate before every commit. For a prepared merge, check
 the staged change, run simplification, scan for secrets, run the required
 checks once and have four independent reviewers inspect the exact staged tree.
 Resolve their findings and record one approval for that tree before committing.
+After a block, resume at Step 9 using the existing review evidence.
 
 **Materiality over coverage.** The gate catches realistic failures that this change causes. Report, fix and block only on failures with a plausible path in normal or demonstrably reachable use, never on speculative edge cases. A proportionate review that finishes is success; an exhaustive review that never converges is a failed review.
 
@@ -29,9 +30,9 @@ Do them in this order. Each section below says exactly what to run.
 | 4 | Capture the reviewed tree | |
 | 5 | Secret scan | the scan exits non-zero |
 | 6 | Run the required checks once | a required check fails |
-| 7 | Brief and run the four review lanes | a lane cannot complete |
+| 7 | Brief and run the four review lanes | a required lane cannot complete after permitted recovery |
 | 8 | Adjudicate the findings and fix blockers | an accepted blocker needs owner input |
-| 9 | Re-review if the staged tree changed | |
+| 9 | Resume outstanding work and re-review affected lanes | required evidence is still missing |
 | 10 | Record the approval and commit | |
 
 ## Ponytail dependency
@@ -196,7 +197,7 @@ Right before spawning reviewers, confirm `git write-tree` still prints the revie
 
 ## Step 7: Brief and run the four review lanes
 
-Run correctness, quality, adversarial and security after Pass 1 is finished and staged. Use independent contexts and the same frozen tree. Launch all four lanes at once. Wait and launch a lane later only when the runtime refuses another child for a concurrency limit; that refusal is scheduling, not a handoff failure. Scheduling does not make a lane optional. Each lane owns one failure class in the [lane guide](../../references/lanes.md).
+Run correctness, quality, adversarial and security after Pass 1 is finished and staged. Use independent contexts and the same frozen tree. Launch all four lanes together on the first run. On retries, launch only the lanes selected in Step 9. Wait and launch a lane later only when the runtime refuses another child for a concurrency limit; that refusal is scheduling, not a handoff failure. Scheduling does not make a lane optional. Each lane owns one failure class in the [lane guide](../../references/lanes.md).
 
 List the context files reviewers need beyond the staged files: direct callers or importers of changed exports; adjacent tests and fixtures; schemas, contracts, builders, snapshots, workflow definitions or config that define the changed behaviour; and docs or runbooks when behaviour or deployment changes. If a lane cannot inspect required context, its review is incomplete.
 
@@ -278,18 +279,52 @@ The combined decision:
 - `📝 Proceed With Notes`: only accepted `MEDIUM` findings or unavoidable verification or runtime risks remain, each with a recorded reason. Notes create no automatic follow-up work.
 - `❌ Block`: any unresolved `CRITICAL` or `HIGH` finding, an incomplete lane, a required pass that no permitted model could complete, staged scope that is not isolated, a failed required check, or an unresolved high-severity missing test. Speculative concerns never block on their own; reject them at adjudication so the gate converges.
 
-## Step 9: Re-review if the staged tree changed
+## Step 9: Resume after a block or a change
 
-Compare the final staged tree with the reviewed tree id. If they match, no re-review is needed. If not, inspect `git diff <reviewed-tree-id> --cached` and classify the delta:
+A `❌ Block` stops the commit. Within the authorised task, fix the cause and
+resume automatically without asking permission to retry. Ask only for a
+decision or authority you actually lack. Preserve the reports, findings,
+attempts and verification results for this commit. Recheck setup, scope,
+tree and HEAD on resumption. A changed base requires a fresh review from
+Step 2. If a prerequisite failed, resume there first. Never dispatch lanes
+before the scan and required checks succeed.
+
+- Collect any active reviews. Count missing, incomplete or invalid reports
+  and lanes with accepted blockers as outstanding. Fix accepted blockers
+  before rerunning their lanes. Never retry a valid finding for a different
+  verdict. If only independent verification is missing, resume that check
+  under Step 8.
+- With the same tree and evidence, retry only the outstanding lanes.
+  Keep valid completed reports. If all four are complete, continue
+  adjudication or retry the failed hook step after correcting its cause.
+- For further edits, isolate the intended scope, capture the new tree,
+  rescan and rerun affected checks (all if uncertain). Inspect
+  `git diff <reviewed-tree-id> --cached` and add the affected lanes
+  below to the outstanding ones. Include any lane whose context or
+  verification evidence changed even if the tree stayed the same.
+  Run each selected lane once on the full final scope with a fresh brief.
+
+Never reset dispatch limits on resume. Follow the routing policy for
+corrections, fallbacks and shared failures. If no permitted recovery
+remains, preserve the evidence and report the exact `❌ Block`.
 
 | Delta | Examples | What to do |
 |---|---|---|
-| Mechanical | typos, behaviour-neutral formatting, adding exactly the regression test a reviewer asked for without changing test strategy, narrowing a change exactly as asked without altering behaviour, prose-only corrections | No lane reruns. Self-verify, run targeted checks, rescan, and record why the original review still covers the final tree |
+| Mechanical | typos, behaviour-neutral formatting, adding exactly the regression test a reviewer asked for without changing test strategy, narrowing a change exactly as asked without altering behaviour, prose-only corrections | No additional lanes. Self-verify, run targeted checks, rescan, and record why the original review still covers the final tree |
 | Material | any change to behaviour or public contracts; auth, security, permissions or secrets handling; payments, sends, deletes, record writes or other side effects; migrations, deployment, rollback or infrastructure; concurrency, idempotency, retry or state; test strategy or coverage boundaries; agent instructions, approval rules, executable runbooks, specs, schemas or workflow JSON when a contract or required behaviour changes; any simplification pass run after the lanes | Rerun the owning lane on the final tree, plus correctness when another lane owned the finding or behaviour changed. Security also reruns when its inspected boundary or evidence changed. Rerun all four only when one fix spans several lanes, adds a new risk area, or cannot be bounded from the delta |
 
 A delta that touches anything in the Material row is material, even when part of it also looks mechanical.
 
-An unaffected lane's result carries over only after you inspect the exact reviewed-to-final delta and record why its conclusion still holds. Record the original tree, the final tree, the rerun lanes, the carried-over lanes and your reasons before approving. Fix and re-review cycles are not capped: keep going until the combined decision is `✅ All Clear` or `📝 Proceed With Notes`, and stop only when an accepted blocker needs owner input. A rephrased version of the same root cause is not a new finding.
+For each completed lane, compare its own reviewed tree with the final tree.
+Record both IDs, the lanes rerun and why each retained conclusion still
+holds. Rerun a lane if its coverage cannot be established. For example,
+if quality timed out and a later fix changes only caller behaviour, run
+quality and correctness. Retain adversarial and security only if their
+scope and evidence still hold.
+
+Return to Step 8 with all four results. Repeat for genuine fixes until
+the decision is `✅ All Clear` or `📝 Proceed With Notes`. A rephrased
+version of the same root cause is not a new finding.
 
 ## Step 10: Record the approval and commit
 
