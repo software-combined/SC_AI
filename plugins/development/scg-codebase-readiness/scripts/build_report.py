@@ -220,7 +220,7 @@ def render(framework, results, answers):
 <h1>AI readiness: {e(results["repository"])}</h1><p class="lead">{e(results["summary"])}</p>
 <p class="context"><span>Unit: {e(results.get("unit", "repository"))}</span><span>Commit {e(results["commit"])}</span><span>Assessed {e(when(results["assessedAt"]))}</span><span>{e(framework["name"])}, {len(answers)} questions</span></p></header>
 <main id="results"><div class="tiles">{tiles}</div>
-{progress_summary(levels, results)}
+{progress_summary(levels, results, framework["id"])}
 {f'<div class="panel actions-panel"><h3>Top actions</h3><ol class="actions">{actions}</ol></div>' if actions else ''}
 {dimensions}
 {findings_section(results.get("findings"))}

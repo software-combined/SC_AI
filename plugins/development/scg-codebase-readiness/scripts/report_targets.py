@@ -23,7 +23,8 @@ def checklist_id(results, answer, item):
     """Detect stale confirmation after an edit. The checker supplies the independent judgement."""
     target = answer["target"]
     scope = [results["repository"], results.get("unit", "repository"), results.get("frameworkId"),
-             results["commit"], item, answer["answer"], target["level"], target["checks"]]
+             results["commit"], item, answer["answer"], answer.get("reason"), answer.get("evidence"),
+             answer.get("mapIds"), target["level"], target["checks"]]
     return hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
 
 
@@ -115,7 +116,7 @@ def related_findings(code, findings):
     return '<div class="related">' + " ".join(links) + '</div>' if links else ""
 
 
-def progress_summary(levels, results):
+def progress_summary(levels, results, framework_id):
     facts = []
     if levels:
         facts.append(f"{sum(levels)} points across {len(levels)} scored questions")
@@ -124,8 +125,18 @@ def progress_summary(levels, results):
             prior = comparison["priorLevels"]
             previous = {code: n for code, n in prior.items() if n is not None}
             current = {a["itemCode"] for a in results["answers"] if a["answer"]["kind"] == "scored"}
-            if previous.keys() == current and all(valid_score(n) for n in previous.values()):
-                facts.append(f"Previous average {sum(previous.values()) / len(previous):.2f} on the same questions")
+            commit = comparison.get("priorCommit")
+            comparable = (
+                isinstance(commit, str) and commit.strip()
+                and comparison.get("priorRepository") == results["repository"]
+                and comparison.get("priorUnit") == results.get("unit", "repository")
+                and comparison.get("priorFrameworkId") == results.get("frameworkId") == framework_id
+                and comparison.get("descriptorsMatch") is True
+                and previous.keys() == current and all(valid_score(n) for n in previous.values())
+            )
+            if comparable:
+                facts.append(f"Previous average {sum(previous.values()) / len(previous):.2f} on the same questions "
+                             f"at {e(commit)}")
             else:
                 facts.append("No comparable prior score for these questions")
     if "findings" in results:

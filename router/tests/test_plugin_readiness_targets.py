@@ -70,6 +70,12 @@ class TargetReportTests(unittest.TestCase):
         page = self.page()
         self.assertIn('Target confirmed', page)
         self.assertIn('Reviewed all &lt;areas&gt;.', page)
+        answer = self.answers['1.1']
+        for field, value in [('reason', 'Edited'), ('evidence', 'Other source'), ('mapIds', ['other'])]:
+            with self.subTest(field=field):
+                answer[field] = value
+                self.assertEqual(self.build().returncode, 1)
+                del answer[field]
         for key, value in (('commit', 'old'), ('level', 3), ('evidence', '')):
             with self.subTest(key=key):
                 target['review'][key], old = value, target['review'][key]
@@ -178,10 +184,22 @@ class TargetReportTests(unittest.TestCase):
     def test_small_gain_is_visible_only_for_comparable_score_sets(self):
         prior = dict.fromkeys(self.items, 4.0)
         prior['1.1'] = 3
-        self.results['comparison'] = {'priorCommit': 'abc1233', 'priorLevels': prior}
+        self.results['frameworkId'] = 'codebase-ai'
+        comparison = {'priorCommit': 'abc1233', 'priorLevels': prior, 'priorRepository': 'example/shop',
+                      'priorUnit': 'repository', 'priorFrameworkId': 'codebase-ai', 'descriptorsMatch': True}
+        self.results['comparison'] = comparison
         page = self.page()
         self.assertIn('Previous average 3.95 on the same questions', page)
         self.assertIn('4.00', page)
+        self.assertIn('abc1233', page)
+        for field, value in [('priorCommit', ' '), ('priorRepository', 'example/other'),
+                             ('priorUnit', 'service'), ('priorFrameworkId', 'old'), ('descriptorsMatch', False)]:
+            with self.subTest(field=field):
+                self.results['comparison'] = {**comparison, field: value}
+                self.assertIn('No comparable prior score', self.page())
+        self.results['comparison'] = {'priorCommit': 'abc1233', 'priorLevels': prior}
+        self.assertIn('No comparable prior score', self.page())
+        self.results['comparison'] = comparison
         for invalid in [None, True, 2.5]:
             prior['1.1'] = invalid
             self.assertIn('No comparable prior score', self.page())

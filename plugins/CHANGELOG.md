@@ -1,5 +1,16 @@
 # Changelog
 
+## scg-codebase-readiness 0.1.11 (2026-12-12)
+
+- Recheck targets after changes to the reason, evidence or map references.
+  Show the prior commit and compare scores only for matching scopes and rules.
+
+## scg-review 0.7.10 (2026-12-12)
+
+- Focus correctness on caller results, quality on rules that can drift apart
+  and operational review on retries and recovery. Each reviewer cites evidence
+  even when there are no findings.
+
 ## scg-review 0.7.9 (2026-12-12)
 
 - Check staged changes against documented controls in Codex and Claude Code.

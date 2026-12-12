@@ -47,7 +47,7 @@ python3 -I <plugin-root>/scripts/report_targets.py <output>/results.json
 ## What the main agent does
 
 1. Decide each `adjust` and `unsupported` item against the evidence. Accept, or reject with a one-line reason.
-2. Apply accepted changes to `results.json`. Reconcile the checklist with the final score. If the scope, level or any check changes, get a fresh independent assessment of that question or leave its target pending.
+2. Apply accepted changes to `results.json`. Reconcile the checklist with the final score. If the scope, level, reason, evidence, map IDs or any check changes, get a fresh independent assessment of that question or leave its target pending.
 3. Record the outcome in `results.json` under `verification`: who checked (`subagent` or `self`), how many items held, which changed and why, and which suggestions you rejected and why.
 4. After the second check, add [target review evidence](targets.md#before-closing-work) only for explicit independent confirmation of the final assessment. Use the returned ID unchanged. Leave disputed targets pending until the checker confirms them.
 
