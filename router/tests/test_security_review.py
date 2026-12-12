@@ -29,6 +29,23 @@ class SecurityReviewTests(unittest.TestCase):
         claude = json.loads((PLUGIN / '.claude-plugin/plugin.json').read_text())
         self.assertEqual(claude['version'], codex['version'])
 
+    def test_security_assignments_check_documented_controls_in_both_clients(self):
+        parent = (PLUGIN / 'skills/pre-commit-review/SKILL.md').read_text()
+        skill = (PLUGIN / 'skills/security-review/SKILL.md').read_text()
+        self.assertIn('role check', parent)
+        self.assertIn('role `check`', skill)
+        self.assertIn('role `verify`', skill)
+        self.assertIn('no applicable control', skill)
+        self.assertIn('needs_validation', skill)
+        self.assertIn('❌ Block', skill)
+        for path in ('skills/pre-commit-review/SKILL.md', 'references/lanes.md',
+                     'skills/security-review/SKILL.md', 'skills/security-review/agents/openai.yaml',
+                     'agents/review-security.md'):
+            with self.subTest(path=path):
+                prompt = (PLUGIN / path).read_text().lower()
+                self.assertIn('documented controls', prompt)
+                self.assertNotRegex(prompt, r'discover|attacker|reachable security flaws')
+
     def test_release_bundle_includes_security_agent_skill_and_licence(self):
         release = load(ROOT / 'packaging/release.py', 'security_review_release')
         files = release.plugin_files(ROOT)

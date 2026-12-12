@@ -22,35 +22,31 @@ Treat reuse opportunities as clues, not automatic findings. Report duplicate log
 
 ## Adversarial lane
 
-Owns non-hostile operational failure: destructive side effects, duplicate work, rollback, concurrency, deployment, recovery and fail-open behaviour. Attacker-driven trust-boundary failures belong to security, even when they involve replay or a race. Prove a concrete failure path; do not report hypothetical hardening or duplicate another lane.
+Owns non-hostile operational failure: destructive side effects, duplicate work, rollback, concurrency, deployment, recovery and fail-open behaviour. Route questions about documented controls to security. Prove a concrete failure path; do not report hypothetical hardening or duplicate another lane.
 
 Ask: what hidden regression would pass a casual review? What missing test would let this bug return? What race, replay, idempotency, rollback, deployment, migration or observability failure could happen? What happens if dependencies, schemas, credentials, permissions, live state or external services drift? What breaks if the change is partly deployed, retried or reverted?
 
-When simplification removed or consolidated a guard or wrapper, trace the reachable operational failure it controlled. Check idempotency, data-loss and recovery protections on the remaining path. Route an authorization or malicious-input failure to security.
+When simplification removed or consolidated a guard or wrapper, trace the reachable operational failure it controlled. Check idempotency, data-loss and recovery protections on the remaining path. Keep this review to operational reliability.
 
 ## Security lane
 
-Owns attacker-driven failures of authentication, authorization, tenant isolation,
-input/output handling, secret protection, tool authority and delivery integrity.
+Checks documented controls affected by the staged change. Examples include
+approved permissions, data handling, tool authority and release requirements.
 Read the [security-review skill](../skills/security-review/SKILL.md) in full.
-It defines source-only inspection, changed-boundary attribution, the strongest
-defense/refutation check and independent verification mode. It supplies no model.
+It defines the source-only comparison, evidence requirements and reporting
+when no control applies. Keep the assignment within these requirements.
 
-A candidate must identify the actual attacker capability, affected principal
-or resource, reachable entry-to-effect path, failed defense, concrete impact,
-and staged/base evidence of introduction or worsening. Distinguish deterministic
-source proof from an observed check. A broken security boundary is at least
-`HIGH`, never an accepted `MEDIUM`. A concrete unresolved fact essential to
-decide a material candidate is a validation gap with no asserted severity;
-the lane is incomplete (`❌ Block`) until that fact is resolved. Generic
-suspicion or a missing extra defense is not a validation gap.
+A security candidate is a change-caused mismatch with a cited requirement.
+Give the expected and staged values or behaviour and their concrete effect.
+A breach of a required control is at least `HIGH`. Missing evidence needed
+for a required comparison means incomplete coverage (`❌ Block`).
 
 The parent batches every reported security candidate, merging duplicates only,
 into one fresh verification
 assignment using the same skill, tree, base and configured security model
-selection. The discoverer never verifies its own candidates. No extra pass is
+selection. The first reviewer never verifies its own candidates. No extra pass is
 needed when there are no candidates. Parent adjudication remains authoritative;
-model agreement does not establish a flaw. Binary assets unrelated to changed
+verify claims against the evidence. Binary assets unrelated to changed
 security paths have their uninspected contents listed as coverage limits only,
 not as residual risks or incomplete required coverage.
 

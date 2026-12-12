@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.6.9
+
+- Ship scg-review 0.7.9. The security reviewer checks documented controls
+  against staged changes and recorded test results.
+
 ## 1.6.8
 
 - Ship scg-codebase-readiness 0.1.8 with an interface review against repository
