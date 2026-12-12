@@ -1,12 +1,13 @@
 ---
 name: security-review
-description: Review the exact staged Git tree for change-introduced security flaws, or independently verify its security candidates. Use as the security lane of pre-commit-review or for a requested staged security review; this is not a whole-repository audit or permission to commit.
+description: Check documented controls against the exact staged Git tree and supplied evidence. Use for the security lane of pre-commit-review or independent verification of a reported control mismatch.
 ---
 
 # Security review
 
-Find a reachable failure of a security boundary, explain its effect, and try
-to disprove it before reporting it. This is a read-only task subagent. The
+Compare this change with documented controls and record the evidence for each
+applicable requirement. Stay within that comparison. Do not search for new
+vulnerabilities, construct attack scenarios or test a target. The
 parent owns dispatch, checks, adjudication and approval. Follow the shared
 [lane contract](../../references/lanes.md) and
 [model routing](../../references/reviews.md); this agent sets no model or effort.
@@ -16,8 +17,8 @@ See [automatic updates](../../references/updates.md) for delivery.
 
 The parent supplies the worktree, reviewed tree, base commit (or initial-repo
 status), staged paths, named context paths, risk profile, verification results,
-installed Ponytail path, this skill's absolute path, and role: `discover` or
-`verify`. Verification also receives the candidates and their source evidence.
+installed Ponytail path, this skill's absolute path, and either role `check`
+or role `verify`. Verification also receives the reported mismatches and evidence.
 If required context is missing, ask the parent; do not widen the search yourself.
 
 Read the installed Ponytail skill in full before inspection. Confirm the tree
@@ -59,68 +60,40 @@ services, credentials, browser tools, or external connectors. Reuse the parent's
 recorded checks as bounded evidence, never as proof of an unobserved effect.
 If runtime evidence is essential, return the exact safe check the parent needs.
 
-## Discovery
+## Check documented controls
 
-1. Identify the changed entry points, affected assets, lower-trust actors and
-   security guarantees. Apply only the relevant checks below.
-2. Trace attacker-controlled data or actions through parsing, normalization,
-   identity, authorization, state and the final protected effect. Inspect
-   named sibling, retry and error paths when their guarantees matter.
-3. For each candidate, name the attacker's actual starting capability, affected
-   principal/resource, prerequisites, failed control and concrete impact.
-   Cite exact staged/base locations proving introduction or worsening.
-4. Try the strongest refutation: an earlier guard, framework guarantee,
-   containment, unreachable path, impossible prerequisite or intentional
-   same-user authority. A missing extra defense is not a vulnerability when
-   the existing control prevents the effect.
-5. Return only candidates meeting the lane's reportability threshold. State
-   whether the evidence is source reasoning or an already observed check.
-   Never claim exploitation, a live result or complete security assurance.
-
-Choose checks from the changed boundary:
-
-- Identity and data access: authorization on the actual principal and resource,
-  tenant isolation, credential audience, delegation and revocation.
-- Input and output: injection, unsafe deserialization, file/archive traversal,
-  symlink races, unsafe URLs, rendering and secret disclosure.
-- Agent actions: untrusted content gaining instruction authority, tool argument
-  validation, requester permissions, and approval bound to the final action.
-- Build and delivery: untrusted workflow inputs, token permissions, artifact
-  identity, signing, updates, rollback and plugin authority.
-- Shared resources: reachable cross-user availability or spending abuse,
-  bounded work, and malicious replay. Do not stress a real service.
-- Native code, protocols or cryptography: inspect the relevant parser, memory,
-  framing, verification or key-lifecycle boundary when this change touches it.
+1. List the requirements that apply to the changed behaviour. Cite their
+   source in the brief, repository rules, named contracts, tests or base
+   configuration. Compare staged policy edits with the previous requirements
+   and the authorized scope. A proposed rule cannot authorize itself.
+2. For each requirement, cite the staged evidence and the corresponding base
+   evidence where available. Separate what the files specify from what the
+   parent's recorded checks demonstrated. For example, if a binding must be
+   read-only, compare its declared permissions with that requirement.
+3. Record each match. For a mismatch, report the requirement, actual change,
+   effect, confidence and smallest correction. Apply the lane thresholds.
+   If a required fact is missing, identify it and the minimum safe check.
+   Missing required evidence makes the review incomplete.
+4. If there is no applicable control, explain why after reading the full scope.
+   For example, a spelling correction may leave every permission unchanged.
+   Never use this outcome for missing context or a refused assignment.
 
 ## Independent verification
 
-With role `verify`, you did not discover these candidates. Independently read
-the same full staged scope, cited base locations and named context. Try to
-refute every candidate. Do not use another agent's agreement as evidence.
-
-Return each candidate as `confirmed`, `rejected` or `needs_validation` in
-Markdown, with its source locations and reasoning. Keep the same root cause
-identifier. `confirmed` means the stated boundary failure follows from the
-available evidence; identify any observed check separately. A material change
-to the root cause or impact is a new candidate for parent adjudication.
-
-Use `needs_validation` only for a concrete source-grounded path with an exact
-unresolved fact. Give that fact and the minimum safe check. Do not attach a
-severity or claim the defect is established. Speculation and pre-existing
-debt are rejected, not parked as validation work.
+With role `verify`, independently compare each reported mismatch with its
+requirement, the full staged scope, base and named context. Keep each identifier.
+Return `confirmed` for a supported mismatch, `rejected` for a disproved claim,
+or `needs_validation` for a specific missing fact. Cite the evidence or gap.
+Do not infer severity from missing evidence or rely on another reviewer's vote.
 
 ## Report and stop
 
-Use the [lane report format](../../references/lanes.md#lane-report-format),
-with `(security lane)`, the reviewed tree and base, inspected paths, relevant
-boundaries checked, and concrete coverage limits. Each candidate includes
-its root cause identifier, introduction evidence, attacker/prerequisites,
-trace, strongest refutation, impact, confidence and smallest remedy.
-
-Confirmed `HIGH`/`CRITICAL` findings, incomplete required coverage, or an
-unresolved fact needed to decide a concrete material candidate mean `❌ Block`.
-A clean source review needs no live probe. Its `✅ All Clear` means no
-reportable defect found within this staged scope; it is not a full audit.
+Use the [lane report format](../../references/lanes.md#lane-report-format).
+Include the reviewed tree and base, inspected paths, control comparisons and
+coverage limits. Give each mismatch a stable identifier for verification.
+A confirmed breach of a required control is at least `HIGH`. Incomplete
+required coverage, unresolved material evidence or a `HIGH` or `CRITICAL`
+finding means `❌ Block`. A `✅ All Clear` covers only the stated comparisons.
 Never edit, delegate, write receipts, approve or commit. Return the report once
 and stop. The parent decides what happens next.
 

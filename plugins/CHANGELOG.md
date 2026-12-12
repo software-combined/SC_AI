@@ -1,5 +1,11 @@
 # Changelog
 
+## scg-review 0.7.9 (2026-12-12)
+
+- Check staged changes against documented controls in Codex and Claude Code.
+  Keep the security reviewer independent and require evidence for each comparison.
+  Missing required evidence still blocks approval.
+
 ## scg-codebase-readiness 0.1.8 (2026-12-09)
 
 - Check an interface flow against the repository's design guides. The readiness

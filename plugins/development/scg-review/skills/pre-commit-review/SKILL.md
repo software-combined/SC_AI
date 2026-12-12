@@ -200,6 +200,11 @@ Run correctness, quality, adversarial and security after Pass 1 is finished and 
 
 List the context files reviewers need beyond the staged files: direct callers or importers of changed exports; adjacent tests and fixtures; schemas, contracts, builders, snapshots, workflow definitions or config that define the changed behaviour; and docs or runbooks when behaviour or deployment changes. If a lane cannot inspect required context, its review is incomplete.
 
+Include applicable policies, contracts and approved scope in the context or
+brief. Security checks documented controls only. If a separate mandatory
+assessment exceeds the permitted scope, report it as `❌ Block` and refer it
+to the owner. Never reassign a refused task under another name.
+
 Send every lane this brief, changing only the lane name and model line. Do not write per-model prompts.
 
 ```text
@@ -211,7 +216,7 @@ Staged files: <list>
 Context files: <absolute paths>
 Risk profile: <normal, or elevated because ...>
 Verification already run: <commands and results>
-First read in full: <resolved absolute path of scg-ponytail's ponytail SKILL.md>, then <absolute path of references/lanes.md>, applying its <lane> section. Security also reads <absolute security-review SKILL.md> with role discover and uses its safer Git object-read commands for all target material.
+First read in full: <resolved absolute path of scg-ponytail's ponytail SKILL.md>, then <absolute path of references/lanes.md>, applying its <lane> section. Security also reads <absolute security-review SKILL.md> with role check for documented controls and uses its safer Git object-read commands for all target material.
 Inspect the staged change with these commands, run in the worktree, and read the listed context files; inspect nothing else:
   git write-tree            must print the reviewed tree id; on a mismatch, report it and stop
   git diff --cached --stat
@@ -247,10 +252,10 @@ These three labels are the whole verdict vocabulary. A verdict keeps its label a
 3. Decide each item: Accept, Downgrade or Reject, against the staged evidence and the reportability and severity rules in the [lane guide](../../references/lanes.md). Security candidates first undergo the independent verification below; the parent may merge duplicates but cannot discard a reported security candidate on its merits before verification. Accept only when the change caused or worsened it, the failure path is executable or deterministic, the impact is material, the confidence is justified and the smallest fix is in scope. A downgrade must fit the severity scale: a finding that breaks a contract, a safety boundary, data integrity or required operability is at least `HIGH`, never `MEDIUM`. Write a short reason for any decision that is not obvious. A rejected `❌ Block` triggers no edits and no further review after any required security verification.
 
 Send every reported security candidate, after merging duplicates, to one fresh
-security verifier that did not discover them. Use the same configured security
+security verifier independent of the first reviewer. Use the same configured security
 selection, full staged scope, named context and source-only brief, with role
 `verify`. Do not supply the parent's preferred verdict. Require an independent
-source trace and disposition for every candidate. No candidates means no extra
+comparison with the cited requirement and a disposition for every candidate. No candidates means no extra
 call. Record the verifier's requested and returned model/effort, exact tree/base,
 disposition for each root cause and any missing identity fields as unverified.
 A material replacement claim requires fresh verification before acceptance;

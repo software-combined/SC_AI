@@ -2,8 +2,8 @@
 
 ## Security review method
 
-The security-review skill adapts the defensive tracing and independent
-refutation method in [Cloudflare security-audit-skill](https://github.com/cloudflare/security-audit-skill)
+The original security-review skill adapted the independent verification
+method in [Cloudflare security-audit-skill](https://github.com/cloudflare/security-audit-skill)
 at commit `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`, inspected on 22 October 2026.
 The reference was `skills/security-audit/`: `SKILL.md`, `HUNTING.md`,
 `VALIDATION-AND-REPORTING.md`, `ATTACK-CLASSES.md`, `AI-AND-LLM.md` and
