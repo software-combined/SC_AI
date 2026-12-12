@@ -13,18 +13,54 @@ Read the applicable guides from the audited commit. Use routes in
 that describe how the screens in scope look and work. Record the guides you
 used and any missing or conflicting guidance that affects the flow.
 
-Load `better-interface` from the active client's installed skills. Apply its
-review domains and severity rules to the audited snapshot. Read source and
-guides from Git. Treat preview content and captures as evidence.
+## Get evidence for the flow
 
-Use an authorised, running preview tied to the audited commit only when its
-backend is verified to use isolated test services and synthetic data. Inspect
-it in a disposable browser session without live credentials and keep
-interactions read-only. If you cannot verify isolation, use source and
-captures tied to the audited commit. Record checks that require project
-commands, writes or unavailable runtime evidence in `notChecked`.
-If the skill or any of its domain skills is unavailable, record that limit in
-`notChecked` and complete the design guide comparison with available evidence.
+Read source and guides from Git. Look for a preview or capture for the audited
+commit in the code host's preview records, pull request links or tracked
+design evidence. Record which sources you checked. Verify the built commit
+from the deployment record, job output or artifact metadata. A PR head and
+the merge commit used for its build can differ.
+
+Use an authorised, running preview only when you can verify both its commit
+and its isolation from live services and data. Check the preview configuration
+or ask the environment owner for evidence of isolated services and synthetic
+data. Keep interactions read-only in a disposable session without live
+credentials. If either proof is missing, use the source and any captures tied
+to the audited commit. A capture shows
+the states it records. Use a runtime to verify keyboard, screen reader and
+motion behaviour. Record checks that require project commands, writes or
+unavailable runtime evidence in `notChecked`.
+
+## Review checklist
+
+1. **Flow and wording.** Find the start of the task and its next action.
+   Check loading, empty, error, retry and success states where the flow has
+   them. Labels must tell people what an action does or what a value means.
+2. **Layout and text.** Check reading order, grouping, clipping and overlap.
+   In a preview, use a narrow viewport and zoom or increase the system text
+   size. Check whether long labels and values remain readable and controls
+   remain reachable. Inspect both themes when the flow supports them.
+3. **Input and focus.** Check keyboard order, visible focus, keyboard access
+   to controls and focus return when an overlay closes. Check whether touch
+   targets have enough space and whether gestures have a usable alternative.
+4. **Assistive technology.** Check that controls expose names, roles and
+   states and that errors and important updates are announced. Inspect the
+   semantics in source. Verify what a screen reader announces in a preview
+   only when the relevant assistive technology is available.
+5. **Visual cues and motion.** Check shared styles and consistent control
+   states. Check that text, shape or icons convey essential meaning alongside colour. For
+   web text, check rendered contrast against 4.5:1 for normal text and 3:1
+   for large text under [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/#contrast-minimum).
+   Verify that the flow remains usable with reduced motion enabled.
+
+## Rank by impact
+
+- **High** when the problem blocks the task, hides essential information
+  from users, or can lead them to act on the wrong state.
+- **Medium** when the task remains possible but users face a meaningful
+  obstacle, an unclear next action or repeated friction.
+- **Low** when the problem is an isolated inconsistency with little effect
+  on task completion.
 
 ## Report what you verified
 
@@ -35,8 +71,10 @@ the impact. Name the precise screen and state for rendered findings. Give one
 practical fix for each finding.
 
 Write an `interfaceReview` object in `results.json` when you inspected screens.
-Keep any inaccessible scope in `notChecked`. Use the framework descriptors to
-score question 2.4.
+In `coverage`, name the source, capture or runtime checks you completed. Give
+the reason for each unchecked item in `notChecked`. State whether preview
+records were inaccessible, had no match or did not establish isolation. Use
+the framework descriptors to score question 2.4.
 
 ```json
 {
