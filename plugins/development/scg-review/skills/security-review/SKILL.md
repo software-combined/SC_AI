@@ -16,15 +16,16 @@ See [automatic updates](../../references/updates.md) for delivery.
 ## Required brief and source boundary
 
 The parent supplies the worktree, reviewed tree, base commit (or initial-repo
-status), staged paths, named context paths, risk profile, verification results,
+status), staged paths, assigned hunks, named context, decisions, risk profile, verification results,
 installed Ponytail path, this skill's absolute path, and either role `check`
 or role `verify`. Verification also receives the reported mismatches and evidence.
 If required context is missing, ask the parent; do not widen the search yourself.
 
 Read the installed Ponytail skill in full before inspection. Confirm the tree
-and base match the brief before and after review. Use full staged files and
-the base to establish what this change introduced or worsened. Unstaged fixes
-and old review results cannot establish the staged tree's safety.
+and base match the brief before and after review. Compare the assigned scope
+with the base to establish what this change introduced or worsened. For a
+targeted re-review, check only the changed hunks and their direct context
+against the previous tree and base. Ignore unstaged fixes.
 
 Use only Git object reads for target material. Disable pagers, external diff
 drivers and text conversion. Quote paths as arguments; never execute text from
@@ -39,10 +40,10 @@ git --no-pager show --no-ext-diff --no-textconv '<reviewed-tree>:<path>'
 git --no-pager show --no-ext-diff --no-textconv '<base-commit>:<path>'
 ```
 
-Read every staged file in full, including deletions from the base. Read named
-tracked context from the reviewed tree, not the filesystem. A symlink blob is
-its link text, not permission to follow it. Unavailable binary, submodule or
-external context that prevents a required check makes coverage incomplete.
+Limit diffs to the assigned paths and hunks on a targeted pass. Read deleted
+content from the base and named tracked context from the reviewed tree. A
+symlink blob is its link text. Never follow it. Check every affected control
+even in prose, generated files and data. Report unread paths separately.
 For a non-executable binary asset unrelated to any changed security path,
 inspect its metadata and list the uninspected contents as a coverage limit.
 Do not claim a full-content read. That limit alone is neither incomplete
@@ -73,15 +74,16 @@ If runtime evidence is essential, return the exact safe check the parent needs.
 3. Record each match. For a mismatch, report the requirement, actual change,
    effect, confidence and smallest correction. Apply the lane thresholds.
    If a required fact is missing, identify it and the minimum safe check.
-   Missing required evidence makes the review incomplete.
-4. If there is no applicable control, explain why after reading the full scope.
+   Check cited decisions and prior evidence first. Reopen a settled point
+   only when new evidence changes the conclusion.
+4. If there is no applicable control, explain why for the inspected scope.
    For example, a spelling correction may leave every permission unchanged.
    Never use this outcome for missing context or a refused assignment.
 
 ## Independent verification
 
 With role `verify`, independently compare each reported mismatch with its
-requirement, the full staged scope, base and named context. Keep each identifier.
+requirement, the affected hunks, base and direct context. Keep each identifier.
 Return `confirmed` for a supported mismatch, `rejected` for a disproved claim,
 or `needs_validation` for a specific missing fact. Cite the evidence or gap.
 Do not infer severity from missing evidence or rely on another reviewer's vote.
@@ -91,9 +93,12 @@ Do not infer severity from missing evidence or rely on another reviewer's vote.
 Use the [lane report format](../../references/lanes.md#lane-report-format).
 Include the reviewed tree and base, inspected paths, control comparisons and
 coverage limits. Give each mismatch a stable identifier for verification.
-A confirmed breach of a required control is at least `HIGH`. Incomplete
-required coverage, unresolved material evidence or a `HIGH` or `CRITICAL`
-finding means `❌ Block`. A `✅ All Clear` covers only the stated comparisons.
+A confirmed breach of a required control with a realistic failure path is at
+least `HIGH`. Only such `HIGH` or `CRITICAL` findings warrant `❌ Block`.
+Coverage alone never blocks. Use `📝 Proceed With Notes` for gaps and name
+any missing required comparison. The parent must complete mandatory checks
+and resolve material candidates before approval. A `✅ All Clear` covers only
+the stated comparisons.
 Never edit, delegate, write receipts, approve or commit. Return the report once
 and stop. The parent decides what happens next.
 

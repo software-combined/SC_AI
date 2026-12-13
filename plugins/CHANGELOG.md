@@ -1,5 +1,17 @@
 # Changelog
 
+## scg-review 0.7.12 (2026-12-13)
+
+- Stop when no realistic high or critical finding remains. Fix cheap, minor
+  defects or record them. Recheck blocker fixes only in the affected lanes.
+- Review prose and documentation conflicts lightly. Record coverage gaps
+  separately and check earlier decisions before asking again.
+
+## scg-subagents 0.9.4 (2026-12-13)
+
+- Keep reviewer replacements within the assigned scope and distinguish
+  coverage gaps from missing mandatory checks.
+
 ## scg-review 0.7.11 (2026-12-12)
 
 - Resume blocked reviews automatically. Retry outstanding lanes and add

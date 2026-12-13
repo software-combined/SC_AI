@@ -109,8 +109,12 @@ adapter prints `Review state: merge carry-over` when all these conditions hold.
 - The staged tree keeps the incoming version of every path the incoming
   branch changed and keeps the target version everywhere else.
 
-Shallow history, multiple incoming parents, overlapping paths and missing or
-expired receipts require a full review. A GitHub approval alone does not
+Shallow history, multiple incoming parents and missing or expired receipts
+require a full review under the defaults. Overlap also prevents automatic
+reuse. For a proven prose-only conflict, follow the lightweight
+[prepared merge procedure](../skills/pre-commit-review/SKILL.md#prepared-merge).
+It still needs a new direct receipt with four genuine independent reports.
+A GitHub approval alone does not
 supply the local receipts. If Git starts the merge and commit in one command,
 its early hook requires a direct receipt because the merge parent is not yet
 available. Follow the [prepared merge procedure](../skills/pre-commit-review/SKILL.md#prepared-merge)

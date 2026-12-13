@@ -46,6 +46,16 @@ class SecurityReviewTests(unittest.TestCase):
                 self.assertIn('documented controls', prompt)
                 self.assertNotRegex(prompt, r'discover|attacker|reachable security flaws')
 
+    def test_coverage_alone_is_separate_from_required_control_evidence(self):
+        for path in ('references/lanes.md', 'skills/security-review/SKILL.md',
+                     'references/reviews.md', 'agents/review-security.md'):
+            with self.subTest(path=path):
+                text = ' '.join((PLUGIN / path).read_text(encoding='utf-8').split())
+                self.assertNotIn('incomplete coverage (`❌ Block`)', text)
+                self.assertNotIn('Incomplete required coverage, unresolved material evidence', text)
+                self.assertNotIn('full staged-file coverage', text)
+                self.assertRegex(text.lower(), r'coverage(?: gap)? alone never blocks')
+
     def test_release_bundle_includes_security_agent_skill_and_licence(self):
         release = load(ROOT / 'packaging/release.py', 'security_review_release')
         files = release.plugin_files(ROOT)
