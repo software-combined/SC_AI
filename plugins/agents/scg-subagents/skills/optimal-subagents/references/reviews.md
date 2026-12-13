@@ -11,8 +11,10 @@ governs a running review; do not mix policy versions mid-review.
 
 The review procedure does not require a particular model, vendor, provider,
 billing route or effort level. It requires a simplifier and four independent
-review lanes (correctness, quality, adversarial and security) that can complete
-the full staged-tree review. Security candidate verification uses the security
+first-pass lanes (correctness, quality, adversarial and security) on one
+frozen tree. The pre-commit skill sets the scope for each pass, including
+lightweight prose checks and targeted re-review of changed hunks and direct
+context in affected lanes. Security candidate verification uses the security
 role's choices; it is not another configured lane.
 
 1. Apply explicit user and project model, provider and effort requirements first.
@@ -22,8 +24,8 @@ role's choices; it is not another configured lane.
    Use `codex` or `claude-code` for those clients. For each pass, use its first
    eligible `model@effort` choice. Missing preferences block dispatch; this
    skill and general task tables supply no model or effort defaults.
-3. Confirm the model can use the required tools, read the complete staged files
-   and context, and perform the assigned lane at the stated risk profile.
+3. Confirm the model can use the required tools, inspect the assigned scope
+   and direct context, and perform the lane at the stated risk profile.
    Use relevant observed review outcomes when available. A callable model or
    public benchmark score alone does not establish review suitability.
 4. Resolve the actual callable model identifier, provider route and supported
@@ -65,14 +67,16 @@ A handoff refusal is a delivery failure, not evidence of model unavailability.
 If no permitted pass can complete, preserve the work and report `❌ Block`.
 
 Stop an active prior pass before transferring its scope. Give every replacement
-the same lane, full staged scope, context, Ponytail dependency and report
+the same lane, assigned scope, context, Ponytail dependency and report
 contract. The parent cannot replace a lane with self-review.
 
 ## Acceptance and identity
 
-A failed or incomplete review is not model unavailability. Make one focused
-correction for concrete missing coverage or reasoning; if it remains incomplete,
-use an eligible replacement within the dispatch limit. Preserve every finding
+A coverage gap alone never blocks. Record unread paths and let the parent
+split them out or accept the gap with a reason. A missing pass or a missing
+mandatory control check still needs completion. For an invalid report, make
+one focused correction, then use an eligible replacement within the dispatch
+limit if needed. Preserve every finding
 for adjudication. A valid blocking finding cannot be erased by another opinion.
 A no-findings review, model age or benchmark rank alone does not justify a redo.
 
@@ -91,5 +95,5 @@ External children receive fresh readable context. Other clients need their own
 verified installed adapter; this policy does not install one or authorize a
 runtime switch.
 
-Model choice never waives full staged-file coverage, lane independence,
-secret scanning, required checks, adjudication, re-review or exact-tree approval.
+Model choice never waives lane independence, secret scanning, required checks,
+adjudication, targeted re-review of real blockers or exact-tree approval.

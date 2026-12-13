@@ -15,7 +15,8 @@ Record requested and returned model/effort for each pass and the reason for a
 material substitution. Absent returned fields are `unverified` and do not block;
 a known mismatch invalidates the pass. The receipt records the actually requested
 successful-pass identity, never a selected model that failed before execution.
-Confirm full-scope review output; a successful dispatch is not review evidence.
+Confirm the report shows the actual inspection and any gaps for its assigned
+scope. Dispatch alone proves no review.
 
 The plugin supplies no credentials or provider adapter. Its setup check proves
 local prerequisites only; actual review calls establish model availability.

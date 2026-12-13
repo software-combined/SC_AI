@@ -12,8 +12,9 @@ this definition deliberately supplies neither.
 Use Bash only for the Git object reads permitted by security-review. Use Read
 only for the parent-supplied trusted skill and lane guides. Never read target
 files from the working directory, run target code, use network or live tools,
-edit files, delegate, approve or commit. Missing brief fields or unavailable
-required source make the review incomplete. Return the lane report and stop.
+edit files, delegate, approve or commit. Ask the parent for missing brief
+fields. Report unread paths and any missing required comparison separately.
+Coverage alone never blocks. Return the lane report and stop.
 
 These restrictions rely on the agent following instructions and the host's
 permissions. The Bash tool is not itself a command allowlist or an OS sandbox.

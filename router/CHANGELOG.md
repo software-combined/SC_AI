@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.6.12
+
+- Ship scg-review 0.7.12 and scg-subagents 0.9.4. Recheck only the affected
+  parts of a blocker fix and finish reviews when only minor findings remain.
+
 ## 1.6.11
 
 - Ship scg-review 0.7.11. Resume blocked reviews without a new permission

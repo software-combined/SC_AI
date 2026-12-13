@@ -2,7 +2,17 @@
 
 The pre-commit review runs four read-only lanes on the same staged tree. Each lane owns one class of failure. The main agent sends every lane the same brief from the [pre-commit-review skill](../skills/pre-commit-review/SKILL.md) (step 7). Each lane reads this whole guide and applies its own section; the reportability, severity and report-format rules apply to every lane. The main agent uses the same rules when it adjudicates the findings. Route an out-of-lane concern to its owner through the parent; do not silently discard it or report duplicate findings.
 
-Before inspecting anything, every lane reads the installed `scg-ponytail:ponytail` skill in full at the resolved absolute path supplied by the parent, following [Ponytail dependency](../skills/pre-commit-review/SKILL.md#ponytail-dependency), and applies it within its own lane. A lane that cannot confirm it read Ponytail is incomplete, the same as a lane that did not inspect the whole staged scope.
+Before inspection, read the installed `scg-ponytail:ponytail` skill in full at the absolute path supplied by the parent. Confirm that path. A missing Ponytail read invalidates the pass.
+
+## Review scope and proportion
+
+Use the scope in the brief. On the first pass, review the staged change. For a blocker fix, inspect only the changed hunks since your reviewed tree and their direct context. For a prose-only merge conflict, check only the resolution against both parents and Git's merge result.
+
+- Read the recorded decisions and evidence in the brief first. Do not reopen a settled point unless the staged change brings new evidence.
+- Review prose or design changes lightly, for factual errors, broken links and contradictions with recorded decisions. Treat a change to agent instructions, approval rules, prompts or runbooks that alters required behaviour like code.
+- Skim generated files and pure data. Follow any behaviour, figures or required controls they affect.
+- Turn realistic design questions into build checks for implementation. Omit speculative questions. Check evidence before asking for traceability.
+- Coverage alone never blocks. List unread files or hunks, including any missing context. Identify required control comparisons separately. The parent can split unread work or accept a gap with a reason.
 
 ## Correctness lane
 
@@ -38,8 +48,9 @@ when no control applies. Keep the assignment within these requirements.
 
 A security candidate is a change-caused mismatch with a cited requirement.
 Give the expected and staged values or behaviour and their concrete effect.
-A breach of a required control is at least `HIGH`. Missing evidence needed
-for a required comparison means incomplete coverage (`❌ Block`).
+A confirmed breach with a realistic path is at least `HIGH`. If you lack
+evidence for a required comparison, identify the missing check in the
+report. The parent must complete it before approval.
 
 The parent batches every reported security candidate, merging duplicates only,
 into one fresh verification
@@ -57,8 +68,10 @@ A finding is reportable only when all of these hold:
 - the staged change introduced it or made it materially worse;
 - you can name an executable or deterministic failure path, with exact staged evidence;
 - it is realistic, not speculative (theoretical edge cases without a reachable path, defence-in-depth-only observations and completeness for its own sake are omitted, even when technically arguable);
-- its impact is at least `MEDIUM`;
+- it has a concrete consequence for a user or operator, even if minor, and
 - your confidence is at least `0.80`.
+
+Only a realistic `CRITICAL` or `HIGH` failure blocks. Examples include wrong figures, exposed data, broken behaviour and a breach of a required control. `MEDIUM` and `LOW` findings never block.
 
 Each finding recommends the smallest in-scope remedy, including narrowing or reverting the staged change. A real blocker with no safe in-scope remedy is still reported, as `❌ Block` with a request for scope or owner direction; never suppress it.
 
@@ -68,8 +81,8 @@ A missing test is reportable only at `HIGH` or `CRITICAL`: the change alters hig
 
 - `CRITICAL`: likely data loss, secret exposure, a serious security flaw, a destructive production action, or the commit would obviously break core behaviour.
 - `HIGH`: a likely regression, broken contract, missing required safety gate, security or data-integrity exposure, required-operability failure, meaningful untested high-consequence risk, or the commit would fail expected verification.
-- `MEDIUM`: a proven, change-caused defect whose impact is bounded and reversible, and which breaks no contract, safety boundary, data integrity or required operability. It proceeds only with an explicit acceptance reason and never triggers an automatic edit.
-- `LOW`: not reportable.
+- `MEDIUM` is a bounded, reversible defect that leaves contracts, safety boundaries, data integrity and required operations intact.
+- `LOW` is a minor defect with a concrete effect. Omit style preferences and optional cleanup.
 
 ## Lane report format
 
@@ -77,8 +90,9 @@ Write the report for a person, not a parser, in Markdown:
 
 1. First line: exactly one verdict with its emoji (`✅ All Clear`, `📝 Proceed With Notes` or `❌ Block`), then the lane name, for example `✅ All Clear (quality lane)`. Never use snake_case or paraphrase the verdict.
 2. Second line: `Model: <the model that ran this lane> at <effort>`. Write `unverified` for any part you cannot confirm from your own runtime information.
-3. Confirm that you read ponytail in full (give its path) and inspected the full staged diff and every staged file (give the `git write-tree` id). If you ran a targeted check, give the command and its result.
-4. `Inspected files:` the staged paths and context paths you read. Include one concise evidence line for the most consequential comparison in your lane, even on a clean review. Cite the path and result. If no comparison applies, state why after full inspection. Security still reports each required control.
-5. `Findings`, `Missing tests` and `Residual risks`, each left out when empty. For each finding give the severity, staged `file:line`, a one-sentence claim, the failure path, the evidence, the impact, the confidence (0.80 to 1.00) and the smallest remedy. For each missing test give the severity, `file:line`, the named failure it prevents, why no existing check covers it, and the test to add.
+3. Confirm the Ponytail path and full read, frozen tree id, base and assigned scope. Give any targeted check and result.
+4. Under `Inspected files`, list the staged paths or hunks and context actually read. Include one evidence line for the most consequential comparison, even on a clean review. Cite the path and result or explain why none applies. Security reports each required control.
+5. Under `Findings` and `Missing tests`, give severity, staged `file:line`, realistic failure path, impact, evidence, confidence and smallest remedy. For a missing test, explain why existing checks miss the failure.
+6. List `Coverage gaps`, `Build checks` and `Residual risks` separately when present. Distinguish skims from unread paths. Never claim a read you did not complete.
 
-Use `❌ Block` when any finding or missing test is `CRITICAL` or `HIGH`. Use `✅ All Clear` only when findings, missing tests and residual risks are all empty. Otherwise use `📝 Proceed With Notes`. Do not include JSON, and stop after the report.
+Use `❌ Block` only for a realistic `CRITICAL` or `HIGH` finding, including a missing test that meets the same threshold. Use `📝 Proceed With Notes` for lesser findings, gaps, build checks or residual risks. Otherwise use `✅ All Clear`. Stop after the Markdown report.
