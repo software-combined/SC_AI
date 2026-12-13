@@ -18,9 +18,9 @@ from tests.fakes import FakeUpstream, install_fake
 from tests.harness import auth_file, post, start_server, test_state
 
 ROUTED = {'x-scg-codex-route': 'routed'}
-SUBSCRIPTION_MODEL = 'gpt-6.2-astra'
+SUBSCRIPTION_MODEL = 'gpt-6.3-astra'
 TWIN = f'openai/{SUBSCRIPTION_MODEL}'
-TWIN_PICK = 'Pick "OpenAI: GPT-6.2 Astra · OpenRouter"'
+TWIN_PICK = 'Pick "OpenAI: GPT-6.3 Astra · OpenRouter"'
 HELPER = {'x-codex-turn-metadata': json.dumps({'thread_source': 'thread_title'})}
 
 
