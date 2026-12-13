@@ -7,6 +7,7 @@ as Python 3.9 for the installer.
 SUBSCRIPTION = frozenset({'gpt-reserve', 'gpt-5.6-sol', 'gpt-5.6-luna'})
 
 EXTERNAL = frozenset({
+    'openai/gpt-6.2-astra',
     '~anthropic/claude-sonnet-latest', '~anthropic/claude-fable-latest',
     '~anthropic/claude-haiku-latest', '~anthropic/claude-opus-latest',
     '~google/gemini-flash-latest', '~google/gemini-pro-latest', '~x-ai/grok-latest',

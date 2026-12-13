@@ -116,9 +116,9 @@ client checks passed; its route evidence is in the acceptance ledger. Its
 published file and video inputs do not widen the existing Codex projection,
 which supports text, image and audio.
 
-GPT-6.2 Astra and GPT-6.2 Sol are the current OpenRouter choices in their
-families. GPT-6 Astra and GPT-6.1 Sol remain routable for saved chats.
-The Codex patch test for GPT-6.2 Astra passed in four upstream attempts.
+GPT-6.3 Astra and GPT-6.2 Sol are the current OpenRouter choices in their
+families. GPT-6 Astra, GPT-6.2 Astra and GPT-6.1 Sol remain routable for saved
+chats. GPT-6.3 Astra passed both isolated client checks.
 
 The current roster pins exact ids from the
 [OpenRouter model list](https://openrouter.ai/api/v1/models): Claude Opus 5.5,

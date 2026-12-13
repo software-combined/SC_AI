@@ -5232,5 +5232,126 @@
       "result": "pass"
     }
   ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-13T23:13:56.869702+00:00",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "openrouter",
+  "capability_fingerprint": "1dfb2d61aa26a344beed4a5bb1f33442ed202dadcc43e6d7fea0ca4dd3c3d9f0",
+  "runtime_fingerprint": "00adc3c018f15d66e9fa20129bf346e252ae0024f40585aa03e1bca342d00435",
+  "router_version": "1.6.12",
+  "router_revision": "36e952e248a431a38bed280bdcd151be4133c585",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.177.3",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "openai/gpt-6.3-astra",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "openai/gpt-6.3-astra",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "openai/gpt-6.3-astra",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "openai/gpt-6.3-astra",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "openai/gpt-6.3-astra",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "openai/gpt-6.3-astra",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "openai/gpt-6.3-astra",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "openai/gpt-6.3-astra",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "openai/gpt-6.3-astra",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "openai/gpt-6.3-astra",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "openai/gpt-6.3-astra",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "openai/gpt-6.3-astra",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
 }
 ]

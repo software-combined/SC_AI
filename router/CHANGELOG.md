@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.6.13
+
+- Offer GPT-6.3 Astra through OpenRouter in Codex and Claude Code.
+  Saved chats can still use GPT-6.2 Astra.
+
 ## 1.6.12
 
 - Ship scg-review 0.7.12 and scg-subagents 0.9.4. Recheck only the affected
