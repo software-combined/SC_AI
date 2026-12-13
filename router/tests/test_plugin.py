@@ -105,6 +105,30 @@ class PluginTest(unittest.TestCase):
             self.assertIn(rule, " ".join(resume.split()))
         self.assertNotIn("If they match, no re-review is needed", review)
 
+    def test_review_stops_on_notes_and_limits_blocker_rechecks(self):
+        review = (PLUGIN / "skills/pre-commit-review/SKILL.md").read_text(encoding="utf-8")
+        brief = review.split("## Step 7:", 1)[1].split("## Verdicts", 1)[0]
+        resume = review.split("## Step 9:", 1)[1].split("## Step 10:", 1)[0]
+        self.assertNotIn("for every staged file, in full", brief)
+        self.assertNotIn("Do not auto-fix", review)
+        self.assertNotIn("staged-tree coverage", review)
+        resume = " ".join(resume.split())
+        self.assertNotIn("full final scope", resume)
+        self.assertIn("Never re-review a `MEDIUM` or `LOW` fix", resume)
+        self.assertIn("no round limit while a genuine blocker remains", resume)
+        self.assertIn("rerun only the affected lanes", resume)
+        self.assertIn("changed hunks and their direct context", resume)
+        self.assertIn("git diff <reviewed-tree-id> --cached -- <paths>", brief)
+
+    def test_prose_conflicts_keep_merge_proof_and_direct_approval(self):
+        review = (PLUGIN / "skills/pre-commit-review/SKILL.md").read_text(encoding="utf-8")
+        merge = " ".join(review.split("## Prepared merge", 1)[1].split("## Step 2:", 1)[0].split())
+        self.assertLess(merge.index("Review state: merge carry-over"), merge.index("### Prose-only"))
+        for rule in ("git merge-tree --write-tree", "git diff --cached --no-renames --raw",
+                     "overlap_review_paths", "approved receipt for its exact tree and first parent",
+                     "scan the whole staged diff", "checks only the resolution", "direct approval"):
+            self.assertIn(rule, merge)
+
     def test_simplification_wait_guidance_prevents_duplicate_passes(self):
         review = (PLUGIN / "skills/pre-commit-review/SKILL.md").read_text(encoding='utf-8')
         simplifier = (PLUGIN / "skills/code-simplifier/SKILL.md").read_text(encoding='utf-8')

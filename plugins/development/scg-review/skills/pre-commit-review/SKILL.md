@@ -16,7 +16,11 @@ checks once and have four independent reviewers inspect the exact staged tree.
 Resolve their findings and record one approval for that tree before committing.
 After a block, resume at Step 9 using the existing review evidence.
 
-**Materiality over coverage.** The gate catches realistic failures that this change causes. Report, fix and block only on failures with a plausible path in normal or demonstrably reachable use, never on speculative edge cases. A proportionate review that finishes is success; an exhaustive review that never converges is a failed review.
+Only `CRITICAL` or `HIGH` findings with a realistic failure path block. Look
+for wrong figures, data exposure, broken behaviour or a breach of a required
+control. `MEDIUM` and `LOW` findings never block. Once no blocker remains,
+finish the review. Setup, secret scanning, required checks, independent passes
+and verification of security candidates remain mandatory.
 
 ## The ten steps
 
@@ -59,7 +63,10 @@ Read the bundled [reviewer routing policy](../../references/reviews.md) before e
 
 When the selected model is unavailable, use an eligible fallback and record the substitution. Fallbacks are enabled unless the current user forbids substitution or an applicable instruction requires an exact model, provider or effort. Follow the policy's two-fallback dispatch limit and shared-failure rules. A required pass is `❌ Block` when no permitted model can complete it. Never switch runtimes, accounts or data constraints, or weaken a gate, to get around a requirement. Confirm access through actual review calls: an accepted dispatch is not a completed review. See [provider access and identity rules](../../references/reviewer-models.md).
 
-Record each pass's requested and returned model and effort in your notes. Missing served identity is `unverified`; a known mismatch invalidates that pass. Fallbacks never remove staged-tree coverage, lane independence or the need for a genuine review.
+Record each pass's requested and returned model and effort in your notes.
+Missing served identity is `unverified`. A known mismatch invalidates that
+pass. A replacement independently inspects the same assigned scope and
+reports its own evidence and gaps.
 For Codex, keep the exact child/parent IDs and assignment window, then read
 [child evidence](../../references/reviewer-models.md#exact-codex-child-evidence)
 after completion. Use upstream-reported fields separately from requested
@@ -136,8 +143,10 @@ If it prints `Review state: merge carry-over`, capture the staged tree and
 both parents. Run the pinned secret scan and the required project checks for
 that tree. Verify that the tree, parents and status still match, then commit
 without dispatching reviewers or writing a new receipt. The hook checks the
-proof again during the commit. If the status does not confirm reuse, follow
-the full review from Step 2. See [merge receipt requirements](../../references/setup.md#prepared-merge-receipts).
+proof again during the commit. Check carry-over before any other merge path.
+If the status does not confirm reuse, follow the full review from Step 2,
+unless [prose-only conflict resolution](#prose-only-conflict-resolution)
+applies. See [merge receipt requirements](../../references/setup.md#prepared-merge-receipts).
 
 If the status prints `merge carry-over refused: <reason>`, the reason names
 the first check that failed. Do not change receipts or the configuration to
@@ -145,9 +154,41 @@ get past it. The optional `merge_reuse` rules (receipts of any age for
 incoming commits, mechanical merges, clean overlaps and a stable repository
 ID) are owner settings; see [optional merge reuse rules](../../references/setup.md#optional-merge-reuse-rules).
 
+### Prose-only conflict resolution
+
+When carry-over is refused and Git reports merge conflicts, a lighter review
+applies only if you prove every condition below. Otherwise follow the full
+review from Step 2.
+
+1. Confirm two parents, one merge base, no shallow history or grafts, and
+   no merge driver, `attr.tree` or non-standard merge attribute under the
+   [merge rules](../../references/setup.md#optional-merge-reuse-rules).
+   Run `git merge-tree --write-tree --name-only --no-messages HEAD MERGE_HEAD`.
+   Expect conflict status 1, a tree id and a nonempty list of conflict paths.
+2. Check `git diff --cached --no-renames --raw <tree-id>` against that
+   list. Allow only prose edits on those paths. Reject unresolved markers,
+   mode changes and any change outside the list from this lightweight path.
+3. Every resolution path is prose, such as documentation or a changelog.
+   Code, tests, data, configuration, schemas, specs, workflow definitions,
+   prompts, skills, agent instructions, approval rules and executable runbooks
+   are protected. So is any path that matches `overlap_review_paths` or
+   elevated-risk material.
+4. Prior review covers every other change. Each commit in `HEAD..MERGE_HEAD`
+   has an approved receipt for its exact tree and first parent that the hook
+   would otherwise accept. Rule out conflicting `BLOCK` receipts under the
+   [receipt requirements](../../references/setup.md#prepared-merge-receipts).
+   Read receipts only. Never write or change one to satisfy this check.
+
+Keep Steps 2 to 6, including simplification limited to the resolution.
+Reconfirm the proof after edits. Freeze both parents and the staged tree,
+scan the whole staged diff and run the required checks. In Step 7 each of
+the four independent lanes checks only the resolution against both parents
+and Git's merge result. Keep both sides' intended content. Adjudicate under
+Step 8 and recheck both parents and the tree before direct approval in Step 10.
+
 ## Step 2: Stage only the intended change
 
-Run `git status --short`. Stage only this commit's scope, and move unrelated staged work out first. Apply the host or project size rule. Otherwise keep a commit within 800 meaningful changed lines (additions plus deletions), not counting generated, vendored and mechanical files. An unavoidable oversized but coherent change needs a short written justification before review; unjustified oversize is `❌ Block`. Then decide the risk profile: normal, or elevated (see Models and runtimes) with the reason.
+Run `git status --short`. Stage only this commit's scope, and move unrelated staged work out first. Apply the host or project size rule. Otherwise keep a commit within 800 meaningful changed lines (additions plus deletions), not counting generated, vendored and mechanical files. An unavoidable oversized but coherent change needs a short written justification before review; unjustified oversize is `❌ Block`. Then decide the risk profile: prose or design only, normal, or elevated (see Models and runtimes) with the reason. Prose that changes agent, approval or runtime behaviour is normal or elevated.
 
 ## Step 3: Pass 1, simplification
 
@@ -199,7 +240,9 @@ Right before spawning reviewers, confirm `git write-tree` still prints the revie
 
 Run correctness, quality, adversarial and security after Pass 1 is finished and staged. Use independent contexts and the same frozen tree. Launch all four lanes together on the first run. On retries, launch only the lanes selected in Step 9. Wait and launch a lane later only when the runtime refuses another child for a concurrency limit; that refusal is scheduling, not a handoff failure. Scheduling does not make a lane optional. Each lane owns one failure class in the [lane guide](../../references/lanes.md).
 
-List the context files reviewers need beyond the staged files: direct callers or importers of changed exports; adjacent tests and fixtures; schemas, contracts, builders, snapshots, workflow definitions or config that define the changed behaviour; and docs or runbooks when behaviour or deployment changes. If a lane cannot inspect required context, its review is incomplete.
+Name the direct context for the assigned scope. Include relevant callers, tests, contracts, configuration and decisions. Report unread material under coverage gaps.
+
+Collect recorded decisions and evidence before the brief. Include relevant design decisions, task notes, earlier adjudications for this commit and retained lane evidence. Lanes check these first and do not reopen a settled point without new evidence.
 
 Include applicable policies, contracts and approved scope in the context or
 brief. Security checks documented controls only. If a separate mandatory
@@ -215,24 +258,27 @@ Reviewed tree: <tree id>
 Base commit: <HEAD commit id, or initial repository with no HEAD>
 Staged files: <list>
 Context files: <absolute paths>
-Risk profile: <normal, or elevated because ...>
+Risk profile: <prose or design only, normal, or elevated because ...>
+Review scope: <first pass | changes since tree id | merge resolution paths and mechanical tree id | named coverage gap>
+Recorded decisions and evidence: <settled points, earlier adjudications and retained evidence, or none>
 Verification already run: <commands and results>
 First read in full: <resolved absolute path of scg-ponytail's ponytail SKILL.md>, then <absolute path of references/lanes.md>, applying its <lane> section. Security also reads <absolute security-review SKILL.md> with role check for documented controls and uses its safer Git object-read commands for all target material.
-Inspect the staged change with these commands, run in the worktree, and read the listed context files; inspect nothing else:
-  git write-tree            must print the reviewed tree id; on a mismatch, report it and stop
-  git diff --cached --stat
-  git diff --cached
-  git show :path            for every staged file, in full
+Use the worktree and named context only. Confirm git write-tree and git rev-parse --verify HEAD match the brief (or confirm an initial repo). Stop on mismatch. Use only the applicable comparison:
+  First pass: git diff --cached --stat and git diff --cached. Read code with git show :path and deletions from the base. Review prose and design lightly. Skim generated files and pure data, checking consequential values and controls.
+  Blocker fix: git diff <reviewed-tree-id> --cached -- <paths>. Read only changed hunks and direct context.
+  Merge resolution: git diff --cached <mechanical-tree-id> -- <paths>. Compare with git show HEAD:<path> and git show MERGE_HEAD:<path> where present.
+  Coverage follow-up: inspect only the named unread paths or hunks.
+Check recorded decisions and evidence before raising questions. Report actual coverage. Turn realistic design uncertainties into build checks.
 You are read-only: do not edit, stage, commit, push, delegate or change any system. Other lanes may run one narrow, non-destructive check to prove or disprove a finding; report what you ran and what it showed. Security performs source reads only: no target code, tests, imports, filters, network, credentials or live tools. It reads tracked context from the reviewed tree, compares base blobs and checks tree/base stability again before reporting.
 Reply in the lane report format from the lane guide, then stop.
 ```
 
-`git show :path` covers only the listed staged files, and context is a named path list. Do not reconstruct trees, extract the repository to `/tmp`, inspect unlisted files, or continue after the Markdown report. A failed report is not unavailability: do not rerun the same model with the same brief. Make one focused correction, then use an eligible fallback within the policy's dispatch limit.
+Use the first-pass scope unless reviewing a prose-only merge resolution, an assigned gap or a delta under Step 9. Do not reconstruct trees, extract the repository to `/tmp`, inspect unlisted files or continue after the report. For an invalid report, never rerun the same model with the same brief. Make one focused correction, then use an eligible fallback within the policy's dispatch limit.
 
 If delivery goes wrong:
 
 - A child that misses the brief or starts unrelated work is stopped, not sent the full review again. As a fallback, write the same brief to a non-secret temporary Markdown file and deliver its absolute path through the same handoff tool; a file path cannot repair a brief that arrived encrypted. If only task labels arrive, put the file name in the label too. This changes the transport only, never the models, pass order or approval rules. Never replace a lane with a top-level task or a self-written review.
-- A short acknowledgement, a task name or an accepted spawn is not review evidence. A report must cover the full staged diff and every staged file in full, including an index or README file beyond its changed hunk. When a report conflicts with what the child actually did, verify the missing inspection before accepting it. Do not add delivery probes or extra approval questions to ordinary successful reviews.
+- Acknowledgements and dispatch records cannot replace inspection. Require a genuine comparison or a reason none applies. Correct false coverage claims before accepting a report. Handle honest gaps under Step 8.
 - Use a distinct brief for each pass and each changed tree. Reject a result that repeats an old tree's review; start a fresh subagent with the new brief.
 - If file handoff also fails, report the exact error, apply the policy's bounded fallbacks where eligible, and preserve the work if no permitted pass can run. Do not repeat unbounded review calls.
 
@@ -248,36 +294,39 @@ These three labels are the whole verdict vocabulary. A verdict keeps its label a
 
 ## Step 8: Adjudicate the findings and fix blockers
 
-1. Confirm all four lanes inspected the full staged diff and every staged file, and read ponytail first. A lane missing either confirmation is incomplete and blocks the commit. Security's explicit exception for irrelevant binary asset contents requires honest coverage reporting, not a full-file claim. Confirm security used the captured tree/base and source-only contract.
-2. Merge duplicate findings by root cause; the lane that owns the failure class keeps it.
-3. Decide each item: Accept, Downgrade or Reject, against the staged evidence and the reportability and severity rules in the [lane guide](../../references/lanes.md). Security candidates first undergo the independent verification below; the parent may merge duplicates but cannot discard a reported security candidate on its merits before verification. Accept only when the change caused or worsened it, the failure path is executable or deterministic, the impact is material, the confidence is justified and the smallest fix is in scope. A downgrade must fit the severity scale: a finding that breaks a contract, a safety boundary, data integrity or required operability is at least `HIGH`, never `MEDIUM`. Write a short reason for any decision that is not obvious. A rejected `❌ Block` triggers no edits and no further review after any required security verification.
+1. Confirm each independent lane read Ponytail, inspected the frozen scope and gave evidence. A missing or invalid pass goes to Step 9. Confirm security used the captured tree/base and source-only contract. Complete mandatory comparisons before approval.
+2. Coverage alone never blocks. For example, if a reviewer read 30 of 100 files, assign just the unread files to another run or accept the gap with a reason. Record what was skimmed and what remains unread. Never treat a missing pass as a gap.
+3. Merge duplicates by root cause. Verify security candidates before adjudication. Check recorded decisions, tests and earlier evidence. Reject settled points unless new evidence changes the conclusion.
+4. Accept, downgrade or reject each finding under the [lane guide](../../references/lanes.md). Require staged evidence, a realistic failure path and a concrete effect. A real blocker still counts if the remedy needs owner input. Record the reason. A rejected finding triggers no edits or further review.
 
 Send every reported security candidate, after merging duplicates, to one fresh
 security verifier independent of the first reviewer. Use the same configured security
-selection, full staged scope, named context and source-only brief, with role
+selection, affected hunks, direct context and source-only brief, with role
 `verify`. Do not supply the parent's preferred verdict. Require an independent
 comparison with the cited requirement and a disposition for every candidate. No candidates means no extra
 call. Record the verifier's requested and returned model/effort, exact tree/base,
 disposition for each root cause and any missing identity fields as unverified.
 A material replacement claim requires fresh verification before acceptance;
 unresolved material candidates or incomplete verification remain `❌ Block`.
-4. Act on what you accepted:
+
+5. Record design uncertainties as build checks for implementation. Do not start a review round for them.
+6. Act on what you accepted:
 
 | Accepted item | Action |
 |---|---|
 | `CRITICAL` or `HIGH` finding, or a `HIGH` or `CRITICAL` missing test | Fix it before committing. If the fix needs owner or product input, stop and ask |
-| `MEDIUM` finding | Do not auto-fix. Accept the residual risk with a reason (`📝 Proceed With Notes`) or ask the owner to widen the scope |
-| `LOW`, speculative, style-only, pre-existing or optional hardening | Not reportable: no edits, and no follow-up work unless the owner asks or the evidence shows a separate material risk |
+| `MEDIUM` or `LOW` finding | Fix cheap, bounded defects and record the rest with a reason. If a fix would change a contract, control or risk boundary, record it for separate work. Never rerun a lane solely to confirm a minor fix |
+| Speculative, style-only, pre-existing or optional hardening | Not reportable: no edits, and no follow-up work unless the owner asks or the evidence shows a separate material risk |
 
-5. Rerun the required checks that a fix affects, or all of them when unsure. A failed required check blocks. If one cannot run because of an environment or dependency problem, record the blocker, the residual risk and the next check before allowing `📝 Proceed With Notes`.
-6. Record in the repo's task notes, when it has them (`tasks/todo.md`, `tasks/lessons.md` or similar): staged scope, simplification outcome, reviewed tree id, requested and returned model and effort per lane, verdicts, fixed findings, final staged delta, accepted residual risks, and verification results.
-7. Write a short recap for the person: the combined verdict, then one bullet per lane with its verdict, requested model/effort and upstream-reported model/effort (or `unverified`). Label provider reports and retained-record coverage as described in [child evidence](../../references/reviewer-models.md#exact-codex-child-evidence); never turn the requested effort into a served claim. For `📝 Proceed With Notes` or `❌ Block`, add a flat list of the accepted notes: lane, one-line point, and why it was accepted or why it blocks.
+7. After any edit, freeze the new tree, rescan and rerun affected checks (all if uncertain). If a required check fails or cannot run, resolve it before approval.
+8. Record in the repo's task notes, when it has them (`tasks/todo.md`, `tasks/lessons.md` or similar): staged scope, simplification outcome, reviewed tree id, requested and returned model and effort per lane, verdicts, fixed findings, final staged delta, accepted notes, coverage gaps and residual risks, and verification results.
+9. Write a short recap for the person: the combined verdict, then one bullet per lane with its verdict, requested model/effort and upstream-reported model/effort (or `unverified`). Label provider reports and retained-record coverage as described in [child evidence](../../references/reviewer-models.md#exact-codex-child-evidence); never turn the requested effort into a served claim. For `📝 Proceed With Notes` or `❌ Block`, add a flat list of the accepted notes: lane, one-line point, and why it was accepted or why it blocks.
 
 The combined decision:
 
 - `✅ All Clear`: every lane passed, no unresolved material risk remains, and every required check ran and passed.
-- `📝 Proceed With Notes`: only accepted `MEDIUM` findings or unavoidable verification or runtime risks remain, each with a recorded reason. Notes create no automatic follow-up work.
-- `❌ Block`: any unresolved `CRITICAL` or `HIGH` finding, an incomplete lane, a required pass that no permitted model could complete, staged scope that is not isolated, a failed required check, or an unresolved high-severity missing test. Speculative concerns never block on their own; reject them at adjudication so the gate converges.
+- `📝 Proceed With Notes`: only `MEDIUM` or `LOW` findings, accepted coverage gaps or unavoidable verification or runtime risks remain, each with a recorded reason. Notes create no automatic follow-up work.
+- `❌ Block`: any unresolved `CRITICAL` or `HIGH` finding, a missing pass, a required pass that no permitted model could complete, staged scope that is not isolated, a failed required check, a required security comparison without evidence, an unverified security candidate, or an unresolved high-severity missing test. Speculative concerns and coverage gaps never block on their own; reject or record them at adjudication so the gate converges.
 
 ## Step 9: Resume after a block or a change
 
@@ -289,7 +338,7 @@ tree and HEAD on resumption. A changed base requires a fresh review from
 Step 2. If a prerequisite failed, resume there first. Never dispatch lanes
 before the scan and required checks succeed.
 
-- Collect any active reviews. Count missing, incomplete or invalid reports
+- Collect any active reviews. Count missing or invalid reports
   and lanes with accepted blockers as outstanding. Fix accepted blockers
   before rerunning their lanes. Never retry a valid finding for a different
   verdict. If only independent verification is missing, resume that check
@@ -300,31 +349,42 @@ before the scan and required checks succeed.
 - For further edits, isolate the intended scope, capture the new tree,
   rescan and rerun affected checks (all if uncertain). Inspect
   `git diff <reviewed-tree-id> --cached` and add the affected lanes
-  below to the outstanding ones. Include any lane whose context or
-  verification evidence changed even if the tree stayed the same.
-  Run each selected lane once on the full final scope with a fresh brief.
+  only for blocker fixes or independently changed scope. Check whether a
+  change in context or evidence alters a conclusion even on the same tree.
+- Give each selected lane a fresh brief for the new tree and the same
+  base. A lane that has no valid first pass reviews its original scope. A lane
+  rerun after a blocker fix uses the changes-since scope with the reviewed
+  tree id. It reviews the changed hunks and their direct context, such as
+  the enclosing function, direct callers and adjacent tests. Lanes that are
+  not rerun keep their recorded evidence.
 
 Never reset dispatch limits on resume. Follow the routing policy for
 corrections, fallbacks and shared failures. If no permitted recovery
 remains, preserve the evidence and report the exact `❌ Block`.
 
-| Delta | Examples | What to do |
-|---|---|---|
-| Mechanical | typos, behaviour-neutral formatting, adding exactly the regression test a reviewer asked for without changing test strategy, narrowing a change exactly as asked without altering behaviour, prose-only corrections | No additional lanes. Self-verify, run targeted checks, rescan, and record why the original review still covers the final tree |
-| Material | any change to behaviour or public contracts; auth, security, permissions or secrets handling; payments, sends, deletes, record writes or other side effects; migrations, deployment, rollback or infrastructure; concurrency, idempotency, retry or state; test strategy or coverage boundaries; agent instructions, approval rules, executable runbooks, specs, schemas or workflow JSON when a contract or required behaviour changes; any simplification pass run after the lanes | Rerun the owning lane on the final tree, plus correctness when another lane owned the finding or behaviour changed. Security also reruns when its inspected boundary or evidence changed. Rerun all four only when one fix spans several lanes, adds a new risk area, or cannot be bounded from the delta |
+Stop when no real blocker remains. Never re-review a `MEDIUM` or `LOW`
+fix, prose correction or mechanical edit just to confirm it. Verify the
+delta yourself and record the evidence for the final tree. If the delta
+introduces a new change in behaviour, authority or risk beyond the minor
+fix, treat that change as new scope.
 
-A delta that touches anything in the Material row is material, even when part of it also looks mechanical.
+For a blocker fix, rerun only the affected lanes. Include the owning lane
+and any lane whose conclusion depends on the changed behaviour or evidence.
+For example, a recovery fix needs adversarial review. Add correctness only
+if the caller's result changed and security if a required control changed.
+For new scope, assign the relevant independent first-pass checks. If you
+cannot bound the new scope, reassess it from Step 2.
 
 For each completed lane, compare its own reviewed tree with the final tree.
 Record both IDs, the lanes rerun and why each retained conclusion still
-holds. Rerun a lane if its coverage cannot be established. For example,
-if quality timed out and a later fix changes only caller behaviour, run
+holds. If quality timed out and a later fix changes only caller behaviour, run
 quality and correctness. Retain adversarial and security only if their
 scope and evidence still hold.
 
 Return to Step 8 with all four results. Repeat for genuine fixes until
 the decision is `✅ All Clear` or `📝 Proceed With Notes`. A rephrased
-version of the same root cause is not a new finding.
+version of the same root cause is not a new finding. There is no round
+limit while a genuine blocker remains. Review stops as soon as none does.
 
 ## Step 10: Record the approval and commit
 
@@ -352,13 +412,13 @@ Then record the approval under `~/.cache/scg-agent-git-hooks/reviews/`:
 
 - `✅ All Clear` maps to `--decision ALL_CLEAR` and `📝 Proceed With Notes` maps to `--decision PROCEED_WITH_NOTES`. Never record approval for `❌ Block`.
 - Each `--pass` value is `<requested-model>@<requested-variant-or-unavailable>::<returned-model-or-unverified>@<returned-variant-or-unverified-or-unavailable>`. Use the actual callable identifier and supported effort, or `unavailable` when effort is unsupported. When the runtime does not echo its serving identity, record `unverified@unverified` on the returned side; that absence never blocks approval.
-- Never invent a value, and never record approval without a genuine four-lane review having run. Self-attesting the review is a bypass of the gate, not a review.
+- Never invent a value, and never record approval without a genuine four-lane review having run. A resolution-only review under [Prose-only conflict resolution](#prose-only-conflict-resolution) and changes-since reruns under Step 9 count only as those sections describe. Self-attesting the review is a bypass of the gate, not a review.
 
 Commit with `<type>: <short summary>`, where type is `feat`, `fix`, `refactor`, `test`, `chore` or `docs`, matching the shared commit-msg hook.
 
 ## Rules that apply throughout
 
 - Run this process once for the intended staged commit scope.
-- Reviewers are read-only. They inspect the staged diff and the full staged files from the git index, never snippets or working-tree content, and the main agent's single verification run stands for all four lanes.
-- Every pass reads the installed `scg-ponytail:ponytail` skill in full before inspecting anything; give each pass its resolved absolute path under [Ponytail dependency](#ponytail-dependency). Ponytail informs judgement about the smallest correct change. It never makes style-only, `LOW`, speculative or out-of-lane findings reportable, and never justifies editing for rejected items.
+- Reviewers are read-only. They inspect the assigned Git objects and named context, never working-tree content. Share the parent's verification results with every lane.
+- Every pass reads the installed `scg-ponytail:ponytail` skill in full before inspecting anything; give each pass its resolved absolute path under [Ponytail dependency](#ponytail-dependency). Ponytail informs judgement about the smallest correct change. It never makes style-only, speculative or out-of-lane findings reportable, never makes a `MEDIUM` or `LOW` finding blocking, and never justifies editing for rejected items.
 - The parent owns orchestration. A reviewer must not run the whole gate or spawn its own reviewers. Use the runtime's actual subagent tools and schemas, and the current policy rather than model names remembered from an earlier turn.
