@@ -13,7 +13,7 @@ from ai_router import claude
 
 lock = threading.Lock()
 remaining = 4
-allowed = 'deepseek/deepseek-v4.1-flash-1017'
+allowed = 'deepseek/deepseek-v4.1-flash-1214'
 
 
 class Handler(BaseHTTPRequestHandler):

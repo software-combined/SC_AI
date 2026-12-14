@@ -18,7 +18,7 @@ client versions on this page.
 
 | Client | Version |
 | --- | --- |
-| Codex desktop | Codex desktop `26.1120.50957` (build `30866`, bundled CLI `0.171.0-alpha.13.2`) |
+| Codex desktop | Codex desktop `26.1209.41427` (build `40556`, bundled CLI `0.177.4`) |
 | Claude Code | Claude Code `2.1.318` |
 
 `tools/check_acceptance_ledger.py` reads the highest backticked version of each
@@ -27,23 +27,22 @@ each recorded version.
 
 ## Latest release checks
 
-The Router 1.6.0 release candidate passed the OpenRouter checks below. The
+The Router 1.6.14 release candidate passed the OpenRouter checks below. The
 subscription checks used the signed-in clients on the same Mac. Each route
 requested low effort.
 
 | Client and route | Model requested | Result |
 | --- | --- | --- |
-| Codex through OpenRouter | `deepseek/deepseek-v4.1-flash-1017` | Two upstream requests and one tool call. The final marker matched. |
+| Codex through OpenRouter | `deepseek/deepseek-v4.1-flash-1214` | Four attempts including compaction. The streamed tool round trip and image check passed. |
 | Codex through ChatGPT | `gpt-6-luna` | One tool call through the signed-in subscription. The final marker matched. |
-| Claude Code through OpenRouter | `deepseek/deepseek-v4.1-flash-1017` | Three turns and two Read calls. The final marker matched. |
+| Claude Code through OpenRouter | `deepseek/deepseek-v4.1-flash-1214` | Three upstream calls and two Read calls. The final marker matched. |
 | Claude Code through its subscription | Sonnet | Two turns and one Read. The final marker matched. The client reported `claude-sonnet-5-5`. |
 
 The Codex legs used `tools/probe_codex_runtime.py --effort low`. The
 OpenRouter leg used an isolated custom-provider configuration. The ChatGPT
-leg used `--live-home`. The Claude OpenRouter leg used
-`tools/probe_claude_code.py --candidate` with a 0.10 USD cap. Both OpenRouter
-legs ran bounded candidate listeners. The Claude subscription leg ran from
-a terminal.
+leg used `--live-home`. Both OpenRouter legs ran on the same isolated
+candidate listener with a shared 12-attempt limit. The Claude Code leg
+had a 0.25 USD client cap. The Claude subscription leg ran from a terminal.
 
 The bundled Codex CLI captured the dynamic tool, model switch and compaction
 scenarios without a model call. The request field names and input item types
@@ -54,7 +53,8 @@ results and their Router runtime fingerprints.
 
 ## What these checks do not show
 
-- Served effort is unverified on every route. Claude routes do not expose it.
+- The Codex OpenRouter response reported low effort. The other routes
+  did not verify served effort.
 - Provider reports name the model but do not attest model weights or
   reasoning compute.
 - Probes use synthetic data and isolated listeners. They do not prove

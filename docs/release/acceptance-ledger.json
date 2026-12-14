@@ -5353,5 +5353,126 @@
       "result": "pass"
     }
   ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-14T19:58:05.441679+00:00",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "openrouter",
+  "capability_fingerprint": "cac6d97183283a81894fb85d9adfbb816a383bec8e3f5f5ea0d611d02570d0cd",
+  "runtime_fingerprint": "9d3f5d7e27bee78259db31fbf2bfa518964e4a4deda85ad1b41e3277eec608ed",
+  "router_version": "1.6.14",
+  "router_revision": "1c1212f3c6526e5407c9564858f48164f928d2da",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.177.4",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "deepseek/deepseek-v4.1-flash-1214",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "deepseek/deepseek-v4.1-flash-1214",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "deepseek/deepseek-v4.1-flash-1214",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "deepseek/deepseek-v4.1-flash-1214",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "deepseek/deepseek-v4.1-flash-1214",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "deepseek/deepseek-v4.1-flash-1214",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "deepseek/deepseek-v4.1-flash-1214",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "deepseek/deepseek-v4.1-flash-1214",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "deepseek/deepseek-v4.1-flash-1214",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "deepseek/deepseek-v4.1-flash-1214",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek/deepseek-v4.1-flash-1214",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek/deepseek-v4.1-flash-1214",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
 }
 ]

@@ -190,7 +190,7 @@ class SwitchFlowTests(unittest.TestCase):
                     self.assertIn(_entry(home)['inserted_block'], switched)
                     # The owner's model pick rides through the switch and the update.
                     self.assertEqual(tomllib.loads(switched)['model'],
-                                     'deepseek/deepseek-v4.1-flash-1017')
+                                     'deepseek/deepseek-v4.1-flash-1214')
             # The hand-edit rule holds for a switched variant too.
             edited = config.read_text().replace('openai_base_url', 'openai_base_url_edited')
             config.write_text(edited)

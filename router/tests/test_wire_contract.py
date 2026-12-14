@@ -83,7 +83,7 @@ CASES = {
 
 class RuleTests(unittest.TestCase):
     def test_explicit_measurements_enable_only_the_given_shapes(self):
-        measured = replace(registry.by_slug('deepseek/deepseek-v4.1-flash-1017'),
+        measured = replace(registry.by_slug('deepseek/deepseek-v4.1-flash-1214'),
                            observed_item_types=tuple(sorted(registry.OBSERVABLE_ITEM_TYPES)))
         body = _body(*({'type': kind} for kind in measured.observed_item_types))
         found = wire_shape.violations(EXTERNAL, body, measured.observed_item_types)
@@ -101,7 +101,7 @@ class RuleTests(unittest.TestCase):
                 registry.load(json.dumps([{**row, 'observed_item_types': bad}]))
 
     def test_feed_retargeting_cannot_inherit_the_original_measurement(self):
-        measured = replace(registry.by_slug('deepseek/deepseek-v4.1-flash-1017'),
+        measured = replace(registry.by_slug('deepseek/deepseek-v4.1-flash-1214'),
                            observed_item_types=('compaction',))
         for changes in ({'upstream_id': 'deepseek/deepseek-v4-pro-0813'},
                         {'provider': 'openai'}):
