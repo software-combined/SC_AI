@@ -964,7 +964,7 @@
     "experimental_tools": [],
     "web_search": true,
     "tier": "verified",
-    "listed": true,
+    "listed": false,
     "priority": 129
   },
   {
@@ -1001,6 +1001,40 @@
     "priority": 130
   },
   {
+    "slug": "openai/gpt-6.3-astra",
+    "provider": "openrouter",
+    "upstream_id": "",
+    "display_name": "OpenAI: GPT-6.3 Astra \u00b7 OpenRouter",
+    "vendor": "OpenAI",
+    "reasoning": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "default_reasoning": "low",
+    "modalities": [
+      "text",
+      "image",
+      "audio"
+    ],
+    "excluded_efforts": [],
+    "schema_mode": "native",
+    "history_mode": "native",
+    "max_tools": null,
+    "drop_images": false,
+    "context_window": 1050000,
+    "max_output_tokens": 128000,
+    "reasoning_summary": "none",
+    "apply_patch": "freeform",
+    "experimental_tools": [],
+    "web_search": true,
+    "tier": "verified",
+    "listed": true,
+    "priority": 131
+  },
+  {
     "slug": "openai/gpt-image-2",
     "provider": "openrouter",
     "display_name": "OpenAI: GPT Image 2 \u00b7 OpenRouter",
@@ -1019,7 +1053,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 0,
-    "priority": 131,
+    "priority": 132,
     "max_output_tokens": 32768,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1048,7 +1082,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 0,
-    "priority": 132,
+    "priority": 133,
     "max_output_tokens": 32768,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1077,7 +1111,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 0,
-    "priority": 133,
+    "priority": 134,
     "max_output_tokens": 32768,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1115,7 +1149,7 @@
     "default_reasoning": "low",
     "context_window": 131072,
     "max_output_tokens": 32768,
-    "priority": 134,
+    "priority": 135,
     "protocols": [
       "responses"
     ]
@@ -1146,7 +1180,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 135
+    "priority": 136
   },
   {
     "slug": "openrouter/auto",
@@ -1174,7 +1208,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 136
+    "priority": 137
   },
   {
     "slug": "qwen/qwen3.8-max-0902",
@@ -1199,7 +1233,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1000000,
-    "priority": 137,
+    "priority": 138,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1229,7 +1263,7 @@
     "max_tools": 350,
     "drop_images": true,
     "context_window": 500000,
-    "priority": 138,
+    "priority": 139,
     "max_output_tokens": 450000,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1268,7 +1302,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 139
+    "priority": 140
   },
   {
     "slug": "xiaomi/mimo-v2.6-flash",
@@ -1295,7 +1329,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 140,
+    "priority": 141,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1329,7 +1363,7 @@
     "drop_images": false,
     "context_window": 1048576,
     "auto_compact_token_limit": 400000,
-    "priority": 141,
+    "priority": 142,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1358,7 +1392,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1310720,
-    "priority": 142,
+    "priority": 143,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
@@ -1386,7 +1420,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1310720,
-    "priority": 143,
+    "priority": 144,
     "max_output_tokens": 943718,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
