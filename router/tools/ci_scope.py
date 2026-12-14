@@ -13,10 +13,13 @@ Every file the installer loads or runs outside `packaging/` is listed too, so a
 change to `ai_router/winacl.py` or `tools/disable.py` cannot skip the native
 checks.
 """
+import json
 import os
+import subprocess
 import sys
 
 INSTALLER_PATHS = (
+    'pyproject.toml',
     'packaging/',
     '.github/actions/setup/',
     '.github/workflows/check.yml',
@@ -315,6 +318,40 @@ ARM_INSTALLER_SHARDS = {
     ),
 }
 
+# Only these release inputs can take the focused ARM path. All other
+# installer changes keep the complete native Task Scheduler matrix.
+CATALOGUE_PATHS = {
+    '.claude-plugin/plugin.json', '.codex-plugin/plugin.json',
+    'docs/models/adding-a-model.md', 'docs/release/acceptance-ledger.json',
+    'router/CHANGELOG.md', 'router/packaging/VERSION', 'router/pyproject.toml',
+    'router/ai_router/models.json', 'router/ai_router/retired_slugs.py',
+    'router/tests/test_catalogue.py', 'router/tests/test_codex_route_refusal.py',
+    'router/tests/test_install_catalogue.py', 'router/tests/test_registry.py',
+    'router/tests/test_routed_models.py', 'router/tests/test_setup.py',
+    'router/tests/test_plugin.py', 'router/tests/test_security_review.py',
+}
+
+
+def version_only(base):
+    if not base:
+        return False
+    return subprocess.run([
+        'git', 'diff', '--quiet', '-I', r'^version = "[0-9]+\.[0-9]+\.[0-9]+"$',
+        base + '...HEAD', '--', 'pyproject.toml',
+    ]).returncode == 0
+
+
+def windows_matrix(paths, base=None):
+    focused = bool(paths) and all(
+        path in CATALOGUE_PATHS or
+        (path.startswith('plugins/') and path.endswith(('.md', '/plugin.json')))
+        for path in paths)
+    if focused and 'router/pyproject.toml' in paths:
+        focused = version_only(base)
+    shards = ('catalogue',) if focused else ('general', *ARM_INSTALLER_SHARDS)
+    return [{'runner': 'windows-latest', 'shard': 'all', 'timeout': 15}] + [
+        {'runner': 'windows-11-arm', 'shard': shard, 'timeout': 35} for shard in shards]
+
 
 def installer_tests(windows=os.name == 'nt', shard='all'):
     modules = [name for name in INSTALLER_TESTS if not (windows and name in MACOS_ONLY_TESTS)]
@@ -322,6 +359,9 @@ def installer_tests(windows=os.name == 'nt', shard='all'):
         return modules
     if not windows:
         raise ValueError('installer shards require Windows')
+    if shard == 'catalogue':
+        return ['tests.test_install_catalogue', 'tests.test_install_config',
+                'tests.test_install_state']
     if shard == 'general':
         return [name for name in modules if name not in (TASK_OWNERSHIP, TASK_MIGRATION)] + [
             TASK_OWNERSHIP + '.OwnershipTests', TASK_OWNERSHIP + '.ExplicitStopTests',
@@ -346,8 +386,10 @@ def main(argv):
         print(' '.join(names))
         return 0
     if '--installer' in argv:
-        paths = [line.strip() for line in sys.stdin if line.strip()]
+        paths = [line.rstrip('\n') for line in sys.stdin if line.rstrip('\n')]
         print('installer=%s' % ('true' if installer_scope(paths) else 'false'))
+        if '--windows-matrix' in argv:
+            print('windows=' + json.dumps(windows_matrix(paths, os.getenv('VERIFICATION_BASE'))))
         return 0
     sys.stderr.write(__doc__)
     return 2
