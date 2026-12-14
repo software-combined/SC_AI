@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.6.14
+
+- Offer DeepSeek V4.1 Flash 1214 in Codex and Claude Code. New Codex installs,
+  the undated Flash route and the backup summariser use 1214.
+  Saved Flash 1017 chats keep their pinned model.
+- Ship scg-optimise-ci 0.1.18 to help identify slow parallel commands.
+
 ## 1.6.13
 
 - Offer GPT-6.3 Astra through OpenRouter in Codex and Claude Code.

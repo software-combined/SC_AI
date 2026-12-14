@@ -32,7 +32,7 @@ from tools.probe_context_budget import Reply
 from tools.probe_history_switch import Upstream
 from tools.probe_parent_switch import sandboxed
 
-EXTERNAL, NATIVE = 'deepseek/deepseek-v4.1-flash-1017', 'gpt-6.1-sol'
+EXTERNAL, NATIVE = 'deepseek/deepseek-v4.1-flash-1214', 'gpt-6.1-sol'
 MARKER = 'SYNTH_CUSTOM_SWITCH_829'
 PATCH = '*** Begin Patch\n*** Update File: note.txt\n@@\n-alpha\n+beta\n*** End Patch\n'
 ECHO_PROMPT = 'Call echo_probe with value "probe". Return its result.'
