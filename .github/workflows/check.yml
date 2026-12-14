@@ -37,6 +37,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       installer: ${{ steps.scope.outputs.installer }}
+      windows: ${{ steps.scope.outputs.windows }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -53,8 +54,8 @@ jobs:
         # changed" and silently skipping the native checks.
         run: |
           set -o pipefail
-          git diff --name-only "${VERIFICATION_BASE:?Verification base is required}...HEAD" \
-            | python3 tools/ci_scope.py --installer >> "$GITHUB_OUTPUT"
+          git diff --no-renames --name-only "${VERIFICATION_BASE:?Verification base is required}...HEAD" \
+            | python3 tools/ci_scope.py --installer --windows-matrix >> "$GITHUB_OUTPUT"
 
   installer-macos:
     name: Installer (macOS)
@@ -78,13 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {runner: windows-latest, shard: all, timeout: 15}
-          - {runner: windows-11-arm, shard: general, timeout: 35}
-          - {runner: windows-11-arm, shard: ownership, timeout: 35}
-          - {runner: windows-11-arm, shard: lifecycle, timeout: 35}
-          - {runner: windows-11-arm, shard: migration, timeout: 35}
-          - {runner: windows-11-arm, shard: retry, timeout: 35}
+        include: ${{ fromJSON(needs.changes.outputs.windows) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.timeout }}
     steps:
@@ -101,15 +96,15 @@ jobs:
           read -r -a tests <<< "$selection"
           python -m unittest -v "${tests[@]}"
       - name: Native packaging contracts (PowerShell)
-        if: matrix.shard == 'all' || matrix.shard == 'general'
+        if: matrix.shard == 'all' || matrix.shard == 'general' || matrix.shard == 'catalogue'
         shell: pwsh
         run: python -m unittest -v tests.test_native_stage tests.test_native_packages tests.test_native_setup tests.test_native_readiness tests.test_native_menu_build
       - name: Failed standard-user launch cleans up its account
-        if: matrix.shard == 'all' || matrix.shard == 'general'
+        if: matrix.shard == 'all' || matrix.shard == 'general' || matrix.shard == 'catalogue'
         shell: pwsh
         run: python -m unittest -v tests.test_windows_standard_ci.StandardUserLaunchFailureTests
       - name: Native ACL contract (PowerShell)
-        if: matrix.shard == 'all' || matrix.shard == 'general'
+        if: matrix.shard == 'all' || matrix.shard == 'general' || matrix.shard == 'catalogue'
         shell: pwsh
         run: python -m unittest -v tests.test_windows_acl_native
 

@@ -44,6 +44,12 @@ Test discovery runs the fast core suite. Installer tests are opt-in with
 pull requests into `main`. Before a beta tag that changes `packaging/`, run
 them as [releasing](release/releasing.md#how-to-test-first) describes.
 
+For installer-scoped releases limited to the catalogue, version metadata,
+plugin documentation and manifests, Windows ARM runs catalogue, configuration
+and state tests plus the native PowerShell contracts. Windows x64 and macOS
+retain their full installer suites. Any path outside the allowlist in
+`router/tools/ci_scope.py` restores all five Windows ARM groups.
+
 Development continuous integration (CI) runs fast static checks. Main
 acceptance runs on pull requests into `main`, uses the same selector and
 retains full remote regression outside the narrow plugin documentation path.

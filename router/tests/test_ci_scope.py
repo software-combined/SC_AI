@@ -92,6 +92,19 @@ class InstallerScopeTests(unittest.TestCase):
         for name in ('model_access_flow', 'codex_subscription_defaults', 'setup_completion'):
             self.assertIn('tests.test_' + name, module.installer_tests(windows=True))
 
+    def test_arm_focus_requires_every_path_to_match(self):
+        module = scope_module()
+        release = ['router/packaging/VERSION', 'plugins/example/SKILL.md']
+        self.assertEqual(module.windows_matrix(release)[1]['shard'], 'catalogue')
+        for extra in ('router/packaging/install.py', '.github/workflows/check.yml',
+                      'router/requirements.txt', 'plugins/example/task.py', 'unknown'):
+            with self.subTest(extra=extra):
+                self.assertEqual(module.windows_matrix(release + [extra]),
+                                 module.windows_matrix([]))
+        selected = module.installer_tests(windows=True, shard='catalogue')
+        self.assertIn('tests.test_install_catalogue', selected)
+        self.assertTrue(set(selected) <= set(module.installer_tests(windows=True)))
+
     def test_arm64_shards_execute_each_windows_test_occurrence(self):
         module = scope_module()
 
