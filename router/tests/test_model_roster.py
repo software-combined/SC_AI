@@ -22,9 +22,10 @@ RETIRED_LATEST = ('~anthropic/claude-sonnet-latest', '~anthropic/claude-fable-la
 
 PINNED_DEEPSEEK = (('deepseek/deepseek-v4-pro-0813', 1048576, 384000, ('text',),
                     ('low', 'high', 'max')),
-                   ('deepseek/deepseek-v4.1-flash-1017', 1048576, 393216,
+                   ('deepseek/deepseek-v4.1-flash-1214', 1048576, 393216,
                     ('text', 'image'), ('none', 'low', 'high', 'max')))
 RETIRED_DEEPSEEK = ('deepseek/deepseek-v4-pro', 'deepseek/deepseek-v4-flash',
+                    'deepseek/deepseek-v4.1-flash-1017',
                     'deepseek/deepseek-v4-flash-0731', 'deepseek/deepseek-v4.1-flash',
                     '~deepseek/deepseek-v4-flash-latest',
                     'deepseek/deepseek-v4-flash-vision-exp')
@@ -182,7 +183,7 @@ class ModelRosterTests(unittest.TestCase):
         # Old snapshots leave the picker; saved Flash sessions keep a hidden route.
         for slug in RETIRED_DEEPSEEK:
             with self.subTest(slug=slug):
-                if slug == 'deepseek/deepseek-v4.1-flash':
+                if slug in ('deepseek/deepseek-v4.1-flash', 'deepseek/deepseek-v4.1-flash-1017'):
                     self.assertFalse(by_slug(slug).listed)
                 else:
                     self.assertIsNone(by_slug(slug))
@@ -194,7 +195,7 @@ class ModelRosterTests(unittest.TestCase):
         slugs = {m['slug'] for m in merged['models']}
         for slug in RETIRED_DEEPSEEK:
             self.assertNotIn(slug, slugs)
-        self.assertIn('deepseek/deepseek-v4.1-flash-1017', slugs)
+        self.assertIn('deepseek/deepseek-v4.1-flash-1214', slugs)
 
     def test_superseded_pinned_grok_id_retires_on_upgrade(self):
         # A machine whose catalogue still carries the superseded pin must

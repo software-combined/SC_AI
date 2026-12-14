@@ -28,7 +28,7 @@ codex_config = load(_ROOT / 'packaging' / 'codex_config.py', 'codex_config_under
 BLOCK = ('# BEGIN local mixed model picker\n'
          'model_catalog_json = "/tmp/x/mixed-models.json"\n'
          '# END local mixed model picker\n')
-SEEDED = 'model = "deepseek/deepseek-v4.1-flash-1017"'
+SEEDED = 'model = "deepseek/deepseek-v4.1-flash-1214"'
 SEEDED_EFFORT = 'model_reasoning_effort = "max"'
 MANAGED_EFFORTS = ('enabled-reasoning-efforts = '
                    '["low", "medium", "high", "xhigh", "max", "persistent"]')
