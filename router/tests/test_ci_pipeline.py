@@ -56,7 +56,10 @@ class AcceptancePipelineTests(unittest.TestCase):
     def test_arm64_installer_shards_use_separate_runners_and_all_reach_the_gate(self):
         pipeline = jobs()
         job = pipeline['installer-windows']
-        rows = re.findall(r'- \{runner: ([\w.-]+), shard: ([\w-]+), timeout: \d+\}', job)
+        self.assertIn('windows: ${{ steps.scope.outputs.windows }}', pipeline['changes'])
+        self.assertIn('include: ${{ fromJSON(needs.changes.outputs.windows) }}', job)
+        rows = [(row['runner'], row['shard']) for row in
+                scope_module().windows_matrix(['router/packaging/install.py'])]
         self.assertCountEqual(rows, [('windows-latest', 'all')] + [
             ('windows-11-arm', shard) for shard in ('general', *scope_module().ARM_INSTALLER_SHARDS)
         ])
@@ -65,7 +68,8 @@ class AcceptancePipelineTests(unittest.TestCase):
         self.assertIn('INSTALLER_SHARD: ${{ matrix.shard }}', job)
         self.assertIn('--installer-tests "$INSTALLER_SHARD"', job)
         self.assertIn('python -m unittest -v "${tests[@]}"', job)
-        self.assertEqual(job.count("if: matrix.shard == 'all' || matrix.shard == 'general'"), 3)
+        contracts = "if: matrix.shard == 'all' || matrix.shard == 'general' || matrix.shard == 'catalogue'"
+        self.assertEqual(job.count(contracts), 3)
         self.assertIn('installer-windows', pipeline['test'])
 
     @unittest.skipUnless(os.name == 'posix' and shutil.which('bash'), 'gate runs on Ubuntu')

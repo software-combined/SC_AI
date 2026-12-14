@@ -186,7 +186,7 @@ class NativeReleaseWorkflowTests(unittest.TestCase):
             with self.subTest(step=name):
                 verbose = run.replace('python -m unittest ', 'python -m unittest -v ', 1)
                 self.assertEqual(steps.get(name), [
-                    "        if: matrix.shard == 'all' || matrix.shard == 'general'",
+                    "        if: matrix.shard == 'all' || matrix.shard == 'general' || matrix.shard == 'catalogue'",
                     '        shell: pwsh', '        run: ' + verbose,
                 ])
 
@@ -198,8 +198,8 @@ class NativeReleaseWorkflowTests(unittest.TestCase):
                 self.assertEqual(dict(rows)['windows/arm64'], 'windows-11-arm')
         windows = WORKFLOW.with_name('check.yml').read_text().split('  installer-windows:\n', 1)[1]
         windows = windows.split('  windows-standard:', 1)[0]
-        self.assertIn('runner: windows-latest, shard: all', windows)
-        self.assertIn('runner: windows-11-arm, shard: general', windows)
+        self.assertIn('runs-on: ${{ matrix.runner }}', windows)
+        self.assertIn('include: ${{ fromJSON(needs.changes.outputs.windows) }}', windows)
 
     def test_native_builds_stay_out_of_public_actions_artifacts(self):
         text = WORKFLOW.read_text()
