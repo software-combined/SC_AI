@@ -1,0 +1,17 @@
+{
+  "name": "scg-n8n",
+  "version": "0.1.0",
+  "description": "Build n8n workflows from source, diagnose executions and verify approved releases.",
+  "author": {"name": "Software Combined"},
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "SCG n8n",
+    "shortDescription": "Build, diagnose and release n8n workflows.",
+    "longDescription": "Work through a node or expression, trace a failed execution, or change a workflow in its source package. Plan production changes, check the published version and verify the downstream result.",
+    "developerName": "Software Combined",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": "Use n8n-modular-builder to diagnose why my workflow stopped producing results. Keep the investigation read-only."
+  },
+  "repository": "https://github.com/software-combined/SC_AI"
+}

@@ -11,6 +11,28 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PluginLayoutTests(unittest.TestCase):
+    def test_n8n_marketplace_delivers_one_entry_and_all_linked_guides(self):
+        catalog = ROOT.parent / '.agents/plugins/marketplace.json'
+        entries = json.loads(catalog.read_text())['plugins']
+        paths = [entry['source']['path'] for entry in entries if entry['name'] == 'scg-n8n']
+        self.assertEqual(paths, ['./plugins/development/scg-n8n'])
+        source = ROOT.parent / paths[0]
+        target = self.root / 'marketplace'
+        skills.write_marketplace(target, ROOT.parent / 'plugins')
+        plugin = target / 'plugins/scg-n8n'
+        entry = plugin / 'skills/n8n-modular-builder/SKILL.md'
+        self.assertEqual(list(plugin.rglob('SKILL.md')), [entry])
+        bundled = set(release.plugin_files(ROOT))
+        for page in plugin.rglob('*.md'):
+            original = source / page.relative_to(plugin)
+            self.assertIn(original.relative_to(ROOT.parent).as_posix(), bundled)
+            self.assertEqual(page.read_bytes(), original.read_bytes())
+            for link in re.findall(r'\]\(([^)]+)\)', page.read_text(encoding='utf-8')):
+                path = link.split('#')[0]
+                if path and '://' not in path:
+                    resolved = (page.parent / path).resolve()
+                    self.assertTrue(resolved.is_relative_to(plugin.resolve()) and resolved.is_file(), link)
+
     def test_factory_migration_delivers_one_independent_skill_to_both_clients(self):
         with tempfile.TemporaryDirectory() as temporary:
             target = Path(temporary) / 'marketplace'
