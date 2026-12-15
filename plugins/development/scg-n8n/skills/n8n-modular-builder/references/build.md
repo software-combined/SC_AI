@@ -5,6 +5,8 @@ package README, tests and release procedure. For a new package, inspect a
 similar one. Follow the component registry for domain-specific paths and
 checks. Use one owned worktree from the correct base. Leave the primary
 checkout untouched.
+Use the applicable [workflow pattern](patterns.md) for webhooks, scheduled
+scans, files and child workflows. Include the contract in the README.
 
 ## Define the result before editing
 
@@ -65,6 +67,10 @@ state and custom recovery with the [complexity review](templates.md#complexity-r
 Use subworkflows for cohesion, reuse, testing or isolation. Record caller
 permissions, typed input and output, per-item or batch execution, waiting
 behaviour and who owns retries. Keep coordination with one owner.
+Before adding a fallback or leaving an old path active, explain the
+failure it covers and its removal condition. Separate unrelated outcomes.
+An existing path over a hard source limit needs extraction before new
+behaviour. Keep notifications actionable.
 
 ## Build and check
 
@@ -76,8 +82,8 @@ behaviour and who owns retries. Keep coordination with one owner.
   Assert what the next node receives. Test allowed, blocked, missing,
   ambiguous, repeated and failed inputs. Cover simultaneous attempts,
   unknown outcomes and zero caps where relevant. Compare embedded code to
-  its tested source. After two failed fixes, reproduce from a minimal
-  baseline and require new evidence before another bounded attempt.
+  its tested source. After two failed fixes, return to a known-good
+  baseline. Make at most one more attempt backed by new evidence.
 - Use the documented build command. Check what its flags actually do.
   Regenerate `workflow.json` and any `snapshots/workflow.deploy.json`.
   Parse both, inspect the diff and confirm a second build is stable.
@@ -92,6 +98,40 @@ behaviour and who owns retries. Keep coordination with one owner.
   only intended paths. Run the required independent pre-commit review and
   hooks. Check for deployment triggers before pushing or merging. Follow
   the owning release rules for integration. Stop at the requested stage.
+
+## Package example
+
+For the `Workflows/<slug>/` layout, start with `README.md` and
+`build-workflow.mjs`. Keep tested functions in `src/runtime/` and use
+`src/workflow.config.mjs`, `src/nodes/`, `src/edges/`, `src/policies/`
+and `src/tests/` only as needed. Follow a registered component's own path.
+Check the repository's naming rules. Common forms are `System - Purpose`,
+`TEST - Purpose` and `TEMP - Purpose`. Plan temporary cleanup in the approval.
+
+Use the package's actual build command first. Compare generated outputs
+with the committed files before changing source, then with the intended
+change. An unchanged second build proves repeatability but can still
+conceal stale committed files. Never assume `--check` prevents writes.
+
+Where supplied, give `scripts/workflow-canvas-annotations.mjs` a
+`workflowSummary` and `sections` with title, operator summary and exact
+node names. Explain decisions and outcomes on the canvas. Confirm these
+commands exist and inspect their effects before using them at the repo root.
+Set `pkg` to the verified package directory.
+
+```sh
+git status --short -- "${pkg:?}"
+node --test "${pkg:?}"/src/tests/*.test.mjs
+node scripts/check-workflow-canvas-layout.mjs "${pkg:?}/workflow.json"
+node scripts/check-workflow-source-limits.mjs "${pkg:?}"
+```
+
+Run any package validator such as `validate-workflow.mjs`. Check affected
+consumers with their family verifier. Where supported, run
+`npm run verify:credential-placeholders` for credential changes and
+`npm run verify:source-limits:staged` after staging. Record a soft-limit
+follow-up if allowed. A new hard-limit violation stops the commit.
+Use the [tag procedure](release.md#special-cases) for live inventory.
 
 ## Retain useful evidence
 

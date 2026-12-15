@@ -1,5 +1,13 @@
 # Changelog
 
+## scg-n8n 0.1.1 (2026-12-16)
+
+- Restore practical examples for inspection, expressions, node validation,
+  webhooks, attachments, subworkflows, AI tools, retrieval and operations.
+- Spell out package checks, signed trials, worker ordering and tag handling.
+  Restore the individual checks for the original eleven scenarios and
+  extend coverage for the task guides.
+
 ## scg-n8n 0.1.0 (2026-12-16)
 
 - Add `n8n-modular-builder` for workflow questions, diagnosis, source changes,

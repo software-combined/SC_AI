@@ -17,6 +17,8 @@ in shared material. Explain any inapplicable required field.
 The README also records status, credential and variable names, build and
 test commands, deployment order, tag changes, retention exceptions,
 verification evidence, unresolved issues and the next check.
+Include authentication, cost and replay enforcement, any kill switch,
+provisioning steps, trial inputs and rollback for each changed unit.
 
 ## Complexity review
 
@@ -37,6 +39,22 @@ verification evidence, unresolved issues and the next check.
 
 Request separate authority for publication, activation, paid work and
 other distinct actions as described in [release and verification](release.md).
+
+## Paid run plan
+
+| Field | Fill before requesting approval |
+| --- | --- |
+| Selection | Workflow, trigger, filter, records, prior-result check and exclusions |
+| Budget | Per-family cap, attempts including retries, token ceiling, total price and zero-cap behaviour |
+| Effects | Destination fields, duplicate protection, recovery and stop conditions |
+| Trial | Batch size, expected usage, receipts and observed downstream results |
+| Expansion | Next batch and schedule, subject to review of the trial and new approval |
+
+## Read-only report
+
+> [Symptom and window]. Evidence supports [cause, confidence and status].
+> I could not verify [gap and reason]. The next read is [specific check].
+> [Urgent exposure, if any]. No changes made.
 
 ## Closeout
 

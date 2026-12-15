@@ -23,15 +23,30 @@ class PluginLayoutTests(unittest.TestCase):
         entry = plugin / 'skills/n8n-modular-builder/SKILL.md'
         self.assertEqual(list(plugin.rglob('SKILL.md')), [entry])
         bundled = set(release.plugin_files(ROOT))
-        for page in plugin.rglob('*.md'):
+        cases = entry.parent / 'evals/evals.json'
+        for page in [*plugin.rglob('*.md'), cases]:
             original = source / page.relative_to(plugin)
             self.assertIn(original.relative_to(ROOT.parent).as_posix(), bundled)
             self.assertEqual(page.read_bytes(), original.read_bytes())
+            if page == cases:
+                continue
             for link in re.findall(r'\]\(([^)]+)\)', page.read_text(encoding='utf-8')):
                 path = link.split('#')[0]
                 if path and '://' not in path:
                     resolved = (page.parent / path).resolve()
                     self.assertTrue(resolved.is_relative_to(plugin.resolve()) and resolved.is_file(), link)
+
+        scenarios = json.loads(cases.read_text(encoding='utf-8'))['evals']
+        by_id = {case['id']: case for case in scenarios}
+        self.assertEqual(len(by_id), len(scenarios))
+        # Preserve the original 73 checks and at least two per supplementary case.
+        original = (6, 7, 10, 8, 7, 6, 6, 6, 6, 6, 5)
+        for case_id in range(1, 25):
+            with self.subTest(case_id=case_id):
+                minimum = original[case_id - 1] if case_id <= len(original) else 2
+                checks = by_id[case_id]['expectations']
+                self.assertIsInstance(checks, list)
+                self.assertGreaterEqual(len({check.strip() for check in checks if check.strip()}), minimum)
 
     def test_factory_migration_delivers_one_independent_skill_to_both_clients(self):
         with tempfile.TemporaryDirectory() as temporary:
