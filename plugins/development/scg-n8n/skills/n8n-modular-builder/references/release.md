@@ -36,6 +36,17 @@
    [approval request](templates.md#approval-request). Hold for any missing
    approval or prerequisite. Never use a live run to obtain missing approval.
 
+For a package with a signed webhook and a separate worker, list the
+required secret variable by name, its provisioning owner, retention
+exception and replacement evidence. Verify the approved worker revision
+before a dependent workflow. Deploy and read back the inactive candidate
+where required. Complete any required pre-activation trial **before**
+activation. Use only a separately approved, isolated test path. If the
+required trial cannot run safely, hold activation and resolve the sequence.
+For a contract requiring a valid signature to return 2xx and a bad one
+to return 401, check both responses, one expected downstream result and
+no effect for the invalid request. Never record signatures or raw bodies.
+
 ## Execute only the agreed action
 
 - Before replacing a definition, require a write that rejects a stale
@@ -52,7 +63,9 @@
 - Before a distinct publication, activation or trigger cycle, complete
   validation, readback and required pre-activation tests. Require separate
   exact authority. Check that the version about to go live is the verified
-  candidate. Activate one at a time and check registration and readback.
+  candidate. Where activation publishes the current draft and cannot pin
+  a version, protect it against concurrent edits through readback.
+  Activate one at a time and check registration and readback.
 - Observe an authorised natural execution or use only the approved bounded
   test through the designed trigger. Verify the actual destination, expected
   non-writes, duplicates and usage. Report incomplete proof explicitly.
@@ -76,6 +89,18 @@
 | Tags | Read immediately before replacing a list. Preserve required and unrelated tags, check policy and verify the result without a definition save. |
 | Retirement | Inventory affected triggers, callers, writers and fields. Compare outcomes over a bounded window and agree success and rollback criteria before disabling anything. |
 | Pre-commit quality trial | Only where the owning procedure explicitly permits it. Require exact owner approval, record worktree revision and digest, close unrelated and irreversible effects, and retain all other gates. On failure or rejection restore and verify the baseline under the agreed plan. Require acceptance before integration. |
+
+Keep credential names consistent with the owner’s convention, for example
+`System - Scope - Auth Method`. Verify variables by name only. Separate
+the authority to provision a value from the authority to bind it.
+
+Where present, follow `Docs/workflow-tag-standard.md`. For a policy requiring
+one lifecycle tag, keep exactly one for each non-archived workflow and
+preserve review and migration provenance tags. Run the repository's
+`npm run verify:workflow-tags` before changing live tags or promoting
+an inventory baseline. Treat it as a live read. Stop on failure. After
+an approved change, read back and update the reviewed source baseline.
+Never use activation alone to infer production intent.
 
 ## Paid or bulk work
 

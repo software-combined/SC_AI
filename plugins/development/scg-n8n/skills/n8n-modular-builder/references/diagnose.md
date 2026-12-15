@@ -24,7 +24,8 @@ Establish the delivery window and time zone, last good result, expected
 destination, recent changes and affected workflows. For simultaneous
 failures across unrelated workflows, check [shared infrastructure](hosting.md).
 
-1. Confirm the target. List recent failures **and** runs of all statuses.
+1. Confirm the target with the [tool guide](tools.md).
+   List recent failures **and** runs of all statuses.
    Start with metadata and bounded pages. For n8n-mcp use `n8n_executions`
    with `action: "list"`. Even `get` in error mode may include sample data.
    Use authorised, private inspection of just the relevant fields.
@@ -46,6 +47,12 @@ failures across unrelated workflows, check [shared infrastructure](hosting.md).
 | Repeated or stalled work | Inspect the event key, control row, lock owner, cursor, concurrent writers, queued work and provider receipt. Preserve any uncertain attempt. |
 | Unexpected cost | Compare bills or usage with paid-node counts, retries, fan-out and the configured cap. Propose a pause when needed. |
 
-Report verified facts, likely cause and remaining uncertainty separately.
-Name the next discriminating read. If a fix is requested, follow
+For stored controls, distinguish a Data Table row from an instance
+variable or a host setting. Check the package's kill switch at its owner.
+For a 401 or 403 check the failing service, identity, scope and recent
+changes before attributing it to credential expiry.
+
+Report **Verified**, **Inferred** or **Unverified** with evidence and
+confidence. For a confidence below 0.8, name the next discriminating
+read before proposing a repair. If a fix is requested, follow
 [the source path](build.md).
