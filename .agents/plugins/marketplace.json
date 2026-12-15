@@ -83,6 +83,12 @@
       "category": "Productivity"
     },
     {
+      "name": "scg-n8n",
+      "source": {"source": "local", "path": "./plugins/development/scg-n8n"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    },
+    {
       "name": "scg-optimise-ci",
       "source": {"source": "local", "path": "./plugins/development/scg-optimise-ci"},
       "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
