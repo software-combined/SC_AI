@@ -1,5 +1,13 @@
 # Changelog
 
+## scg-n8n 0.1.0 (2026-12-16)
+
+- Add `n8n-modular-builder` for workflow questions, diagnosis, source changes,
+  agents, releases and hosting. Keep the guides separate so a syntax question
+  only needs the relevant example.
+- Check the published version, concurrent edits, uncertain writes and paid
+  calls before a run or retry. Verify the result at its destination.
+
 ## scg-review 0.7.12 (2026-12-13)
 
 - Stop when no realistic high or critical finding remains. Fix cheap, minor
