@@ -1,5 +1,13 @@
 # Changelog
 
+## scg-security-audit 0.1.0 (2026-12-16)
+
+- Review source and infrastructure together or separately from one request.
+  Check available connections, signed-in browsers and local tools first.
+  Follow the team's source hosts, build services and cloud or local deployments.
+  Use existing read access, show evidence gaps and prioritise fixes in a
+  private report. Require a fresh independent check before final delivery.
+
 ## scg-n8n 0.1.1 (2026-12-16)
 
 - Restore practical examples for inspection, expressions, node validation,
