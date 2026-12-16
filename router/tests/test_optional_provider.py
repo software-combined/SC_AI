@@ -1,6 +1,5 @@
 """Exercise optional provider setup and picker behaviour with offline fixtures."""
 from dataclasses import replace
-import json
 import os
 from pathlib import Path
 import tempfile
