@@ -5474,5 +5474,1016 @@
       "result": "pass"
     }
   ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:42:51.237573+00:00",
+  "model": "refuseless/deepseek-v4.1-flash-abliterated-fast",
+  "provider": "refuseless",
+  "capability_fingerprint": "eee6ceaacc91a6bdccf7a7a5f9db8f103297119c417656c5821969e0662c7597",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "unverified",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 0,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:42:55.071639+00:00",
+  "model": "refuseless/deepseek-v4.1-flash-abliterated",
+  "provider": "refuseless",
+  "capability_fingerprint": "61d67aeac18aa86f11dfe0addb14dfecf1d9fb907116b0c82b203c58441fe116",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "unverified",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 0,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:43:15.167624+00:00",
+  "model": "refuseless/deepseek-v4.1-flash-fast",
+  "provider": "refuseless",
+  "capability_fingerprint": "6c0a29f9e6059c2a2fbc52d43856a1c4c559aee38a6d3fcea77d0be58330d1b3",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "unverified",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 0,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:43:15.636056+00:00",
+  "model": "refuseless/glm-5.3-abliterated",
+  "provider": "refuseless",
+  "capability_fingerprint": "3a3c1f329f0b0d4a4b7271c3eb7f710c6b1873f1a49142dd06aa688fdcdaafed",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "unverified",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 0,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "glm-5.3-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "glm-5.3-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "glm-5.3-abliterated",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:43:35.367432+00:00",
+  "model": "refuseless/glm-5.3-flash-abliterated",
+  "provider": "refuseless",
+  "capability_fingerprint": "cffb087ed0fe8f3a3ae94b570b6fb2b51410e2ba6073a788ae292cc4aa0f7579",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "unverified",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 0,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:44:11.665665+00:00",
+  "model": "refuseless/kimi-k3.1-pro-abliterated",
+  "provider": "refuseless",
+  "capability_fingerprint": "3d57b001a31896e4a2001cc8c8bf5677eb562e89f8668a08e63cb16284fdf75b",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "unverified",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 0,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:43:42.884890+00:00",
+  "model": "refuseless/kimi-k3.1-pro",
+  "provider": "refuseless",
+  "capability_fingerprint": "cbccafac649bc5cc8036c78720a5d1e81b212baacb2dcb4a2f7ec069e3dea0ff",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "unverified",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 0,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:44:07.967508+00:00",
+  "model": "refuseless/minimax-m3.1-flash",
+  "provider": "refuseless",
+  "capability_fingerprint": "6d53ec90441d3936fbceff355ac749bb09a9c12c3a9c0cc9f3b0b4532e2bd525",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "unverified",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 0,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "minimax-m3.1-flash",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "minimax-m3.1-flash",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "minimax-m3.1-flash",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:45:14.408546+00:00",
+  "model": "refuseless/deepseek-v4.1-flash-abliterated-fast",
+  "provider": "refuseless",
+  "capability_fingerprint": "eee6ceaacc91a6bdccf7a7a5f9db8f103297119c417656c5821969e0662c7597",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.177.4",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated-fast",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:45:16.402637+00:00",
+  "model": "refuseless/deepseek-v4.1-flash-abliterated",
+  "provider": "refuseless",
+  "capability_fingerprint": "61d67aeac18aa86f11dfe0addb14dfecf1d9fb907116b0c82b203c58441fe116",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.177.4",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-abliterated",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:45:17.911512+00:00",
+  "model": "refuseless/deepseek-v4.1-flash-fast",
+  "provider": "refuseless",
+  "capability_fingerprint": "6c0a29f9e6059c2a2fbc52d43856a1c4c559aee38a6d3fcea77d0be58330d1b3",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.177.4",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "deepseek-v4.1-flash-fast",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:45:46.038975+00:00",
+  "model": "refuseless/glm-5.3-abliterated",
+  "provider": "refuseless",
+  "capability_fingerprint": "3a3c1f329f0b0d4a4b7271c3eb7f710c6b1873f1a49142dd06aa688fdcdaafed",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.177.4",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "glm-5.3-abliterated",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "glm-5.3-abliterated",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "glm-5.3-abliterated",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "glm-5.3-abliterated",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "glm-5.3-abliterated",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "glm-5.3-abliterated",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 2,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "glm-5.3-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "glm-5.3-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "glm-5.3-abliterated",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:45:43.802674+00:00",
+  "model": "refuseless/glm-5.3-flash-abliterated",
+  "provider": "refuseless",
+  "capability_fingerprint": "cffb087ed0fe8f3a3ae94b570b6fb2b51410e2ba6073a788ae292cc4aa0f7579",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.177.4",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "glm-5.3-flash-abliterated",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:46:14.975779+00:00",
+  "model": "refuseless/kimi-k3.1-pro-abliterated",
+  "provider": "refuseless",
+  "capability_fingerprint": "3d57b001a31896e4a2001cc8c8bf5677eb562e89f8668a08e63cb16284fdf75b",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.177.4",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "kimi-k3.1-pro-abliterated",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:46:25.302114+00:00",
+  "model": "refuseless/kimi-k3.1-pro",
+  "provider": "refuseless",
+  "capability_fingerprint": "cbccafac649bc5cc8036c78720a5d1e81b212baacb2dcb4a2f7ec069e3dea0ff",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.177.4",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "kimi-k3.1-pro",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-16T00:47:39.887037+00:00",
+  "model": "refuseless/minimax-m3.1-flash",
+  "provider": "refuseless",
+  "capability_fingerprint": "6d53ec90441d3936fbceff355ac749bb09a9c12c3a9c0cc9f3b0b4532e2bd525",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.15",
+  "router_revision": "b9b730a3c2ae0c2cf71f30706010bc007e21587f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.177.4",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 1,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.346",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "minimax-m3.1-flash",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "minimax-m3.1-flash",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "minimax-m3.1-flash",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
 }
 ]

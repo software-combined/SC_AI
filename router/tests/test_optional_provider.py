@@ -1,5 +1,4 @@
 """Exercise optional provider setup and picker behaviour with offline fixtures."""
-from dataclasses import replace
 import os
 from pathlib import Path
 import tempfile
@@ -97,20 +96,20 @@ class OptionalProviderTests(unittest.TestCase):
         self.assertIsNone(availability.current(PROVIDER.id))
         self.assertIsNone(availability.restore(self.home, PROVIDER.id, 'fixture'))
 
-    def test_preview_is_hidden_and_approved_fixture_needs_availability_and_policy(self):
+    def test_preview_is_hidden_and_approved_models_need_availability_and_policy(self):
         self.assertEqual(len(ROWS), 9)
-        candidate = ROWS[0]
+        candidate = next(row for row in ROWS if not row.listed)
         ids = {candidate.slug}
         with mock.patch.object(availability, 'combined_ids', return_value=ids):
             self.assertFalse(claude.models_listing(allowed=ids)['data'])
         self.assertFalse(catalogue._visible_rows('codex', ids, available=ids)[0])
-        # Simulate a future accepted row in memory. Leave the shipped previews hidden.
-        ready = replace(candidate, tier='verified', listed=True)
-        with mock.patch.object(registry, 'MODELS', (ready,)), \
-             mock.patch.object(catalogue, 'MODELS', (ready,)):
-            for available, policy, expected in ((None, None, False), (set(), ids, False),
-                                                 (ids, set(), False), (ids, ids, True)):
-                with mock.patch.object(availability, 'combined_ids', return_value=available):
-                    self.assertEqual(bool(claude.models_listing(allowed=policy)['data']), expected)
-                    visible, _ = catalogue._visible_rows('codex', policy, available=available)
-                    self.assertEqual(bool(visible), expected)
+        ids = {row.slug for row in ROWS if row.listed}
+        self.assertTrue(ids)
+        for available, policy, expected in ((None, ids, set()), (set(), ids, set()),
+                                            (ids, set(), set()), (ids, ids, ids)):
+            with mock.patch.object(availability, 'combined_ids', return_value=available):
+                data = claude.models_listing(allowed=policy)['data']
+                self.assertEqual({item['id'] for item in data},
+                                 {claude.claude_alias(slug) for slug in expected})
+                visible, _ = catalogue._visible_rows('codex', policy, available=available)
+                self.assertEqual({row.slug for row in visible}, expected)

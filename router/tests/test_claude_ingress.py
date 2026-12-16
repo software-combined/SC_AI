@@ -162,7 +162,7 @@ class ClaudeIngressTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         from ai_router import registry as _registry
         want = {claude_mod.claude_alias(m.slug) for m in MODELS
-                if _registry.row_serves(m, 'messages') and m.listed}
+                if m.provider == 'openrouter' and _registry.row_serves(m, 'messages') and m.listed}
         self.assertEqual(set(ids), want)
         for row in body['data']:
             self.assertEqual(set(row), {'id', 'display_name'} |

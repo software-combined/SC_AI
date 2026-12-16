@@ -209,7 +209,7 @@ class RegistryTests(unittest.TestCase):
                  'input_modalities': ['text'], 'default_reasoning_level': 'low',
                  'supported_reasoning_levels': [], 'description': 'stale'}
         catalog = {'models': [native, stale]}
-        out = merge(catalog)
+        out = merge(catalog, available={m.slug for m in MODELS})
         slugs = [m['slug'] for m in out['models']]
         self.assertEqual(slugs[0], 'gpt-6-astra')
         self.assertEqual({key: out['models'][0][key] for key in native}, native)

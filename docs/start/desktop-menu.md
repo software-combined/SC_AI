@@ -91,9 +91,7 @@ region, model list or additional sign-in to configure. The window checks
 the key and keeps it separately on this computer. Cancel leaves access
 unchanged. A saved key is never overwritten by this command.
 
-The initial models are **previews**. They stay out of the picker until
-they pass the required client checks and a release lists them. Once
-available, allow up to five minutes for refresh, then reopen your
+Allow up to five minutes for the model list to refresh, then reopen your
 assistant. Only approved models supported by the provider and allowed
 by your organisation appear. Check the provider label before choosing
 a model. Refuseless processes and bills requests sent to its models.
