@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add an optional Refuseless key window under Manage Router. The nine
+  preview models stay hidden pending checks in both clients.
+
 ## 1.6.14
 
 - Offer DeepSeek V4.1 Flash 1214 in Codex and Claude Code. New Codex installs,

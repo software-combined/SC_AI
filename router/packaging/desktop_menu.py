@@ -41,7 +41,7 @@ def _control(home, resources, action=None):
         command += ['--action', action]
     # Key setup bounds its own dialogs. Killing their Python owner can leave a window open.
     timeout = 15 if not action else 960
-    if action in ('setup.key', 'setup.status', 'setup.resume', 'setup.add'):
+    if action in ('setup.key', 'setup.refuseless', 'setup.status', 'setup.resume', 'setup.add'):
         timeout = None
     result = subprocess.run(command, capture_output=True, text=True, timeout=timeout,
                             **({'creationflags': subprocess.CREATE_NO_WINDOW} if os.name == 'nt' else {}))

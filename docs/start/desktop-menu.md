@@ -82,6 +82,23 @@ Repair and updates preserve your choice.
 Open **SCG Router** again to restore access.
 The existing Mac Switch Codex and Switch Claude shortcuts remain recovery entry points.
 
+## Optional Refuseless access
+
+Skip this for normal setup. With your organisation's approval, choose
+**Manage Router → Add Refuseless key…** and enter your own key in the
+masked window. Never paste it into a chat. There is no server address,
+region, model list or additional sign-in to configure. The window checks
+the key and keeps it separately on this computer. Cancel leaves access
+unchanged. A saved key is never overwritten by this command.
+
+The initial models are **previews**. They stay out of the picker until
+they pass the required client checks and a release lists them. Once
+available, allow up to five minutes for refresh, then reopen your
+assistant. Only approved models supported by the provider and allowed
+by your organisation appear. Check the provider label before choosing
+a model. Refuseless processes and bills requests sent to its models.
+Adding the key does not switch your current model.
+
 ## Control window
 
 On Windows and Linux, opening SCG Router while its menu is running shows a control window.

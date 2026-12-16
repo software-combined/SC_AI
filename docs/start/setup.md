@@ -24,6 +24,8 @@ automatic update jobs.
   setup refuses a bare remote SSH session without one.
 - Check [compatibility](../release/compatibility.md) for the tested client versions and
   unfinished acceptance checks.
+- Optional [Refuseless access](desktop-menu.md#optional-refuseless-access)
+  uses a separate key window. The preview models are awaiting verification.
 
 ## Set up SCG Router
 

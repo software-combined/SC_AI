@@ -15,7 +15,7 @@ from native_payload import load, succeeded
 DESTINATIONS = {
     'codex': [('subscription', 'ChatGPT + OpenRouter'), ('openrouter', 'OpenRouter')],
     'claude': [('subscription', 'Claude subscription'), ('openrouter', 'OpenRouter')]}
-MAINTENANCE = ('setup.status', 'setup.resume', 'setup.add', 'setup.key', 'setup.remove',
+MAINTENANCE = ('setup.status', 'setup.resume', 'setup.add', 'setup.key', 'setup.refuseless', 'setup.remove',
                'router.restart', 'updates.check', 'updates.install',
                'help.guide', 'help.support', 'startup.toggle')
 ACTIONS = MAINTENANCE + tuple(client + '.' + action for client in DESTINATIONS

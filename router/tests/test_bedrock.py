@@ -140,7 +140,7 @@ class BedrockStartupTests(unittest.TestCase):
                 mock.patch.object(availability, 'start') as start:
             main.main()
         self.assertEqual({call.args[0] for call in start.call_args_list},
-                         {'openrouter', 'bedrock'})
+                         {'openrouter', 'bedrock', 'refuseless'})
         refresh.assert_not_called()
 
     def test_worker_refreshes_after_its_first_key_is_saved(self):

@@ -85,9 +85,7 @@ def models_listing(allowed=None):
                 and provider_defs.is_external(entry.provider)
                 and entry.slug not in allowset):
             continue
-        if (avail is not None
-                and provider_defs.is_external(entry.provider)
-                and entry.slug not in avail):
+        if not client_table.available_for_picker(entry, avail):
             continue
         alias = claude_alias(entry.slug)
         if alias is not None:

@@ -1,22 +1,9 @@
 """One definition per upstream provider (Plan 141).
 
-Every upstream fact lives here and nowhere else: host, endpoint prefixes,
-where a key resolves from, the live model catalogue, the key-info endpoint,
-and the failure/native-path dialect. The boundary test enforces that no
-built-in provider host, key name or catalogue URL appears elsewhere under
-`ai_router/`, so adding or swapping a provider is one entry here plus
-registry rows.
-
-Pure leaf: stdlib only, no I/O, no `ai_router` imports, and parseable as
-Python 3.9 because `packaging/` spec-loads it on the installer surface.
-
-`kind` is `external` (billed on the provider's own key) or `subscription`
-(the client's own login). `dialect` names the upstream failure envelope and
-also which backend's native helper paths a provider owns: `openai` is the
-ChatGPT backend, `anthropic` is the Anthropic Messages API, and
-`openrouter` is an OpenAI-compatible Responses upstream whose errors arrive
-in OpenRouter's metadata envelope. A regional provider (Bedrock Mantle)
-declares no single host; `host_for` builds it and fails closed.
+Only this table names hosts, endpoint paths, key locations and API dialects.
+External providers bill their own key. Subscriptions use the client login.
+The installer loads this pure leaf on Python 3.9. Keep it free of I/O and
+local imports. The boundary test enforces provider literal ownership.
 """
 
 RESPONSES = 'responses'
@@ -202,6 +189,16 @@ def valid_region(region):
     return isinstance(region, str) and region in OPENROUTER_REGIONS
 
 
+REFUSELESS = ProviderDef(
+    id='refuseless', label='Refuseless', kind=EXTERNAL, host='api.refuseless.com',
+    responses_path='/v1', messages_path='',
+    key=KeySpec('REFUSELESS_API_KEY', 'refuseless.key'),
+    catalogue_shape='manual', key_info_shape='plain',
+    key_info_url='https://api.refuseless.com/v1/credits',
+    dialect=DIALECT_OPENAI_COMPATIBLE, required=False,
+    availability_path='/v1/models')
+
+
 BEDROCK = ProviderDef(
     id='bedrock', label='AWS Bedrock', kind=EXTERNAL, host=None, regional=True,
     responses_path='/v1', messages_path='/anthropic',
@@ -254,7 +251,7 @@ ANTHROPIC = ProviderDef(
     subscription_label='Claude subscription')
 
 
-PROVIDERS = (OPENROUTER, BEDROCK, OPENAI, ANTHROPIC)
+PROVIDERS = (OPENROUTER, BEDROCK, REFUSELESS, OPENAI, ANTHROPIC)
 BY_ID = {provider.id: provider for provider in PROVIDERS}
 DEFAULT_EXTERNAL = OPENROUTER.id
 

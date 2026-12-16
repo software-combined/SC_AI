@@ -11,6 +11,7 @@ from .clients import client_ids, models_for
 from .model_instructions import (SUBAGENT_MODEL_PLACEHOLDER,
                                  SUBSCRIBER_INSTRUCTIONS, instructions_for,
                                  is_routed_text)
+from .clients.registry import available_for_picker
 from .registry import MODELS, picker_key
 from .retired_slugs import EXTERNAL as RETIRED_SLUGS
 from .retired_slugs import SUBSCRIPTION as RETIRED_SUBSCRIPTION_SLUGS
@@ -161,8 +162,8 @@ def _visible_rows(client, allowed, include_twins=False, available=None):
     """(visible, hidden) external registry rows for one client and allowlist.
 
     `allowed` is the optional portco allowlist (Plan 068); `available` is
-    the optional combined key-filtered slug set across providers. Either
-    None preserves today's behavior; a set hides rows no key can use.
+    the optional combined key-filtered slug set across providers.
+    None keeps required providers visible. Optional providers need a match.
     The registry is never pruned: hidden rows return with the next merge.
     """
     allowset = None if allowed is None else frozenset(allowed)
@@ -170,7 +171,7 @@ def _visible_rows(client, allowed, include_twins=False, available=None):
     visible = [m for m in models_for(MODELS, client, include_twins=include_twins)
                if provider_defs.is_external(m.provider)
                and (allowset is None or m.slug in allowset)
-               and (avail is None or m.slug in avail)]
+               and available_for_picker(m, avail)]
     shown = {m.slug for m in visible}
     hidden = [m for m in MODELS
               if provider_defs.is_external(m.provider) and m.slug not in shown]
