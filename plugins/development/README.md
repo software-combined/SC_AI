@@ -9,6 +9,7 @@
 | `scg-optimise-ci` | [Improve testing and continuous integration](scg-optimise-ci/skills/optimise-ci/SKILL.md) |
 | `scg-delivery-velocity` | [Assess a team's delivery pace and working method](scg-delivery-velocity/skills/delivery-velocity/SKILL.md) |
 | `scg-codebase-readiness` | [Audit a codebase for AI readiness](scg-codebase-readiness/skills/codebase-ai-readiness/SKILL.md) |
+| `scg-security-audit` | [Review a product's code and infrastructure, read-only](scg-security-audit/skills/security-audit/SKILL.md) |
 | `scg-prototypes` | [Publish a prototype](scg-prototypes/skills/publish-prototype/SKILL.md) |
 
 [All domains](../README.md)

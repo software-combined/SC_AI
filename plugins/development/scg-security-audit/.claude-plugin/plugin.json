@@ -1,0 +1,7 @@
+{
+  "name": "scg-security-audit",
+  "version": "0.1.0",
+  "description": "Review code and infrastructure with read-only evidence and produce a private, independently checked action plan.",
+  "author": {"name": "Software Combined"},
+  "license": "Apache-2.0"
+}

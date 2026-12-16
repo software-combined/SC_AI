@@ -31,7 +31,7 @@ class RegistryTests(unittest.TestCase):
 
     def test_provider_is_known(self):
         for model in MODELS:
-            self.assertIn(model.provider, {'openrouter', 'openai', 'bedrock'}, model.slug)
+            self.assertIn(model.provider, {'openrouter', 'openai', 'bedrock', 'refuseless'}, model.slug)
 
     def test_external_entry_has_every_catalogue_field(self):
         for model in MODELS:
@@ -209,7 +209,7 @@ class RegistryTests(unittest.TestCase):
                  'input_modalities': ['text'], 'default_reasoning_level': 'low',
                  'supported_reasoning_levels': [], 'description': 'stale'}
         catalog = {'models': [native, stale]}
-        out = merge(catalog)
+        out = merge(catalog, available={m.slug for m in MODELS})
         slugs = [m['slug'] for m in out['models']]
         self.assertEqual(slugs[0], 'gpt-6-astra')
         self.assertEqual({key: out['models'][0][key] for key in native}, native)
@@ -275,7 +275,7 @@ class RegistryTests(unittest.TestCase):
         self.assertIsNone(by_slug('unknown/model'))
         self.assertEqual(external_slugs(),
                          {m.slug for m in MODELS
-                          if m.provider in ('openrouter', 'bedrock')})
+                          if m.provider in ('openrouter', 'bedrock', 'refuseless')})
 
     def test_visibility_hides_only_the_claude_same_billing_rows(self):
         unlisted = {m.slug for m in MODELS if m.provider == 'openrouter' and not m.listed}

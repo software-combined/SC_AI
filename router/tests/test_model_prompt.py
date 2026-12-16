@@ -37,9 +37,9 @@ def _with_extra(*slugs):
 
 
 class VisibleModelsTests(unittest.TestCase):
-    def test_absent_policy_lists_every_codex_visible_external_row(self):
+    def test_absent_policy_without_keys_lists_required_external_rows(self):
         expected = {m.slug for m in models_for(MODELS, 'codex')
-                    if provider_defs.is_external(m.provider)}
+                    if provider_defs.is_external(m.provider) and provider_defs.get(m.provider).required}
         with tempfile.TemporaryDirectory() as tmp:
             rows = model_prompt.visible_models(tmp)
         self.assertEqual({slug for slug, _ in rows}, expected)
@@ -54,7 +54,8 @@ class VisibleModelsTests(unittest.TestCase):
     def test_first_occurrence_order_matches_the_registry(self):
         external = [m.slug for m in MODELS
                     if provider_defs.is_external(m.provider) and m.listed]
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+                model_prompt, '_available', return_value=set(external)):
             rows = model_prompt.visible_models(tmp)
         self.assertEqual([slug for slug, _ in rows], external)
 

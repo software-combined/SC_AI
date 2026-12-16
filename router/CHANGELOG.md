@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 1.6.16
+
+- Check documentation as UTF-8 on Windows. This release includes the
+  audit plugin and optional Refuseless models from the 1.6.15 beta.
+
+## 1.6.15 (beta only)
+
+- Ship scg-security-audit 0.1.0 for read-only reviews of code and infrastructure.
+- Add an optional Refuseless key window under Manage Router. Six models
+  passed checks in Codex and Claude Code. The other three stay hidden.
+
 ## 1.6.14
 
 - Offer DeepSeek V4.1 Flash 1214 in Codex and Claude Code. New Codex installs,

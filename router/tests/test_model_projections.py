@@ -63,7 +63,7 @@ class ModelProjectionTests(unittest.TestCase):
 class ClientSurfaceTests(unittest.TestCase):
     def test_the_claude_picker_and_the_messages_listing_differ(self):
         self.enterContext(mock.patch.object(
-            availability, 'combined_ids', return_value=None))
+            availability, 'combined_ids', return_value={m.slug for m in registry.MODELS}))
         # Two surfaces answer "what does Claude Code see" and they differ by
         # design: the picker hides externally billed Anthropic rows so a
         # Claude Code user sees one row per model instead of the same model on

@@ -134,10 +134,22 @@ def _submit(state, home, form, _urlopen):
     except OSError:
         return 502, {'ok': False, 'error': 'could not reach %s; retry shortly'
                                         % provider_defs.label_for(provider_id)}
+    error = save_checked_key(home, provider_id, key,
+        lambda stored: key_store._stored_key_live(provider_id, stored, _fetch))
+    if error:
+        return error
+    if not _finish_setup(state, home, mode, claude_mode):
+        return 500, {'ok': False, 'key_saved': True, 'error':
+                     'Your key is saved, but setup needs attention. '
+                     'Open SCG Router and choose Check setup, or contact Software Combined IT.'}
+    return 200, {'ok': True, 'label': label, 'limit': limit, 'usage': usage,
+                 'mode': mode, 'claude_mode': claude_mode or ''}
+
+
+def save_checked_key(home, provider_id, key, check_live=None):
+    """Share the protected writer without changing clients or first-run setup."""
     try:
-        key_path = key_store.store_key(
-            home, key, provider_id,
-            _check_live=lambda stored: key_store._stored_key_live(provider_id, stored, _fetch))
+        key_path = key_store.store_key(home, key, provider_id, _check_live=check_live)
     except key_store.KeyExists:
         return 409, {'ok': False, 'error':
                      'A key is already saved. Open SCG Router and choose Check setup.'}
@@ -159,12 +171,7 @@ def _submit(state, home, form, _urlopen):
                              'could not protect %s; delete it and resubmit this page'
                              % key_path}
             return 500, {'ok': False, 'error': 'could not protect the key file'}
-    if not _finish_setup(state, home, mode, claude_mode):
-        return 500, {'ok': False, 'key_saved': True, 'error':
-                     'Your key is saved, but setup needs attention. '
-                     'Open SCG Router and choose Check setup, or contact Software Combined IT.'}
-    return 200, {'ok': True, 'label': label, 'limit': limit, 'usage': usage,
-                 'mode': mode, 'claude_mode': claude_mode or ''}
+    return None
 
 
 def open_key_window(server, home, provider_id=None, _opener=None, _prompt=None):

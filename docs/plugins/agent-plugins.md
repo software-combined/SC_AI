@@ -31,7 +31,19 @@ codex plugin add scg-n8n@scg-agent-plugins
 codex plugin add scg-optimise-ci@scg-agent-plugins
 codex plugin add scg-delivery-velocity@scg-agent-plugins
 codex plugin add scg-codebase-readiness@scg-agent-plugins
+codex plugin add scg-security-audit@scg-agent-plugins
 ```
+
+Ask **“Run the cyber security audit for {company}”** or **“Run a security audit on this project.”** The
+[security audit](../../plugins/development/scg-security-audit/skills/security-audit/SKILL.md)
+checks available plugins, connectors, command-line tools and signed-in
+Chrome or Edge sessions. It confirms unclear scope, uses existing approved
+access and continues when a platform is unavailable. It
+explains missing coverage and gives you a private report with prioritised
+actions. Say “code only” or “infrastructure only” to narrow the review.
+It follows the project's actual source, build and hosting platforms,
+including mixed cloud and self-hosted deployments.
+The separate pre-commit security lane checks a staged change.
 
 SCG Review uses the single `scg-ponytail:ponytail` skill for its simplifier
 and every review lane. Install Ponytail before Review; a missing, disabled or

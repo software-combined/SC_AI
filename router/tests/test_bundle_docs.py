@@ -30,7 +30,7 @@ LINK = re.compile(r'\]\(([^)\s]+)\)')
 
 def _prose(path):
     """Page text without fenced code, where a bracket pair is not a link."""
-    return re.sub(r'^```.*?^```', '', path.read_text(), flags=re.S | re.M)
+    return re.sub(r'^```.*?^```', '', path.read_text(encoding='utf-8'), flags=re.S | re.M)
 
 
 def _anchors(path):
@@ -102,7 +102,7 @@ class BundleDocsTests(unittest.TestCase):
         self.assertEqual(shipped, present)
 
     def test_the_docs_index_names_every_page(self):
-        index = (DOCS / 'README.md').read_text()
+        index = (DOCS / 'README.md').read_text(encoding='utf-8')
         linked = {target.split('#', 1)[0] for target in LINK.findall(index)}
         pages = {path.relative_to(DOCS).as_posix() for path in DOCS.rglob('*.md')}
         self.assertEqual(pages - linked, {'README.md'})
@@ -126,7 +126,7 @@ class BundleDocsTests(unittest.TestCase):
         # Long pages were split by topic; a page past 200 lines needs a split, not growth.
         for page in sorted(DOCS.rglob('*.md')):
             with self.subTest(page=page.relative_to(DOCS).as_posix()):
-                self.assertLessEqual(len(page.read_text().splitlines()), 200)
+                self.assertLessEqual(len(page.read_text(encoding='utf-8').splitlines()), 200)
 
 
 class HelpGuideTests(unittest.TestCase):

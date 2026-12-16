@@ -30,6 +30,16 @@ class ClientDef:
         self.picker_visible, self.discovery_visible = picker_visible, discovery_visible
 
 
+def available_for_picker(row, available):
+    """Optional providers need a positive match, even on a first offline launch."""
+    definition = provider_defs.get(row.provider)
+    if definition is None:
+        return False
+    if definition.kind != provider_defs.EXTERNAL:
+        return True
+    return definition.required if available is None else row.slug in available
+
+
 def _listed(model, include_twins=False):
     """A surface that shows every listed row, whoever bills it."""
     return bool(model.listed)

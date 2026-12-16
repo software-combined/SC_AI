@@ -1,0 +1,4 @@
+interface:
+  display_name: "Security audit"
+  short_description: "Review code and infrastructure with read-only evidence"
+  default_prompt: "Use $security-audit to run the cyber security audit for the current company or project. Check available access and tell me what to fix first."

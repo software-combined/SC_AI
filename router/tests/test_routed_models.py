@@ -13,7 +13,7 @@ import urllib.error
 from unittest import mock
 
 from ai_router import availability, catalogue, codex_helpers, codex_route, routed_models, snapshot_store
-from ai_router.registry import external_slugs
+from ai_router.registry import MODELS, external_slugs
 from ai_router.state import STATE_NAME
 from ai_router.subscription_roster import SUBSCRIPTION_SLUGS
 from tests.harness import tmp_home
@@ -60,7 +60,7 @@ class RoutedModelsTests(unittest.TestCase):
 
     def test_a_sync_writes_the_rows_no_subscription_mode_shows(self):
         home = self._home()
-        ids = external_slugs() - {QWEN}
+        ids = {m.slug for m in MODELS if m.provider == 'openrouter'} - {QWEN}
         self._refresh(home, *ids)
         routed = self._slugs(home / routed_models.NAME)
         self.assertTrue({FLASH, TWIN} <= routed)  # routed rows and the OpenAI twins
