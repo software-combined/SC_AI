@@ -2,8 +2,11 @@
 
 ## Unreleased
 
-- Add an optional Refuseless key window under Manage Router. The nine
-  preview models stay hidden pending checks in both clients.
+## 1.6.15
+
+- Ship scg-security-audit 0.1.0 for read-only reviews of code and infrastructure.
+- Add an optional Refuseless key window under Manage Router. Six models
+  passed checks in Codex and Claude Code. The other three stay hidden.
 
 ## 1.6.14
 

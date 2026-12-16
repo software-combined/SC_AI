@@ -11,8 +11,8 @@ from ai_router.registry import MODELS, by_slug
 
 class SubagentInstructionTests(unittest.TestCase):
     def test_instructions_name_every_visible_router_model(self):
-        template = external_entry(by_slug('z-ai/glm-5.3-flash'))[
-            'model_messages']['instructions_template']
+        catalog = merge({'models': []}, available={m.slug for m in MODELS})
+        template = catalog['models'][0]['model_messages']['instructions_template']
         for model in models_for(MODELS, 'codex'):
             self.assertIn(f'`{model.slug}`', template)
 

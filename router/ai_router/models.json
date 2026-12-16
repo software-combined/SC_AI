@@ -318,38 +318,6 @@
     "priority": 109
   },
   {
-    "slug": "deepseek/deepseek-v4.1-flash",
-    "provider": "openrouter",
-    "display_name": "DeepSeek: V4.1 Flash compatibility 1214 \u00b7 OpenRouter",
-    "vendor": "DeepSeek",
-    "reasoning": [
-      "none",
-      "low",
-      "high",
-      "max"
-    ],
-    "default_reasoning": "low",
-    "modalities": [
-      "text",
-      "image"
-    ],
-    "excluded_efforts": [],
-    "schema_mode": "native",
-    "history_mode": "native",
-    "max_tools": null,
-    "drop_images": false,
-    "context_window": 1048576,
-    "priority": 110,
-    "max_output_tokens": 393216,
-    "reasoning_summary": "none",
-    "apply_patch": "freeform",
-    "experimental_tools": [],
-    "web_search": false,
-    "tier": "verified",
-    "listed": false,
-    "upstream_id": "deepseek/deepseek-v4.1-flash-1214"
-  },
-  {
     "slug": "refuseless/deepseek-v4.1-flash-abliterated-fast",
     "provider": "refuseless",
     "upstream_id": "deepseek-v4.1-flash-abliterated-fast",
@@ -372,14 +340,14 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 111,
+    "priority": 110,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
     "experimental_tools": [],
     "web_search": false,
-    "tier": "preview",
-    "listed": false,
+    "tier": "verified",
+    "listed": true,
     "protocols": [
       "responses",
       "messages"
@@ -408,18 +376,50 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 112,
+    "priority": 111,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
     "experimental_tools": [],
     "web_search": false,
-    "tier": "preview",
-    "listed": false,
+    "tier": "verified",
+    "listed": true,
     "protocols": [
       "responses",
       "messages"
     ]
+  },
+  {
+    "slug": "deepseek/deepseek-v4.1-flash",
+    "provider": "openrouter",
+    "display_name": "DeepSeek: V4.1 Flash compatibility 1214 \u00b7 OpenRouter",
+    "vendor": "DeepSeek",
+    "reasoning": [
+      "none",
+      "low",
+      "high",
+      "max"
+    ],
+    "default_reasoning": "low",
+    "modalities": [
+      "text",
+      "image"
+    ],
+    "excluded_efforts": [],
+    "schema_mode": "native",
+    "history_mode": "native",
+    "max_tools": null,
+    "drop_images": false,
+    "context_window": 1048576,
+    "priority": 112,
+    "max_output_tokens": 393216,
+    "reasoning_summary": "none",
+    "apply_patch": "freeform",
+    "experimental_tools": [],
+    "web_search": false,
+    "tier": "verified",
+    "listed": false,
+    "upstream_id": "deepseek/deepseek-v4.1-flash-1214"
   },
   {
     "slug": "refuseless/deepseek-v4.1-flash-fast",
@@ -450,8 +450,8 @@
     "apply_patch": "none",
     "experimental_tools": [],
     "web_search": false,
-    "tier": "preview",
-    "listed": false,
+    "tier": "verified",
+    "listed": true,
     "protocols": [
       "responses",
       "messages"
@@ -982,6 +982,41 @@
     ]
   },
   {
+    "slug": "refuseless/kimi-k3.1-pro-abliterated",
+    "provider": "refuseless",
+    "upstream_id": "kimi-k3.1-pro-abliterated",
+    "display_name": "MoonshotAI: Kimi K3.1 Pro Abliterated \u00b7 Refuseless",
+    "vendor": "MoonshotAI",
+    "reasoning": [
+      "low",
+      "high",
+      "max"
+    ],
+    "default_reasoning": "low",
+    "modalities": [
+      "text",
+      "image"
+    ],
+    "excluded_efforts": [],
+    "schema_mode": "native",
+    "history_mode": "native",
+    "max_tools": 128,
+    "drop_images": false,
+    "context_window": 1048576,
+    "priority": 130,
+    "max_output_tokens": 131072,
+    "reasoning_summary": "none",
+    "apply_patch": "none",
+    "experimental_tools": [],
+    "web_search": false,
+    "tier": "verified",
+    "listed": true,
+    "protocols": [
+      "responses",
+      "messages"
+    ]
+  },
+  {
     "slug": "moonshotai/kimi-k3.1-pro",
     "provider": "openrouter",
     "upstream_id": "",
@@ -1011,42 +1046,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 130
-  },
-  {
-    "slug": "refuseless/kimi-k3.1-pro-abliterated",
-    "provider": "refuseless",
-    "upstream_id": "kimi-k3.1-pro-abliterated",
-    "display_name": "MoonshotAI: Kimi K3.1 Pro Abliterated \u00b7 Refuseless",
-    "vendor": "MoonshotAI",
-    "reasoning": [
-      "low",
-      "high",
-      "max"
-    ],
-    "default_reasoning": "low",
-    "modalities": [
-      "text",
-      "image"
-    ],
-    "excluded_efforts": [],
-    "schema_mode": "native",
-    "history_mode": "native",
-    "max_tools": 128,
-    "drop_images": false,
-    "context_window": 1048576,
-    "priority": 131,
-    "max_output_tokens": 131072,
-    "reasoning_summary": "none",
-    "apply_patch": "none",
-    "experimental_tools": [],
-    "web_search": false,
-    "tier": "preview",
-    "listed": false,
-    "protocols": [
-      "responses",
-      "messages"
-    ]
+    "priority": 131
   },
   {
     "slug": "refuseless/kimi-k3.1-pro",
@@ -1654,63 +1654,6 @@
     "tier": "verified"
   },
   {
-    "slug": "z-ai/glm-5.3-flash",
-    "provider": "openrouter",
-    "display_name": "Z.ai: GLM 5.3 Flash \u00b7 OpenRouter",
-    "vendor": "Z.ai",
-    "reasoning": [
-      "low",
-      "high",
-      "max"
-    ],
-    "default_reasoning": "low",
-    "modalities": [
-      "text",
-      "image"
-    ],
-    "excluded_efforts": [],
-    "schema_mode": "native",
-    "history_mode": "native",
-    "max_tools": 128,
-    "drop_images": false,
-    "context_window": 1310720,
-    "priority": 151,
-    "max_output_tokens": 131072,
-    "reasoning_summary": "none",
-    "apply_patch": "freeform",
-    "experimental_tools": [],
-    "web_search": true,
-    "tier": "verified"
-  },
-  {
-    "slug": "z-ai/glm-5.3",
-    "provider": "openrouter",
-    "display_name": "Z.ai: GLM 5.3 \u00b7 OpenRouter",
-    "vendor": "Z.ai",
-    "reasoning": [
-      "low",
-      "high",
-      "max"
-    ],
-    "default_reasoning": "low",
-    "modalities": [
-      "text"
-    ],
-    "excluded_efforts": [],
-    "schema_mode": "native",
-    "history_mode": "native",
-    "max_tools": 128,
-    "drop_images": false,
-    "context_window": 1310720,
-    "priority": 152,
-    "max_output_tokens": 943718,
-    "reasoning_summary": "none",
-    "apply_patch": "freeform",
-    "experimental_tools": [],
-    "web_search": true,
-    "tier": "verified"
-  },
-  {
     "slug": "refuseless/glm-5.3-abliterated",
     "provider": "refuseless",
     "upstream_id": "glm-5.3-abliterated",
@@ -1731,14 +1674,14 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 153,
+    "priority": 151,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
     "experimental_tools": [],
     "web_search": false,
-    "tier": "preview",
-    "listed": false,
+    "tier": "verified",
+    "listed": true,
     "protocols": [
       "responses",
       "messages"
@@ -1766,17 +1709,74 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 154,
+    "priority": 152,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
     "experimental_tools": [],
     "web_search": false,
-    "tier": "preview",
-    "listed": false,
+    "tier": "verified",
+    "listed": true,
     "protocols": [
       "responses",
       "messages"
     ]
+  },
+  {
+    "slug": "z-ai/glm-5.3-flash",
+    "provider": "openrouter",
+    "display_name": "Z.ai: GLM 5.3 Flash \u00b7 OpenRouter",
+    "vendor": "Z.ai",
+    "reasoning": [
+      "low",
+      "high",
+      "max"
+    ],
+    "default_reasoning": "low",
+    "modalities": [
+      "text",
+      "image"
+    ],
+    "excluded_efforts": [],
+    "schema_mode": "native",
+    "history_mode": "native",
+    "max_tools": 128,
+    "drop_images": false,
+    "context_window": 1310720,
+    "priority": 153,
+    "max_output_tokens": 131072,
+    "reasoning_summary": "none",
+    "apply_patch": "freeform",
+    "experimental_tools": [],
+    "web_search": true,
+    "tier": "verified"
+  },
+  {
+    "slug": "z-ai/glm-5.3",
+    "provider": "openrouter",
+    "display_name": "Z.ai: GLM 5.3 \u00b7 OpenRouter",
+    "vendor": "Z.ai",
+    "reasoning": [
+      "low",
+      "high",
+      "max"
+    ],
+    "default_reasoning": "low",
+    "modalities": [
+      "text"
+    ],
+    "excluded_efforts": [],
+    "schema_mode": "native",
+    "history_mode": "native",
+    "max_tools": 128,
+    "drop_images": false,
+    "context_window": 1310720,
+    "priority": 154,
+    "max_output_tokens": 943718,
+    "reasoning_summary": "none",
+    "apply_patch": "freeform",
+    "experimental_tools": [],
+    "web_search": true,
+    "tier": "verified"
   }
 ]
