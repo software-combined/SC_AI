@@ -98,6 +98,7 @@ class ClientTests(unittest.TestCase):
         # Every keyed provider refreshes with its own region value.
         calls = {(c.args[0], c.args[4]) for c in refresh.call_args_list}
         self.assertEqual(calls, {('openrouter', 'global'),
+                                 ('refuseless', 'global'),
                                  ('bedrock', 'us-east-1')})
         server.serve_forever.assert_called_once()
         server.server_close.assert_called_once()

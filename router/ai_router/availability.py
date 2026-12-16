@@ -29,7 +29,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import provider_defs, registry, routed_models, snapshot_store
+from . import key_store, provider_defs, registry, routed_models, snapshot_store
 
 LOG = logging.getLogger('codex_router')
 REFRESH_INTERVAL_S = 300
@@ -76,7 +76,7 @@ def _slugs_for(provider_id, upstream_ids):
                      and registry.upstream_id_for(row) in wanted)
 
 
-def fetch(provider_id, host, key, _urlopen=urllib.request.urlopen):
+def fetch(provider_id, host, key, _urlopen=None):
     """(status, document, auth_rejected) for one provider's model-list call.
 
     The request target comes from the provider definition, so no caller
@@ -86,6 +86,17 @@ def fetch(provider_id, host, key, _urlopen=urllib.request.urlopen):
     defn = provider_defs.get(provider_id)
     if defn is None or not defn.availability_path or not host:
         raise ValueError('provider has no availability list')
+    _urlopen = _urlopen or key_store._open_without_redirects
+    if not defn.required and defn.key_info_url:
+        # A public models list alone cannot establish an active key.
+        if not key or host != defn.host:
+            return 401, None, True
+        try:
+            key_store.check_key(provider_id, key, _urlopen)
+        except key_store.KeyRejected as exc:
+            if exc.status in (401, 403):
+                return exc.status, None, True
+            raise
     req = urllib.request.Request(
         'https://' + host + defn.availability_path,
         headers={'Authorization': 'Bearer ' + key})
@@ -144,7 +155,7 @@ def combined_ids():
     return frozenset(ids)
 
 
-def refresh(provider_id, host, key, home, region='global', _urlopen=urllib.request.urlopen):
+def refresh(provider_id, host, key, home, region='global', _urlopen=None):
     """One availability pass for one provider; never raises.
 
     Returns that provider's snapshot (or None). Temporary failures keep
@@ -155,6 +166,8 @@ def refresh(provider_id, host, key, home, region='global', _urlopen=urllib.reque
     fingerprint = key_fingerprint(key)
     try:
         _status, doc, rejected = fetch(provider_id, host, key, _urlopen)
+        if not rejected:
+            ids = _slugs_for(provider_id, validate(doc))
     except Exception as exc:  # noqa: BLE001 - any fetch failure keeps current
         LOG.info(json.dumps({'event': 'models_availability_failed',
                              'provider': provider_id,
@@ -186,13 +199,6 @@ def refresh(provider_id, host, key, home, region='global', _urlopen=urllib.reque
         LOG.info(json.dumps({'event': 'models_availability_cleared',
                              'provider': provider_id, 'reason': 'auth_rejected'}))
         return None
-    try:
-        ids = _slugs_for(provider_id, validate(doc))
-    except (ValueError, AttributeError) as exc:
-        LOG.info(json.dumps({'event': 'models_availability_failed',
-                             'provider': provider_id,
-                             'reason': exc.__class__.__name__}))
-        return current(provider_id)
     snap = {'provider': provider_id, 'key': fingerprint, 'region': region,
             'models': ids, 'fetched_at': time.time()}
     with _LOCK:
@@ -325,15 +331,8 @@ def current_bedrock_region(home):
     return region if provider_defs.valid_bedrock_region(region) else 'us-east-1'
 
 
-def start(provider_id, host_fn, key_fn, home, region_fn=None, _urlopen=urllib.request.urlopen):
-    """Refresh one provider every five minutes in a daemon thread.
-
-    `host_fn` names the regional host used for inference, `key_fn`
-    resolves that provider's installed key (None while keyless), and
-    `region_fn` names its region value (default `global`). The loop polls
-    for keys and region changes, including a first key saved after startup.
-    No network in tests: fetch is injectable through `_urlopen`.
-    """
+def start(provider_id, host_fn, key_fn, home, region_fn=None, _urlopen=None):
+    """Refresh every five minutes. Check locally for the first optional key sooner."""
     try:
         key = key_fn()
     except (LookupError, PermissionError, ValueError, OSError):
@@ -343,13 +342,23 @@ def start(provider_id, host_fn, key_fn, home, region_fn=None, _urlopen=urllib.re
         restore(home, provider_id, key, region)
 
     def loop():
+        definition = provider_defs.get(provider_id)
+        optional = definition is not None and not definition.required
+        waiting = optional and not key
         while True:
-            time.sleep(REFRESH_INTERVAL_S)
+            # Watch for a first local key without making any network requests.
+            time.sleep(5 if waiting else REFRESH_INTERVAL_S)
             try:
                 live_key = key_fn()
             except (LookupError, PermissionError, ValueError, OSError):
-                continue
+                live_key = None
+            waiting = optional and not live_key
             if not live_key:
+                if optional and current(provider_id) is not None:
+                    with _LOCK:
+                        _SNAPSHOTS.pop(provider_id, None)
+                    snapshot_store.clear(home, provider_id)
+                    sync_catalogue(home)
                 continue
             live_host, live_region = host_fn(), (
                 region_fn() if region_fn is not None else 'global')

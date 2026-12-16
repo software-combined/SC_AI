@@ -197,6 +197,22 @@ def _remove(resources, home, dialog, doc):
     return 0
 
 
+def _optional_key(resources, home, run=subprocess.run):
+    """Ask only for the optional key. Keep the installed service and clients running."""
+    service = load('service')
+    python = Path(resources) / 'runtime' / metadata(resources)['runtime_exec']
+    with service.install_lock(home, name='optional-key.lock') as held:
+        release = service.current_release_dir(home)
+        if not held or not release:
+            raise ValueError('Model access is busy. Please try again shortly.')
+        result = run([str(python), '-m', 'ai_router.optional_key'],
+                     cwd=release, env=dict(environment(resources), ROUTER_HOME=str(home)),
+                     capture_output=True, timeout=960)
+    if result.returncode not in (0, 2):
+        raise ValueError('Open SCG Router and choose Update or repair, then try again.')
+    return 0
+
+
 def onboard(resources, home, action=None):
     dialog = load('native_dialog')
     existing = (home / 'current').exists() or (home / 'current').is_symlink()
@@ -211,6 +227,8 @@ def onboard(resources, home, action=None):
         return 0
     if action == 'key':
         return 1 if _key(resources, home, replace=True) == 1 else 0
+    if action == 'refuseless':
+        return _optional_key(resources, home)
     doc = metadata(resources)
     if action == 'remove':
         return _remove(resources, home, dialog, doc)

@@ -7,11 +7,11 @@ class CapabilityTests(unittest.TestCase):
     def test_single_source_covers_registry_models(self):
         self.assertEqual(EXTERNAL_MODELS,
                          {m.slug for m in MODELS
-                          if m.provider in ('openrouter', 'bedrock')})
+                          if m.provider in ('openrouter', 'bedrock', 'refuseless')})
 
     def test_text_only_set_matches_the_qualified_roster(self):
         text_only = {'amazon/ergo-1.0', 'z-ai/glm-5.3', 'deepseek/deepseek-v4-pro-0813',
-                     'openrouter/auto', 'openrouter/auto-code'}
+                     'openrouter/auto', 'openrouter/auto-code', 'refuseless/glm-5.3-abliterated'}
         for slug in text_only:
             self.assertEqual(input_modalities(slug), ['text'])
         for slug in EXTERNAL_MODELS - text_only - {'bedrock/openai.gpt-oss-120b'}:

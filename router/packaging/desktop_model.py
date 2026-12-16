@@ -85,6 +85,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
         item(label, action, enabled=changing) for action, label in (
             ('setup.status', 'Check setup…'), ('setup.resume', 'Update or repair…'),
             ('setup.add', 'Connect another assistant…'),
+            ('setup.refuseless', 'Add Refuseless key…'),
             ('setup.key', 'Sign in with work account…' if key_status == 'needed' else 'Replace model key…'),
             ('router.restart', 'Restart Router…'), ('setup.remove', 'Remove Router…'))]),
         item('Updates', children=updates),
