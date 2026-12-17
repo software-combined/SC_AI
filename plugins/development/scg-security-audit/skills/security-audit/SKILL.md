@@ -21,6 +21,16 @@ yourself. Never ask the person to choose tools, steps or models, fill
 in forms, run commands or paste a key. Honour a narrower request.
 Keep each company's permissions, evidence and report separate.
 
+## Make every update easy to understand
+
+Apply ASD-STE100 Simplified Technical English principles to every message,
+including specialist replies, handovers, progress updates and reports.
+Write for a manager without technical training. Put the result first.
+Use short sentences, active verbs and one idea per sentence. Explain a
+technical term the first time you use it. Keep technical references in
+the private notes. Say what works, what stopped, why and who can fix it.
+If you can fix it, do that before asking the person to act.
+
 **Every security audit requires both steps.** Start Step 1 (application
 code) and Step 2 (deployed systems) without waiting for a second request.
 Compare tracked issues across both. Only a person who explicitly asks
@@ -30,10 +40,12 @@ for a narrower review can exclude a step. Label that review as limited.
 
 -  **Find the target.** Check the task's private work area for a matching
    unfinished review. Resume it on the original device with the recorded
-   scope, method and remaining limits when requested. If unclear, ask
+   scope and verified results. Resume unanswered checks even if an old
+   checkpoint stopped for time, reads or usage. If unclear, ask
    “Continue the existing review or start a separate one?” Preserve both.
    [Find available access](references/access.md) for the named company
-   through connectors, command-line tools, browsers and supplied records.
+   first through the approved command-line profile, then through other
+   approved tools, signed-in browsers and supplied records.
    State the scope briefly. Ask only for missing permission or a choice
    you cannot resolve. Start the authorised work straight away.
 -  **Plan the technical work.** In the [private notes](references/evidence.md),
@@ -43,7 +55,8 @@ for a narrower review can exclude a step. Label that review as limited.
    They cannot complete either step.
 -  **Assign the work.** Keep one lead. [Spawn specialist subagents](references/evidence.md)
    for distinct areas when authorised. Give every check an owner. Keep
-   responsibility for any work you cannot delegate.
+   responsibility for any work you cannot delegate. Include the writing
+   rules and [access checks](references/access.md) in every assignment.
 -  **Check what needs fixing.** Review [source controls](references/code.md)
    and [infrastructure settings](references/posture.md) independently.
    [Compare tracked issues](references/issues.md) with the evidence for
@@ -53,7 +66,10 @@ for a narrower review can exclude a step. Label that review as limited.
 -  **Finish the checks before reporting.** Continue every available
    authorised check. Reconcile the results against the original plan.
    If either required step is incomplete, give a progress update, name
-   the missing evidence and keep the audit open. Resume when available.
+   the specific cause and keep the audit open. Resume when available.
+   The skill sets no read, time, assignment or usage quotas. Follow
+   current user instructions and host and provider rules. For a portfolio,
+   finish and independently check one company before starting the next.
    Never count drafts or reviewed reports as completed assessments.
 -  **Write and fact-check the report.** Always use the
    [report template](assets/report-template.md) and
