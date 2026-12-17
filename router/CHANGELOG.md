@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.6.18
+
+- Ship scg-security-audit 0.2.1 with command-line access checks, plain
+  progress updates and no audit quotas.
+
 ## 1.6.17
 
 - Ship scg-security-audit 0.2.0 with issue tracking, specialist reviews,

@@ -1,7 +1,7 @@
 # Complete the assessment before writing the report
 
 Run both steps for each security audit. Step 1 checks the application code.
-Step 2 checks the deployed systems. Both can run in parallel. A missing
+Step 2 checks the deployed systems. Work through both for the same company. A missing
 record or an inaccessible tool never removes a step.
 
 ## Plan once per company
@@ -29,7 +29,7 @@ question to claim completion.
 
 Move to primary evidence as soon as the target and permissions are clear.
 Start substantive checks in each available area before spending time on
-secondary material. Finish all feasible checks within the approved limits.
+secondary material. Finish all feasible checks in the approved scope.
 An unavailable source must not stall another. Do not stop at the first
 finding. Compare existing controls with their documented requirements.
 
@@ -44,8 +44,9 @@ finding. Compare existing controls with their documented requirements.
 In `evidence.md`, give each planned check one result line. Use `Code`
 with a revision and file:line, or `Settings` with a date and capture
 alias. Record the observed result against the requirement, including
-controls that worked. Use `Blocked` only for an actual access, evidence
-or budget limit. Identify the attempt, what remains and who can help.
+controls that worked. Use `Blocked` only for a specific obstacle after
+trying the [available routes](access.md). Distinguish a failed control
+from an unanswered question. Keep untried work open.
 
 ```text
 Result | C1 | Blocked | S4 | Only configuration was available. Ask the maintainer for the approved code snapshot.
@@ -64,10 +65,11 @@ every planned question in that step has an answer. If evidence is missing,
 continue all authorised work, including the other step. Try another
 approved source. Do not turn a missing permission into a smaller review.
 
-If a limit prevents completion, give a short progress update only. Show
-the number answered in each step, the remaining questions, what you tried,
-who can help and the smallest next action. Keep the original plan and
-limits. Resume from the unanswered questions. Never produce an audit
+Until all required questions have answers, give a short progress update.
+Use ASD-STE100 principles. Give the count answered in each step. For each
+cause, explain what worked, what you tried, why it stopped, who must do
+what next and how you will verify the fix. Say when no user action is
+needed. Resume from the unanswered questions. Never produce an audit
 report, even a draft, while a required check remains open.
 
 Only after both steps are complete, write the report and obtain a fresh

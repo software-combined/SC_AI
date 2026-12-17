@@ -1,6 +1,6 @@
 {
   "name": "scg-security-audit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Review source control, infrastructure and tracked issues with read-only access. Show what to fix first.",
   "author": {"name": "Software Combined"},
   "license": "Apache-2.0"
