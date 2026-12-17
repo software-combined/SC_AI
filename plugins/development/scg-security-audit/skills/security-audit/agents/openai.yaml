@@ -1,4 +1,4 @@
 interface:
   display_name: "Security audit"
-  short_description: "Review code and infrastructure with read-only evidence"
-  default_prompt: "Use $security-audit to run the cyber security audit for the current company or project. Check available access and tell me what to fix first."
+  short_description: "Check source control, infrastructure and tracked issues"
+  default_prompt: "Use $security-audit to run the cyber security audit for the current company or project. Complete both steps, compare tracked issues and tell me what to fix first."
