@@ -1,13 +1,13 @@
 {
   "name": "scg-security-audit",
-  "version": "0.1.0",
-  "description": "Review code and infrastructure with read-only evidence and produce a private, independently checked action plan.",
+  "version": "0.2.0",
+  "description": "Review source control, infrastructure and tracked issues with read-only access. Show what to fix first.",
   "author": {"name": "Software Combined"},
   "skills": "./skills/",
   "interface": {
     "displayName": "SCG Security Audit",
-    "shortDescription": "Review a product's code and infrastructure.",
-    "longDescription": "Use existing access to assess security controls, explain what could be checked and give the team prioritised actions. Works with source, infrastructure evidence or both.",
+    "shortDescription": "Find out what to fix first in a security audit.",
+    "longDescription": "Check a company's source control, infrastructure and issue tracker with existing read access. Get a private action plan with owners, evidence and coverage gaps.",
     "developerName": "Software Combined",
     "category": "Productivity",
     "capabilities": [],

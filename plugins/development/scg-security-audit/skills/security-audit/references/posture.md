@@ -1,7 +1,7 @@
-# Phase 2 · Infrastructure and service settings
+# Step 2 · Deployed systems
 
 Use owner-supplied configuration evidence or [approved read access](access.md)
-to settings. This phase also works by itself. A deployment template shows
+to settings. A deployment template shows
 intent. Link a source revision to a deployment only through a release or
 artifact record that proves the mapping.
 

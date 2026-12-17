@@ -1,4 +1,4 @@
-# Phase 1 · Code controls
+# Step 1 · Application code
 
 ## Pin and map
 
