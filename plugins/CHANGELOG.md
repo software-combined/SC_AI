@@ -1,5 +1,14 @@
 # Changelog
 
+## scg-security-audit 0.2.1 (2026-12-18)
+
+- Continue authorised checks without read, time, assignment or usage quotas.
+  Finish one company before starting the next.
+- Try the approved command-line profile first. Distinguish an invitation,
+  a sign-in problem, a refused read and a missing record.
+- Require plain English from every reviewer. Explain the cause of each
+  delay, who can fix it and how to confirm the fix.
+
 ## scg-security-audit 0.2.0 (2026-12-17)
 
 - Compare tracked issues with source control and deployed settings for
