@@ -51,7 +51,7 @@ gap. Never assume the source host also runs the pipeline.
 
 ## Hosting and data controls
 
-Apply [Phase 2](posture.md) to each authorised boundary independently.
+Apply [Step 2](posture.md) to each authorised boundary independently.
 Record inherited policy, local settings, exceptions and effective access.
 Keep global and regional coverage separate. Use only the relevant rows.
 

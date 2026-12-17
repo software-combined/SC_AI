@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.6.17
+
+- Ship scg-security-audit 0.2.0 with issue tracking, specialist reviews,
+  two required steps and a short, independently checked report.
+
 ## 1.6.16
 
 - Check documentation as UTF-8 on Windows. This release includes the

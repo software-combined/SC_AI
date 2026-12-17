@@ -1,5 +1,17 @@
 # Changelog
 
+## scg-security-audit 0.2.0 (2026-12-17)
+
+- Compare tracked issues with source control and deployed settings for
+  each company. Show what needs fixing and where evidence is missing.
+- Require Step 1 (application code) and Step 2 (deployed systems) for
+  every audit. Give a progress update until both steps are complete.
+- Assign specialist subagents where authorised. Require a fresh reviewer
+  to verify every claim and account for each planned check.
+- Require a short report template and independent checks of evidence,
+  ASD-STE100 writing principles and cognitive load. The final `--check`
+  now requires the reviewer's reply with `--review`.
+
 ## scg-security-audit 0.1.0 (2026-12-16)
 
 - Review source and infrastructure together or separately from one request.
