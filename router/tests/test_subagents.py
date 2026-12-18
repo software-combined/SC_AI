@@ -25,7 +25,7 @@ class SubagentsTest(unittest.TestCase):
                          ['cheap', 'better', 'tie', 'ceiling'])
 
     def test_missing_and_proxy_scores_do_not_enter_aa_frontier(self):
-        data = json.loads((SKILL / 'references/model-evidence.json').read_text())
+        data = json.loads((SKILL / 'references/model-evidence.json').read_text(encoding='utf-8'))
         rows, excluded = pareto.candidates(data, 'intelligence', 'aa_task', 20000, 5000)
         self.assertFalse(any('contributor' in r['model'] or 'qwen' in r['model'] for r in rows))
         self.assertTrue(any('contributor' in r for r in excluded))
@@ -40,7 +40,7 @@ class SubagentsTest(unittest.TestCase):
             pareto.candidates(data, 'terminal', 'scenario', -1, 5000)
 
     def test_diagnosis_evidence_never_inherits_a_general_or_retired_score(self):
-        data = json.loads((SKILL / 'references/model-evidence.json').read_text())
+        data = json.loads((SKILL / 'references/model-evidence.json').read_text(encoding='utf-8'))
         self.assertIn('itbench', pareto.METRICS)
         rows, _ = pareto.candidates(data, 'itbench', 'scenario', 20000, 5000)
         scores = {r['model']: r['score'] for r in rows}
@@ -52,15 +52,15 @@ class SubagentsTest(unittest.TestCase):
             pareto.candidates(data, 'itbench', 'aa_task', 1, 1)
 
     def test_policy_routes_only_use_measured_pairs_and_keep_diagnosis_separate(self):
-        data = json.loads((SKILL / 'references/model-evidence.json').read_text())
+        data = json.loads((SKILL / 'references/model-evidence.json').read_text(encoding='utf-8'))
         pairs = {(row['aa_identity'].split(' (')[0], row['effort'])
                  for row in data['models'] if row['aa_eligible']}
         refs = SKILL / 'references'
-        diagnosis = (refs / 'diagnosis.md').read_text()
-        self.assertIn('references/diagnosis.md', (SKILL / 'SKILL.md').read_text())
+        diagnosis = (refs / 'diagnosis.md').read_text(encoding='utf-8')
+        self.assertIn('references/diagnosis.md', (SKILL / 'SKILL.md').read_text(encoding='utf-8'))
         for name in ['fallbacks.md', 'planning.md', 'roster.md', 'cybersecurity.md']:
-            self.assertIn('(diagnosis.md)', (refs / name).read_text())
-        for document in (diagnosis, (refs / 'fallbacks.md').read_text()):
+            self.assertIn('(diagnosis.md)', (refs / name).read_text(encoding='utf-8'))
+        for document in (diagnosis, (refs / 'fallbacks.md').read_text(encoding='utf-8')):
             checked = 0
             for line in document.splitlines():
                 if not line.startswith('| ') or '`' not in line:
@@ -100,9 +100,9 @@ class SubagentsTest(unittest.TestCase):
         self.assertEqual([row['model'] for row in included], ['worker / max'])
 
     def test_every_model_has_one_prescribed_effort_in_evidence_and_catalogue(self):
-        data = json.loads((SKILL / 'references/model-evidence.json').read_text())
+        data = json.loads((SKILL / 'references/model-evidence.json').read_text(encoding='utf-8'))
         self.assertEqual(set(data['prescribed_efforts']), {r['id'] for r in data['models']})
-        catalogue = (SKILL / 'references/catalogue.md').read_text()
+        catalogue = (SKILL / 'references/catalogue.md').read_text(encoding='utf-8')
         for model, effort in data['prescribed_efforts'].items():
             self.assertEqual(catalogue.count(f'| `{model}` | `{effort}` |'), 1)
         self.assertEqual(data['prescribed_efforts']['meta/muse-spark-1.3'], 'max')
