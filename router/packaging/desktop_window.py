@@ -66,16 +66,10 @@ class Window:
         self.narrow = False
         self.busy = False
         self.actions = {}
-        root.bind('<Configure>', self.resize)
         root.bind('<MouseWheel>', lambda e: self.scroll(-1 if e.delta > 0 else 1))
         for key, step in [('<Button-4>', -1), ('<Button-5>', 1), ('<Next>', 8), ('<Prior>', -8)]:
             root.bind(key, lambda _, n=step: self.scroll(n))
         root.bind('<FocusIn>', self.reveal)
-
-    def resize(self, event):
-        if event.widget is self.root and (event.width < 800) != self.narrow:
-            self.narrow = event.width < 800
-            self.previous = None
 
     def scroll(self, step):
         if hasattr(self, 'canvas'):
@@ -228,7 +222,9 @@ class Window:
         if self.auto_check and not pages.paused(facts) and not busy and facts.get('update'):
             self.auto_check = False
             self.send('updates.review')
-        data = (self.page, repr(facts), busy, checked, feedback)
+        # On macOS a queued Configure event can describe an earlier window size.
+        self.narrow = self.root.winfo_width() < 800
+        data = (self.page, self.narrow, repr(facts), busy, checked, feedback)
         if self.previous == data:
             return
         self.previous = data

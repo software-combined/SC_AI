@@ -75,6 +75,11 @@ def exercise(out, dark):
     try:
         ui.show()
         shot('harnesses')
+        # A late configure event can report an old size after the window has settled.
+        ui.root.event_generate('<Configure>', width=390, height=500)
+        ui.pump(facts)
+        if ui.narrow or 'Harnesses' not in ui.nav_buttons:
+            raise ValueError('Standard window lost the navigation rail')
         if ui.title.cget('text') != 'Harnesses' or {'app.access', 'setup.add', 'claude.open'} & ui.actions.keys():
             raise ValueError('Expected only available harness controls on the opening page')
         ui.actions['app.codex'].invoke()
@@ -208,6 +213,8 @@ def exercise(out, dark):
         ui.root.geometry('390x640+24+44')
         facts.update(sample())
         shot('narrow')
+        if not ui.narrow or not ui.nav.winfo_ismapped():
+            raise ValueError('Small window needs compact navigation')
         ui.show('codex')
         shot('narrow-switch')
         if errors:

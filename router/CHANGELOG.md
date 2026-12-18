@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep the navigation rail and full layout on standard macOS windows.
+
 - Stop and start the background service in Settings. Explain the impact on connected
   apps before stopping. Pause automatic updates until the service starts again.
 - Match the Softcom Hub light and dark themes across the desktop app, installer
