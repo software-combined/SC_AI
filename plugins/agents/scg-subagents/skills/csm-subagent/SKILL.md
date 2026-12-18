@@ -17,11 +17,10 @@ analysis; expansion recommendations touch revenue decisions.
 
 ## Model
 
-Start: `deepseek/deepseek-v4.1-flash` at `max` (tool-heavy account analysis).
-Escalate to `meta/muse-spark-1.3` at `max` for customer-facing deliverables,
-or `anthropic/claude-opus-5` at `max` for strategic expansion reasoning.
-Evidence: 2026-09-12 catalogue snapshot, live-checked 2026-09-13; see the
-optimal-subagents references.
+Follow the [workload order](../optimal-subagents/references/fallbacks.md#workload-order)
+for selection and fallbacks. Prioritise quality and reliability over cost.
+Use tool workflows for account lookups, factual synthesis for renewal risk
+and professional documents for customer-facing drafts.
 
 ## Inputs
 

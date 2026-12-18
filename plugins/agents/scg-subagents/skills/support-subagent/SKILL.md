@@ -17,10 +17,10 @@ bad troubleshooting advice affects customer trust.
 
 ## Model
 
-Start: `deepseek/deepseek-v4.1-flash` at `max` (structured tool calls against
-ticket systems). Escalate to `z-ai/glm-5.3` at `max` or `openai/gpt-5.6-sol`
-at `max` for difficult technical debugging. Evidence: 2026-09-12 catalogue
-snapshot, live-checked 2026-09-13; see the optimal-subagents references.
+Follow the [workload order](../optimal-subagents/references/fallbacks.md#workload-order)
+for selection and fallbacks. Prioritise quality and reliability over cost.
+Use tool workflows for ticket lookups and complex debugging for technical
+issues. Before high-impact fixes, follow the [diagnosis rules](../optimal-subagents/references/diagnosis.md).
 
 ## Inputs
 

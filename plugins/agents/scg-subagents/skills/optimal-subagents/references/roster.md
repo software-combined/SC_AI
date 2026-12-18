@@ -1,10 +1,8 @@
 # Choose models for a project roster
 
-Choose each owner for the decisions it must make, then give bounded work to
-cheaper workers. A mixed roster usually has a better cost/quality balance than
-one model assigned to every role. These are **provisional starting candidates**,
-checked 2026-11-11, not permanent defaults or local success-rate claims.
-The [catalogue](catalogue.md) owns exact IDs, prices and benchmark identities.
+Choose owners and workers for the decisions entrusted to them. Use the
+[workload order](fallbacks.md#workload-order) for first choices and replacements.
+The [catalogue](catalogue.md) owns versioned evidence and limitations.
 
 ## Select the owner and its workers
 
@@ -18,10 +16,9 @@ The [catalogue](catalogue.md) owns exact IDs, prices and benchmark identities.
 3. Check required tools, input modalities, usable context, data terms and exact
    model/effort access. A text-only model cannot lead screenshot-based design
    review. A benchmark's million-token window does not enlarge the active route.
-4. Choose the cheapest model **and effort** likely to pass that role's checks.
-   Use the exact effort's measurements; high, xhigh and max are separate choices.
-   More effort is not automatically better value. Exact human and host model
-   instructions, specialist requirements and installed review gates still win.
+4. Prioritise accuracy and reliable completion for each decision. Only use
+   price or speed to break a quality tie. Apply the same rule to bounded
+   work and replacements. Honour exact requirements and review gates.
 5. Give each owner one representative useful assignment. Verify the returned
    artifact, evidence and side effects before extending its scope. This is a
    smoke test, not a success-rate estimate. Paid comparative trials require the
@@ -29,22 +26,22 @@ The [catalogue](catalogue.md) owns exact IDs, prices and benchmark identities.
 
 ## Starting roster by responsibility
 
-Names below refer to the exact versions in the catalogue. Effort is explicit.
-Role recommendations are inferences from relevant public evidence and the
-work's demands; no benchmark directly establishes the best project manager.
+| Responsibility | Workload to use | Representative check |
+| --- | --- | --- |
+| Project manager | Plan review | Catch a missing prerequisite across teams and preserve ownership |
+| Product | Plan review | Reconcile competing needs against acceptance criteria |
+| UX/UI | Web design | Compare two viewport sizes against approved references |
+| Engineering | Repository changes | Reproduce a failure and verify a regression check |
+| QA and verification | Repository changes or tool workflows | Detect a seeded fault and accept a clean control independently |
+| Release and operations | Tool workflows | Verify the target, recovery and final state in isolation |
+| Data and integrations | Tool workflows | Reconcile inputs, timeouts, retries and duplicates |
+| Research and analysis | Factual synthesis | Find contradictions and abstain on missing evidence |
+| Content and documentation | Professional documents | Trace claims and inspect the rendered output |
+| Domain specialist | Domain rules and matched evidence | Separate technical findings from reserved human decisions |
 
-| Role | Judgement the owner needs | Starting owner candidate | Economical worker scope | Qualification and escalation |
-| --- | --- | --- | --- | --- |
-| Project manager | Whole-project priorities, dependencies, ownership, authority and reliable status | GPT-6.1 Sol `xhigh` | Ember `max` extracts source records, checks links and drafts status from supplied facts | Reconcile contradictory records, sequence a cross-role change and name what is unverified. Sol `max` for unresolved complex dependencies; Astra/Fable only for a specific remaining gap. |
-| Product | User needs, scope, trade-offs and testable acceptance | GPT-6.1 Sol `high` | Ember `max` groups feedback and extracts requirements | Produce a small complete outcome with measurable acceptance, including exclusions and decisions needing the human. Raise to Sol `xhigh` for substantial ambiguity. |
-| UX/UI | Visual taste, coherent interaction, hierarchy, typography, brand fit and accessibility | Gemini 4 Carbon `high` | DeepSeek Flash 1017 `max` implements an approved design within its allocated source area | Inspect rendered desktop and narrow layouts. Carbon's reference-design evidence is preliminary. Opus 5.5 `max` is a premium alternative when a concrete visual gap justifies its cost. |
-| Engineering | Correct implementation, architecture, debugging and tests | GPT-6.1 Terra `max` | Ember `max` handles bounded investigation/scripts; DeepSeek Flash 1017 `max` implements tightly specified slices | Deliver a realistic feature or bug fix with meaningful checks. Use Sol `max` for harder reasoning; Kimi K3.1 Pro `max` or Carbon `high` for a demonstrated terminal-work need. |
-| QA and Verification | Independent test design, reproducible defects and honest evidence | GPT-6.1 Terra `high` for bounded checks | Luna `max` or Ember `max` runs mechanical checks and organises evidence | Find a seeded realistic defect and pass a clean control without weakening acceptance. Use Terra `max` or Sol `high`/`max` for ambiguous, cross-system or consequential verification. Keep author and verifier independent. |
-| Release and Operations | Target and identity checks, state transitions, failure recovery and destination readback | GPT-6.1 Sol `high` for routine scoped work | Ember `max` investigates CI output, reads logs and assembles release evidence | Walk a failed deployment and recovery in an isolated environment. Use Sol `max` for difficult release qualification, partial writes or cutover reasoning. A cheaper helper cannot approve a release. |
-| Data and Integrations | Schemas, identifiers, retries, partial writes and reconciliation | GPT-6.1 Sol `high`; `max` for migrations or consequential reconciliation | Ember `max` extracts mappings; Terra `max` builds a bounded transformation | Verify source-to-destination values, duplicate protection, timeout recovery and company boundaries. Finance/security rules apply where relevant; tool execution success is insufficient. |
-| Research and Analysis | Source quality, synthesis, uncertainty and reproducible methods | GPT-6.1 Sol `high` | Ember `max` extracts from supplied sources; a verified search-capable worker gathers public sources | Check claim-to-source links, contradictory evidence and abstention on missing facts. Use Sol `max` for difficult quantitative or long-context reasoning. Search access must be real, not inferred from a model name. |
-| Content and Documentation | Reader needs, factual fidelity, voice and artifact quality | Muse Ember `max` for source-grounded prose | Luna `max` checks links or formatting with deterministic validation | Use a factual source pack and inspect the rendered result. Ember has weak unaided recall, so supply facts. Use Sol `high` for complex synthesis or Sonnet 5.5 `max` for demanding polished deliverables. |
-| Domain specialist | Field-specific rules, evidence, materiality and reserved human decisions | Select through the domain skill and current exact-version evidence | Cheap workers only extract and organise evidence with checkable answers | Finance/legal analysis can trial Sol `max` with domain checks. Critical security work follows the separate security selection rules. No role title, general index or model agreement grants approval authority. |
+For high-impact fixes, use the [independent diagnosis rules](diagnosis.md).
+A persistent owner cannot review its own diagnosis. Give a separate reviewer
+a fresh context and the necessary evidence only.
 
 Architecture normally stays with Engineering. CI investigation can be temporary
 work under Engineering or Release. A product review, visual review, independent
@@ -60,21 +57,9 @@ advice or the general intelligence index. Use the project's references and
 human preferences to make it concrete.
 
 The [Arena reference-based design leaderboard](https://arena.ai/leaderboard/code/webdev/reference-based-design)
-was inspected in the browser on 11 November 2026:
-
-| Model / measured effort | Score and 95% interval | Votes | Median task USD |
-| --- | ---: | ---: | ---: |
-| Gemini 4 Carbon `high` | 1839 ±36, preliminary | 407 | 1.62 |
-| Opus 5.5 `max` | 1849 ±28 | 693 | 9.05 |
-| Sonnet 5.5 `xhigh` | 1827 ±22 | 1,053 | 3.00 |
-| Sol 6.1 `max` | 1777 ±22 | 979 | 1.86 |
-| DeepSeek Flash 1017 `max` | 1672 ±13 | 2,713 | 0.12 |
-
-These measure preferences for reference-driven generated interfaces. They do
-not establish original art direction, usability, accessibility or the best
-choice for this project's users. The leading intervals overlap. Arena task
-costs are specific to that workload and are separate from AA suite costs,
-token-price scenarios and subscription charges.
+on 15 December 2026 scored GPT-6.3 Astra max 1994 and Claude Opus 5.5 max
+1842. These preference scores inform the shortlist. They cannot establish
+usability, accessibility or a particular audience's taste.
 
 For a useful visual qualification, give the candidate a real page brief, the
 existing design system and a small set of approved references. Ask for a
@@ -91,33 +76,16 @@ rendered page and a short explanation of its concrete choices. Inspect:
 
 Let the human resolve a new material taste decision when precedent does not
 settle it. Record the accepted direction once. The design owner keeps visual
-direction and rendered acceptance; the code owner can use a cheaper worker for
-the specified implementation. Give that worker visual references, component
-rules, screenshots to match and a concrete acceptance check. Do not allow a
-cheap implementation pass to silently redesign the product.
+direction and rendered acceptance; the code owner can delegate implementation with explicit references and
+rendered acceptance checks. Do not delegate a redesign implicitly.
 
-## Keep cost proportional to the work
+## Compare delivery quality
 
-Use [AA's comparable workload evidence](catalogue.md), not token price alone.
-At the checked efforts, Ember costs about USD 0.14 per AA suite task; Terra high
-0.26, Sol high 0.59, Sol xhigh 0.76, Terra max 0.96 and Sol max 1.27. These
-figures explain the shortlist; they are neither subscription charges nor an
-estimate of a persistent owner's actual task cost.
+Check the complete result, including worker mistakes, retries, failed tools
+and owner rework. Prefer repeated outcomes under comparable conditions.
+Use cost per accepted result only for otherwise equivalent choices.
 
-Choose a cheaper owner only when it can make the role's decisions reliably.
-Luna fits small mechanically checked helpers; current evidence does not support
-it as the default Engineering or QA owner. Ember is attractive for supplied-source
-work, documentation and CI investigation, but its weak factual recall needs
-source material. DeepSeek's frontend value supports implementation, not making
-it the default manager, designer and specialist at once.
-
-Give a capable owner bounded expensive decisions and cheap workers bounded
-execution. Avoid whole-history forks, repeated broad recon, duplicate reviews
-and premium models for formatting. Include the owner's context, tool loops,
-failed attempts, verification, latency and rework in the comparison. Use actual
-usage records when available; never invent a saved dollar total.
-
-Very cheap OpenRouter endpoints may use different quantisation, providers or
+Different OpenRouter endpoints may use different quantisation, providers or
 privacy terms from the evaluated route. Check the selected endpoint and qualify
 representative quality before treating its advertised price as the same result.
 Do not silently change provider filters or retention requirements to get it.
@@ -131,9 +99,9 @@ phase and real chat identity. Add only what future assignments need:
 
 ```text
 Role: Engineering
-Model and effort: GPT-6.1 Terra, max
-Why: Bounded implementation; exact terminal/repository evidence and lower cost
-Worker scope: Ember max for bounded source investigation
+Model and effort: Claude Fable 5.2, max
+Why: Repository evidence and comparable regression work
+Worker scope: Independent reproduction on a sanitised fixture
 Qualification: Candidate; representative feature and regression checks pending
 Runtime setting: Desired; not yet read back
 ```
@@ -155,9 +123,8 @@ to force one owner's selection.
 Escalate after a named failure: a missed dependency, unsupported source claim,
 failed regression, unreconciled value or unsatisfactory rendered design. Give
 one focused correction when useful, then reconsider effort or the model using
-matched evidence. Do not automatically lower effort after a failure. Reduce
-cost after representative results pass, rather than leaving every owner on a
-premium model forever. Reassess on version, price, route or task changes.
+matched evidence. Do not automatically lower effort after a failure. Reassess
+on version, price, route or task changes.
 
 For custom roles, apply the same method. A game-design owner needs playable
 mechanics and balance evidence; an art owner needs visual judgement and tools

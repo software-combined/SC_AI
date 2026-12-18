@@ -39,6 +39,42 @@ class SubagentsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             pareto.candidates(data, 'terminal', 'scenario', -1, 5000)
 
+    def test_diagnosis_evidence_never_inherits_a_general_or_retired_score(self):
+        data = json.loads((SKILL / 'references/model-evidence.json').read_text())
+        self.assertIn('itbench', pareto.METRICS)
+        rows, _ = pareto.candidates(data, 'itbench', 'scenario', 20000, 5000)
+        scores = {r['model']: r['score'] for r in rows}
+        self.assertAlmostEqual(scores['anthropic/claude-opus-5.5 / max'], 0.382, places=3)
+        self.assertNotIn('openai/gpt-6-astra / max', scores)
+        for pair in ('openai/gpt-6.3-astra / max', 'anthropic/claude-fable-5.2 / max'):
+            self.assertNotIn(pair, scores)
+        with self.assertRaises(ValueError):
+            pareto.candidates(data, 'itbench', 'aa_task', 1, 1)
+
+    def test_policy_routes_only_use_measured_pairs_and_keep_diagnosis_separate(self):
+        data = json.loads((SKILL / 'references/model-evidence.json').read_text())
+        pairs = {(row['aa_identity'].split(' (')[0], row['effort'])
+                 for row in data['models'] if row['aa_eligible']}
+        refs = SKILL / 'references'
+        diagnosis = (refs / 'diagnosis.md').read_text()
+        self.assertIn('references/diagnosis.md', (SKILL / 'SKILL.md').read_text())
+        for name in ['fallbacks.md', 'planning.md', 'roster.md', 'cybersecurity.md']:
+            self.assertIn('(diagnosis.md)', (refs / name).read_text())
+        for document in (diagnosis, (refs / 'fallbacks.md').read_text()):
+            checked = 0
+            for line in document.splitlines():
+                if not line.startswith('| ') or '`' not in line:
+                    continue
+                for cell in line.split('|')[2:4]:
+                    for pair in cell.split(' → '):
+                        if '`' in pair:
+                            name, effort, _ = pair.strip().split('`')
+                            self.assertIn((name.strip(), effort), pairs)
+                            checked += 1
+            self.assertGreaterEqual(checked, 4)
+        for rule in ('fresh context', 'read-only', 'pause implementation', 'emergency containment'):
+            self.assertIn(rule, ' '.join(diagnosis.split()))
+
     def test_scenario_uses_route_price_and_preserves_real_zero_score(self):
         row = {'id': 'test', 'effort': 'max', 'aa_eligible': True,
                'scores': {'terminal': 0}, 'prices_usd_per_million': {'input': 2, 'output': 10}}

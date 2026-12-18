@@ -17,11 +17,10 @@ errors are material, so source fidelity and exact numeric extraction matter.
 
 ## Model
 
-Start: `deepseek/deepseek-v4.1-flash` at `max` (bounded financial extraction
-and reconciliation). Escalate to `meta/muse-spark-1.3` at `max` for polished
-financial narrative, or `anthropic/claude-opus-5` at `max` for audit-level
-variance review. Evidence: 2026-09-12 catalogue snapshot, live-checked
-2026-09-13; see the optimal-subagents references.
+Follow the [workload order](../optimal-subagents/references/fallbacks.md#workload-order)
+for selection and fallbacks. Prioritise quality and reliability over cost.
+Use source extraction for exact figures and professional documents for
+reports. Require proven reconciliation accuracy for material judgements.
 
 ## Inputs
 
