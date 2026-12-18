@@ -141,14 +141,14 @@ clear verified facts or interfere with installation. Missing dialogs leave
 the warning pending. Controls bind manual-check results to installed version,
 channel and source before displaying them.
 
-`notice_windows` owns Windows restart presentation and calls the existing
-desktop identity, shutdown and visible-reopen checks. Retained setup resources
-keep it available after the updater's extraction is removed. Its dialog lock
-prevents stacked notices. Presentation and pending restart are separate facts:
-a failed restart stays pending with manual steps, without automatic repeat
-prompts. A notice that older setup already offered stays quiet in the background.
-Compared atomic writes preserve a newer notice that arrives meanwhile.
-Graphical setup suppresses detached notices while it owns completion guidance.
+The retained `notice_windows` worker shares a dialog lock with setup through key entry
+and completion. It verifies a visible Codex window for this user and session before
+offering a restart and again after consent. Shutdown and visible reopen remain verified.
+New models can appear alone. Failed restarts keep manual steps pending without repeating
+prompts. Compared atomic writes preserve newer notices. Previous offers stay quiet.
+Setup checks service health. Check setup also verifies plugins and replies.
+`logs/maintenance.jsonl` records setup time through file preparation, installation
+and key entry (including user input time), plus the separate health check duration.
 
 `update_reconcile` runs after applying-update installation locks close, including
 unchanged regular and Express checks. It runs post-update repair in one fixed order:

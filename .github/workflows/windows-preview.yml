@@ -18,11 +18,11 @@ jobs:
     env:
       PYTHONUTF8: '1'
     steps:
-      # Build the exact snapshot reviewed on all three native runners.
+      # Use the same immutable push commit as the desktop visual checks.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: c7855dd6eb7cec02ce965f102806a5aac99de88d
+          ref: ${{ github.sha }}
         env:
           GIT_CONFIG_COUNT: '1'
           GIT_CONFIG_KEY_0: core.autocrlf
@@ -35,6 +35,7 @@ jobs:
       - name: Test native packaging
         run: |
           python -m unittest tests.test_native_stage tests.test_native_packages tests.test_native_setup tests.test_native_readiness tests.test_native_menu_build
+          python -m unittest tests.test_native_finish tests.test_notice_windows tests.test_windows_codex tests.test_work_account
       - name: Verify packaged runtime, menu and bundle
         run: |
           python - <<'PY'

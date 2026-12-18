@@ -18,17 +18,26 @@ def request(home, text, labels, **fields):
                            text=text, labels=labels, **fields)) + '\n'
 
 
-def show(home, text, labels, *, timeout=300, **fields):
+def show(home, text, labels, *, timeout=300, require_answer=False, **fields):
     """None allows native fallback. Close, timeout or an unknown outcome never retries."""
     try:
         result = subprocess.run(_COMMAND, input=request(home, text, labels, **fields),
                                 capture_output=True, text=True, timeout=timeout, creationflags=_FLAGS)
     except subprocess.TimeoutExpired:
+        if require_answer:
+            raise OSError('Notice timed out') from None
         return False
     except OSError:
         return None
     if result.returncode == _UNAVAILABLE:
         return None
+    if require_answer:
+        # Durable notices need evidence of a response, including an explicit dismissal.
+        if result.returncode == 1 and result.stdout.strip() == 'false':
+            return False
+        if result.returncode == 0 and result.stdout.strip() == 'true':
+            return True
+        raise OSError('Notice response was not confirmed')
     if result.returncode:
         return False
     try:
@@ -195,6 +204,7 @@ def main():
     window.root.mainloop()
     window.root.destroy()
     if not window.accepted:
+        print('false')
         return 1
     print(json.dumps(window.answer))
     return 0

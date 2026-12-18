@@ -41,7 +41,7 @@ def run_installer(resources, home, flags=(), run=subprocess.run):
         lambda: run(args, capture_output=True, text=True, timeout=900, env=env))
 
 
-def status(resources, home, run=subprocess.run):
+def status(resources, home, run=subprocess.run, *, readiness=True):
     python = Path(resources) / 'runtime' / metadata(resources)['runtime_exec']
     source = load('native_controller').launcher_source(home, Path(resources) / 'router')
     result = run([str(python), str(source / 'packaging/install.py'),
@@ -50,8 +50,9 @@ def status(resources, home, run=subprocess.run):
     if result.returncode:
         raise ValueError('The router status could not be checked.')
     facts = json.loads(result.stdout)
-    progress = read_json(Path(home) / 'setup-progress.json')
-    facts['onboarding'] = load('native_readiness').check(home, source, facts, progress, run)
+    if readiness:
+        progress = read_json(Path(home) / 'setup-progress.json')
+        facts['onboarding'] = load('native_readiness').check(home, source, facts, progress, run)
     facts['downloads'] = {'access_ready': True, 'public': True}
     return facts
 
@@ -220,6 +221,23 @@ def _optional_key(resources, home, run=subprocess.run, provider_id=None):
 
 
 def onboard(resources, home, action=None):
+    if sys.platform == 'win32' and action != 'remove':
+        # Scheduled maintenance runs outside the installer's ROUTER_NO_NOTICE environment.
+        with load('service').install_lock(home, '.update-notice.lock', wait=60) as held:
+            if not held:
+                load('update_reconcile').log(home, 'setup', 'dialog_busy')
+                return 1
+            return _onboard(resources, home, action)
+    return _onboard(resources, home, action)
+
+
+def _onboard(resources, home, action):
+    started = time.monotonic()
+
+    def milestone(event):
+        load('update_reconcile').log(home, 'setup', event,
+                                     elapsed_ms=round((time.monotonic() - started) * 1000))
+
     dialog = load('native_dialog')
     existing = (home / 'current').exists() or (home / 'current').is_symlink()
     action = action or (dialog.choose('What would you like to do?', ACTIONS) if existing else 'resume')
@@ -247,10 +265,12 @@ def onboard(resources, home, action=None):
         flags.append('--connect-found')
     with dialog.Progress(home=home) as progress:
         permanent = retained(resources, home)
+        milestone('files_ready')
         python = permanent / 'runtime' / doc['runtime_exec']
         if sys.platform != 'win32':
             load('native_shortcuts').install(home, permanent, python)
         result = run_installer(permanent, home, flags)
+        milestone('installer_returned')
     if not _succeeded(result):
         dialog.message('Setup could not finish. '
                        'Open Softcom Router to try again, or contact Software Combined IT.')
@@ -267,10 +287,9 @@ def onboard(resources, home, action=None):
     except (OSError, ValueError, KeyError):
         pass
     source = permanent / 'router'
-    if sys.platform != 'win32':
-        load('native_controller').install(home, source)
     python = permanent / 'runtime' / doc['runtime_exec']
     if sys.platform != 'win32':
+        load('native_controller').install(home, source)
         load('native_shortcuts').install(home, permanent, python)
         load('native_resources').confirm_controls(home, permanent)
     load('desktop_menu').start(home, permanent, after_update=True)
@@ -280,7 +299,9 @@ def onboard(resources, home, action=None):
                             {'version': doc['version'], 'started': time.time(), 'confirmed_clients': []})
     if progress.cancelled:
         return 0
+    milestone('key_step_started')
     key_result = _key(permanent, home, confirm=False)
+    milestone('key_step_returned')
     if key_result in (1, 2):
         return 1 if key_result == 1 else 0
     _finish(permanent, home, dialog, up_to_date)
@@ -292,10 +313,13 @@ REPAIR_NOTICE = 'Softcom Router needs repair. Open Softcom Router and choose Rep
 
 def _finish(resources, home, dialog, up_to_date):
     """Setup's one closing notice; Check setup in the menu verifies a reply."""
+    started = time.monotonic()
     try:
-        serving = status(resources, home).get('serving')
+        serving = status(resources, home, readiness=False).get('serving')
     except Exception:  # Any failed check fails closed to the repair notice.
         serving = False
+    load('update_reconcile').log(home, 'setup', 'status_checked',
+                                 duration_ms=round((time.monotonic() - started) * 1000))
     if not serving:
         dialog.message(REPAIR_NOTICE, home=home)
         return
@@ -306,7 +330,8 @@ def _finish(resources, home, dialog, up_to_date):
         attached = load('codex_config').read_receipt(home).get('clients', {})
     except (OSError, ValueError):
         attached = {}
-    if dialog.message(_completion.finish_message(attached), home=home):
+    opened = 'codex' in attached and _completion.codex_open(sys.platform)
+    if dialog.message(_completion.finish_message(attached, codex_open=opened), home=home):
         # The notice already asks for the restart; a later restart notice would repeat it.
         load('notice').suppress_closed_client_restart(home)
 

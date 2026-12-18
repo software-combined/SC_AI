@@ -251,16 +251,23 @@ def _stop(identity, select, api, allow_terminate, record, retention):
     return True
 
 
+def visible(identity, *, api=None):
+    api = api or bindings()
+    windows = {pid for _, pid in api.windows(visible=True)}
+    if not windows:
+        return False
+    rows = snapshot(identity, {}, (), api=api)
+    return any(pid in windows and row['family'] == identity['family']
+               and norm(row['exe']) == norm(identity['exe']) for pid, row in rows.items())
+
+
 def open_app(identity, *, api=None):
     api = api or bindings()
     validate(identity, api=api)
     api.activate(identity['app'])
     deadline = time.monotonic() + 30
     while True:
-        visible = {pid for _, pid in api.windows(visible=True)}
-        rows = snapshot(identity, {}, (), api=api)
-        if any(pid in visible and row['family'] == identity['family']
-               and norm(row['exe']) == norm(identity['exe']) for pid, row in rows.items()):
+        if visible(identity, api=api):
             validate(identity, api=api)
             return
         if time.monotonic() >= deadline:

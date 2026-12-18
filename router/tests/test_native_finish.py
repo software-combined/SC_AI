@@ -18,7 +18,7 @@ class NativeFinishTests(unittest.TestCase):
         self.home = self.root / 'home'
         self.home.mkdir()
 
-    def onboard(self, clients, stdout, platform='darwin', serving=True):
+    def onboard(self, clients, stdout, platform='darwin', serving=True, opened=True):
         setup = module('native_setup')
         dialog = mock.MagicMock()
         dialog.Progress.return_value.__enter__.return_value.cancelled = False
@@ -35,9 +35,11 @@ class NativeFinishTests(unittest.TestCase):
                 mock.patch.object(setup, 'run_installer',
                                   return_value=SimpleNamespace(returncode=0, stdout=stdout)) as installer, \
                 mock.patch.object(setup, 'record_channel') as channel, \
-                mock.patch.object(setup, 'status', return_value={'serving': serving}), \
+                mock.patch.object(setup._completion, 'codex_open', return_value=opened), \
+                mock.patch.object(setup, 'status', return_value={'serving': serving}) as status, \
                 mock.patch.object(setup, '_key', return_value=0) as key:
             self.assertEqual(setup.onboard(self.source, self.home, 'install'), 0)
+        status.assert_called_once_with(self.source, self.home, readiness=False)
         key.assert_called_once_with(self.source, self.home, confirm=False)
         dialog.choose.assert_not_called()
         dialog.confirm.assert_not_called()
@@ -64,6 +66,41 @@ class NativeFinishTests(unittest.TestCase):
                     channel.assert_called_once()
                     dialog.message.assert_called_once_with(expected, home=self.home)
                     notice.suppress_closed_client_restart.assert_called_once_with(self.home)
+
+    def test_closed_or_unconfirmed_codex_gets_only_a_ready_message(self):
+        for opened in (False, None):
+            dialog, notice, _, _ = self.onboard({'codex': {}}, '', 'win32', opened=opened)
+            dialog.message.assert_called_once_with(
+                'Softcom Router is ready. Open Codex to use it.', home=self.home)
+            notice.suppress_closed_client_restart.assert_called_once_with(self.home)
+
+    def test_setup_diagnostics_record_timings_without_command_output(self):
+        self.onboard({'codex': {}}, 'synthetic private output', 'win32', opened=False)
+        rows = [json.loads(line) for line in (self.home / 'logs/maintenance.jsonl').read_text().splitlines()]
+        self.assertEqual([row['event'] for row in rows], [
+            'files_ready', 'installer_returned', 'key_step_started', 'key_step_returned', 'status_checked'])
+        for row in rows:
+            timing = 'duration_ms' if row['event'] == 'status_checked' else 'elapsed_ms'
+            self.assertEqual(set(row), {'at', 'task', 'event', timing})
+            self.assertGreaterEqual(row[timing], 0)
+
+    def test_windows_setup_blocks_background_notices_even_if_key_setup_fails(self):
+        setup, worker = module('native_setup'), module('notice_windows')
+        path = self.home / 'update-notice.json'
+        path.write_text(json.dumps(dict(version='1.0.0', clients='codex', attachment='test', names=[])))
+
+        def attempt_notice(*args):
+            self.assertFalse(worker.show(self.home))
+            self.assertNotIn('shown', json.loads(path.read_text()))
+            return 1
+
+        with mock.patch.object(setup, 'sys', SimpleNamespace(platform='win32')), \
+                mock.patch.object(setup, '_onboard', side_effect=attempt_notice), \
+                mock.patch.object(worker, 'codex_open', return_value=False) as probe:
+            self.assertEqual(setup.onboard(self.source, self.home, 'install'), 1)
+            probe.assert_not_called()
+            worker.show(self.home)
+            probe.assert_called_once()
 
     def test_a_router_that_is_not_serving_gets_the_repair_notice_instead(self):
         repair = 'Softcom Router needs repair. Open Softcom Router and choose Repair in Support.'

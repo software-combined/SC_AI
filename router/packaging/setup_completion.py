@@ -59,9 +59,21 @@ RESTARTS = (('codex', 'Codex', 'quit and reopen Codex'),
             ('claude-desktop', 'Claude desktop', 'quit and reopen Claude'))
 
 
-def finish_message(clients):
+def codex_open(platform):
+    from native_payload import load
+    if platform == 'win32':
+        return load('notice_windows').codex_open()
+    try:
+        desktop = load('claude_desktop_platform')
+        return bool(desktop.is_running(platform, app=desktop.App('com.openai.codex', ())))
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        return None
+
+
+def finish_message(clients, *, codex_open=True):
     """Name each attached assistant and its restart; never claim a reply was checked."""
-    found = [(label, step) for name, label, step in RESTARTS if name in clients]
+    found = [(label, 'open Codex' if name == 'codex' and not codex_open else step)
+             for name, label, step in RESTARTS if name in clients]
     if not found:
         return ('No assistant was connected. Install Codex or Claude if needed, '
                 'then open Softcom Router and choose Repair.')

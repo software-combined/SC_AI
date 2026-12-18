@@ -239,8 +239,11 @@ def examples():
     sys.path.insert(0, str(ROOT))
     from ai_router import key_dialog, provider_defs, work_account
     for name, action in [('stop', 'router.stop'), ('restart', 'router.restart'), ('quit', 'menu.quit')]:
-        text, labels = load('desktop_service').question(action, ['codex', 'claude-desktop'])
-        yield name, text, labels, {}
+        yield name, *load('desktop_service').question(action, ['codex', 'claude-desktop']), {}
+    yield 'work-hold', work_account.WORK_KEY_HOLD, ('OK',), {}
+    yield 'ready', load('setup_completion').finish_message(['codex'], codex_open=False), ('OK',), {}
+    notice = load('notice_windows')
+    yield 'codex-restart', notice.RESTART, notice.LABELS, {}
     yield 'install', load('native_dialog').Progress().text, ('Cancel',), dict(waiting=True)
     yield 'setup', 'What would you like to do?', ('Continue', 'Cancel'), dict(options=load('native_setup').ACTIONS)
     yield 'signin', 'How do you want to connect?', ('Continue', 'Cancel'), dict(options=work_account.CHOICES)
@@ -273,19 +276,15 @@ def prompts(out, dark):
             for widget in descendants(root):
                 if widget.winfo_width() < widget.winfo_reqwidth() - 3:
                     raise ValueError('Clipped dialog content')
-            if fields.get('waiting'):
-                ui.actions['accept'].invoke()
-                if ui.accepted:
-                    raise ValueError('Progress cancel accepted an action')
-                continue
-            ui.actions['cancel'].invoke()
-            if ui.accepted or ui.answer:
-                raise ValueError('Cancel accepted an action')
+            if len(labels) == 2:
+                ui.actions['cancel'].invoke()
+                if ui.accepted or ui.answer:
+                    raise ValueError('Cancel accepted an action')
             if 'options' in fields:
                 ui.selection.set(fields['options'][-1][0])
             ui.actions['accept'].invoke()
-            if not ui.accepted:
-                raise ValueError('Action did not confirm')
+            if ui.accepted == bool(fields.get('waiting')):
+                raise ValueError('Incorrect dialog confirmation for ' + name)
             if 'key' in fields and ui.answer != 'synthetic-only':
                 raise ValueError('Wrong key result')
             if 'options' in fields and ui.answer != fields['options'][-1][0]:

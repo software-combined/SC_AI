@@ -80,7 +80,8 @@ class ProvisionTests(unittest.TestCase):
 
     def test_provisioning_hold_and_outage_have_actionable_fixed_messages(self):
         oauth = work_account._load('download_oauth')
-        for status, expected in ((409, 'IT check'), (429, 'busy'), (503, 'unavailable')):
+        for status, expected in ((409, 'OpenRouter key linked to your work email'),
+                                 (429, 'busy'), (503, 'unavailable')):
             with self.subTest(status), mock.patch.object(work_account, '_load', return_value=oauth):
                 post = mock.Mock(side_effect=oauth.SignInRequired('download_unavailable', status))
                 with self.assertRaises(work_account.SignInFailed) as raised:

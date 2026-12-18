@@ -13,6 +13,12 @@ from . import key_dialog, key_store, provider_defs, state
 MANUAL = object()
 CANCELLED = object()
 CHOICES = (('work', 'Sign in with my work account'), ('key', 'Use my own key'))
+WORK_KEY_HOLD = (
+    'Work key setup paused\n\n'
+    'Softcom Hub couldn’t confirm which OpenRouter key to use for your work account. '
+    'You may already have a key, or a previous setup may have stopped partway through.\n\n'
+    'Ask Software Combined IT to check the OpenRouter key linked to your work email. '
+    'Once they confirm access, sign in again from Providers.')
 
 
 class SignInFailed(RuntimeError):
@@ -75,7 +81,7 @@ def provision(config=None, authorize=None, post=None, *, cancelled=None):
             raise ValueError()
         return key
     except oauth.SignInRequired as exc:
-        message = {409: 'Your work key needs an IT check. Contact Software Combined IT.',
+        message = {409: WORK_KEY_HOLD,
                    429: 'Work key setup is busy. Try again later.',
                    503: 'Work key setup is unavailable. Try again later.'}.get(exc.status)
         if message is None:

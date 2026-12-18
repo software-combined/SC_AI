@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Explain why work key setup can pause and how to resume it. On Windows, keep
+  restart notices out of setup and offer a restart only for an open Codex window.
+- Skip extra checks for installed plugins when showing the setup completion message.
+
 - Keep connection and setup choices readable in dark mode on macOS.
 
 - Keep the navigation rail and full layout on standard macOS windows.

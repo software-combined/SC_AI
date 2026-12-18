@@ -76,6 +76,7 @@ class NativePackageUpgradeTests(unittest.TestCase):
             no_prompt = mock.Mock(side_effect=AssertionError('saved key must not reopen access'))
             with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(io.StringIO()), \
                     mock.patch.object(native, 'sys', SimpleNamespace(platform='win32')), \
+                    mock.patch.object(native._completion, 'codex_open', side_effect=[False, True]), \
                     mock.patch.object(native, 'load', side_effect=lambda name: owners.get(name) or original(name)), \
                     mock.patch.object(native, 'retained', return_value=source), \
                     mock.patch.object(native, 'run_installer', side_effect=lambda *args: invoke(*args, run=child)), \
@@ -119,9 +120,10 @@ class NativePackageUpgradeTests(unittest.TestCase):
                 dialog.confirm.assert_not_called()
                 dialog.confirm_result.assert_not_called()
                 # One closing notice per run; the same-version repeat is only "up to date".
-                ready = 'Softcom Router is ready. Quit and reopen Codex to use it.'
                 self.assertEqual([call.args[0] for call in dialog.message.call_args_list],
-                                 [ready, 'Softcom Router is up to date.', ready])
+                                 ['Softcom Router is ready. Open Codex to use it.',
+                                  'Softcom Router is up to date.',
+                                  'Softcom Router is ready. Quit and reopen Codex to use it.'])
                 self.assertEqual(owners['desktop_menu'].start.call_args_list,
                                  [mock.call(home, source, after_update=True)] * 3)
             self.assertEqual(len(commands), 3)
