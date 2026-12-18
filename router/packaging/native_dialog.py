@@ -18,6 +18,10 @@ platform = _load('claude_desktop_platform')
 
 
 def choose(question, options, run=subprocess.run, *, labels=('Continue', 'Cancel')):
+    if dialog.desktop_home is not None:
+        answer = dialog.desktop_prompt().show(dialog.desktop_home, question, labels, options=options)
+        if answer is not None:
+            return answer or None
     tool = dialog.tool()
     if not tool:
         raise OSError('The setup window is unavailable.')
@@ -47,6 +51,9 @@ def confirm(text, home=None):
 
 def confirm_result(text, home=None, run=subprocess.run, *, labels=('Continue', 'Cancel')):
     """True means the offered action, False the safe action, None no presentation."""
+    answer = dialog.desktop_answer(text, labels)
+    if answer is not None:
+        return answer
     if sys.platform == 'win32' and home is not None:
         try:
             return platform._windows_dialogs.show(text, home, True, run, labels=labels)
@@ -86,16 +93,22 @@ class Progress:
 
     Removal passes an OK button instead: closing the window never stops removal.
     """
-    def __init__(self, text=None, button='Cancel', *, home=None):
+    def __init__(self, text=None, button='Cancel', *, home=None, themed=False):
+        self.themed = themed
         self.process = None
         self.home = home
         self.cancelled = False
-        self.text = text or ('Setting up SCG Router. This can take a few minutes.\n\n'
+        self.text = text or ('Setting up Softcom Router\n\nThis can take a few minutes. '
                              'Cancel closes setup after the current step finishes.')
         self.button = button
 
     def __enter__(self):
         text, labels = self.text, (self.button,)
+        if self.themed or dialog.desktop_home is not None:
+            home = self.home or dialog.desktop_home or Path.home() / '.codex/mixed-model-router'
+            self.process = dialog.desktop_prompt().progress(home, text, self.button)
+            if self.process is not None:
+                return self
         if sys.platform == 'win32' and self.home is not None:
             try:
                 self.process = platform._windows_dialogs.progress(self.home, text, self.button)

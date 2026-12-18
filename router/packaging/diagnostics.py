@@ -101,7 +101,7 @@ def do_preflight(args):
             executable = client_executable.resolve(client, run=subprocess.run)
         except client_executable.DiscoveryError as error:
             missing.append(label + ' discovery failed (' + error.reason +
-                           '): check SCG Router diagnostics or contact Software Combined IT')
+                           '): check Softcom Router diagnostics or contact Software Combined IT')
             continue
         if executable is None:
             missing.append(label + ' CLI not found: install ' + label + ' first')
@@ -131,7 +131,7 @@ def _status_document(home):
     if (installed and isinstance(state, dict) and isinstance(state.get('port'), int)
             and isinstance(state.get('token'), str)):
         try:
-            body = health(state, timeout=5)
+            body = health(state, timeout=0.4 if (home / 'service-paused').exists() else 5)
         except OSError:
             body = None
         serving = bool(body and body.get('status') == 'ok'

@@ -22,7 +22,7 @@ def _notice_mod():
 
 notice_mod = _notice_mod()
 
-MSG = ('SCG Router was updated to 1.0.1. '
+MSG = ('Softcom Router was updated to 1.0.1. '
        'Quit and reopen Codex to use the new models.')
 # A home with no retained setup, so Linux tests never find a real installed wrapper.
 NO_SETUP = Path('/synthetic/router-home')
@@ -193,17 +193,17 @@ class DialogCommandTests(unittest.TestCase):
         self.assertEqual(cmd[0], '/usr/bin/osascript')
         script = cmd[cmd.index('-e') + 1]
         self.assertIn(MSG, script)
-        self.assertIn('buttons {"Later", "Quit and reopen"}', script)
-        self.assertIn('default button "Quit and reopen"', script)
+        self.assertIn('buttons {"Later", "Restart Codex"}', script)
+        self.assertIn('default button "Restart Codex"', script)
         self.assertIn('cancel button "Later"', script)
-        self.assertIn('SCG Router', script)
+        self.assertIn('Softcom Router', script)
 
     def test_darwin_restart_quits_and_relaunches_codex(self):
         cmd = notice_mod.dialog_command(
             '1.0.1', platform_name='darwin',
             which=lambda name: '/usr/bin/' + name)
         script = cmd[cmd.index('-e') + 1]
-        self.assertIn('if answer is "Quit and reopen" then', script)
+        self.assertIn('if answer is "Restart Codex" then', script)
         self.assertIn(
             'tell application id "com.openai.codex" to quit', script)
         self.assertIn('repeat 25 times', script)
@@ -299,7 +299,7 @@ class DialogCommandTests(unittest.TestCase):
         self.assertIn('setsid -f chatgpt', cmd[2])
         dialog = cmd[cmd.index('/usr/bin/zenity'):]
         self.assertEqual(dialog[1], '--question')
-        self.assertIn('--ok-label=Quit and reopen', dialog)
+        self.assertIn('--ok-label=Restart Codex', dialog)
         self.assertIn('--cancel-label=Later', dialog)
         # The dialog argv must stay separate list items, never re-parsed.
         self.assertIn('--text=' + MSG, dialog)

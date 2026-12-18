@@ -51,7 +51,7 @@ class DesktopControlsTests(unittest.TestCase):
         config.current.return_value = 'switched_signed_in'
         config._codex.codex_attachment.return_value = {'openai_mode': 'subscription'}
         modules = dict(diagnostics=diagnostics, codex_switch_config=config, update_status=module('update_status'),
-                       desktop_startup=SimpleNamespace(enabled=lambda home: False))
+                       desktop_harnesses=mock.Mock(detect=dict), desktop_startup=mock.Mock(enabled=lambda home: False))
         with mock.patch.object(control, 'load', side_effect=modules.__getitem__):
             facts = control.snapshot(Path('/unused'))
         self.assertEqual(facts['clients'][0]['selected'], 'openrouter')
@@ -71,7 +71,7 @@ class DesktopControlsTests(unittest.TestCase):
         config._codex.codex_attachment.return_value = {'openai_mode': 'subscription'}
         modules = dict(diagnostics=diagnostics, codex_switch_config=config,
                        update_status=module('update_status'),
-                       desktop_startup=SimpleNamespace(enabled=lambda home: False))
+                       desktop_harnesses=mock.Mock(detect=dict), desktop_startup=mock.Mock(enabled=lambda home: False))
         for variant in ('switched', 'switched_signed_in', 'openrouter'):
             with self.subTest(variant=variant):
                 config.current.return_value = variant
@@ -93,7 +93,7 @@ class DesktopControlsTests(unittest.TestCase):
         config._codex.codex_attachment.return_value = {'openai_mode': 'none'}
         modules = dict(diagnostics=diagnostics, codex_switch_config=config,
                        update_status=module('update_status'),
-                       desktop_startup=SimpleNamespace(enabled=lambda home: False))
+                       desktop_harnesses=mock.Mock(detect=dict), desktop_startup=mock.Mock(enabled=lambda home: False))
         with mock.patch.object(control, 'load', side_effect=modules.__getitem__):
             facts = control.snapshot(Path('/unused'))
         choices = {row['id']: row['enabled'] for row in facts['clients'][0]['choices']}
@@ -137,7 +137,7 @@ class DesktopControlsTests(unittest.TestCase):
                              dict(id='subscription', label='Claude subscription'),
                              dict(id='openrouter', label='OpenRouter')])])
         details, options = model.chooser(model.menu(facts, available='1.3.6')['menu'])
-        self.assertEqual(details[:3], ['SCG Router — Running', 'Codex: ChatGPT + OpenRouter',
+        self.assertEqual(details[:3], ['Softcom Router — Running', 'Codex: ChatGPT + OpenRouter',
                                        'Claude: Claude subscription'])
         self.assertIn('Running version 1.3.4.1', details)
         labels = dict(options)
@@ -238,8 +238,8 @@ class DesktopControlsTests(unittest.TestCase):
         with mock.patch.object(setup, 'load', side_effect=owners.__getitem__), \
                 mock.patch.object(setup, 'metadata', return_value={}):
             self.assertEqual(setup.onboard(Path('/resources'), Path('/home'), 'remove'), 0)
-        self.assertIn('SCG Router menu', dialog.message.call_args.args[0])
-        dialog.confirm.assert_not_called()
+        self.assertIn('Change connection for Codex', dialog.message.call_args.args[0])
+        dialog.confirm_result.assert_not_called()
 
     def test_check_setup_shows_the_last_update_check_in_local_time(self):
         setup, dialog = module('native_setup'), mock.Mock()
@@ -308,7 +308,7 @@ class StartupTests(unittest.TestCase):
                     startup.remove(home, platform_name='darwin', user_home=root / 'user')
             self.assertFalse(startup.enabled(home))
             with startup.load('service').install_lock(home):
-                with self.assertRaisesRegex(RuntimeError, 'SCG Router is busy'):
+                with self.assertRaisesRegex(RuntimeError, 'Softcom Router is busy'):
                     module('desktop_control').execute(home, source, 'startup.toggle')
             self.assertFalse(startup.enabled(home))
 

@@ -14,12 +14,9 @@ def _version(value):
         return (0, 0, 0, 0)
 
 
-def menu(facts, *, busy=None, available=None, checked_update=None):
-    changing = not busy
-    status = busy or facts.get('status', 'Status unknown')
-    rows = [item('SCG Router — ' + status, enabled=False), item('')]
+def release_status(facts, checked_update=None, available=None):
+    """Only accept results bound to this version, channel and signed source."""
     update = facts.get('update', {})
-    repair = update.get('required_action') == 'repair'
     checked = (checked_update if checked_update and all(checked_update.get(key) == value
         for key, value in (('installed', facts.get('version')), ('channel', update.get('channel')),
                           ('source', update.get('source')))) and update.get('source')
@@ -31,8 +28,27 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
         available = latest
     available = available or (latest if update.get('required_action') == 'update' else None)
     available = available if _version(available) > _version(facts.get('version')) else None
+    return latest, available, checked
+
+
+def menu(facts, *, busy=None, available=None, checked_update=None):
+    changing = not busy
+    power = facts.get('service_state')
+    paused = power in ('stopped', 'interrupted')
+    controls = [('router.restart', 'Restart Router…')]
+    if paused or power == 'offline':
+        controls = [('router.start', 'Start background service')]
+    elif power == 'running':
+        controls.append(('router.stop', 'Stop background service…'))
+    status = busy or facts.get('status', 'Status unknown')
+    rows = [item('Softcom Router — ' + status, enabled=False), item('')]
+    update = facts.get('update', {})
+    repair = update.get('required_action') == 'repair'
+    latest, available, checked = release_status(facts, checked_update, available)
     if repair:
         rows += [item('Updates need repair', enabled=False)]
+    elif paused:
+        rows += [item('Automatic updates paused', enabled=False)]
     elif update.get('retry_pending'):
         rows += [item('Updates will retry automatically', enabled=False)]
     repairs = update.get('component_repairs', {})
@@ -41,7 +57,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
         if repairs.get(component) == 'failed' or component == 'controls' and repairs.get('controls_launchers') == 'failed':
             rows += [item(label, enabled=False)]
     if facts.get('menu_delivery') == 'failed':
-        rows += [item('Menu update needs repair; choose Update or repair', enabled=False)]
+        rows += [item('Menu update needs repair; choose Repair', enabled=False)]
     for client in facts.get('clients', []):
         options = [item(choice['label'] + ('…' if choice['id'] != client['selected']
                                             or choice.get('reselect') else ''),
@@ -65,7 +81,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
                          'Model access needs attention…', 'setup.key', enabled=changing))
     version, running = facts.get('version', 'Unknown'), facts.get('running_version', 'Unknown')
     updates = [item('Installed version ' + version, enabled=False)]
-    if running != version:
+    if not paused and running != version:
         # An update the service has not started yet; a restart starts it.
         updates.append(item('Running version ' + running, enabled=False))
         if not repair and version != 'Unknown':
@@ -79,21 +95,21 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
     if repair:
         updates.append(item('Repair now…', 'setup.resume', enabled=changing))
     updates.append(item('Check for updates…', 'updates.check', enabled=changing))
-    if available and not repair:
+    if available and not repair and not paused:
         updates.append(item('Install update ' + available + '…', 'updates.install', enabled=changing))
     rows += [item(''), item('Manage Router', children=[
         item(label, action, enabled=changing) for action, label in (
-            ('setup.status', 'Check setup…'), ('setup.resume', 'Update or repair…'),
+            ('setup.status', 'Check setup…'), ('setup.resume', 'Repair…'),
             ('setup.add', 'Connect another assistant…'),
             ('setup.refuseless', 'Add Refuseless key…'),
             ('setup.key', 'Sign in with work account…' if key_status == 'needed' else 'Replace model key…'),
-            ('router.restart', 'Restart Router…'), ('setup.remove', 'Remove Router…'))]),
+            *controls, ('setup.remove', 'Remove Router…'))]),
         item('Updates', children=updates),
         item('Help', children=[item('Troubleshooting…', 'help.guide', enabled=changing),
                                item('Create support bundle…', 'help.support', enabled=changing)]),
         item(''), item('Start at sign-in', 'startup.toggle', enabled=changing,
                        checked=facts.get('autostart', False)),
-        item('Quit SCG Router menu', 'menu.quit', enabled=changing)]
+        item('Quit Softcom Router menu', 'menu.quit', enabled=changing)]
     return dict(schema=1, status=status, menu=rows)
 
 

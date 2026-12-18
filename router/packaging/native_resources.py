@@ -199,7 +199,7 @@ def reconcile(home, latest, feed_url, fetch=None):
         raise
     load('atomic_write').replace_json(home / 'desktop-delivery.json',
         dict(status='ready', version=row['version'], sha256=row['sha256']))
-    print('SCG Router menu delivered')
+    print('Softcom Router menu delivered')
     return True
 
 
@@ -216,14 +216,14 @@ def deliver(home, latest, feed_url, fetch=None):
             load('atomic_write').replace_json(Path(home) / 'desktop-delivery.json',
                                              dict(status='blocked'))
             _record(home, load('update_status').UNKNOWN)
-            print('SCG Router menu delivery is blocked by an existing shortcut or startup entry.')
+            print('Softcom Router menu delivery is blocked by an existing shortcut or startup entry.')
             return False
         if isinstance(error, Deferred):
             return False  # The unchanged or restored cohort remains usable; retry quietly.
         load('atomic_write').replace_json(Path(home) / 'desktop-delivery.json',
                                          dict(status='failed'))
         _record(home, load('update_status').FAILED)
-        print('SCG Router menu update needs repair. Check setup for routing status.')
+        print('Softcom Router menu update needs repair. Check setup for routing status.')
         return False
 
 

@@ -29,7 +29,7 @@ def _dialog():
     return load(_ROOT / 'packaging' / 'client_dialog.py', 'router_client_dialog')
 
 
-QUESTION = ('What would you like to do?', (('resume', 'Update or repair'), ('status', 'Check setup')))
+QUESTION = ('What would you like to do?', (('resume', 'Repair'), ('status', 'Check setup')))
 
 
 def _offer():
@@ -50,6 +50,9 @@ def _popup_text():
     text = [notice._message('0.6.25'),
             notice._message('0.6.25', names=['Z.ai: GLM 5.3 Flash', '+2 more'])]
     text += [completion.finish_message(clients) for clients in ({}, {'codex': {}}, {'claude-desktop': {}})]
+    desktop = load(_ROOT / 'packaging' / 'desktop_service.py', 'router_desktop_service_style')
+    text += [desktop.question(action, ('codex', 'claude-desktop'))[0]
+             for action in ('router.restart', 'router.stop', 'menu.quit')]
     text += list(offer.MESSAGES.values()) + [offer.BACK_OPENROUTER]
     warning = _warning()
     text.append(warning.message(dict(clients={'codex': {}, 'claude': {}}, update={})))
@@ -103,7 +106,7 @@ class PopupStyleTests(unittest.TestCase):
         self.assertEqual(sorted(_dialog_code(_ROOT / OWNER)[:2]), ['ICON', 'TITLE'])
 
     def test_shared_title(self):
-        self.assertEqual(_dialog().TITLE, key_dialog.owner().TITLE, 'SCG Router')
+        self.assertEqual(_dialog().TITLE, key_dialog.owner().TITLE, 'Softcom Router')
 
     def test_shared_icon_asset(self):
         icon = _dialog().ICON
@@ -135,7 +138,8 @@ class PopupStyleTests(unittest.TestCase):
                     tool_path, platform_name, provider_id='bedrock'))
                 self.assertIn('aws bedrock key', blob.lower())
                 self.assertIn(_dialog().TITLE, blob)
-                self.assertIn('saved as you paste it', blob.lower())
+                self.assertIn('choose save key to store it', blob.lower())
+                self.assertIn('your first request checks it', blob.lower())
 
     def test_plain_language_prompts(self):
         text = _popup_text()
@@ -198,7 +202,7 @@ class PopupStyleTests(unittest.TestCase):
         for kind in offer.MESSAGES:
             with self.subTest(kind=kind):
                 script = _dialog().dialog_script(offer.MESSAGES[kind], True, ('Open Switch Codex', 'Later'))
-                self.assertIn('with title "SCG Router"', script)
+                self.assertIn('with title "Softcom Router"', script)
                 self.assertIn('router-icon.png', script)
                 self.assertIn('buttons {"Later", "Open Switch Codex"}', script)
                 self.assertIn('cancel button "Later"', script)
@@ -213,12 +217,12 @@ class PopupStyleTests(unittest.TestCase):
         self.assertIn('buttons {"Cancel", "Continue"} default button "Continue" cancel button "Cancel"',
                       dialog.dialog_script('Switch Claude to OpenRouter?', True))
         # Setup progress keeps Cancel: it is the only way to stop setup.
-        self.assertIn('buttons {"Cancel"}', dialog.dialog_script('Setting up SCG Router.'))
+        self.assertIn('buttons {"Cancel"}', dialog.dialog_script('Setting up Softcom Router.'))
         calls = []
         run = lambda argv, **_: calls.append(argv) or SimpleNamespace(returncode=0, stdout='', stderr='')
         with mock.patch.object(dialog, 'tool', return_value='/usr/bin/zenity'):
             for name in ('darwin', 'win32', 'linux'):
-                platform.show_message('SCG Router is up to date.', name, run=run)
+                platform.show_message('Softcom Router is up to date.', name, run=run)
         self.assertIn('buttons {"OK"} default button "OK"', calls[0][-1])
         self.assertIn("$c.Text='OK'", calls[1][-1])
         self.assertIn('--ok-label=OK', calls[2])
@@ -246,7 +250,7 @@ class WarningCopyTests(unittest.TestCase):
         for repairs, first in cases:
             with self.subTest(repairs=repairs):
                 doc = dict(routing_healthy=True, update=dict(component_repairs=repairs))
-                self.assertEqual(warning.message(doc), first + '\nSCG Router is still running. '
+                self.assertEqual(warning.message(doc), first + '\nSoftcom Router is still running. '
                                  'Finish active work before you repair.')
 
     def test_warning_omits_health_and_support_metadata(self):

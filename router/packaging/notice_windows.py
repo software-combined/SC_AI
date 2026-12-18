@@ -84,8 +84,8 @@ def show(home):
         try:
             raw = save(atomic, path, doc, raw)
         except atomic.ConcurrentChange:
-            dialog.show('SCG Router changed while this notice was open. Finish active work, '
-                        'then quit and reopen Codex yourself and choose Check setup in SCG Router.',
+            dialog.show('Softcom Router changed while this notice was open. Finish active work, '
+                        'then quit and reopen Codex yourself and choose Check setup in Softcom Router.',
                         home, False, labels=('OK',))
             return True
         if doc['names']:

@@ -45,12 +45,12 @@ def message(version, clients='codex', names=(), attachment=False):
         action = 'Quit and reopen Codex'
     if attachment:
         listed = '\nNew models:\n' + '\n'.join('- %s' % name for name in names) if names else ''
-        return 'Restart Codex to load SCG Router.%s' % listed
+        return 'Restart Codex to load Softcom Router.%s' % listed
     if names:
         listed = '\n'.join('- %s' % name for name in names)
-        return ('SCG Router was updated to %s.\nNew models:\n%s\n%s to use them.'
+        return ('Softcom Router was updated to %s.\nNew models:\n%s\n%s to use them.'
                 % (version, listed, action))
-    return ('SCG Router was updated to %s. %s to use the new models.'
+    return ('Softcom Router was updated to %s. %s to use the new models.'
             % (version, action))
 
 

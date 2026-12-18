@@ -12,11 +12,12 @@ A repair that owns every connection asks only when Claude desktop uses
 OpenRouter; any other repair asks when a connection needs rewriting.
 Scheduled updates never call it. Public bootstrap scripts retain the saved
 channel and working runtime; repair never starts key setup.
-`client_dialog` is the one dialog owner. It holds the `SCG Router` title, the
-bundled icon and each platform's launch: macOS through `osascript`, Windows
-through `windows_shell` and Linux through the tool `dialog_tool` finds. Other
-dialog modules keep their own wording and answers and ask it to draw. The
-runtime key window loads it only when a window opens. `tests/test_popup_style.py`
+`client_dialog` owns the Softcom Router title, bundled icon, desktop prompt
+loader and native fallbacks. Setup and runtime key entry use the same themed
+window. The key travels to the owning process through a private stdout pipe.
+Only failure to open the window permits a native retry. Cancellation, expiry
+or a malformed reply never triggers a second prompt. The installer and
+work-account flow wait for the progress window to open before proceeding. `tests/test_popup_style.py`
 fails when another module restates the title or icon or starts a dialog tool.
 `dialog_tool` is a standard-library leaf shared by installer and runtime dialogs.
 It validates retained setup paths before selecting the Linux wrapper.

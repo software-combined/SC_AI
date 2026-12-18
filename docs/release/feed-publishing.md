@@ -140,6 +140,6 @@ roll-forward: revert the change on the publishing branch, bump
 already-published version aborts instead of replacing bytes, and a failed
 workflow before the feed upload leaves the previous feed document serving.
 A single host rolls back locally with `install.py --rollback --to <version>`
-at an idle moment. Moving a host from `beta` back to `stable` needs
-`<home>/feed-serial` cleared first, or the lower stable serial is refused
-as stale.
+at an idle moment. Use **About → Main** to return from Beta.
+The desktop switch saves each channel's last accepted serial separately.
+Keep both records. The updater waits for a newer version on Main.

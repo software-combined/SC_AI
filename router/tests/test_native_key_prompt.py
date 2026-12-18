@@ -184,7 +184,8 @@ class NativeKeyPromptTests(unittest.TestCase):
             (home / 'current').write_text('synthetic-release')
             state = dict(setup=dict(nonce='synthetic', expires=99999999999),
                          port=1, token='synthetic', clients='codex')
-            owners = dict(native_dialog=SimpleNamespace(message=messages.append),
+            owners = dict(client_dialog=SimpleNamespace(desktop_home=None),
+                native_dialog=SimpleNamespace(message=messages.append),
                 diagnostics=SimpleNamespace(_provider_defs=lambda: SimpleNamespace(unhandled=lambda *a: True),
                                             _key_private=None),
                 codex_config=SimpleNamespace(read_receipt=lambda *a: {'clients': {}}))

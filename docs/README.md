@@ -14,7 +14,7 @@ models and billing. These pages go deeper.
 | [Rules](RULES.md) | Where new code goes, import direction, source limits and public-repository rules |
 | [API](API.md) | Routes, sign-in token, error shape and the rules for changing them |
 | [UI and UX](UI-UX.md) | Screen and dialog rules for people who are not technical |
-| [Product decisions](DESIGN.md) | Standing product decisions the code keeps |
+| [Design system and product decisions](DESIGN.md) | Desktop colour roles, component ownership and product decisions |
 | [Data](DATA.md) | Files the router keeps in its home and the records it writes |
 | [Patterns](PATTERNS.md) | Recurring code patterns and where each is described |
 | [Testing](TESTING.md) | Checks before every commit, CI, test layers and live probes |

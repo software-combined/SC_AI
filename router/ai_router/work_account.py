@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 import subprocess
+import sys
 import threading
 import uuid
 from pathlib import Path
@@ -52,7 +53,7 @@ def provision(config=None, authorize=None, post=None, *, cancelled=None):
         if cancelled and cancelled():
             return CANCELLED
         if not key_store.replacement_allowed(state.default_home(), provider_defs.OPENROUTER.id):
-            raise SignInFailed('A key is already saved. SCG Router will keep it. '
+            raise SignInFailed('A key is already saved. Softcom Router will keep it. '
                                'Choose Check setup, or contact IT if access needs attention.')
         session = (authorize(authorization) if authorize else
                    oauth.authorize(authorization, cancelled=cancelled))
@@ -87,6 +88,13 @@ def provision(config=None, authorize=None, post=None, *, cancelled=None):
 
 
 def _ask(dialog, tool_path, platform_name, question, items, run):
+    if run is None and platform_name == sys.platform:
+        method = key_dialog.prompt(question, ('Continue', 'Cancel'), options=items, timeout=key_dialog.TIMEOUT_S)
+        if method is not None:
+            return method or CANCELLED
+    if tool_path == '':
+        raise OSError('No sign-in window available')
+    run = run or subprocess.run
     result = run(dialog.argv(tool_path, platform_name, question, items),
                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=key_dialog.TIMEOUT_S,
                  creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
@@ -125,13 +133,13 @@ def _waiting(issue=None):
             return False
         cancelled.set()
         if code not in (0, 1):
-            raise SignInFailed('The sign-in window could not open. Open SCG Router to try again.')
+            raise SignInFailed('The sign-in window could not open. Open Softcom Router to try again.')
         return True
 
     try:
         with native.Progress('Finish signing in in your browser. Preparing your work key can take '
                              'a few minutes.\n\nCancel stops setup on this computer. '
-                             'A key request already sent may still finish.', home=home) as progress:
+                             'A key request already sent may still finish.', home=home, themed=True) as progress:
             if stopped(progress):
                 return CANCELLED
             threading.Thread(target=request, daemon=True).start()
@@ -149,16 +157,14 @@ def _waiting(issue=None):
             return CANCELLED
         return result['key']
     except (OSError, subprocess.SubprocessError):
-        raise SignInFailed('The sign-in window could not open. Open SCG Router to try again.') from None
+        raise SignInFailed('The sign-in window could not open. Open Softcom Router to try again.') from None
     finally:
         cancelled.set()
 
 
 def collect(tool_path, platform_name, run=None, issue=None):
     """Ask the one access question with the shared two-action chooser."""
-    run = run or subprocess.run
-    dialog = _load('client_dialog')
-    method = _ask(dialog, tool_path, platform_name, 'How do you want to connect?', CHOICES, run)
+    method = _ask(_load('client_dialog'), tool_path, platform_name, 'How do you want to connect?', CHOICES, run)
     if method is CANCELLED:
         return CANCELLED
     if method == 'key':

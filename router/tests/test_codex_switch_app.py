@@ -251,7 +251,7 @@ class LauncherTests(unittest.TestCase):
                 self.assertEqual(self.run_launcher(), 1)
                 script = self.shown[0][-1]
                 self.assertIn(json.dumps(message), script)
-                self.assertIn('with title "SCG Router" buttons {"Cancel"}', script)
+                self.assertIn('with title "Softcom Router" buttons {"Cancel"}', script)
 
 
 if __name__ == '__main__':

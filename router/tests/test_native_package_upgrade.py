@@ -119,9 +119,9 @@ class NativePackageUpgradeTests(unittest.TestCase):
                 dialog.confirm.assert_not_called()
                 dialog.confirm_result.assert_not_called()
                 # One closing notice per run; the same-version repeat is only "up to date".
-                ready = 'SCG Router is ready. Quit and reopen Codex to use it.'
+                ready = 'Softcom Router is ready. Quit and reopen Codex to use it.'
                 self.assertEqual([call.args[0] for call in dialog.message.call_args_list],
-                                 [ready, 'SCG Router is up to date.', ready])
+                                 [ready, 'Softcom Router is up to date.', ready])
                 self.assertEqual(owners['desktop_menu'].start.call_args_list,
                                  [mock.call(home, source, after_update=True)] * 3)
             self.assertEqual(len(commands), 3)
@@ -149,7 +149,9 @@ class NativePackageUpgradeTests(unittest.TestCase):
                 (home / name).write_text(value)
             dialog, original, invoke = mock.MagicMock(), native.load, native.run_installer
             child = mock.Mock(return_value=SimpleNamespace(returncode=1))
-            with mock.patch.object(native, 'load', side_effect=lambda name: dialog
+            # Keep the test launcher separate from existing desktop installations.
+            with mock.patch.dict(os.environ, HOME=str(root), XDG_DATA_HOME=str(root / 'data')), \
+                    mock.patch.object(native, 'load', side_effect=lambda name: dialog
                     if name == 'native_dialog' else original(name)), \
                     mock.patch.object(native, 'retained', return_value=source), \
                     mock.patch.object(native, 'run_installer', side_effect=lambda *args: invoke(*args, run=child)):

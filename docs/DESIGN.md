@@ -1,4 +1,86 @@
-# Product decisions
+# Softcom Router design and product decisions
+
+## Desktop design system
+
+Use the Softcom Hub visual language for the app, installer, sign-in choices,
+provider key entry and confirmations. The shared components in `router/packaging/`
+implement this design locally. Router runs without a connection to Hub.
+
+### Colour roles
+
+Use the named roles from `desktop_theme.palette()`. Change the palette and
+this table together. Check text against its actual surface in both themes.
+Normal text needs at least 4.5 to 1 contrast. Focus indicators need at least
+3 to 1 against the surrounding surface. Pair status colours with words.
+
+| Role | Light | Dark | Use |
+|---|---|---|---|
+| `bg` | `#f7fafd` | `#0c0e17` | Window canvas |
+| `rail` | `#f7f6fd` | `#151829` | Navigation background |
+| `surface` | `#ffffff` | `#171926` | Cards, dialogs and fields |
+| `ink` | `#181a2a` | `#f7f7f8` | Headings and body text |
+| `muted` | `#4f5469` | `#abb2c4` | Secondary text and icons |
+| `border` | `#d4dae7` | `#30364f` | Cards and dividers |
+| `input` | `#aab4cb` | `#69769b` | Field and button outlines |
+| `primary` | `#ff1f78` | `#ff1f78` | Main action and progress |
+| `on_primary` | `#0c0c0d` | `#0c0c0d` | Text on the main action |
+| `hover` | `#ff3887` | `#ff3887` | Main action hover |
+| `selected` | `#ffe5f0` | `#682747` | Current page and selected option |
+| `accent` | `#b11051` | `#ffb2d1` | Selected text and attention states |
+| `tint` | `#ffbed8` | `#87335a` | Selected outline |
+| `ring` | `#0082e6` | `#42adff` | Keyboard focus |
+| `secondary` | `#e5f4ff` | `#1c2d40` | Navigation hover and progress track |
+| `good` | `#097150` | `#35c08d` | Positive status text |
+| `positive` | `#ddf7ed` | `#12312e` | Positive status background |
+
+### Layout and controls
+
+- Keep the standard window at 860 × 500 pixels. Switching pages preserves the
+  navigation rail and window size. Allow scrolling on smaller displays when
+  content needs it. Keep focused controls visible.
+- Use Space Grotesk for titles and Inter for body text, with the system font
+  as fallback. Use a 25-pixel page title, 19-pixel dialog title, 15-pixel body,
+  14-pixel action and 13-pixel supporting text at normal scale.
+- Use opaque cards, fine borders and rounded corners. Start with 16 pixels of
+  card padding, 20 pixels inside dialogs and 8 pixels between actions.
+  Aim for 44-pixel controls. Let longer labels wrap above their actions.
+- Use a single pink primary action per decision. Keep related radio choices
+  together. Use a switch for a persistent on or off preference.
+- Preserve the page order **Harnesses**, **Providers**, **Settings**, **Support**,
+  **About**. Keep both harnesses visible and distinguish missing, disabled
+  and enabled installations. Show only configured providers before **Add provider**.
+- Use **System** on first run. Apply the same saved appearance to setup, dialogs
+  and the main window. Respect native window frames, menus and permission prompts.
+
+### Where to make a change
+
+| Change | Owner | Review |
+|---|---|---|
+| Colours, buttons, indicators, cards or icons | `desktop_theme.py` | Check both themes and keyboard focus |
+| Navigation, window geometry or reusable rows | `desktop_layout.py`, `desktop_window.py` | Switch every page and test narrow displays |
+| Page content or tray commands | `desktop_pages.py`, `desktop_control.py` | Keep command IDs and availability consistent |
+| Questions, notices, progress and key entry | `desktop_prompt.py`, `client_dialog.py` | Check Cancel, Escape, close, default action and error recovery |
+| Native fallback and system integrations | `native_dialog.py`, `native/menu/` | Verify the platform icon, title and safe action |
+
+Use a clear question, a short explanation of the effect and a separate action
+area. Offer at most two buttons. Name the affected harnesses. Keep **Quit**
+distinct from stopping the service. Mask key fields and use synthetic values
+in previews. Never put a key in screenshots, commands, logs or the review gallery.
+
+### Before accepting a visual change
+
+1. Add or update a sample state in `tools/desktop_visual.py` for each affected
+   interaction. Exercise both themes, including the relevant empty, busy,
+   cancelled and failure states.
+2. Run the [design checks](TESTING.md#desktop-design-checks). Fix clipping,
+   unexpected scrollbars, missing focus and extra check marks at the shared owner.
+3. Review the [visual galleries](UI-UX.md#desktop-visual-checks) for the same
+   commit on Windows, macOS and Linux. Compare changed views with the
+   previous accepted version and record platform gaps in the review.
+4. If a shared rule changes intentionally, update this page and its tests in
+   the same change. Keep release approval separate from gallery review.
+
+## Product decisions
 
 Standing product decisions the code keeps. Screen and dialog rules are in
 [UI and UX](UI-UX.md).

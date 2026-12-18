@@ -27,9 +27,9 @@ automatic update jobs.
 - Optional [Refuseless access](desktop-menu.md#optional-refuseless-access)
   uses a separate key window. The preview models are awaiting verification.
 
-## Set up SCG Router
+## Set up Softcom Router
 
-1. Download SCG Router from `https://hub.softwarecombined.com/install` and
+1. Download Softcom Router from `https://hub.softwarecombined.com/install` and
    choose your computer.
 2. Open the installer: the DMG on macOS, the EXE on Windows or the AppImage on
    Ubuntu. On Ubuntu, you may need to allow the file to run as a program in
@@ -46,28 +46,28 @@ automatic update jobs.
    says how to restart each one. Restart them.
 6. Start a new chat, choose a model and check that it replies.
 
-**Check setup** in the SCG Router menu checks the reply and SC tools.
+**Support → Check setup** in Softcom Router checks the reply and SC tools.
 If no assistant was connected, the closing notice says to install Codex or
-Claude if needed, then open SCG Router and choose **Update or repair**.
+Claude if needed, then open Softcom Router and choose **Repair**.
 
 Claude desktop stays on its Claude subscription after setup. To use OpenRouter
-models in it, choose **Claude**, then **OpenRouter**, in the SCG Router menu.
+models in it, choose **Change connection** for Claude, then **OpenRouter** in Softcom Router.
 
 ## After setup
 
-The SCG Router app saves setup in your user account. You can delete the
+The Softcom Router app saves setup in your user account. You can delete the
 download or eject the disk image. Opening a newer installer updates SCG
 Router. With the same or an older download, the installer keeps the installed
-version and shows **SCG Router is up to date**.
+version and shows **Softcom Router is up to date**.
 
-Open SCG Router to check setup, repair it, connect another assistant, replace
+Open Softcom Router to check setup, repair it, connect another assistant, replace
 your key or remove the router. These keep the existing channel and settings,
 and plugins you turned off stay off.
-**Update or repair** and **Connect another assistant** both connect any
+**Repair** and **Connect another assistant** both connect any
 assistant installed since setup and keep the existing connections. A saved
 choice can limit this; see [saved choices and flags](#reference-saved-choices-and-flags).
 
-Windows Store Codex needs no separate CLI install or PATH change. SCG Router
+Windows Store Codex needs no separate CLI install or PATH change. Softcom Router
 finds its current package for setup, SC tools and scheduled updates. If
 Windows cannot confirm the package, setup does not connect it and shows no
 download instruction.
@@ -80,11 +80,11 @@ The default channel is `stable`. Use `--channel=beta` on macOS/Linux or
 Each assistant connects on its own: if one cannot connect, the others still
 do. If a newly found Claude desktop cannot connect, setup skips it without a
 message. An assistant that is already connected and cannot be updated makes
-setup report a failure after the others finish; choose **Update or repair**
+setup report a failure after the others finish; choose **Repair**
 to try it again.
 
 Only a manual run looks for new assistants: the installer, the install script,
-**Update or repair** and **Connect another assistant**. Scheduled and Express
+**Repair** and **Connect another assistant**. Scheduled and Express
 updates keep the connected assistants and add none. Once an assistant is
 connected, a run that passes only `--openai-mode`, `--claude-mode` or
 `--anthropic-mode` changes the modes of the connected assistants and adds none.
@@ -101,7 +101,7 @@ decides what a manual run adds:
   does not change this.
 - `--clients none` (no terminal assistant, also the result of
   `--clients none --desktop`): the installer, the install script and
-  **Update or repair** add nothing and keep this choice.
+  **Repair** add nothing and keep this choice.
   **Connect another assistant** (installer flag `--connect-found`) connects
   the assistants it finds and then saves the connected terminal assistants as
   the choice. Otherwise only `--clients` or `--client` changes it.
@@ -125,7 +125,7 @@ command for your intended setup:
 The install script needs no checkout. Run the current install script again
 to connect a newly installed assistant, or use the
 [installed interpreter and installer](../clients/claude-code.md#setup).
-For Claude desktop, choose **Claude**, then **OpenRouter**, in the SCG Router menu.
+For Claude desktop, choose **Change connection** for Claude, then **OpenRouter** in Softcom Router.
 Claude restarts on OpenRouter. The first switch sets up the OpenRouter profile; switch back and forth once to bring your saved Code tasks.
 Then choose Code, a folder and a
 model. All gateway rows bill OpenRouter. [Claude setup](../clients/claude-code.md) explains

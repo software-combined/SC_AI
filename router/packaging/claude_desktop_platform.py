@@ -52,13 +52,19 @@ def _dialog(message, platform_name, confirm, run, tool_path=None, detailed=False
                                       or 'button returned:' + labels[0] in answer.stdout)
 
 
-def confirm(message, platform_name, run=subprocess.run, *, home=None):
+def confirm(message, platform_name, run=subprocess.run, *, home=None, labels=('Continue', 'Cancel')):
+    answer = _dialogs.desktop_answer(message, labels)
+    if answer is not None:
+        return answer
     if platform_name == 'win32' and home is not None:
-        return _windows_dialogs.show(message, home, True, run)
-    return _dialog(message, platform_name, True, run)
+        return _windows_dialogs.show(message, home, True, run, labels=labels)
+    return _dialog(message, platform_name, True, run, labels=labels)
 
 
 def show_message(message, platform_name, run=subprocess.run, *, home=None):
+    answer = _dialogs.desktop_answer(message, ('OK',))
+    if answer is not None:
+        return answer
     if platform_name == 'win32' and home is not None:
         return _windows_dialogs.show(message, home, False, run, labels=('OK',))
     return _dialog(message, platform_name, False, run, labels=('OK',))

@@ -1,91 +1,106 @@
-# SCG Router menu and tray
+# Softcom Router desktop app
 
-Open **SCG Router** from your applications to access its permanent controls.
-On Mac, select its menu bar icon. On Windows and Linux, select its tray icon.
-Reopening the Mac app opens its existing menu without creating another window.
-If a menu update is incomplete, the control window stays available instead.
-Windows decides whether the icon sits directly on the taskbar or in its overflow area.
-You can change that choice in Windows settings.
+Open **Softcom Router** from your applications. The window opens on Harnesses.
+Opening it again brings the same window forward. Closing the window keeps
+routing and the menu available. **Quit** closes the window and tray icon.
+Quit leaves the background service in its current state. Open Softcom Router again to restore the controls.
+
+The menu bar on Mac and the tray on Windows and Linux provide shortcuts.
+Left-click the Windows icon to open the app. Right-click for the menu.
+Windows may put this icon in the overflow area.
+
+**About** opens the About tab. When an update is available, **Update to version**
+shows the release number and asks for the same confirmation as **Update** in About.
+**Restart** asks before restarting the background service. Codex and Claude stay open.
+Wait for active tasks to finish before choosing Restart. A long reply may be cut short,
+and a request sent during the restart can fail. Wait for **Router running** before
+continuing. Check the last completed step before retrying a task.
+Open **Harnesses** in the app to launch a harness or change a connection.
+
+## Stop or start routing
+
+In **Settings → Background service**, choose **Stop…** to review the impact.
+Wait for active tasks to finish, then choose **Stop service**. **Cancel** leaves everything unchanged.
+
+Codex, Claude and Claude Code stay open. Requests through Router can fail mid-task
+and new routed requests will fail while the service is stopped. Direct connections
+keep working. Router keeps your saved keys and harness settings.
+
+The service stays stopped across sign-ins. Automatic updates pause.
+Choose **Start** in Settings or the tray. Wait for **Router running** before
+retrying a request. Check the last completed step first.
+If Router cannot confirm the service state, try **Start**. If that fails, choose
+**Support → Repair**. Repair can start the service again.
+
+## Check a harness
+
+**Not detected** means Router could not find a supported installation.
+**Desktop unavailable** means Router could not verify the desktop app. Check the terminal status separately.
+**Not enabled** means Router found the app without an active connection.
+Choose **Set up…** to review setup for all detected harnesses.
+If a saved connection needs attention, choose **Support → Check setup**.
 
 ## Change a connection
 
-The menu shows a section for each attached desktop assistant.
-Choose a destination in that assistant's section:
+1. On Harnesses choose **Change connection** beside Codex or Claude.
+2. Choose a connection. Review the effect on your projects and billing.
+3. Choose **Review change…**. Finish active tasks before restarting.
+4. Choose **Switch and restart** or **Cancel**. If asked to close an assistant yourself, follow the prompt.
 
-| Assistant | Connection choices |
-| --- | --- |
-| Codex | ChatGPT + OpenRouter; OpenRouter |
-| Claude | Claude subscription; OpenRouter |
+Codex has three connection options.
 
-The checkmark identifies the selected connection. OpenRouter normally keeps your
-ChatGPT sign-in. Select the checked OpenRouter choice again to change sign-in.
-Normal OpenRouter use changes only the model list, so your existing chats and
-projects stay visible.
-When Send is blocked by a subscription limit, you can use OpenRouter without
-ChatGPT sign-in. Projects and setup choices can be hidden until you sign in again.
-If SCG Router cannot verify ChatGPT sign-in, it can offer the signed-out
-connection. It asks for confirmation before the fallback and before the restart.
-The menu status shows whether ChatGPT sign-in is required for OpenRouter.
-Connecting Claude leaves it on your Claude subscription, which it is already using.
-Choose **OpenRouter** to switch. Setup does not switch Claude; its closing notice points here.
-Before a change, SCG Router explains the required assistant restart.
-**Continue** is the default button. Choose **Cancel** to leave the connection unchanged.
-Finish any work the assistant asks you to save before it closes.
+- **ChatGPT subscription + external models** keeps subscription models available.
+  External providers bill only for their models.
+- **External models only · stay signed in** keeps chats and projects visible.
+  All model requests use external providers. ChatGPT limits can still block sending.
+- **External models only · no ChatGPT sign-in** keeps new chats separate.
+  Some projects and settings may be hidden until you switch back.
 
-SCG Router waits for the assistant to close safely, then changes its connection.
+Claude desktop offers your Claude subscription or OpenRouter.
+Available choices depend on your installation.
+
+Softcom Router waits for the assistant to close safely, then changes its connection.
 Claude shares saved Code tasks between its profiles using the existing account binding.
 Cowork tasks stay in their original profile.
 Managed settings, failed shutdown or incomplete task recovery can stop the change.
-SCG Router preserves the previous selection when it cannot finish safely.
+Softcom Router preserves the previous selection when it cannot finish safely.
 
 Choose models inside the assistant. Claude Code keeps its terminal `/model` flow.
 The menu does not switch named human accounts or delete their sign-in credentials.
 
 ## Understand the status
 
-**Running** means the router answered its health check.
-It does not prove that a model has replied in your selected assistant connection.
-Send a new message after switching and check the reply before relying on that connection.
-**Key needed** means the router has no usable saved model key.
-Choose **Sign in with work account…**, or use your own key in the secure window.
-**OpenRouter key: Saved** confirms local access is configured; it does not verify the key online or identify its owner.
-**Model access needs attention…** opens the same access window when local key checks fail.
-**Switching…**, **Opening…**, **Connecting…**, **Updating…** and **Working…** identify work in progress.
-If a status check fails, the menu shows **Needs attention** and keeps the last known
-connections, so you can still switch or open an assistant.
-Repeated clicks cannot start another menu action while that work runs.
-
-Menu delivery and routing have separate status. A failed menu update keeps the
-previous menu available; use **Update or repair** to retry delivery.
+**Router running** means the local health check passed. **Key saved** means
+a local key is available. Neither proves that your provider will answer.
+Send a message in your assistant after switching and check the reply.
+If setup is unavailable, open Support and choose **Check setup**.
 
 ## Manage the router
 
-**Manage Router** provides setup checks, repair, assistant attachment, key replacement,
-safe restart and removal. These commands use the same owners as the existing setup tools.
-**Replace model key…** also remains available for a key that no longer works.
-Work-account setup checks a saved key before opening sign-in or requesting another key.
-It preserves the saved key when the provider accepts it or its validity is unknown.
-Restart lets running replies finish before checking that the service has restarted.
-Removal restores owned assistant settings, then closes the menu and removes its
-sign-in entry. See [uninstall](../operations/service.md#uninstall) for what stays open and
-what stays on the computer. After removal, opening SCG Router shows setup again.
+- **Harnesses** always lists Codex and Claude. Each card shows whether the desktop app is enabled. Terminal tools appear on the same card when detected.
+- **Providers** lists configured providers and masks saved keys. Choose **Add provider** to see the remaining options.
+- **Settings** lets you choose System, Light or Dark appearance. It also controls **Show the menu at sign-in**, Start, Stop, Restart and [removal](../operations/service.md#uninstall).
+- **Support** checks setup, repairs the installation, opens troubleshooting and creates a redacted support bundle.
+- **About** shows the current version and checks for updates when opened. Select **Main** for stable releases or **Beta** for early access, then confirm. Switching channels keeps your installed version until a newer release is available. Custom update sources lock this choice.
 
-Use **Updates** to check the available version and install it.
-If the router still runs an older version after an update, choose
-**Restart Router to use version …** to start the installed one.
-Use **Help** for troubleshooting and a redacted support bundle.
-The support command opens the folder containing the bundle so you can locate it.
+Setup, sign-in choices and key entry use your appearance setting. Key entry masks
+the characters as you type. Choose **Cancel** to keep the existing key.
 
-New installations enable **Start at sign-in**. Clear its checkmark to opt out.
-Repair and updates preserve your choice.
-**Quit SCG Router menu** closes the controls while routing continues.
-Open **SCG Router** again to restore access.
-The existing Mac Switch Codex and Switch Claude shortcuts remain recovery entry points.
+Choose **Update** in About to install an available release now. Automatic
+checks run every four hours while the service is enabled.
+
+**Repair** restores the service and assistant connections. It can close assistants
+and install a newer version on the current channel. Saved keys and choices stay in place.
+Use **About** for routine updates.
+
+Removal restores owned assistant
+settings. After removal, opening Softcom Router shows setup again.
+The Mac Switch Codex and Switch Claude shortcuts remain recovery entry points.
 
 ## Optional Refuseless access
 
 Skip this for normal setup. With your organisation's approval, choose
-**Manage Router → Add Refuseless key…** and enter your own key in the
+**Providers → Add provider → Refuseless → Set up…** and enter your own key in the
 masked window. Never paste it into a chat. There is no server address,
 region, model list or additional sign-in to configure. The window checks
 the key and keeps it separately on this computer. Cancel leaves access
@@ -99,23 +114,16 @@ Adding the key does not switch your current model.
 
 ## Control window
 
-On Windows and Linux, opening SCG Router while its menu is running shows a control window.
-Linux desktops without a tray host show the same window.
-It lists each assistant's current connection, then only the changes you can make,
-such as **Claude: switch to OpenRouter**, with the same management actions.
-Choose **Run action** to run the selected action once, or **Close** to leave.
-The window closes after the action; reopen SCG Router for another action.
-Only one control window opens per session. Windows sizes the window and list to
-fit their content; unusually long choices can also scroll horizontally.
+If the desktop window cannot start, the earlier action chooser remains available.
 **Check setup** reports when setup is complete. If setup is unfinished, it offers
 **Finish setup** or **Cancel** before starting the wizard or restarting an assistant.
 
 ## Linux desktops without a tray
 
 An automatic sign-in start stays quiet when the host is absent.
-Open SCG Router when you need the control window.
+Open Softcom Router when you need the control window.
 The tray helper retries registration when the host returns.
-SCG Router does not install a desktop extension.
+Softcom Router does not install a desktop extension.
 
 ## Acceptance
 

@@ -38,6 +38,17 @@ class Backend(_platforms.NoRepair):
     def stop(self, home):
         self._manager(home).stop()
 
+    def pause(self, home):
+        ctl = self._manager(home).ctl
+        ctl('disable', '--now', _systemd.SERVICE)
+        state = ctl('show', _systemd.SERVICE, '--property=ActiveState', '--value')
+        enabled = ctl('is-enabled', _systemd.SERVICE, check=False)
+        if state.stdout.strip() != 'inactive' or enabled.stdout.strip() != 'disabled':
+            raise RuntimeError('Could not verify stop')
+
+    def resume(self, home):
+        self._manager(home).ctl('enable', '--now', _systemd.SERVICE)
+
     def start_updates(self, home):
         self._manager(home).start_updates()
 

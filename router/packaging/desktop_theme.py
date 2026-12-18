@@ -1,0 +1,192 @@
+"""Shared colours and scalable, keyboard-accessible controls for the desktop."""
+import tkinter as tk
+from tkinter import ttk
+
+
+def shape(ui, fill, edge, radius=8, dot=False):
+    # A small, stretchable image keeps rounded edges on real ttk buttons.
+    size = radius * 2 + 1
+    image = tk.PhotoImage(master=ui.root, width=size, height=size)
+    for y in range(size):
+        for x in range(size):
+            d = ((x - radius) ** 2 + (y - radius) ** 2) ** .5
+            if d <= radius + .25:
+                color = edge if d > radius - 1 else fill
+                if dot and d < radius * .45:
+                    color = edge
+                image.put(color, (x, y))
+    ui.images.append(image)
+    return image
+
+
+# Light and dark roles for the desktop window and every themed dialog.
+_COLOURS = {
+    'bg': ('#f7fafd', '#0c0e17'),
+    'rail': ('#f7f6fd', '#151829'),
+    'surface': ('#ffffff', '#171926'),
+    'ink': ('#181a2a', '#f7f7f8'),
+    'muted': ('#4f5469', '#abb2c4'),
+    'border': ('#d4dae7', '#30364f'),
+    'input': ('#aab4cb', '#69769b'),
+    'primary': ('#ff1f78', '#ff1f78'),
+    'on_primary': ('#0c0c0d', '#0c0c0d'),
+    'hover': ('#ff3887', '#ff3887'),
+    'selected': ('#ffe5f0', '#682747'),
+    'accent': ('#b11051', '#ffb2d1'),
+    'tint': ('#ffbed8', '#87335a'),
+    'ring': ('#0082e6', '#42adff'),
+    'secondary': ('#e5f4ff', '#1c2d40'),
+    'good': ('#097150', '#35c08d'),
+    'positive': ('#ddf7ed', '#12312e'),
+}
+
+
+def palette(dark):
+    return {role: pair[1 if dark else 0] for role, pair in _COLOURS.items()}
+
+
+def setup(ui):
+    for role, colour in palette(ui.dark).items():
+        setattr(ui, role, colour)
+    ui.root.configure(bg=ui.bg)
+    style = ttk.Style(ui.root)
+    name = 'softcom-dark' if ui.dark else 'softcom-light'
+    if name in style.theme_names():
+        style.theme_use(name)
+        ui.radio = ui.radios[name]
+        return
+    style.theme_create(name, parent='clam')
+    style.theme_use(name)
+    ui.radio = [shape(ui, ui.surface, ui.muted, 9), shape(ui, ui.selected, ui.accent, 9, True)]
+    ui.radios[name] = ui.radio
+    for tag, bg, fg, edge, hover in (
+            ('Base', ui.surface, ui.ink, ui.input, ui.selected),
+            ('Primary', ui.primary, ui.on_primary, ui.primary, ui.hover),
+            ('BaseOuter', ui.surface, ui.ink, ui.input, ui.selected),
+            ('PrimaryOuter', ui.primary, ui.on_primary, ui.primary, ui.hover),
+            ('Nav', ui.rail, ui.muted, ui.rail, ui.secondary),
+            ('Choice', ui.selected, ui.accent, ui.tint, ui.selected),
+            ('Selected', ui.selected, ui.accent, ui.tint, ui.selected)):
+        name = tag + '.TButton'
+        style.element_create(tag, 'image', shape(ui, bg, edge),
+                             ('disabled', shape(ui, ui.bg, ui.border)),
+                             ('focus', shape(ui, bg, ui.ring)),
+                             ('active', shape(ui, hover, hover)), border=8, sticky='nsew')
+        style.layout(name, [(tag, {'sticky': 'nsew', 'children': [
+            ('Button.padding', {'sticky': 'nsew', 'children': [('Button.label', {'sticky': 'nsew'})]})]})])
+        base = ui.rail if tag in ('Nav', 'Selected') else ui.bg if tag.endswith('Outer') else ui.surface
+        style.configure(name, background=base,
+                        foreground=fg, padding=(8, 5),
+                        anchor='w', width=0, font=(ui.family, -14, 'normal' if tag == 'Nav' else 'bold'))
+        style.map(name, background=[('disabled', base), ('active', base)],
+                  foreground=[('disabled', ui.muted), ('active', ui.accent if tag.startswith('Base') else fg)])
+    for tag, fill, ink in [('Good', ui.positive, ui.good), ('Attention', ui.selected, ui.accent)]:
+        style.element_create(tag, 'image', shape(ui, fill, fill, 12), border=12, sticky='nsew')
+        style.layout(tag + '.TLabel', [(tag, {'sticky': 'nsew', 'children': [('Label.label', {'sticky': 'nswe'})]})])
+        style.configure(tag + '.TLabel', background=ui.bg, foreground=ink, font=(ui.family, -13, 'bold'))
+
+
+def appearance(ui, value):
+    if value == ui.appearance:
+        return
+    if ui.preference:
+        from native_payload import load
+        try:
+            load('atomic_write').replace_text(ui.preference, value + '\n')
+        except (OSError, ValueError):
+            load('native_dialog').message('Could not save the appearance. Please try again.')
+            return
+    ui.appearance = value
+    ui.dark = ui.system_dark if value == 'system' else value == 'dark'
+    setup(ui)
+    ui.previous = None
+
+
+def toggle(ui, panel, title, action):
+    # Keep native keyboard and focus behaviour, including Space to toggle.
+    art = []
+    for active in (False, True):
+        image = tk.PhotoImage(master=ui.root, width=40, height=24)
+        for x in range(40):
+            for y in range(24):
+                if (x - min(28, max(11, x)))**2 + (y - 11.5)**2 <= 121:
+                    color = ui.primary if active else ui.input
+                    if (x - (28 if active else 11))**2 + (y - 11.5)**2 <= 64:
+                        color = ui.on_primary if active else ui.surface
+                    image.put(color, (x, y))
+        art.append(image)
+    button = tk.Checkbutton(panel, image=art[0], selectimage=art[1], variable=ui.flag,
+                            indicatoron=False, bd=0, relief='flat', offrelief='flat', highlightcolor=ui.ring,
+                            bg=ui.surface, selectcolor=ui.surface, activebackground=ui.surface,
+                            highlightbackground=ui.surface, command=lambda: ui.visit(action), cursor='hand2')
+    button.images = art
+    button.pack(side='right', padx=8)
+    label = ui.text(panel, title, 12, bold=True, gap=8)
+    label.bind('<Button-1>', lambda _: button.invoke())
+    return button
+
+
+def selector(ui, title, choices, current, prefix, note=''):
+    panel = ui.panel()
+    controls = ui.group_right(panel) if not ui.narrow else None
+    ui.text(panel, title, 12, bold=True, gap=6)
+    if note:
+        ui.text(panel, note, 10, muted=True)
+    if ui.narrow:
+        controls = ui.group(panel)
+    for value, label in choices:
+        action = prefix + value
+        button = ui.button(controls, label, action)
+        if current == value:
+            button.configure(style='Choice.TButton')
+            button.configure(command=lambda: None, takefocus=False)
+        elif prefix == 'appearance.':
+            button.configure(command=lambda v=value: appearance(ui, v))
+
+
+def panel(ui, parent, pad=20):
+    # Canvas only paints the backing. Text and buttons stay accessible widgets.
+    box = tk.Canvas(parent, bg=parent['bg'], highlightthickness=0, height=1, width=1)
+    box.pack(fill='x', pady=4)
+    inner = tk.Frame(box, bg=ui.surface)
+    inner.pack(fill='x', padx=pad, pady=9)
+    def paint(event):
+        w, h, r = event.width-1, event.height-1, 26
+        box.delete('panel')
+        box.create_polygon(r, 0, w-r, 0, w, 0, w, r, w, h-r, w, h, w-r, h, r, h,
+                           0, h, 0, h-r, 0, r, 0, 0, smooth=True, fill=ui.surface,
+                           outline=ui.border, tags='panel')
+    box.bind('<Configure>', paint)
+    return inner
+
+
+def icon(ui, parent, name, color, background):
+    c = tk.Canvas(parent, width=22, height=22, bg=background, highlightthickness=0)
+    def line(*coords):
+        c.create_line(*coords, fill=color, width=2, capstyle='round', joinstyle='round')
+    def circle(x, y, radius):
+        c.create_oval(x-radius, y-radius, x+radius, y+radius, outline=color, width=2, fill=background)
+    if name == 'Harnesses':
+        for x in (3, 12):
+            for y in (3, 12):
+                c.create_rectangle(x, y, x+6, y+6, outline=color, width=2)
+    elif name == 'Providers':
+        line(6, 11, 16, 5)
+        line(6, 11, 16, 17)
+        for x, y in ((5, 11), (16, 5), (16, 17)):
+            circle(x, y, 3)
+    elif name == 'Settings':
+        for x, y in ((8, 6), (14, 16)):
+            line(3, y, 19, y)
+            circle(x, y, 3)
+    elif name == 'Support':
+        circle(11, 11, 9)
+        circle(11, 11, 4)
+        for x in (-1, 1):
+            for y in (-1, 1):
+                line(11+3*x, 11+3*y, 11+6*x, 11+6*y)
+    else:
+        circle(11, 11, 9)
+        line(11, 10, 11, 15)
+        line(11, 6, 11, 7)
+    return c

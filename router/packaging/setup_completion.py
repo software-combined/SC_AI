@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 PENDING = ('Setup is pending. Your installed router and any saved key are kept. '
-           'Open SCG Router and choose Check setup to finish.')
+           'Open Softcom Router and choose Check setup to finish.')
 
 
 class SavedKeyError(ValueError):
@@ -64,16 +64,17 @@ def finish_message(clients):
     found = [(label, step) for name, label, step in RESTARTS if name in clients]
     if not found:
         return ('No assistant was connected. Install Codex or Claude if needed, '
-                'then open SCG Router and choose Update or repair.')
+                'then open Softcom Router and choose Repair.')
     steps = [step[0].upper() + step[1:] for _, step in found]
     if len(found) == 1:
-        text = 'SCG Router is ready. %s to use it.' % steps[0]
+        text = 'Softcom Router is ready. %s to use it.' % steps[0]
     else:
         labels = [label for label, _ in found]
         names = ', '.join(labels[:-1]) + ' and ' + labels[-1]
-        text = 'SCG Router is ready for %s. %s.' % (names, '. '.join(steps))
+        text = 'Softcom Router is ready for %s. %s.' % (names, '. '.join(steps))
     if 'claude-desktop' in clients:
-        text += ' To use OpenRouter models in Claude, choose Claude, then OpenRouter, in the SCG Router menu.'
+        text += (' To use OpenRouter models in Claude, open Softcom Router and choose '
+                 'Change connection for Claude, then OpenRouter.')
     return text
 
 

@@ -127,7 +127,7 @@ def run_window(url, tool_path=None, platform_name=None, which=None, run=None,
             return 0
         error = payload.get('error') or 'setup failed (%s)' % status
         if status == 409:
-            error = 'A key is already saved on this computer. Open SCG Router and choose Check setup.'
+            error = 'A key is already saved on this computer. Open Softcom Router and choose Check setup.'
         key_dialog.message(tool_path, error,
                            platform_name=platform_name, run=run)
         if managed or payload.get('key_saved') or status in (404, 409):

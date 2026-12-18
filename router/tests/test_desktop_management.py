@@ -79,13 +79,15 @@ class DesktopManagementTests(unittest.TestCase):
             source, home = resources(root / 'Resources'), root / 'home'
             home.mkdir()
             dialog = mock.MagicMock()
+            dialog.confirm_result.return_value = True
             controller = SimpleNamespace(launcher_source=lambda home, source: source)
             with mock.patch.object(setup, 'load', side_effect=lambda name:
                     controller if name == 'native_controller' else dialog), \
                     mock.patch.object(setup.subprocess, 'run', return_value=SimpleNamespace(
                         returncode=0, stdout='deferred: another router operation is in progress\n')):
                 self.assertNotEqual(setup.onboard(source, home, 'remove'), 0)
-            self.assertNotIn('SCG Router was removed.', [call.args[0] for call in dialog.message.call_args_list])
+            dialog.message.assert_called_once()
+            self.assertIn('nothing was removed', dialog.message.call_args.args[0])
 
     def test_deferred_key_repair_never_opens_a_key_window(self):
         setup = module('native_setup')
@@ -111,7 +113,7 @@ class DesktopManagementTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             home = Path(temporary)
             with service.install_lock(home), mock.patch.object(control, 'load', side_effect=modules.__getitem__):
-                with self.assertRaisesRegex(RuntimeError, 'SCG Router is busy'):
+                with self.assertRaisesRegex(RuntimeError, 'Softcom Router is busy'):
                     control.execute(home, home, 'codex.open')
             owner._platform.open_app.assert_not_called()
 
@@ -153,7 +155,7 @@ class DesktopManagementTests(unittest.TestCase):
         diagnostics._status_document.return_value = dict(
             serving=True, routing_healthy=True, version='1.3.0.9', clients={})
         modules = dict(diagnostics=diagnostics, update_status=module('update_status'),
-                       desktop_startup=SimpleNamespace(enabled=lambda _: True))
+                       desktop_harnesses=mock.Mock(detect=dict), desktop_startup=mock.Mock(enabled=lambda _: True))
         with tempfile.TemporaryDirectory() as temporary:
             home = Path(temporary)
             (home / 'desktop-delivery.json').write_text('{"status":"failed","private":"secret"}')

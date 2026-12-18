@@ -30,7 +30,7 @@ LABELS = {'codex': 'Codex', 'claude': 'Claude Code', 'claude-desktop': 'Claude d
 TERMINAL = {'codex': ('codex',), 'claude': ('claude',), 'both': ('codex', 'claude'), 'none': ()}
 _RESTART = {'Codex': 'quit and reopen Codex',
             'Claude Code': 'restart Claude Code',
-            'Claude desktop': 'switch Claude to OpenRouter in the SCG Router menu'}
+            'Claude desktop': 'switch Claude to OpenRouter in Softcom Router'}
 refuse_switched = _switch.refuse_switched
 
 
@@ -46,9 +46,9 @@ def validate(args):
 def require_recovered(home, *, automatic=False):
     if os.path.lexists(Path(home) / '.claude-profile-rotation-pending.json'):
         if automatic:
-            print('deferred: recover the saved Claude profile in SCG Router before updating')
+            print('deferred: recover the saved Claude profile in Softcom Router before updating')
             return False
-        raise SystemExit('Choose Claude in SCG Router to recover the saved Claude profile before setup or repair.')
+        raise SystemExit('Choose Claude in Softcom Router to recover the saved Claude profile before setup or repair.')
     return True
 
 

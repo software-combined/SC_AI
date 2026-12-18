@@ -23,6 +23,10 @@ and the standard library only. See [README.md](README.md) for setup.
 - Before each commit, run the [four checks](docs/TESTING.md#before-every-commit)
   and the installed `pre-commit-review` skill.
 
+For desktop, setup and key-entry changes, reuse the shared theme and dialog
+components. Add visual coverage in both themes. Review the same commit on
+Windows, macOS and Linux before release. Report missing evidence explicitly.
+
 ## Read first by task
 
 | If the task touches | Read |
@@ -30,7 +34,7 @@ and the standard library only. See [README.md](README.md) for setup.
 | Router code: where it goes and which way imports point | [Architecture](docs/ARCHITECTURE.md), [Rules](docs/RULES.md) |
 | A recurring code pattern | [Patterns](docs/PATTERNS.md) |
 | A route, provider, error or the command line | [API](docs/API.md) |
-| A dialog, page or menu people see | [UI and UX](docs/UI-UX.md) |
+| A dialog, page or menu people see | [Desktop design system](docs/DESIGN.md#desktop-design-system), [UI and UX](docs/UI-UX.md), [design checks](docs/TESTING.md#desktop-design-checks) |
 | Files or records the router keeps | [Data](docs/DATA.md) |
 | A standing product decision | [Product decisions](docs/DESIGN.md) |
 | Tests, CI or live probes | [Testing](docs/TESTING.md) |

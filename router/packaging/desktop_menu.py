@@ -41,7 +41,7 @@ def _control(home, resources, action=None):
         command += ['--action', action]
     # Key setup bounds its own dialogs. Killing their Python owner can leave a window open.
     timeout = 15 if not action else 960
-    if action in ('setup.key', 'setup.refuseless', 'setup.status', 'setup.resume', 'setup.add'):
+    if (action or '').startswith(('provider.', 'setup.')):
         timeout = None
     result = subprocess.run(command, capture_output=True, text=True, timeout=timeout,
                             **({'creationflags': subprocess.CREATE_NO_WINDOW} if os.name == 'nt' else {}))
@@ -76,7 +76,8 @@ def _control_window(home, resources):
             return dict(outcome='done')
         result = _control(home, resources, action)
         if result.get('outcome') == 'done' and action in (
-                'router.restart', 'startup.toggle', 'codex.subscription', 'codex.openrouter',
+                'router.start', 'router.stop', 'router.restart', 'startup.toggle',
+                'codex.subscription', 'codex.openrouter',
                 'claude.subscription', 'claude.openrouter', 'codex.open', 'claude.open'):
             dialog.message(dict(options)[action].rstrip('…') + ' completed.')
         return result
@@ -110,11 +111,11 @@ def session_lock():
     return '.desktop-menu-' + hashlib.sha256(session.encode()).hexdigest()[:16] + '.lock'
 
 
-def mac_reopen_available(resources):
+def mac_reopen_available(resources, minimum=(1, 3, 7)):
     # A retained controller can be newer than the native helper after a partial update.
     try:
         version = json.loads((resources / 'installer.json').read_text())['version']
-        return tuple(map(int, version.split('.'))) >= (1, 3, 7)
+        return tuple(map(int, version.split('.'))) >= minimum
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return False
 
@@ -125,7 +126,23 @@ def _settle(home, resources, worker, state):
     if job and job.done():
         try:
             answer = job.result()
+            if answer.get('outcome') == 'quit':
+                state['quit'] = True
+                return
             if state['busy']:
+                state['feedback'] = {'failed': 'Action could not finish. Check setup in Support.',
+                                     'cancelled': 'Cancelled.'}.get(answer.get('outcome'), answer.get('feedback', ''))
+                if answer.get('service_state') in ('running', 'stopped'):
+                    power = answer['service_state']
+                    state['facts'].update(service_state=power,
+                                          status='Running' if power == 'running' else 'Service stopped')
+                window = state.get('window')
+                if (window and answer.get('outcome') == 'done' and state['busy'] == 'Switching…'
+                        and window.page in ('codex', 'claude') and window.root.state() == 'normal'):
+                    window.show()
+                if window and window.page == 'add' and window.root.state() == 'normal':
+                    if answer.get('outcome') == 'done':
+                        window.show('Providers')
                 state['checked_update'] = answer.get('checked_update', state['checked_update'])
             elif answer.get('outcome') == 'failed':
                 # Keep the last known rows so connections stay reachable.
@@ -135,6 +152,7 @@ def _settle(home, resources, worker, state):
         except (Exception, SystemExit) as exc:
             _log(home, 'controller_failed', error=type(exc).__name__)
             state['facts']['status'] = 'Needs attention'
+            state['feedback'] = 'Result unknown. Check setup before trying again.'
         state['next_check'] = 0 if state['busy'] else time.monotonic() + 30
         state['job'] = state['busy'] = None
     if state['job'] is None and time.monotonic() >= state['next_check']:
@@ -147,7 +165,8 @@ def _settle(home, resources, worker, state):
 
 def _push(shell, model, state, request, mac_reopen):
     """Send the menu document when it changed or when macOS asked to open the menu."""
-    document = model.menu(state['facts'], busy=state['busy'], checked_update=state['checked_update'])
+    builder = load('desktop_pages').tray if state.get('desktop') else model.menu
+    document = builder(state['facts'], busy=state['busy'], checked_update=state['checked_update'])
     if mac_reopen:
         try:
             request.unlink()
@@ -185,16 +204,25 @@ def _on_event(event, home, resources, worker, state, actions):
     """Apply one helper event; True ends the menu loop."""
     if event.get('closed'):
         return True
+    if state.get('desktop') and str(event.get('action', '')).startswith('app.'):
+        state['show'] = event['action'][4:]
+        return False
     if event.get('host') is False and state['fallback_allowed']:
         state['needs_fallback'] = True
     action = event.get('action')
     if action == 'refresh':
         state['next_check'] = 0
-    elif action == 'menu.quit' and not state['busy']:
+    elif action == 'menu.quit' and not state.get('desktop') and not state['busy']:
         state['quit'] = True
         return True
     elif action in actions and not state['busy']:
-        state['busy'] = ('Opening…' if action.endswith('.open') else
+        state['feedback'] = ''
+        state['busy'] = ('Checking for updates…' if action == 'updates.review' else
+                         'Starting…' if action == 'router.start' else
+                         'Stop requested…' if action == 'router.stop' else
+                         'Restart requested…' if action == 'router.restart' else
+                         'Confirm quit…' if action == 'menu.quit' else
+                         'Opening…' if action.endswith('.open') else
                          'Switching…' if action.startswith(('codex.', 'claude.')) else
                          'Connecting…' if action == 'setup.key' else
                          'Updating…' if action == 'updates.install' else 'Working…')
@@ -213,6 +241,7 @@ def run_menu(home, resources, *, autostart=False, after_update=False, offer_warn
         if not quiet:
             fallback(home, resources)
         return 1
+    desktop = mac_reopen_available(resources, (1, 7, 0))
     mac_reopen = sys.platform == 'darwin' and mac_reopen_available(resources)
     if sys.platform == 'darwin' and not mac_reopen and not quiet:
         fallback(home, resources)
@@ -223,7 +252,7 @@ def run_menu(home, resources, *, autostart=False, after_update=False, offer_warn
         if not held:
             _log(home, 'launch_skipped', reason='existing_controller')
             if not quiet:
-                if sys.platform == 'darwin':
+                if desktop or sys.platform == 'darwin':
                     request.touch(mode=0o600)
                     deadline = time.monotonic() + 2
                     while request.exists() and time.monotonic() < deadline:
@@ -260,22 +289,31 @@ def run_menu(home, resources, *, autostart=False, after_update=False, offer_warn
         threading.Thread(target=_events, args=(shell.stdout, events), daemon=True).start()
         state = dict(facts=dict(status='Checking setup…', version='Unknown', clients=[]),
                      checked_update=None, busy=None, job=None, next_check=0, last_doc=None,
-                     open_menu=mac_reopen and not quiet, fallback_allowed=not quiet,
+                     desktop=desktop, show='overview' if desktop and not quiet else None, window=None,
+                     open_menu=mac_reopen and not quiet, fallback_allowed=not quiet and not desktop,
                      needs_fallback=False, reload=False, quit=False)
         with ThreadPoolExecutor(max_workers=1) as worker:
             try:
                 # A successful removal closes the menu, even mid-action or with a submenu open.
                 while shell.poll() is None and not removed.exists():
                     _settle(home, resources, worker, state)
-                    _push(shell, model, state, request, mac_reopen)
+                    if state['quit']:
+                        break
+                    if state['desktop']:
+                        load('desktop_session').tick(state, request, lambda action: _on_event(
+                            {'action': action}, home, resources, worker, state, control.ACTIONS))
+                    _push(shell, model, state, request, mac_reopen and not state['desktop'])
                     if _handoff(home, resources, helper, state['job'] is None):
+                        if state['window'] and state['window'].root.state() != 'withdrawn':
+                            request.touch(mode=0o600)
                         state['reload'] = True
                         break
                     if offer_warning and state['job'] is None and not state['busy']:
                         offer_warning, state['busy'] = False, 'Checking setup…'
                         state['job'] = worker.submit(_offer_warning, home)
                     try:
-                        event = events.get(timeout=0.5)
+                        visible = state['window'] and state['window'].root.state() != 'withdrawn'
+                        event = events.get(timeout=0.04 if visible else 0.5)
                     except queue.Empty:
                         continue
                     if _on_event(event, home, resources, worker, state, control.ACTIONS):
@@ -283,6 +321,8 @@ def run_menu(home, resources, *, autostart=False, after_update=False, offer_warn
             except (BrokenPipeError, ConnectionResetError):
                 pass  # The helper exited between poll and pipe write.
             finally:
+                if state['window']:
+                    state['window'].root.destroy()
                 try:
                     shell.stdin.close()
                 except OSError:

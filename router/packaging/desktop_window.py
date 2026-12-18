@@ -1,0 +1,243 @@
+"""Local application window. The controller owns all actions and their lifetime."""
+import os
+import subprocess
+import tkinter as tk
+from tkinter import font, ttk
+
+from native_payload import load
+
+pages = load('desktop_pages')
+dialog = load('client_dialog')
+ROUTES = dict(zip(('overview', 'access', 'settings', 'support', 'updates'), pages.PAGES))
+ROUTES.update(codex='codex', claude='claude', add='add')
+theme = load('desktop_theme')
+
+
+def dark_mode(system):
+    if system == 'win32':
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                r'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize') as key:
+                return not winreg.QueryValueEx(key, 'AppsUseLightTheme')[0]
+        except OSError:
+            return False
+    if 'dark' in os.getenv('GTK_THEME', '').lower():
+        return True
+    args = (['/usr/bin/defaults', 'read', '-g', 'AppleInterfaceStyle'] if system == 'aqua'
+            else ['/usr/bin/gsettings', 'get', 'org.gnome.desktop.interface', 'color-scheme'])
+    try:
+        return b'dark' in subprocess.check_output(args, timeout=1, stderr=subprocess.DEVNULL).lower()
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+class Window:
+    def __init__(self, send, dark=None, preference=None):
+        self.send = send
+        self.root = root = tk.Tk(className='SCGRouter')
+        root.withdraw()
+        root.title(dialog.TITLE)
+        root.protocol('WM_DELETE_WINDOW', root.withdraw)
+        root.bind('<Escape>', lambda _: self.show() if self.page not in pages.PAGES else root.withdraw())
+        self.icon = tk.PhotoImage(file=str(dialog.ICON)).subsample(48)
+        root.iconphoto(True, self.icon)
+        self.preference = preference
+        self.images, self.radios = [], {}
+        self.appearance = 'system'
+        if preference:
+            try:
+                value = preference.read_text().strip()
+                if value in ('dark', 'light'):
+                    self.appearance = value
+            except (OSError, UnicodeError):
+                pass
+        self.system_dark = dark_mode(root.tk.call('tk', 'windowingsystem')) if dark is None else dark
+        self.dark = self.system_dark if self.appearance == 'system' else self.appearance == 'dark'
+        root.geometry('%dx%d' % (min(860, root.winfo_screenwidth()-32), min(500, root.winfo_screenheight()-96)))
+        root.resizable(False, False)
+        families = set(font.families(root))
+        self.family = 'Inter' if 'Inter' in families else font.nametofont('TkDefaultFont').actual('family')
+        self.display = 'Space Grotesk' if 'Space Grotesk' in families else self.family
+        theme.setup(self)
+        self.auto_check = False
+        self.shell = self.content = None
+        self.page, self.previous = 'Harnesses', None
+        self.narrow = False
+        self.busy = False
+        self.actions = {}
+        root.bind('<Configure>', self.resize)
+        root.bind('<MouseWheel>', lambda e: self.scroll(-1 if e.delta > 0 else 1))
+        for key, step in [('<Button-4>', -1), ('<Button-5>', 1), ('<Next>', 8), ('<Prior>', -8)]:
+            root.bind(key, lambda _, n=step: self.scroll(n))
+        root.bind('<FocusIn>', self.reveal)
+
+    def resize(self, event):
+        if event.widget is self.root and (event.width < 800) != self.narrow:
+            self.narrow = event.width < 800
+            self.previous = None
+
+    def scroll(self, step):
+        if hasattr(self, 'canvas'):
+            self.canvas.yview_scroll(step * 28, 'units')
+
+    def reveal(self, event):
+        if event.widget in self.actions.values() and hasattr(self, 'canvas'):
+            y = event.widget.winfo_rooty() - self.canvas.winfo_rooty()
+            if y < 0 or y + event.widget.winfo_height() > self.canvas.winfo_height():
+                self.canvas.yview_moveto((self.canvas.canvasy(0) + y - 10) / max(1, self.body.winfo_height()))
+
+    def show(self, page='Harnesses'):
+        self.navigate(page)
+        self.root.deiconify()
+        self.root.lift()
+        self.root.focus_force()
+
+    def navigate(self, page):
+        self.auto_check = page == 'About'
+        self.page = page
+        if page not in pages.PAGES:
+            self.previous = None
+
+    def visit(self, action):
+        if action.startswith('app.'):
+            self.navigate(ROUTES[action[4:]])
+        elif not self.busy:
+            self.send(action)
+
+    def group_right(self, parent):
+        frame = tk.Frame(parent, bg=parent['bg'])
+        frame.pack(side='right', padx=(10, 0))
+        return frame
+
+    def group(self, parent, gap=6):
+        frame = tk.Frame(parent, bg=parent['bg'])
+        frame.pack(fill='x', pady=gap)
+        return frame
+
+    def text(self, parent, value, size=11, *, bold=False, muted=False, gap=2, color=None, wrap=True):
+        label = tk.Label(parent, text=value, font=(self.display if size >= 14 else self.family,
+                                                     -round(size * 1.34), 'bold' if bold else 'normal'),
+                         bg=parent['bg'], fg=color or (self.muted if muted else self.ink),
+                         anchor='w', justify='left', wraplength=510 if not self.narrow else 280)
+        label.pack(fill='x', pady=gap)
+        if wrap:
+            label.bind('<Configure>', lambda e: label.configure(wraplength=max(50, e.width-6)))
+        return label
+
+    def caption(self, title):
+        self.text(self.body, title.upper(), 10, bold=True, color=self.accent, gap=5)
+
+    def button(self, parent, label, action, primary=False):
+        style = 'Primary' if primary else 'Base'
+        if parent['bg'] == self.bg:
+            style += 'Outer'
+        button = ttk.Button(parent, text=label, command=lambda: self.visit(action),
+                            cursor='hand2', style=style + '.TButton')
+        button.pack(side='top' if self.narrow else 'left', padx=(0, 8), pady=3, anchor='w')
+        if self.busy and not action.startswith('app.'):
+            button.state(['disabled'])
+        self.actions[action] = button
+        return button
+
+    def panel(self):
+        return theme.panel(self, self.body, 12 if self.narrow else 16)
+
+    def row(self, title, summary='', button='', action='', primary=False):
+        panel = self.panel()
+        if button and not self.narrow:
+            controls = self.group_right(panel)
+            self.button(controls, button, action, primary)
+        self.text(panel, title, 12, bold=True)
+        if summary:
+            self.text(panel, summary, 10, muted=True)
+        if button and self.narrow:
+            self.button(self.group(panel), button, action, primary)
+
+    def toggle(self, title, value, action):
+        self.flag = tk.BooleanVar(self.root, value)
+        panel = self.panel()
+        control = theme.toggle(self, panel, title, action)
+        if self.busy:
+            control.configure(state='disabled')
+        self.actions[action] = control
+
+    def connection(self, label, choices):
+        selected = next(key for key, _, _, active in choices if active)
+        self.target = tk.StringVar(self.root, selected)
+        self.text(self.body, 'Which connection should ' + label + ' use?', 13, bold=True)
+        group = self.panel()
+        rows = {}
+
+        def select():
+            for key, (frame, radio, text, caption) in rows.items():
+                active = key == self.target.get()
+                color = self.selected if active else self.surface
+                for widget in (frame, text, caption):
+                    widget.configure(bg=color)
+                radio.configure(bg=color, activebackground=color, highlightbackground=color)
+            review.state(['disabled' if self.busy or self.target.get() == selected else '!disabled'])
+
+        for action, title, summary, _ in choices:
+            if rows:
+                tk.Frame(group, bg=self.border, height=1).pack(fill='x')
+            frame = tk.Frame(group, bg=self.surface, padx=12, pady=8, cursor='hand2')
+            frame.pack(fill='x')
+            radio = tk.Radiobutton(frame, text='  ' + title, value=action, variable=self.target, command=select,
+                                   image=self.radio[0], selectimage=self.radio[1], indicatoron=False,
+                                   relief='flat', overrelief='flat', offrelief='flat', borderwidth=0,
+                                   fg=self.ink, activeforeground=self.ink, selectcolor=self.selected,
+                                   highlightcolor=self.accent, anchor='w', compound='left', padx=5,
+                                   font=(self.family, -15, 'bold'), justify='left', cursor='hand2')
+            radio.pack(fill='x', anchor='w')
+            radio.bind('<Configure>', lambda e: e.widget.configure(wraplength=max(50, e.width-46)))
+            if self.busy:
+                radio.configure(state='disabled')
+            text = tk.Frame(frame, bg=self.surface)
+            text.pack(fill='x', padx=(32, 4))
+            caption = self.text(text, summary, 10, muted=True)
+            rows[action] = (frame, radio, text, caption)
+            for widget in (frame, text, caption):
+                widget.bind('<Button-1>', lambda _, r=radio: r.invoke())
+            self.actions[action] = radio
+            for key, offset in (('<Up>', -1), ('<Down>', 1), ('<Left>', -1), ('<Right>', 1)):
+                radio.bind(key, lambda _, k=action, n=offset: move(k, n))
+        def move(key, offset):
+            keys = list(rows)
+            radio = rows[keys[(keys.index(key) + offset) % len(keys)]][1]
+            radio.focus_set()
+            radio.invoke()
+            return 'break'
+
+        controls = self.group(self.body)
+        review = self.button(controls, 'Review change…', 'review', True)
+        review.configure(command=lambda: self.visit(self.target.get()))
+        self.button(controls, 'Cancel', 'app.overview')
+        select()
+
+    def pump(self, facts, busy=None, checked=None, feedback=''):
+        self.root.update()
+        if not self.root.winfo_exists():
+            return
+        if self.root.state() == 'withdrawn':
+            return
+        channel = facts.get('update', {}).get('channel')
+        if self.page == 'About' and channel != getattr(self, 'channel', None):
+            self.auto_check = True
+        self.channel = channel
+        if self.auto_check and not pages.paused(facts) and not busy and facts.get('update'):
+            self.auto_check = False
+            self.send('updates.review')
+        data = (self.page, repr(facts), busy, checked, feedback)
+        if self.previous == data:
+            return
+        self.previous = data
+        self.busy = bool(busy)
+        self.actions.clear()
+        if self.page not in ('codex', 'claude'):
+            self.target = None
+        layout = load('desktop_layout')
+        old = layout.prepare(self, facts, busy, feedback)
+        if facts.get('version') is not None and facts.get('status') != 'Checking setup…':
+            pages.render(self, facts, self.page, checked)
+        layout.present(self, old)

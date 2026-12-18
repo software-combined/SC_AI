@@ -26,10 +26,14 @@ internal sealed class RouterMenu : ApplicationContext {
         dispatcher.CreateControl();
         var handle = dispatcher.Handle;
         RefreshIcon();
-        icon.Text = "SCG Router";
+        icon.Text = "Softcom Router";
         icon.Visible = true;
         icon.MouseClick += (s, e) => {
             if (e.Button != MouseButtons.Left || icon.ContextMenuStrip == null) return;
+            if (icon.ContextMenuStrip.Items.ContainsKey("app.overview")) {
+                Emit("app.overview");
+                return;
+            }
             // Take the right-click path: NotifyIcon makes its window the foreground
             // first, so clicking elsewhere or pressing Escape dismisses the menu.
             var show = typeof(NotifyIcon).GetMethod("ShowContextMenu",
@@ -81,6 +85,7 @@ internal sealed class RouterMenu : ApplicationContext {
             string label = Convert.ToString(row["label"]);
             if (label.Length == 0) { result.Add(new ToolStripSeparator()); continue; }
             var entry = new ToolStripMenuItem(label) {
+                Name = Convert.ToString(row["action"]),
                 Enabled = Convert.ToBoolean(row["enabled"]),
                 Checked = Convert.ToBoolean(row["checked"])
             };
@@ -124,7 +129,9 @@ internal sealed class RouterMenu : ApplicationContext {
         menu.Items.AddRange(Build((object[])doc["menu"]));
         menu.ResumeLayout();
         foreach (var item in previous) item.Dispose();
-        string text = "SCG Router: " + Convert.ToString(doc["status"]);
+        if (doc.ContainsKey("open_menu") && Convert.ToBoolean(doc["open_menu"]))
+            menu.Show(new Point(100, 100));
+        string text = "Softcom Router: " + Convert.ToString(doc["status"]);
         icon.Text = text.Substring(0, Math.Min(text.Length, 63));
     }
 
@@ -156,29 +163,63 @@ internal sealed class RouterMenu : ApplicationContext {
         return accepted ? 0 : 1;
     }
 
+    // The repeat-install notice runs before the bundled desktop runtime starts.
+    static bool DarkAppearance() {
+        try {
+            var file = new System.IO.FileInfo(System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                ".codex", "mixed-model-router", "desktop-appearance"));
+            if (file.Exists && file.Length <= 16 && (file.Attributes & System.IO.FileAttributes.ReparsePoint) == 0) {
+                string value = System.IO.File.ReadAllText(file.FullName).Trim();
+                if (value == "dark" || value == "light") return value == "dark";
+            }
+            using (var key = Registry.CurrentUser.OpenSubKey(
+                    @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+                return key != null && Convert.ToInt32(key.GetValue("AppsUseLightTheme", 1)) == 0;
+        } catch (Exception) { return false; }
+    }
+
     static bool ShowDialog(string path, string text, object[] labels, bool progress) {
         using (var form = new Form())
         using (var image = new Bitmap(path)) {
             IntPtr handle = image.GetHicon();
             using (var productIcon = (Icon)Icon.FromHandle(handle).Clone()) {
                 DestroyIcon(handle);
-                form.Text = "SCG Router";
+                form.Text = "Softcom Router";
                 form.Icon = productIcon;
                 form.StartPosition = FormStartPosition.CenterScreen;
                 form.AutoSize = true;
                 form.AutoSizeMode = AutoSizeMode.GrowAndShrink;
                 form.MinimizeBox = false;
                 form.MaximizeBox = false;
+                bool dark = DarkAppearance(), contrast = SystemInformation.HighContrast;
+                if (!contrast) {
+                    form.BackColor = ColorTranslator.FromHtml(dark ? "#171926" : "#ffffff");
+                    form.ForeColor = ColorTranslator.FromHtml(dark ? "#f7f7f8" : "#181a2a");
+                }
+                form.Font = new Font("Segoe UI", 11);
                 var panel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown,
-                    WrapContents = false, AutoSize = true, Padding = new Padding(12) };
-                panel.Controls.Add(new Label { Text = text, AutoSize = true,
-                    MaximumSize = new Size(440, 0) });
-                var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+                    WrapContents = false, AutoSize = true, Padding = new Padding(20) };
+                panel.Controls.Add(new Label { Text = form.Text, Font = new Font(form.Font, FontStyle.Bold),
+                    AutoSize = true, Margin = new Padding(3, 0, 3, 14) });
+                panel.Controls.Add(new Label { Text = text, AutoSize = true, UseMnemonic = false,
+                    MaximumSize = new Size(470, 0), MinimumSize = new Size(420, 0) });
+                var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false,
+                    FlowDirection = FlowDirection.RightToLeft, Anchor = AnchorStyles.Right,
+                    Margin = new Padding(0, 16, 0, 0) };
                 for (int index = 0; index < labels.Length; index++) {
                     string label = Convert.ToString(labels[index]);
                     bool accept = labels.Length == 2 && index == 0 || label == "OK";
                     var button = new Button { Text = label, AutoSize = true,
                         DialogResult = accept ? DialogResult.OK : DialogResult.Cancel };
+                    button.Padding = new Padding(10, 6, 10, 6);
+                    if (!contrast) {
+                        button.FlatStyle = FlatStyle.Flat;
+                        button.BackColor = accept ? ColorTranslator.FromHtml("#ff1f78") : form.BackColor;
+                        button.ForeColor = accept ? ColorTranslator.FromHtml("#0c0c0d") : form.ForeColor;
+                        button.FlatAppearance.BorderColor = accept ? button.BackColor :
+                            ColorTranslator.FromHtml(dark ? "#69769b" : "#aab4cb");
+                    }
                     buttons.Controls.Add(button);
                     if (accept) form.AcceptButton = button;
                     else form.CancelButton = button;
@@ -206,7 +247,7 @@ internal sealed class RouterMenu : ApplicationContext {
             if (args.Length == 3 && args[0] == "--repeat") {
                 var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
                 if (!WindowsRepeat.Ready(args[1], profile)) return 2;
-                ShowDialog(args[2], "SCG Router is up to date.", new object[] { "OK" }, false);
+                ShowDialog(args[2], "Softcom Router is up to date.", new object[] { "OK" }, false);
                 return 0;
             }
             if (args.Length != 1) return 2;

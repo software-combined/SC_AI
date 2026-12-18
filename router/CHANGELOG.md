@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Stop and start the background service in Settings. Explain the impact on connected
+  apps before stopping. Pause automatic updates until the service starts again.
+- Match the Softcom Hub light and dark themes across the desktop app, installer
+  progress, sign-in choices, masked provider keys and confirmations.
+
+- Simplify the tray menu with About, Restart and Quit. Show the version when an update is available.
+  Explain possible interruptions before a restart and confirm that Quit closes the desktop controls only.
+
+- Open on Harnesses with Codex and Claude status in a smaller fixed window.
+  Keep key management in Providers.
+- Keep navigation visible between pages. Choose a light or dark appearance in Settings and switch between Main and Beta in About.
+
+- Rename the desktop app to Softcom Router. Add Providers and About, including automatic update checks.
+- Open a desktop window to manage connections, access, updates and support.
+  Keep quick actions in the tray. Linux commands no longer show checkboxes.
+- Name the affected app and action in restart, key and removal dialogs.
+
 ## 1.6.21
 
 - Add paid Muse Ember 1.1. Remove the withdrawn free Ember 1.1 and Spark

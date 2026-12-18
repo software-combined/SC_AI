@@ -58,6 +58,17 @@ class OptionalProviderTests(unittest.TestCase):
         self.assertEqual(optional_key.main(), 2)
         self.collect.assert_called_once()
 
+    def test_add_selected_provider_keeps_other_keys_and_rejects_subscription(self):
+        self.assertEqual(optional_key.main('openai'), 1)
+        self.collect.assert_not_called()
+        self.assertEqual(optional_key.main(provider_defs.BEDROCK.id), 0)
+        self.collect.assert_called_once_with('dialog', provider_id=provider_defs.BEDROCK.id)
+        self.opener.assert_not_called()
+        self.assertFalse(self.path.exists())
+        self.assertEqual((self.home / provider_defs.BEDROCK.key.file).read_text().strip(), 'fixture')
+        self.assertEqual(optional_key.main(provider_defs.BEDROCK.id), 2)
+        self.collect.assert_called_once()
+
     def test_cancel_denial_and_redirect_do_not_save_or_echo(self):
         self.collect.return_value = None
         self.assertEqual(optional_key.main(), 2)

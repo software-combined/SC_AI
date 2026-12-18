@@ -1,6 +1,6 @@
 """Best-effort desktop notice after a healthy update (Python 3.9+).
 
-The picker loads at client startup, so the dialog offers Quit and reopen.
+The picker loads at client startup, so the dialog offers Restart Codex.
 It uses the macOS bundle, verified Windows lifecycle or installed Linux app.
 Later is always available. Linux offers restart only for an installed app.
 Remember the spawned dialog PID so later notices join it rather than stack.
@@ -33,7 +33,7 @@ NOTICE_FILE = 'update-notice.json'
 CATALOGUE_FILE = 'mixed-models.json'
 PICKER_BASELINE_FILE = 'picker-baseline.json'
 DISMISS = 'Later'
-REOPEN = 'Quit and reopen'
+REOPEN = 'Restart Codex'
 OK = 'OK'
 CODEX_BUNDLE_ID = 'com.openai.codex'
 LINUX_APP = 'chatgpt'

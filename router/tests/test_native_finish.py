@@ -45,16 +45,16 @@ class NativeFinishTests(unittest.TestCase):
         return dialog, owners['notice'], installer.call_args.args[2], channel
 
     def test_fresh_install_shows_one_client_aware_notice_after_the_access_step(self):
-        cases = (({'codex': {}}, 'SCG Router is ready. Quit and reopen Codex to use it.'),
-                 ({'claude': {}}, 'SCG Router is ready. Restart Claude Code to use it.'),
-                 ({'codex': {}, 'claude': {}}, 'SCG Router is ready for Codex and Claude Code. '
+        cases = (({'codex': {}}, 'Softcom Router is ready. Quit and reopen Codex to use it.'),
+                 ({'claude': {}}, 'Softcom Router is ready. Restart Claude Code to use it.'),
+                 ({'codex': {}, 'claude': {}}, 'Softcom Router is ready for Codex and Claude Code. '
                   'Quit and reopen Codex. Restart Claude Code.'),
                  ({'codex': {}, 'claude': {}, 'claude-desktop': {}},
-                  'SCG Router is ready for Codex, Claude Code and Claude desktop. Quit and reopen Codex. '
+                  'Softcom Router is ready for Codex, Claude Code and Claude desktop. Quit and reopen Codex. '
                   'Restart Claude Code. Quit and reopen Claude. To use OpenRouter models in Claude, '
-                  'choose Claude, then OpenRouter, in the SCG Router menu.'),
+                  'open Softcom Router and choose Change connection for Claude, then OpenRouter.'),
                  ({}, 'No assistant was connected. Install Codex or Claude if needed, '
-                  'then open SCG Router and choose Update or repair.'))
+                  'then open Softcom Router and choose Repair.'))
         for platform in ('darwin', 'win32'):
             for clients, expected in cases:
                 with self.subTest(platform=platform, clients=sorted(clients)):
@@ -66,7 +66,7 @@ class NativeFinishTests(unittest.TestCase):
                     notice.suppress_closed_client_restart.assert_called_once_with(self.home)
 
     def test_a_router_that_is_not_serving_gets_the_repair_notice_instead(self):
-        repair = 'SCG Router needs repair. Open the SCG Router menu and choose Update or repair.'
+        repair = 'Softcom Router needs repair. Open Softcom Router and choose Repair in Support.'
         dialog, notice, _, _ = self.onboard({'codex': {}}, 'installed 1.0.1; health verified\n', serving=False)
         dialog.message.assert_called_once_with(repair, home=self.home)
         notice.suppress_closed_client_restart.assert_not_called()
@@ -81,7 +81,7 @@ class NativeFinishTests(unittest.TestCase):
         dialog, notice, flags, channel = self.onboard({'codex': {}}, 'up to date 1.2.0\n')
         self.assertEqual(flags, ['--install-package'])
         channel.assert_not_called()  # An older package must not fail or adopt its channel.
-        dialog.message.assert_called_once_with('SCG Router is up to date.', home=self.home)
+        dialog.message.assert_called_once_with('Softcom Router is up to date.', home=self.home)
         notice.suppress_closed_client_restart.assert_not_called()
 
     def test_finish_wording_never_claims_a_checked_reply_or_misnames_clients(self):
@@ -90,7 +90,7 @@ class NativeFinishTests(unittest.TestCase):
         self.assertNotIn('Codex', claude)
         desktop = owner.finish_message({'claude-desktop': {}})
         self.assertIn('Quit and reopen Claude', desktop)
-        self.assertIn('choose Claude, then OpenRouter', desktop)
+        self.assertIn('Change connection for Claude, then OpenRouter', desktop)
         for clients in ({'codex': {}}, {'claude': {}}, {'claude-desktop': {}}):
             self.assertNotIn('repl', owner.finish_message(clients).lower())
 

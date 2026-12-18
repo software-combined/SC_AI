@@ -4,12 +4,12 @@
 
 [Setup]
 AppId=SCG.Router.Installer
-AppName=SCG Router
+AppName=Softcom Router
 AppVersion={#ProductVersion}
 ; Old installer files must not enter a new version's retained payload.
 DefaultDirName={localappdata}\Programs\SCG Router Installer\{#ProductVersion}@SUFFIX@
 UsePreviousAppDir=no
-DefaultGroupName=SCG Router
+DefaultGroupName=Softcom Router
 PrivilegesRequired=lowest
 OutputDir={#OutputDir}
 OutputBaseFilename=SCG-Router-Installer-{#ProductVersion}-Windows@SUFFIX@
@@ -35,10 +35,10 @@ Source: "@REPEAT_ICON@"; Flags: dontcopy
 Source: "{#ResourcesDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{group}\Install SCG Router"; Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install"
+Name: "{group}\Install Softcom Router"; Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install"
 
 [Run]
-Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install"; Description: "Set up SCG Router"; Flags: postinstall skipifsilent
+Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install"; Description: "Set up Softcom Router"; Flags: postinstall skipifsilent
 
 [Code]
 function SetEnvironmentVariable(lpName, lpValue: String): Boolean;
@@ -68,11 +68,11 @@ begin
       SetEnvironmentVariable('DOTNET_BUNDLE_EXTRACT_BASE_DIR', PreviousExtract);
     end;
   except
-    Log('SCG Router repeat check was unavailable.');
+    Log('Softcom Router repeat check was unavailable.');
   end;
 end;
 
 procedure InitializeWizard;
 begin
-  WizardForm.Caption := 'SCG Router';
+  WizardForm.Caption := 'Softcom Router';
 end;
