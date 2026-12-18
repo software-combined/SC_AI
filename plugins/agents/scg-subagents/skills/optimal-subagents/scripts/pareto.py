@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 METRICS = ('intelligence', 'terminal', 'frontiercode', 'automation', 'briefcase', 'gdpval',
-           'pdf', 'lcr', 'scicode', 'vision', 'omniscience', 'webdev')
+           'pdf', 'lcr', 'scicode', 'vision', 'omniscience', 'itbench', 'webdev')
 
 
 def finite(value):
@@ -23,6 +23,9 @@ def candidates(data, metric, cost, input_tokens, output_tokens):
         prescribed_effort = data['prescribed_efforts'][row['id']]
         eligible_efforts = data.get('eligible_efforts', {}).get(row['id'], [prescribed_effort])
         label = row['id'] + ' / ' + row['effort']
+        if row.get('aa_deprecated'):
+            excluded.append(label + ': retired AA row, outside the current effort comparison')
+            continue
         if metric == 'webdev':
             evidence = row.get('webdev') or {}
             score = evidence.get('score')
@@ -32,7 +35,7 @@ def candidates(data, metric, cost, input_tokens, output_tokens):
             score = row['scores'].get(metric)
             measured_effort = row['effort']
         else:
-            excluded.append(label + ': no exact AA identity')
+            excluded.append(label + ': no matched AA model and effort')
             continue
         if measured_effort not in eligible_efforts:
             excluded.append(label + ': measured effort not eligible: '
@@ -78,7 +81,8 @@ def main():
                       'cost_basis': args.cost, 'scenario_tokens': {
                           'uncached_input': args.input_tokens, 'billed_output': args.output_tokens}
                       if args.cost == 'scenario' else None,
-                      'warning': 'Dated evidence. Scenario cost excludes caching, fees and retries; '
+                      'warning': 'Benchmark trade-offs only. Verify task quality and reliability first. '
+                      'Scenario cost excludes caching, fees and retries. '
                       'AA cost is its benchmark bill. Neither is your cost per accepted task.',
                       'frontier': frontier(rows), 'excluded': excluded}, indent=2))
 

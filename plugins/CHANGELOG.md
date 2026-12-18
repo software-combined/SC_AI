@@ -1,5 +1,13 @@
 # Changelog
 
+## scg-subagents 0.10.0 (2026-12-18)
+
+- Choose models and fallbacks for task quality and reliability before cost.
+- Require independent diagnosis review before high-impact fixes. Keep
+  incident response and existing pre-commit checks separate.
+- Refresh Artificial Analysis and Arena measurements. Show ITBench-AA
+  coverage separately and flag missing or retired results.
+
 ## scg-security-audit 0.2.1 (2026-12-18)
 
 - Continue authorised checks without read, time, assignment or usage quotas.

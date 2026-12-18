@@ -17,11 +17,10 @@ fixable output; CRM writes need human review.
 
 ## Model
 
-Start: `z-ai/glm-5.3-flash` at `max` (bounded extraction; promotional pricing,
-refresh before material spend). Escalate to `deepseek/deepseek-v4.1-flash` at
-`max` for tool-heavy CRM lookups, or `meta/muse-spark-1.3` at `max` for
-polished outbound copy. Evidence: 2026-09-12 catalogue snapshot, live-checked
-2026-09-13; see the optimal-subagents references.
+Follow the [workload order](../optimal-subagents/references/fallbacks.md#workload-order)
+for selection and fallbacks. Prioritise quality and reliability over cost.
+Use tool workflows for record lookups and professional documents for
+outreach drafts. Preserve the distinction between drafting and sending.
 
 ## Inputs
 

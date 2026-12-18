@@ -33,12 +33,15 @@ material claims across independent evaluation methods, not several articles
 repeating one release announcement.
 
 - [Artificial Analysis methodology](https://artificialanalysis.ai/methodology/intelligence-benchmarking):
-  record index version, task suite and harness. The 2026-11-11 snapshot uses
-  v5.0.1: Briefcase v1.1, AutomationBench-AA, Terminal-Bench 4.0, FrontierCode-AA
+  record index version, task suite and harness. The 2026-12-18 snapshot uses
+  v5.0.2: Briefcase v1.1, AutomationBench-AA, Terminal-Bench 4.1, FrontierCode-AA
   2.0, Omniscience v1.1, GDP.pdf, HLE-Diamond, CritPt v2 Hard and Terminal-Bench-
-  Science 0.1. Replace composite scores as a set when the index changes;
-  never combine v4.3 and v5.0.1 in one frontier. GDPval v2.1, SciCode and LCR
-  remain supporting measures, not current index components.
+  Science 0.1. Replace composite scores together when the index changes.
+  Do not combine old and new terminal benchmark versions.
+- [ITBench-AA](https://artificialanalysis.ai/evaluations/itbench-aa) measures
+  Kubernetes root-cause analysis separately. Preserve missing scores and
+  deprecated snapshots. For [diagnosis review](diagnosis.md), also test
+  whether the reviewer challenges incorrect causes without dismissing correct ones.
 - [Arena WebDev](https://arena.ai/leaderboard/code): useful for UI preference,
   not a replacement for repository correctness. Record date, exact model/effort,
   votes, confidence bounds and preliminary status. Inspect its Pareto view.
@@ -68,9 +71,8 @@ source URLs and retrieval dates; do not commit raw HTML, credentials or payloads
 Read [OpenRouter models API](https://openrouter.ai/api/v1/models) and relevant
 provider endpoints. Record input/output/cache prices, reasoning billing, request
 and search/image fees, provider premiums, time-of-day/weekly discounts and long
-context tiers. A catalogue's starting price is not a guaranteed invoice. Model
-selection uses this common published-cost basis, independent of subscriptions,
-quotas and account billing arrangements. Runtime identifiers are resolved later.
+context tiers. A catalogue's starting price is not a guaranteed invoice. Use costs as a tie-breaker only after
+comparing quality and reliability. Respect actual spending authority. Runtime identifiers are resolved later.
 
 Estimate USD as `(uncached_input*input_rate + cached_input*cache_rate +
 billed_output*output_rate)/1e6 + other_fees`. Include all child and parent calls,
@@ -96,6 +98,7 @@ confidence intervals and promotion sensitivity; do not optimize noise.
 
 ```sh
 python3 scripts/pareto.py --metric intelligence --cost aa_task
+python3 scripts/pareto.py --metric itbench --cost scenario
 python3 scripts/pareto.py --metric terminal --cost scenario --input-tokens 20000 --output-tokens 5000
 python3 scripts/pareto.py --metric briefcase --cost scenario
 python3 scripts/pareto.py --metric webdev --cost scenario
@@ -119,9 +122,11 @@ spend, tokens, latency, retries, review time and failed/malformed tool calls.
 One success is a smoke test, not a success-rate estimate. Repeat stochastic cases
 and report uncertainty; a new expensive default needs a demonstrated benefit.
 
-Optimize total cost per accepted task under the required reliability and time
-constraints. Promote only for observed savings or material capability gains;
-keep a known fallback. Remove obsolete recommendations and explain the reason.
+Compare correctness, severe failures and repeatability first, including
+for every fallback. Promote only for meaningful quality or reliability gains
+or equal outcomes at lower cost or latency. Keep a qualified fallback where
+possible. When evidence is weak, keep recommendations provisional.
+Remove obsolete recommendations and explain the reason.
 Do not silently weaken privacy, tool permissions or required review policy.
 
 ## 5. Publish and verify

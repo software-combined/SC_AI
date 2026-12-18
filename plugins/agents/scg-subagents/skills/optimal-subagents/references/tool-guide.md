@@ -74,9 +74,9 @@ need not repeat the full assignment label.
 {
   "task_name": "inspect_parser",
   "fork_turns": "none",
-  "model": "deepseek/deepseek-v4.1-flash",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
   "reasoning_effort": "max",
-  "message": "DeepSeek V4.1 Flash Max — Parser investigation for the empty-input fix. Read-only investigation. Inspect /absolute/worktree/parser.py and its callers. Identify the cause of the reported empty-input failure. Return file:line evidence, one smallest fix and a verification command. Do not edit, commit, contact external systems or delegate. Stop after finding the cause or identifying the missing evidence; report a blocker instead of guessing."
+  "message": "DeepSeek V4.1 Flash 1214 Max — Parser investigation for the empty-input fix. Read-only investigation. Inspect /absolute/worktree/parser.py and its callers. Identify the cause of the reported empty-input failure. Return file:line evidence, one smallest fix and a verification command. Do not edit, commit, contact external systems or delegate. Stop after finding the cause or identifying the missing evidence; report a blocker instead of guessing."
 }
 ```
 
@@ -173,6 +173,11 @@ returned to the parent; a progress message alone does not finish the assignment.
 Do not claim served model identity from your own name or from the prompt.
 
 ## Failures and other task APIs
+
+Never replace a required [diagnosis review](diagnosis.md) with parent
+self-review. A child must receive fresh context without prior conclusions
+beyond the hypothesis under test. If fresh read-only review is impossible,
+report the missing capability and pause implementation.
 
 If no native spawn tool is offered, use supported deferred discovery before
 reporting it missing, then continue locally where the task permits. If a call is
