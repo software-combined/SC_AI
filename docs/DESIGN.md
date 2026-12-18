@@ -45,7 +45,9 @@ Normal text needs at least 4.5 to 1 contrast. Focus indicators need at least
   card padding, 20 pixels inside dialogs and 8 pixels between actions.
   Aim for 44-pixel controls. Let longer labels wrap above their actions.
 - Use a single pink primary action per decision. Keep related radio choices
-  together. Use a switch for a persistent on or off preference.
+  together. Use themed radio buttons and switches so the macOS system
+  appearance cannot obscure text in the opposite app theme. Use a switch
+  for a persistent on or off preference.
 - Preserve the page order **Harnesses**, **Providers**, **Settings**, **Support**,
   **About**. Keep both harnesses visible and distinguish missing, disabled
   and enabled installations. Show only configured providers before **Add provider**.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep connection and setup choices readable in dark mode on macOS.
+
 - Keep the navigation rail and full layout on standard macOS windows.
 
 - Stop and start the background service in Settings. Explain the impact on connected

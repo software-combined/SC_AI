@@ -19,6 +19,17 @@ def descendants(parent):
         yield from descendants(child)
 
 
+def check_radio_backgrounds(ui, image):
+    if ui.dark:
+        for row in descendants(ui.root):
+            if row.winfo_class() in ('Radiobutton', 'TRadiobutton'):
+                x = row.winfo_rootx() - ui.root.winfo_rootx()
+                y = row.winfo_rooty() - ui.root.winfo_rooty()
+                area = image.crop((x, y, x + row.winfo_width(), y + row.winfo_height()))
+                if sum(area.convert('L').histogram()[170:]) > area.width * area.height // 2:
+                    raise ValueError('Light background behind dark-mode radio label')
+
+
 def capture(window, facts, path, busy=None):
     root = window.root
     for _ in range(4):
@@ -29,6 +40,7 @@ def capture(window, facts, path, busy=None):
     image = ImageGrab.grab((x, y, x + root.winfo_width(), y + root.winfo_height()),
                            xdisplay='' if sys.platform.startswith('linux') else None).convert('RGB')
     image.save(path)
+    check_radio_backgrounds(window, image)
     colors = image.getcolors(image.width * image.height)
     if len(colors) < 24 or max(n for n, _ in colors) < image.width * image.height / 10:
         raise ValueError('No readable window in ' + path.name)
@@ -248,12 +260,14 @@ def prompts(out, dark):
                         or not ui.actions['accept'].instate(['disabled'])):
                     raise ValueError('Unsafe or unmasked entry')
                 ui.entry.insert(0, 'synthetic-only')
+                root.update()
             time.sleep(.2)
             root.update()
             x, y = root.winfo_rootx(), root.winfo_rooty()
             image = ImageGrab.grab((x, y, x + root.winfo_width(), y + root.winfo_height()),
                                    xdisplay='' if sys.platform.startswith('linux') else None).convert('RGB')
             image.save(out / (('dark-' if dark else 'light-') + name + '-confirm.png'))
+            check_radio_backgrounds(ui, image)
             if len(image.getcolors(image.width * image.height)) < 24:
                 raise ValueError('Unreadable dialog')
             for widget in descendants(root):

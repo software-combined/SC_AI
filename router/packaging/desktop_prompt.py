@@ -96,24 +96,13 @@ def _entry(ui, body, name, sample):
 
 def _choices(ui, body, options):
     import tkinter as tk
+    from tkinter import ttk
     ui.selection = tk.StringVar(ui.root, options[0][0])
-    choices = []
-
-    def select():
-        for row in choices:
-            active = row['value'] == ui.selection.get()
-            row.configure(bg=ui.selected if active else ui.surface, fg=ui.accent if active else ui.ink,
-                          highlightbackground=ui.tint if active else ui.border)
-
     for key, label in options:
-        row = tk.Radiobutton(body, text='   ' + label, value=key, variable=ui.selection, command=select,
-                             image=ui.radio[0], selectimage=ui.radio[1], indicatoron=False, compound='left',
-                             font=(ui.family, -14), anchor='w', cursor='hand2', bd=0, relief='flat',
-                             offrelief='flat', padx=12, pady=12, selectcolor=ui.selected, activebackground=ui.secondary,
-                             activeforeground=ui.ink, highlightthickness=1, highlightcolor=ui.ring)
+        row = ttk.Radiobutton(body, text='   ' + label, value=key, variable=ui.selection,
+                              image=(ui.radio[0], 'selected', ui.radio[1]), compound='left',
+                              style='Dialog.TRadiobutton', cursor='hand2')
         row.pack(fill='x', pady=3)
-        choices.append(row)
-    select()
 
 
 def build(text, labels, preference=None, dark=None, *, options=None, key=None, sample=False, waiting=False):

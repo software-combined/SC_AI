@@ -59,6 +59,23 @@ def setup(ui):
     style.theme_use(name)
     ui.radio = [shape(ui, ui.surface, ui.muted, 9), shape(ui, ui.selected, ui.accent, 9, True)]
     ui.radios[name] = ui.radio
+    # Classic macOS buttons paint a light bezel over the dark surface.
+    for tag, padding, font in (('Dialog', 11, (ui.family, -14)),
+                               ('Connection', (4, 1), (ui.family, -15, 'bold'))):
+        radio = tag + '.TRadiobutton'
+        style.element_create(tag, 'image', shape(ui, ui.surface, ui.border if tag == 'Dialog' else ui.surface, 4),
+                             ('focus', 'selected', shape(ui, ui.selected, ui.ring, 4)),
+                             ('focus', shape(ui, ui.surface, ui.ring, 4)),
+                             ('selected', shape(ui, ui.selected, ui.selected, 4)), border=4, sticky='nsew')
+        style.layout(radio, [(tag, {'sticky': 'nsew', 'children': [
+            ('Radiobutton.padding', {'sticky': 'nsew', 'children': [('Radiobutton.label', {'sticky': 'nsew'})]})]})])
+        style.configure(radio, font=font, foreground=ui.ink, background=ui.surface, anchor='w', padding=padding)
+        style.map(radio, foreground=[('disabled', ui.muted), ('selected', ui.accent if tag == 'Dialog' else ui.ink)],
+                  background=[('selected', ui.selected), ('active', ui.surface)])
+    style.configure('Compact.Connection.TRadiobutton', wraplength=206)
+    style.layout('Switch.TCheckbutton', [('Checkbutton.focus', {'children': [('Checkbutton.label', {})]})])
+    style.configure('Switch.TCheckbutton', background=ui.surface, focuscolor=ui.ring)
+    style.map('Switch.TCheckbutton', background=[('active', ui.surface)])
     for tag, bg, fg, edge, hover in (
             ('Base', ui.surface, ui.ink, ui.input, ui.selected),
             ('Primary', ui.primary, ui.on_primary, ui.primary, ui.hover),
@@ -115,10 +132,8 @@ def toggle(ui, panel, title, action):
                         color = ui.on_primary if active else ui.surface
                     image.put(color, (x, y))
         art.append(image)
-    button = tk.Checkbutton(panel, image=art[0], selectimage=art[1], variable=ui.flag,
-                            indicatoron=False, bd=0, relief='flat', offrelief='flat', highlightcolor=ui.ring,
-                            bg=ui.surface, selectcolor=ui.surface, activebackground=ui.surface,
-                            highlightbackground=ui.surface, command=lambda: ui.visit(action), cursor='hand2')
+    button = ttk.Checkbutton(panel, image=(art[0], 'selected', art[1]), variable=ui.flag,
+                             style='Switch.TCheckbutton', command=lambda: ui.visit(action), cursor='hand2')
     button.images = art
     button.pack(side='right', padx=8)
     label = ui.text(panel, title, 12, bold=True, gap=8)

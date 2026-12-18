@@ -162,14 +162,14 @@ class Window:
         self.text(self.body, 'Which connection should ' + label + ' use?', 13, bold=True)
         group = self.panel()
         rows = {}
+        style = 'Compact.Connection.TRadiobutton' if self.narrow else 'Connection.TRadiobutton'
 
         def select():
-            for key, (frame, radio, text, caption) in rows.items():
+            for key, (frame, text, caption) in rows.items():
                 active = key == self.target.get()
                 color = self.selected if active else self.surface
                 for widget in (frame, text, caption):
                     widget.configure(bg=color)
-                radio.configure(bg=color, activebackground=color, highlightbackground=color)
             review.state(['disabled' if self.busy or self.target.get() == selected else '!disabled'])
 
         for action, title, summary, _ in choices:
@@ -177,20 +177,16 @@ class Window:
                 tk.Frame(group, bg=self.border, height=1).pack(fill='x')
             frame = tk.Frame(group, bg=self.surface, padx=12, pady=8, cursor='hand2')
             frame.pack(fill='x')
-            radio = tk.Radiobutton(frame, text='  ' + title, value=action, variable=self.target, command=select,
-                                   image=self.radio[0], selectimage=self.radio[1], indicatoron=False,
-                                   relief='flat', overrelief='flat', offrelief='flat', borderwidth=0,
-                                   fg=self.ink, activeforeground=self.ink, selectcolor=self.selected,
-                                   highlightcolor=self.accent, anchor='w', compound='left', padx=5,
-                                   font=(self.family, -15, 'bold'), justify='left', cursor='hand2')
+            radio = ttk.Radiobutton(frame, text='  ' + title, value=action, variable=self.target, command=select,
+                                    image=(self.radio[0], 'selected', self.radio[1]), compound='left',
+                                    style=style, cursor='hand2')
             radio.pack(fill='x', anchor='w')
-            radio.bind('<Configure>', lambda e: e.widget.configure(wraplength=max(50, e.width-46)))
             if self.busy:
                 radio.configure(state='disabled')
             text = tk.Frame(frame, bg=self.surface)
             text.pack(fill='x', padx=(32, 4))
             caption = self.text(text, summary, 10, muted=True)
-            rows[action] = (frame, radio, text, caption)
+            rows[action] = (frame, text, caption)
             for widget in (frame, text, caption):
                 widget.bind('<Button-1>', lambda _, r=radio: r.invoke())
             self.actions[action] = radio
@@ -198,7 +194,7 @@ class Window:
                 radio.bind(key, lambda _, k=action, n=offset: move(k, n))
         def move(key, offset):
             keys = list(rows)
-            radio = rows[keys[(keys.index(key) + offset) % len(keys)]][1]
+            radio = self.actions[keys[(keys.index(key) + offset) % len(keys)]]
             radio.focus_set()
             radio.invoke()
             return 'break'
