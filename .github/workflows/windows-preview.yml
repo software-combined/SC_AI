@@ -1,0 +1,68 @@
+name: "Auto: Build Windows desktop preview"
+on:
+  push:
+    branches: [codex/router-desktop]
+    paths: ['.github/workflows/windows-preview.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: router
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      # Build the exact snapshot reviewed on all three native runners.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: c7855dd6eb7cec02ce965f102806a5aac99de88d
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
+      - uses: ./.github/actions/setup
+      - name: Build unsigned Windows x64 installer
+        run: |
+          python packaging/release.py --out dist --build 0 --sha "$(git rev-parse HEAD)" --channel stable
+          python tools/build_release_installer.py --target windows/x86_64
+      - name: Test native packaging
+        run: |
+          python -m unittest tests.test_native_stage tests.test_native_packages tests.test_native_setup tests.test_native_readiness tests.test_native_menu_build
+      - name: Verify packaged runtime, menu and bundle
+        run: |
+          python - <<'PY'
+          import hashlib, json, subprocess, tarfile, tempfile
+          from pathlib import Path
+
+          out = Path('native-artifacts')
+          exe, = out.glob('*.exe')
+          receipt = json.loads(exe.with_suffix('.exe.json').read_text())
+          def verify(path, expected):
+              with path.open('rb') as f:
+                  if hashlib.file_digest(f, 'sha256').hexdigest() != expected:
+                      raise SystemExit('Checksum mismatch for ' + path.name)
+          verify(exe, receipt['artifact_sha256'])
+          archive, = out.glob('*.tar.gz')
+          with tempfile.TemporaryDirectory() as temp, tarfile.open(archive) as tar:
+              tar.extractall(temp, filter='data')
+              root = Path(temp) / 'Resources'
+              verify(root / 'control/scg-router-menu.exe', receipt['menu_sha256'])
+              verify(root / 'payload/bundle.tar.gz', receipt['sha256'])
+              subprocess.run([root / 'runtime/python/python.exe', '-I', '-B', '-c',
+                              'import tkinter; root = tkinter.Tk(); root.destroy()'], check=True)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Softcom-Router-Windows-x64-preview
+          path: |
+            router/native-artifacts/*.exe
+            router/native-artifacts/*.exe.json
+          if-no-files-found: error
+          retention-days: 1
