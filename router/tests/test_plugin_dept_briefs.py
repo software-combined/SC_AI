@@ -28,6 +28,14 @@ class DeptBriefsTest(unittest.TestCase):
                 self.assertIn("optimal-subagents", skill)
                 self.assertIn("updates.md", skill)
 
+    def test_department_models_follow_the_shared_workload_order(self):
+        for name in BRIEFS:
+            with self.subTest(skill=name):
+                text = (SKILLS / name / 'SKILL.md').read_text()
+                section = text.split('## Model', 1)[1].split('## Inputs', 1)[0]
+                self.assertIn('../optimal-subagents/references/fallbacks.md#workload-order', section)
+                self.assertNotRegex(section, r'`[a-z0-9-]+/[^\s`]+`')
+
     def test_brief_links_resolve_inside_the_plugin(self):
         plugin = ROOT.parent / "plugins/agents/scg-subagents"
         for name in BRIEFS:

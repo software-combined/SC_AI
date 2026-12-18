@@ -1,6 +1,6 @@
 ---
 name: optimal-subagents
-description: Choose the right model and coordinate subagents for research, coding, documents, analysis and independent plan review before action. Covers delegation, model evidence, workload-specific comparisons and refreshing recommendations as models change.
+description: Choose the right model and coordinate subagents for research, coding, documents, analysis, independent diagnosis before high-impact fixes and plan review before action. Covers delegation, model evidence, workload-specific comparisons and refreshing recommendations as models change.
 ---
 
 # Optimal subagents
@@ -15,28 +15,22 @@ This guide does not replace the installed pre-commit-review procedure. Its
 [review routing source](references/reviews.md) is bundled unchanged in that
 plugin; the installed review plugin's release copy governs a running review.
 
-## Decide before spending
+## Choose for quality and reliability
 
-1. Work locally by default; a trivial, quick or tightly coupled task stays local.
-   Delegate a concrete, bounded part when it improves the expected result:
-   a better-fit model or an independent check raises quality, the parent cannot
-   meet the capability floor, or the part runs independently of the parent's
-   live context and overlaps useful parent work, keeps bulky output out of the
-   parent context, or needs a separate tool or write boundary. The brief, the
-   fresh-context child, the result read and parent verification must return more
-   in quality, time or context than they consume; cost is one factor, not the
-   test. If the parent is the wrong fit for most of the task, say so and ask the
-   user to change the session model rather than relaying the whole task.
-2. Identify the capability floor: tools, modality, context, reliability and
-   consequence of error. Check the active runtime's callable tools and catalogue.
-   A picker entry, an accepted spawn and a verified served model are different.
-3. Select by model capability and comparable published cost, independent of
-   subscriptions, account plans or billing routes. Never promote a model because
-   it appears free under a plan. Resolve its callable identifier after selection.
-4. Choose the cheapest eligible model and effort likely to pass the task's acceptance check.
-   Include parent context, reasoning/output, retries and verification in cost.
-   A cheap failed attempt followed by a full redo can cost more than one capable
-   attempt. Use observed task success when available, not token prices alone.
+1. Keep routine work local unless a rule requires independent review.
+   Delegate a bounded task when it improves accuracy, provides a separate
+   check, isolates tools or saves time. Avoid forwarding the whole job.
+2. Filter by the decision, consequences of error, authority, data handling,
+   tools, input types, context, supported effort and approved budget. Apply
+   explicit requirements and specialist rules first. Verify the actual route.
+3. Rank eligible pairs by **quality and reliability on this task**. Prefer
+   repeated, verified results on comparable work over public benchmarks.
+   Check serious misses, false alarms, unsupported claims, failed tool calls
+   and variation across attempts. A single success cannot establish reliability.
+4. Use cost and latency only to break a tie between comparably reliable,
+   accurate candidates. Apply the same rule to every fallback. If no eligible
+   choice meets the task's needs, report the gap. Never buy access or lower
+   the standard to complete a pass.
 5. Start with one child; add parallel children only for independent work that
    saves useful time. Avoid duplicate recon, ceremonial reviewers, and asking
    every child to reread the entire conversation. Required review lanes still run.
@@ -45,64 +39,32 @@ plugin; the installed review plugin's release copy governs a running review.
    [finance](../finance-subagent/SKILL.md), [operations](../operations-subagent/SKILL.md).
    The brief sets role, inputs, authority and acceptance; this skill still owns model choice.
 
-## Current starting choices
+## Select by workload
 
-Evidence checked **2026-11-11**, using Artificial Analysis Intelligence Index
-v5.0.1. These are task-specific public-evidence priors, not local proof.
-Read [the catalogue evidence](references/catalogue.md) when selecting a model;
-refresh live prices before material spend, long runs, or relying on a promotion.
+Use the [workload table](references/fallbacks.md#workload-order) for the
+first choice and replacements. Read the [catalogue](references/catalogue.md)
+for exact identifiers, measured efforts and limitations. The 18 December
+2026 snapshot uses Artificial Analysis Intelligence Index v5.0.2 and separate
+task benchmarks. Candidate orders are provisional, not local success rates.
 
-| Work | Starting point | Escalate when the acceptance check needs it |
-| --- | --- | --- |
-| Bounded text extraction, simple edits, recon | Muse Ember `max` for supplied-source, checkable work; GLM Flash `max` is a cheap fixed-token alternative | Terra 6.1 `high` for a higher capability floor; Luna `max` for small mechanical helpers |
-| Repository investigation, scripts, bounded implementation, tool workflows | Ember `max` for investigation; Terra 6.1 `max` for implementation | Sol 6.1 `max`; Kimi K3.1 Pro `max` or Carbon `high` for difficult terminal work. DeepSeek Flash **1017** `max` is economical for tightly specified slices |
-| Synthesis and business documents | Ember `max` for source-grounded prose; Sol 6.1 `high` for complex synthesis | Sonnet 5.5 `max` for demanding polished deliverables; Opus 5.5 `max` for a demonstrated gap. Muse Spark/Wonder remain candidates, not blanket defaults |
-| Independent review of a proposed plan before action | Muse Ember `max` for bounded plans; read [planning advisor](references/planning.md) | GPT-6.1 Sol `max` for intricate reasoning; domain-specific requirements still apply |
-| UI and frontend | Carbon `high` for design direction; DeepSeek Flash 1017 or Terra 6.1 `max` for agreed implementation | Opus 5.5 `max` for a demonstrated visual gap. Qualify taste with rendered references; Fable 5.2's Arena result is at `xhigh`, not `max` |
-| Images and multimodal reasoning | Verify actual input support; Gemini 3.8 Flash `high` or GPT-6.1 Terra `max` | Gemini 4 Carbon `high` or Astra `max`; use modality-specific checks, not text scores |
-| Long-document extraction | DeepSeek Flash 1017 or GPT-6.1 Terra `max`, with citations and spot checks | Kimi K3.1 Pro `max` for demanding long-context reasoning; check the active route's context limit |
-| Pre-commit review | Use the installed review skill and its bundled model routing | Apply its authorized fallbacks; exact user requirements still take precedence |
+- **Before a high-impact fix**, require an [independent diagnosis review](references/diagnosis.md).
+  Give one fresh, read-only subagent the symptoms, evidence and suspected
+  cause. Resolve material objections before implementation. Without a valid
+  review, continue investigation and pause the fix. Incident procedures and
+  authorised emergency containment take precedence.
+- For [plan review](references/planning.md), check the proposed sequence and
+  dependencies. For [project rosters](references/roster.md), qualify each
+  owner's decisions and each worker's output separately.
+- For security work, apply [security qualification](references/cybersecurity.md)
+  before any assignment. For other specialist work, keep domain checks and
+  human approval gates. A general ranking cannot qualify a specialist.
+- For pre-commit review use only the installed review procedure and its
+  configured routing. A diagnosis review cannot satisfy a commit lane or vice versa.
 
-**Cybersecurity exception:** read [security model selection](references/cybersecurity.md)
-before assigning any cybersecurity work, including defensive analysis, pentesting,
-incident response, vulnerability research or a security acceptance decision.
-Establish accuracy, scope and usable access first;
-then optimise cost among qualifying models. The cheapest general-purpose row is
-not the default for high-consequence security work. This does not change the
-installed pre-commit review policy.
-
-For persistent owners, combined roles, or a project roster, read
-[roster model selection](references/roster.md). It separates leadership from
-cheap worker jobs, gives role-specific model/effort candidates, qualifies
-visual taste, and distinguishes roster choices from actual chat settings.
-
-**Select effort with the model:** use an explicitly supported, evidenced pair.
-The catalogue table gives comparison defaults; role guidance also uses separately
-measured Sol `high`/`xhigh` and Terra `high`. Never apply a max score to a high
-request, silently downgrade an assigned effort, or assume max is always best
-value. Native GPT-6 Sol is a different version from GPT-6.1 Sol. Do not use an
-automatic delegation mode such as `ultra` for a bounded child or invent an effort.
-
-Pre-commit reviews use their separate model-agnostic review policy, including
-configured supported effort; these general task choices do not constrain them.
-
-**Muse policy:** standard 1.3 uses `max`. Treat its `xhigh` evidence as a similar
-practical tier, per user preference, while preserving the separate measurements.
-This is not a claim of equal scores, latency or billed reasoning.
-Contributor (`meta/muse-spark-1.3-contributor`) uses `xhigh`: $0.10/$0.20
-per million input/output tokens on 2026-11-11, but its own benchmark identity
-is unverified and its terms permit training use. Use it only when that data use
-is acceptable and a representative task check passes. Never transfer standard
-Muse scores to Contributor or silently replace the requested route.
-
-Effort names are provider-specific. If the selected level is unavailable,
-report that constraint and select another eligible model; do not silently
-change the level or borrow another effort's benchmark score.
-
-For an unavailable model, read [fallback orders and failure handling](references/fallbacks.md).
-Use the workload's next eligible model at its fixed effort, preserve acceptance
-checks and data constraints, and report material substitutions. Stop model
-cycling for a shared transport failure or an exact-model review gate.
+Verify the exact effort and route before dispatch. Preserve required privacy
+and access terms. Do not borrow scores across snapshots, provider variants,
+efforts or different agent setups. On failure, [classify it first](references/fallbacks.md).
+A denied action cannot be retried through another model to avoid a restriction.
 
 ## Run a bounded delegation
 

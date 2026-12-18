@@ -8,30 +8,15 @@ domain-specific checks or user authorization.
 
 ## Model choice
 
-Evidence refreshed 2026-11-11. These are provisional choices, not measured local
-plan-review success rates. Choose capability and comparable cost independently
-of subscriptions or account billing.
+Use the [plan review row](fallbacks.md#workload-order) and compare
+quality and reliability before cost. For plans with specialist dependencies,
+apply the relevant domain requirements. Preserve human authority for finance,
+security, destructive actions and production cutovers. General reasoning and
+coding scores are indirect evidence for critique.
 
-| Situation | Model and fixed effort | Reason |
-| --- | --- | --- |
-| Bounded general planning advisor | `meta/muse-ember` at `max` | Inexpensive reasoning and automation candidate; no direct plan-critique result |
-| Concrete repository/tool plan, bounded and low consequence | `deepseek/deepseek-v4.1-flash-1017` at `max` | Cheap tool-workflow reasoning with objective verification |
-| Intricate operational plan or unresolved material finding | `openai/gpt-6.1-sol` at `max` | Stronger current reasoning and terminal proxies |
-| Remaining high-impact uncertainty after Sol | `openai/gpt-6-astra` at `max` | Focused escalation when the consequence justifies the premium |
-
-Read [security selection](cybersecurity.md) for any security plan; its
-qualification rules take precedence over this table. Finance, destructive
-actions and production cutovers retain their owner and specialist gates.
-No advisor can issue an authorization or integrity acceptance on their behalf.
-
-For availability, use the applicable [workload fallback order](fallbacks.md),
-preserving domain requirements and fixed effort. Resolve the actual callable
-identifier from the active tools. Use a matching GPT subscription route first
-when host instructions require it. Native `gpt-6-sol` is a different version
-from GPT-6.1 Sol; never transfer scores or infer access from a picker row.
-Do not automatically substitute Muse Contributor: its data-use terms and exact
-tier qualification differ. Record requested and served identity; absent serving
-identity is `unverified`. Stop cycling models on a shared transport failure.
+If a plan depends on the cause of a high-impact failure, complete the
+[diagnosis review](diagnosis.md) first. A feasible plan can still fix the
+wrong problem. Keep the two questions separate.
 
 ## What to send and receive
 

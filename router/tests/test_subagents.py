@@ -25,7 +25,7 @@ class SubagentsTest(unittest.TestCase):
                          ['cheap', 'better', 'tie', 'ceiling'])
 
     def test_missing_and_proxy_scores_do_not_enter_aa_frontier(self):
-        data = json.loads((SKILL / 'references/model-evidence.json').read_text())
+        data = json.loads((SKILL / 'references/model-evidence.json').read_text(encoding='utf-8'))
         rows, excluded = pareto.candidates(data, 'intelligence', 'aa_task', 20000, 5000)
         self.assertFalse(any('contributor' in r['model'] or 'qwen' in r['model'] for r in rows))
         self.assertTrue(any('contributor' in r for r in excluded))
@@ -38,6 +38,42 @@ class SubagentsTest(unittest.TestCase):
             pareto.candidates(data, 'webdev', 'aa_task', 20000, 5000)
         with self.assertRaises(ValueError):
             pareto.candidates(data, 'terminal', 'scenario', -1, 5000)
+
+    def test_diagnosis_evidence_never_inherits_a_general_or_retired_score(self):
+        data = json.loads((SKILL / 'references/model-evidence.json').read_text(encoding='utf-8'))
+        self.assertIn('itbench', pareto.METRICS)
+        rows, _ = pareto.candidates(data, 'itbench', 'scenario', 20000, 5000)
+        scores = {r['model']: r['score'] for r in rows}
+        self.assertAlmostEqual(scores['anthropic/claude-opus-5.5 / max'], 0.382, places=3)
+        self.assertNotIn('openai/gpt-6-astra / max', scores)
+        for pair in ('openai/gpt-6.3-astra / max', 'anthropic/claude-fable-5.2 / max'):
+            self.assertNotIn(pair, scores)
+        with self.assertRaises(ValueError):
+            pareto.candidates(data, 'itbench', 'aa_task', 1, 1)
+
+    def test_policy_routes_only_use_measured_pairs_and_keep_diagnosis_separate(self):
+        data = json.loads((SKILL / 'references/model-evidence.json').read_text(encoding='utf-8'))
+        pairs = {(row['aa_identity'].split(' (')[0], row['effort'])
+                 for row in data['models'] if row['aa_eligible']}
+        refs = SKILL / 'references'
+        diagnosis = (refs / 'diagnosis.md').read_text(encoding='utf-8')
+        self.assertIn('references/diagnosis.md', (SKILL / 'SKILL.md').read_text(encoding='utf-8'))
+        for name in ['fallbacks.md', 'planning.md', 'roster.md', 'cybersecurity.md']:
+            self.assertIn('(diagnosis.md)', (refs / name).read_text(encoding='utf-8'))
+        for document in (diagnosis, (refs / 'fallbacks.md').read_text(encoding='utf-8')):
+            checked = 0
+            for line in document.splitlines():
+                if not line.startswith('| ') or '`' not in line:
+                    continue
+                for cell in line.split('|')[2:4]:
+                    for pair in cell.split(' → '):
+                        if '`' in pair:
+                            name, effort, _ = pair.strip().split('`')
+                            self.assertIn((name.strip(), effort), pairs)
+                            checked += 1
+            self.assertGreaterEqual(checked, 4)
+        for rule in ('fresh context', 'read-only', 'pause implementation', 'emergency containment'):
+            self.assertIn(rule, ' '.join(diagnosis.split()))
 
     def test_scenario_uses_route_price_and_preserves_real_zero_score(self):
         row = {'id': 'test', 'effort': 'max', 'aa_eligible': True,
@@ -64,9 +100,9 @@ class SubagentsTest(unittest.TestCase):
         self.assertEqual([row['model'] for row in included], ['worker / max'])
 
     def test_every_model_has_one_prescribed_effort_in_evidence_and_catalogue(self):
-        data = json.loads((SKILL / 'references/model-evidence.json').read_text())
+        data = json.loads((SKILL / 'references/model-evidence.json').read_text(encoding='utf-8'))
         self.assertEqual(set(data['prescribed_efforts']), {r['id'] for r in data['models']})
-        catalogue = (SKILL / 'references/catalogue.md').read_text()
+        catalogue = (SKILL / 'references/catalogue.md').read_text(encoding='utf-8')
         for model, effort in data['prescribed_efforts'].items():
             self.assertEqual(catalogue.count(f'| `{model}` | `{effort}` |'), 1)
         self.assertEqual(data['prescribed_efforts']['meta/muse-spark-1.3'], 'max')
