@@ -10,7 +10,7 @@ class CapabilityTests(unittest.TestCase):
                           if m.provider in ('openrouter', 'bedrock', 'refuseless')})
 
     def test_text_only_set_matches_the_qualified_roster(self):
-        text_only = {'amazon/ergo-1.0', 'z-ai/glm-5.3', 'deepseek/deepseek-v4-pro-0813',
+        text_only = {'amazon/ergo-1.0', 'z-ai/glm-5.3', 'z-ai/glm-5.4', 'deepseek/deepseek-v4-pro-0813',
                      'openrouter/auto', 'openrouter/auto-code', 'refuseless/glm-5.3-abliterated'}
         for slug in text_only:
             self.assertEqual(input_modalities(slug), ['text'])
@@ -18,7 +18,7 @@ class CapabilityTests(unittest.TestCase):
             self.assertIn('image', input_modalities(slug))
 
     def test_reasoning_matches_live_acceptance(self):
-        self.assertNotIn('max', reasoning_levels('meta/muse-spark-1.3-contributor'))
+        self.assertNotIn('meta/muse-spark-1.3-contributor', EXTERNAL_MODELS)
         self.assertIn('max', reasoning_levels('meta/muse-spark-1.3'))
         self.assertEqual(reasoning_levels('x-ai/grok-4.7'), ['low', 'medium', 'high', 'xhigh'])
         self.assertEqual(reasoning_levels('deepseek/deepseek-v4-pro-0813'),
@@ -45,8 +45,9 @@ class InvariantTests(unittest.TestCase):
             self.assertEqual(patch['input_modalities'], input_modalities(slug))
 
     def test_live_minus_exclusions(self):
-        self.assertNotIn('max', live_levels('meta/muse-spark-1.3-contributor',
-            ['minimal', 'low', 'medium', 'high', 'xhigh', 'max']))
+        from unittest.mock import patch
+        with patch.dict('ai_router.capabilities.EXCLUDED_EFFORTS', {'test/model': {'max'}}):
+            self.assertEqual(live_levels('test/model', ['low', 'max']), ['low'])
         self.assertIn('max', live_levels('meta/muse-spark-1.3',
             ['minimal', 'low', 'medium', 'high', 'xhigh', 'max']))
 

@@ -65,14 +65,14 @@ class FailureDescriptionTests(unittest.TestCase):
                                      'metadata': {'provider_name': 'Meta'}}})
         status, message, code = upstream.describe_failure(
             None, {'status': 400, 'body': body.encode()},
-            {'model': 'meta/muse-spark-1.3-contributor', 'provider': 'openrouter',
+            {'model': 'meta/muse-spark-1.3', 'provider': 'openrouter',
              'protocol': 'responses',
              'elapsed_ms': 1500.0, 'timeout_s': 120, 'has_image': False, 'routed': True})
         self.assertEqual(status, 400)
         self.assertIsNone(code)
         self.assertIn('without naming a cause', message)
         self.assertIn('Switch this thread back to the previous model, '
-                      'or start a new thread for meta/muse-spark-1.3-contributor',
+                      'or start a new thread for meta/muse-spark-1.3',
                       message)
         self.assertNotIn('Do not retry it unchanged', message)
         self.assertNotIn('code ', message)
@@ -93,7 +93,7 @@ class FailureDescriptionTests(unittest.TestCase):
                 self.assertEqual(upstream._provider_reason(body.encode())[3], expected)
                 _, message, code = upstream.describe_failure(
                     None, {'status': 400, 'body': body.encode()},
-                    {'model': 'meta/muse-spark-1.3-contributor', 'provider': 'openrouter',
+                    {'model': 'meta/muse-spark-1.3', 'provider': 'openrouter',
                      'protocol': 'responses',
                      'elapsed_ms': 1500.0, 'timeout_s': 120, 'has_image': False,
                      'routed': True})
@@ -106,7 +106,7 @@ class FailureDescriptionTests(unittest.TestCase):
                                      'metadata': {'provider_name': 'Meta'}}})
         _, routed_message, _ = upstream.describe_failure(
             None, {'status': 400, 'body': body.encode()},
-            {'model': 'meta/muse-spark-1.3-contributor', 'provider': 'openrouter',
+            {'model': 'meta/muse-spark-1.3', 'provider': 'openrouter',
              'protocol': 'responses',
              'elapsed_ms': 1500.0, 'timeout_s': 120, 'has_image': False, 'routed': True})
         plain_message = upstream.describe_failure(
@@ -290,7 +290,7 @@ class RefusalCacheTests(unittest.TestCase):
         body = json.dumps({'model': 'm', 'input': [], 'tools': []}).encode()
         prepared = Prepared('openrouter.ai', '/responses', {}, body, {}, 'openrouter')
         metrics = {'provider': 'openrouter', 'protocol': 'responses',
-                   'model': 'meta/muse-spark-1.3-contributor', 'path': '/responses'}
+                   'model': 'meta/muse-spark-1.3', 'path': '/responses'}
         events = []
         with mock.patch.object(relay.http.client, 'HTTPSConnection', FakeConn):
             relay.relay(handler, provider, prepared, metrics, 0.0,
@@ -415,7 +415,7 @@ class RefusalCacheTests(unittest.TestCase):
         body = json.dumps({'model': 'm', 'input': [], 'tools': []}).encode()
         prepared = Prepared('openrouter.ai', '/responses', {}, body, {}, 'openrouter')
         metrics = {'provider': 'openrouter', 'protocol': 'responses',
-                   'model': 'meta/muse-spark-1.3-contributor', 'path': '/responses'}
+                   'model': 'meta/muse-spark-1.3', 'path': '/responses'}
         events = []
         with mock.patch.object(relay.http.client, 'HTTPSConnection', FakeConn):
             for _ in range(2):

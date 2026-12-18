@@ -37,7 +37,7 @@ class ProviderTests(unittest.TestCase):
         credentials = Mock()
         credentials.key_for.return_value = 'synthetic-router-key'
         credentials.key_missing.return_value = None
-        payload = {'model': 'meta/muse-spark-1.3-contributor',
+        payload = {'model': 'meta/muse-spark-1.3',
                    'tools': tools or [], 'input': items or []}
         original = deepcopy(payload)
         prepared = provider.prepare(payload['model'], '/responses', payload,
@@ -262,7 +262,7 @@ class NativeWiringTests(unittest.TestCase):
         spawn = {'type': 'function_call', 'namespace': 'collaboration',
                  'name': 'spawn_agent', 'id': 'fc_hist', 'call_id': 'call_hist',
                  'arguments': json.dumps({'task_name': 'plain',
-                     'model': 'meta/muse-spark-1.3-contributor'}),
+                     'model': 'meta/muse-spark-1.3'}),
                  'encrypted_function_args': []}
         credentials = Mock(**{'key_missing.return_value': None})
         payload = {'model': 'gpt-6-luna', 'tools': native_tools('followup_task'),
@@ -270,7 +270,7 @@ class NativeWiringTests(unittest.TestCase):
         prepared = providers.SubscriptionProvider().prepare(
             payload['model'], '/responses', payload, b'', {}, credentials)
         self.assertEqual(prepared.tool_names.spawn_models,
-                         {'plain': 'meta/muse-spark-1.3-contributor'})
+                         {'plain': 'meta/muse-spark-1.3'})
         wake = {'type': 'function_call', 'namespace': 'collaboration_plaintext',
                 'name': 'followup_task', 'id': 'fc_wake', 'call_id': 'call_wake',
                 'arguments': json.dumps({'target': 'plain', 'message': 'SYNTH_WAKE'})}

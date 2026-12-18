@@ -89,7 +89,7 @@ class ModelRefreshTests(unittest.TestCase):
             model_refresh.check_pending(tmp)
             self.assertEqual(model_prompt.pending(tmp), [])
             model_refresh.check_pending(tmp + '/missing')  # guarded, no raise
-            added = model_refresh.validate(json.dumps([_row(), _row('qwen/qwen-1')]))
+            added = model_refresh.validate(json.dumps([_row('z-ai/glm-5.4'), _row('qwen/qwen-1')]))
             model_refresh.apply(added)
             model_refresh.check_pending(tmp)
             self.assertEqual([slug for slug, _ in model_prompt.pending(tmp)],

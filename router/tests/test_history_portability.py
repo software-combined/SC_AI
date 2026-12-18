@@ -1,12 +1,12 @@
 import json
 import unittest
+from tests.portable_fixture import install_contributor as setUpModule
 
 from ai_router import provider_defs
 from ai_router.providers import ExternalResponsesProvider
 from ai_router.tool_adapter import SEARCH_NAME, ToolEvents
 from tests.harness import stub_credentials
 from tests.tool_stages import prepare_tools
-
 
 class HistoryPortabilityTests(unittest.TestCase):
 

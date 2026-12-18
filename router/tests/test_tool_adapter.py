@@ -117,7 +117,7 @@ class ToolAdapterTests(unittest.TestCase):
         self.assertEqual([tool['type'] for tool in payload['tools']], ['function'])
 
     def test_web_search_tool_kept_when_upstream_supports_it(self):
-        payload = {'model': 'meta/muse-spark-1.3-contributor', 'tools': [
+        payload = {'model': 'meta/muse-spark-1.3', 'tools': [
             {'type': 'web_search', 'external_web_access': False}]}
         payload = prepare_tools(payload)[0]
         self.assertEqual([tool['type'] for tool in payload['tools']], ['web_search'])

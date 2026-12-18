@@ -15,12 +15,14 @@ def live(levels=None, image=True):
 
 class ApplyTests(unittest.TestCase):
     def test_merge_applies_live_minus_exclusions_in_canonical_order(self):
-        out = apply(catalog(), live(['max', 'minimal', 'low']))
+        from unittest.mock import patch
+        with patch.dict('ai_router.capabilities.EXCLUDED_EFFORTS', {'meta/muse-spark-1.3': {'max'}}):
+            out = apply(catalog(), live(['max', 'minimal', 'low']))
         by_slug = {m['slug']: m for m in out['models']}
         flash = [x['effort'] for x in by_slug['z-ai/glm-5.3-flash']['supported_reasoning_levels']]
         self.assertEqual(flash, ['minimal', 'low', 'max'])
-        contrib = [x['effort'] for x in by_slug['meta/muse-spark-1.3-contributor']['supported_reasoning_levels']]
-        self.assertNotIn('max', contrib)
+        spark = [x['effort'] for x in by_slug['meta/muse-spark-1.3']['supported_reasoning_levels']]
+        self.assertNotIn('max', spark)
 
     def test_reasoning_effort_field_applies_as_declared(self):
         out = apply(catalog(), live())

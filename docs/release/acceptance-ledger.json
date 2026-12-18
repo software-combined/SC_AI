@@ -6485,5 +6485,775 @@
       "result": "pass"
     }
   ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-18T01:25:07.564691+00:00",
+  "model": "mistralai/mistral-5-flash",
+  "provider": "openrouter",
+  "capability_fingerprint": "608c09223cf2be6e12d60ee1c4aff18ab8f6faa94c0e3fa665a898183703f3df",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.19",
+  "router_revision": "aad7249ac484464eae4e1fbf11bd2874803a5679",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.178.0-alpha.5",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 0,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 0,
+      "conformance": "pass",
+      "result": "fail"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-18T01:25:18.086410+00:00",
+  "model": "mistralai/mistral-5-nano",
+  "provider": "openrouter",
+  "capability_fingerprint": "f24596e12851ce0ef31f78b245df2c718250177480f9841b1415aa9464800b36",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.19",
+  "router_revision": "aad7249ac484464eae4e1fbf11bd2874803a5679",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.178.0-alpha.5",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 0,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [],
+      "served_efforts": [],
+      "calls": 0,
+      "conformance": "pass",
+      "result": "fail"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-18T01:25:35.880980+00:00",
+  "model": "z-ai/glm-5.4",
+  "provider": "openrouter",
+  "capability_fingerprint": "e434d85191b66a41c09ced33fd83046d2e2f31768776cddc0edcbf45d0beee7c",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.19",
+  "router_revision": "aad7249ac484464eae4e1fbf11bd2874803a5679",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.178.0-alpha.5",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-18T01:27:11.849329+00:00",
+  "model": "minimax/minimax-m4",
+  "provider": "openrouter",
+  "capability_fingerprint": "9b084c26c4156e3ae514534c0da0ef4cc0388ca48d1004927330fbb900fe85c0",
+  "runtime_fingerprint": "7f1c70b40e7bd18fb6e0af12ea1854749903ab5eabe79daf6f6b5641bc27d66c",
+  "router_version": "1.6.19",
+  "router_revision": "aad7249ac484464eae4e1fbf11bd2874803a5679",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.178.0-alpha.5",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "minimax/minimax-m4",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-18T01:28:51.517105+00:00",
+  "model": "z-ai/glm-5.4",
+  "provider": "openrouter",
+  "capability_fingerprint": "e434d85191b66a41c09ced33fd83046d2e2f31768776cddc0edcbf45d0beee7c",
+  "runtime_fingerprint": "f858b1a3b14edd17ccf617721da0cdc72cfa96e9134ffec3c7fb591b518f35fc",
+  "router_version": "1.6.20",
+  "router_revision": "aad7249ac484464eae4e1fbf11bd2874803a5679",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.178.0-alpha.5",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-18T01:29:09.460593+00:00",
+  "model": "minimax/minimax-m4",
+  "provider": "openrouter",
+  "capability_fingerprint": "9b084c26c4156e3ae514534c0da0ef4cc0388ca48d1004927330fbb900fe85c0",
+  "runtime_fingerprint": "f858b1a3b14edd17ccf617721da0cdc72cfa96e9134ffec3c7fb591b518f35fc",
+  "router_version": "1.6.20",
+  "router_revision": "aad7249ac484464eae4e1fbf11bd2874803a5679",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.178.0-alpha.5",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "minimax/minimax-m4",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "minimax/minimax-m4",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-18T01:29:30.317833+00:00",
+  "model": "meta/muse-ember-1.1",
+  "provider": "openrouter",
+  "capability_fingerprint": "295bcfd60157a3900f5b89bdeb6893b9234a9a48e8c9bf3a0609c999df25066d",
+  "runtime_fingerprint": "f858b1a3b14edd17ccf617721da0cdc72cfa96e9134ffec3c7fb591b518f35fc",
+  "router_version": "1.6.20",
+  "router_revision": "aad7249ac484464eae4e1fbf11bd2874803a5679",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.178.0-alpha.5",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "meta/muse-ember-1.1",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "meta/muse-ember-1.1",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "meta/muse-ember-1.1",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-18T01:30:14.480775+00:00",
+  "model": "z-ai/glm-5.4",
+  "provider": "openrouter",
+  "capability_fingerprint": "53bd1fc616a0eeb92ad9049c002af9ff2bd4b5761d02e29c4cbfd3abcecea0ea",
+  "runtime_fingerprint": "f858b1a3b14edd17ccf617721da0cdc72cfa96e9134ffec3c7fb591b518f35fc",
+  "router_version": "1.6.20",
+  "router_revision": "aad7249ac484464eae4e1fbf11bd2874803a5679",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.178.0-alpha.5",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "z-ai/glm-5.4",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
 }
 ]

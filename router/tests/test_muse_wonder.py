@@ -16,4 +16,4 @@ class MuseWonderTests(unittest.TestCase):
         self.assertTrue(model.listed)
         self.assertEqual(model.tier, 'verified')
         self.assertIsNotNone(by_slug('meta/muse-spark-1.3'))
-        self.assertIsNotNone(by_slug('meta/muse-spark-1.3-contributor'))
+        self.assertIsNone(by_slug('meta/muse-spark-1.3-contributor'))
