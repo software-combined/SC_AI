@@ -25,7 +25,7 @@ from ai_router.registry import by_slug
 from ai_router import provider_defs, turn_budget, wire_shape
 from tools.appserver_probe import AppServer, CONTEXT_BUDGET, codex_bin, scrub_env
 
-MODEL = 'meta/muse-spark-1.3-contributor'
+MODEL = 'meta/muse-spark-1.3'
 MARKER = 'CONTEXT_BUDGET_MARKER_719'
 DIALECTS = {provider_defs.OPENAI.host: provider_defs.OPENAI.dialect,
             provider_defs.OPENROUTER.host: provider_defs.OPENROUTER.dialect}

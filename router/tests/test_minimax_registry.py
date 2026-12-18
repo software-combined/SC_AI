@@ -6,7 +6,7 @@ from ai_router.clients import visible_for
 from ai_router.registry import by_slug, upstream_id_for
 
 FREE = 'minimax/minimax-m3.1-flash:free'
-PAID = 'minimax/minimax-m3.1-flash'
+PAID = 'minimax/minimax-m4'
 
 
 class MiniMaxRegistryTests(unittest.TestCase):
@@ -20,7 +20,7 @@ class MiniMaxRegistryTests(unittest.TestCase):
         row = by_slug(PAID)
         self.assertIsNotNone(row)
         self.assertEqual(upstream_id_for(row), PAID)
-        self.assertEqual(row.display_name, 'MiniMax: M3.1 Flash · OpenRouter')
+        self.assertEqual(row.display_name, 'MiniMax: M4 · OpenRouter')
         self.assertEqual(row.reasoning, ('low', 'medium', 'high', 'xhigh', 'max'))
         self.assertEqual(row.default_reasoning, 'low')
         self.assertEqual(row.context_window, 1048576)
@@ -32,3 +32,19 @@ class MiniMaxRegistryTests(unittest.TestCase):
         projected = external_entry(row)
         self.assertEqual(projected['slug'], PAID)
         self.assertEqual(projected['default_reasoning_level'], 'low')
+
+    def test_picker_replacements_keep_saved_routes_and_hide_previews(self):
+        pairs = [('z-ai/glm-5.3', 'z-ai/glm-5.4'),
+                 ('minimax/minimax-m3.1-flash', 'minimax/minimax-m4')]
+        stale = [{'slug': old} for old, _ in pairs]
+        visible = {r['slug'] for r in merge({'models': stale})['models']}
+        for old, new in pairs:
+            self.assertIn(old, RETIRED_SLUGS)
+            self.assertEqual(by_slug(old).slug, old)
+            self.assertNotIn(old, visible)
+            self.assertIn(new, visible)
+        self.assertTrue(by_slug('z-ai/glm-5.4').drop_images)
+        self.assertIn('z-ai/glm-5.3-flash', visible)
+        for slug in ('mistralai/mistral-5-flash', 'mistralai/mistral-5-nano'):
+            self.assertEqual(by_slug(slug).tier, 'preview')
+            self.assertNotIn(slug, visible)

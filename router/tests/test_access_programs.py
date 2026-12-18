@@ -16,7 +16,7 @@ class AccessProgramBoundaryTests(unittest.TestCase):
                            'parameters': {'type': 'object', 'properties': {}}}]}
 
     def test_muse_first_turn_and_tool_continuation_omit_subscription_metadata(self):
-        for model in ('meta/muse-spark-1.3', 'meta/muse-spark-1.3-contributor'):
+        for model in ('meta/muse-spark-1.3', 'meta/muse-ember-1.1'):
             payload = self.payload(model)
             for continuation in (False, True):
                 with self.subTest(model=model, continuation=continuation):

@@ -7,8 +7,8 @@ from ai_router.registry import by_slug, upstream_id_for
 
 
 class MuseEmberTests(unittest.TestCase):
-    def test_free_variant_keeps_its_id_in_both_pickers(self):
-        slug = 'meta/muse-ember-1.1:free'
+    def test_paid_variant_keeps_its_id_in_both_pickers(self):
+        slug = 'meta/muse-ember-1.1'
         model = by_slug(slug)
         self.assertIsNotNone(model)
         self.assertEqual(upstream_id_for(model), slug)
@@ -16,7 +16,7 @@ class MuseEmberTests(unittest.TestCase):
 
         entries = {row['slug']: row for row in catalogue.merge({'models': []})['models']}
         self.assertIn('meta/muse-ember', entries)
-        self.assertEqual(entries[slug]['display_name'], 'Meta: Muse Ember 1.1 (free) · OpenRouter')
+        self.assertEqual(entries[slug]['display_name'], 'Meta: Muse Ember 1.1 · OpenRouter')
         with mock.patch.object(availability, 'combined_ids', return_value={slug}):
             self.assertIn(slug, {claude.resolve(row['id']) for row in claude.models_listing()['data']})
 
@@ -29,8 +29,7 @@ class MuseEmberTests(unittest.TestCase):
         self.assertEqual(model.default_reasoning, 'low')
         self.assertEqual(model.modalities, ('text', 'image', 'audio'))
         self.assertEqual((model.context_window, model.max_output_tokens), (1048576, 943718))
-        for other in ('meta/muse-wonder', 'meta/muse-spark-1.3',
-                      'meta/muse-spark-1.3-contributor'):
+        for other in ('meta/muse-wonder', 'meta/muse-spark-1.3'):
             self.assertIsNotNone(by_slug(other))
 
         entries = {row['slug']: row for row in catalogue.merge({'models': []})['models']}

@@ -17,7 +17,7 @@ class SubagentInstructionTests(unittest.TestCase):
             self.assertIn(f'`{model.slug}`', template)
 
     def test_merge_and_check_agree_on_rendered_instructions(self):
-        allowed = ('meta/muse-spark-1.3-contributor', 'z-ai/glm-5.3-flash')
+        allowed = ('meta/muse-spark-1.3', 'z-ai/glm-5.3-flash')
         catalog = merge({'models': []}, (), 'codex', allowed)
         path = Path(tempfile.mkdtemp()) / 'catalog.json'
         path.write_text(json.dumps(catalog))
@@ -37,7 +37,7 @@ class SubagentInstructionTests(unittest.TestCase):
 
     def test_claude_catalogue_omits_codex_only_hints(self):
         catalog = merge({'models': []}, (), 'claude',
-                        ('z-ai/glm-5.3-flash', 'meta/muse-spark-1.3-contributor'))
+                        ('z-ai/glm-5.3-flash', 'meta/muse-spark-1.3'))
         served = '\n'.join(
             (row.get('model_messages') or {}).get('instructions_template') or ''
             for row in catalog['models'])
@@ -53,7 +53,7 @@ class SubagentInstructionTests(unittest.TestCase):
             template = row['model_messages']['instructions_template']
             self.assertNotIn('{{', template, row['slug'])
         stub = next(r for r in catalog['models'] if r['slug'] == 'gpt-6-astra')
-        self.assertIn('meta/muse-spark-1.3-contributor',
+        self.assertIn('meta/muse-spark-1.3',
                       stub['model_messages']['instructions_template'])
 
     def test_check_rejects_an_unrendered_placeholder(self):
@@ -65,7 +65,7 @@ class SubagentInstructionTests(unittest.TestCase):
         self.assertFalse(check(str(path)))
 
     def test_projections_narrow_every_served_row(self):
-        allowed = ('meta/muse-spark-1.3-contributor', 'z-ai/glm-5.3-flash')
+        allowed = ('meta/muse-spark-1.3', 'z-ai/glm-5.3-flash')
         for client in ('codex', 'claude'):
             with self.subTest(client=client):
                 catalog = merge({'models': []}, ('gpt-6-astra',), client, allowed)

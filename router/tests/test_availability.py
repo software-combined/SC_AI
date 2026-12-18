@@ -131,9 +131,10 @@ class AvailabilityUnitTests(unittest.TestCase):
         from ai_router import claude as _claude
         availability._SNAPSHOTS['openrouter'] = {
             'provider': 'openrouter', 'key': 'k', 'region': 'global',
-            'models': frozenset({'z-ai/glm-5.3'}), 'fetched_at': 0}
+            'models': frozenset({'z-ai/glm-5.4', 'z-ai/glm-5.3'}), 'fetched_at': 0}
         ids = {row['id'] for row in _claude.models_listing()['data']}
-        self.assertIn(_claude.claude_alias('z-ai/glm-5.3'), ids)
+        self.assertIn(_claude.claude_alias('z-ai/glm-5.4'), ids)
+        self.assertNotIn(_claude.claude_alias('z-ai/glm-5.3'), ids)
         self.assertNotIn(_claude.claude_alias('moonshotai/kimi-k3.1-pro'), ids)
 
     def test_claude_listing_without_snapshot_lists_all(self):

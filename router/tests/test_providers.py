@@ -211,8 +211,8 @@ class OutputCapTests(unittest.TestCase):
         # must reserve at most half the window for output.
         from ai_router.registry import by_slug
         provider = _external_responses()
-        entry = by_slug('meta/muse-spark-1.3-contributor')
-        payload = {'model': 'meta/muse-spark-1.3-contributor', 'input': []}
+        entry = by_slug('meta/muse-spark-1.3')
+        payload = {'model': 'meta/muse-spark-1.3', 'input': []}
         prepared = provider.prepare(entry, '/responses', payload, b'raw', {},
                                     _stub_credentials())
         sent = json.loads(prepared.body)['max_output_tokens']
@@ -228,8 +228,8 @@ class OutputCapTests(unittest.TestCase):
     def test_request_within_context_window_still_passes(self):
         from ai_router.registry import by_slug
         provider = _external_responses()
-        entry = by_slug('meta/muse-spark-1.3-contributor')
-        payload = {'model': 'meta/muse-spark-1.3-contributor',
+        entry = by_slug('meta/muse-spark-1.3')
+        payload = {'model': 'meta/muse-spark-1.3',
                    'input': [{'type': 'message', 'role': 'user',
                               'content': 'y' * 400000}],
                    'max_output_tokens': 524288}
@@ -254,7 +254,7 @@ class OutputCapTests(unittest.TestCase):
         # Wire input of any JSON shape is measured, never a TypeError leak.
         from ai_router.registry import by_slug
         provider = _external_responses()
-        entry = by_slug('meta/muse-spark-1.3-contributor')
+        entry = by_slug('meta/muse-spark-1.3')
         for shape in ('do the task', {'text': 'do the task'}, None):
             payload = {'model': entry.slug, 'input': shape}
             try:

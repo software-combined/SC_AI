@@ -177,12 +177,12 @@ def spawn_history(task, model, **fields):
 
 class HandoffPolicyTests(unittest.TestCase):
     def test_spawn_history_maps_every_spawned_child_to_its_model(self):
-        items = [spawn_history('plain', 'meta/muse-spark-1.3-contributor',
+        items = [spawn_history('plain', 'meta/muse-spark-1.3',
                                encrypted_function_args=[]),
                  spawn_history('native', 'gpt-6-sol'),
                  {'type': 'message', 'role': 'user', 'content': 'synthetic'}]
         self.assertEqual(handoffs.spawn_models(items),
-                         {'plain': 'meta/muse-spark-1.3-contributor',
+                         {'plain': 'meta/muse-spark-1.3',
                           'native': 'gpt-6-sol'})
         self.assertEqual(handoffs.spawn_models('not-a-list'), {})
         bad = [spawn_history('bad', 'm', arguments='{broken')]
@@ -190,7 +190,7 @@ class HandoffPolicyTests(unittest.TestCase):
 
     def test_encrypted_followup_to_plaintext_child_is_rejected(self):
         names = handoffs.ReadableHandoffs(
-            spawn_models={'plain': 'meta/muse-spark-1.3-contributor'})
+            spawn_models={'plain': 'meta/muse-spark-1.3'})
         original = encrypted_call()
         before = deepcopy(original)
         with self.assertRaises(errors.ResponseRejected) as caught:
@@ -204,7 +204,7 @@ class HandoffPolicyTests(unittest.TestCase):
 
     def test_native_followups_and_unknown_targets_pass_through(self):
         names = handoffs.ReadableHandoffs(
-            spawn_models={'plain': 'meta/muse-spark-1.3-contributor'})
+            spawn_models={'plain': 'meta/muse-spark-1.3'})
         native_spawn = encrypted_call(name='spawn_agent',
             arguments='{"task_name":"n","model":"gpt-6-sol"}')
         self.assertIsNone(handoffs.validate_handoff(native_spawn, names))
@@ -226,14 +226,14 @@ class HandoffPolicyTests(unittest.TestCase):
 
     def test_path_targets_resolve_by_unique_suffix(self):
         names = handoffs.ReadableHandoffs(
-            spawn_models={'synth_agent': 'meta/muse-spark-1.3-contributor'})
+            spawn_models={'synth_agent': 'meta/muse-spark-1.3'})
         rooted = encrypted_call(arguments='{"target":"/root/synth_agent","message":"x"}')
         with self.assertRaises(errors.ResponseRejected) as caught:
             handoffs.validate_handoff(rooted, names)
         self.assertEqual(caught.exception.detail, 'HANDOFF_REQUIRES_PLAINTEXT')
         self.assertNotIn('/root/synth_agent', str(caught.exception))
         ambiguous = handoffs.ReadableHandoffs(
-            spawn_models={'a/synth_agent': 'meta/muse-spark-1.3-contributor',
+            spawn_models={'a/synth_agent': 'meta/muse-spark-1.3',
                           'b/synth_agent': 'gpt-6-sol'})
         # Unknown or ambiguous targets keep the downstream containment backstop.
         vaguer = encrypted_call(arguments='{"target":"/root/synth_agent","message":"x"}')

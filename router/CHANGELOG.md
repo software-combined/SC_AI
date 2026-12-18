@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.6.21
+
+- Add paid Muse Ember 1.1. Remove the withdrawn free Ember 1.1 and Spark
+  1.3 Contributor routes. Saved free selections do not switch to paid.
+- Replace GLM 5.3 with GLM 5.4 (text only) and MiniMax M3.1 Flash with M4
+  in the OpenRouter picker. Saved chats keep their previous model IDs.
+- Add Mistral 5 Flash and Nano as hidden previews pending client checks.
+
 ## 1.6.20
 
 - Read the subagent guidance as UTF-8 in Windows release checks. This release
