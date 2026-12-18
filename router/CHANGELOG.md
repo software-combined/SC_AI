@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.6.19
+
+- Ship scg-subagents 0.10.0 with quality-first model selection and fallbacks.
+  An independent reviewer now challenges the diagnosis before high-impact fixes.
+
 ## 1.6.18
 
 - Ship scg-security-audit 0.2.1 with command-line access checks, plain
