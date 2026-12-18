@@ -17,7 +17,7 @@ from tests.fakes import FakeUpstream
 from tests.harness import stub_credentials as _stub_credentials
 from tests.tool_stages import prepare_tools
 
-MODEL = 'meta/muse-spark-1.3-contributor'
+MODEL = 'meta/muse-spark-1.3'
 
 
 def _search_item(call_id, name='echo'):

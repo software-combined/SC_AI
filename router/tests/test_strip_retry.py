@@ -71,7 +71,7 @@ class StripAnnotationsTests(unittest.TestCase):
                                  'metadata': {'provider_name': 'xAI'}}}).encode()
         _, message, _ = upstream.describe_failure(
             None, {'status': 400, 'body': body},
-            {'model': 'meta/muse-spark-1.3-contributor', 'provider': 'openrouter',
+            {'model': 'meta/muse-spark-1.3', 'provider': 'openrouter',
              'protocol': 'responses', 'elapsed_ms': 1500.0, 'timeout_s': 120,
              'has_image': False})
         self.assertIn('tool schema was rejected', message)
@@ -164,7 +164,7 @@ class StripRetryRelayTests(unittest.TestCase):
                 [b'data: {"type":"response.completed","response":{"output":[]}}\n\n']))
         prepared = Prepared('openrouter.ai', '/responses', {}, body, {}, 'openrouter')
         metrics = {'provider': 'openrouter', 'protocol': 'responses',
-                   'model': 'meta/muse-spark-1.3-contributor', 'path': '/responses',
+                   'model': 'meta/muse-spark-1.3', 'path': '/responses',
                    'stream': stream}
         events = []
         with mock.patch.object(relay.http.client, 'HTTPSConnection', FakeConn), \
@@ -176,7 +176,7 @@ class StripRetryRelayTests(unittest.TestCase):
     def test_unattributable_400_is_retried_and_the_stream_reaches_the_client(self):
         refused = json.dumps({'error': {'message': 'Provider returned error',
                                         'metadata': {'provider_name': 'Meta'}}}).encode()
-        body = json.dumps({'model': 'meta/muse-spark-1.3-contributor', 'input': [],
+        body = json.dumps({'model': 'meta/muse-spark-1.3', 'input': [],
                            'tools': [], 'client_metadata': {'x': 1}}).encode()
         dispatches, events, wfile, _ = self._relay([(400, refused), (200, b'')], body)
         self.assertEqual(len(dispatches), 2)
@@ -248,7 +248,7 @@ class StripRetryRelayTests(unittest.TestCase):
     def test_retried_400_is_reported_and_cached_against_the_original_request(self):
         refused = json.dumps({'error': {'message': 'Provider returned error',
                                         'metadata': {'provider_name': 'Meta'}}}).encode()
-        body = json.dumps({'model': 'meta/muse-spark-1.3-contributor', 'input': [],
+        body = json.dumps({'model': 'meta/muse-spark-1.3', 'input': [],
                            'tools': [], 'client_metadata': {'x': 1}}).encode()
         dispatches, events, _, errors = self._relay([(400, refused), (400, refused)], body)
         dispatches2, events2, _, errors2 = self._relay([], body)
@@ -283,7 +283,7 @@ class StripRetryRelayTests(unittest.TestCase):
                         'metadata': {'provider_name': 'Meta'}}),
                  (400, {'message': '[invalid_client_tool_schema] t: root must be an object',
                         'metadata': {'provider_name': 'Meta'}})]
-        body = json.dumps({'model': 'meta/muse-spark-1.3-contributor', 'input': [],
+        body = json.dumps({'model': 'meta/muse-spark-1.3', 'input': [],
                            'client_metadata': {'private': 'never-log-this'}}).encode()
         for status, error in cases:
             with self.subTest(status=status, error=error):

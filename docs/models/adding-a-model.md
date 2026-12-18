@@ -125,8 +125,9 @@ Sonnet 5.5, Fable 5.2 and Haiku 5.5; Gemini 4 Carbon, Argon, Hydrogen and Neon, 
 Gemini 3.1 Pro Preview; Grok 4.7; the Xiaomi MiMo 2.6 Pro and Flash rows; and the DeepSeek
 V4.1 Flash 1214 (image-capable) and V4 Pro 0813 (text-only) rows.
 Saved Flash 1017 chats keep their pinned model. The undated Flash
-compatibility route now uses 1214. The roster also pins MoonshotAI Kimi K3.1 Pro, Meta Muse Ember 1.1
-(free) and StepFun Step 5. When a new version ships, add its
+compatibility route now uses 1214. Other pins include Kimi K3.1 Pro, paid Muse Ember 1.1,
+MiniMax M4, text-only GLM 5.4 and StepFun Step 5. Mistral 5 Flash and Nano
+stay hidden pending client checks. When a new version ships, add its
 pinned row, probe it, and put the superseded slug in `RETIRED_SLUGS` so
 upgrades drop it from the picker. Rows land as `preview` until the isolated
 `--probe` route checks pass and the run is recorded in the acceptance ledger.

@@ -18,7 +18,7 @@ def _external_responses():
     return providers.ExternalResponsesProvider(_defs.OPENROUTER)
 
 
-MODEL = 'meta/muse-spark-1.3-contributor'
+MODEL = 'meta/muse-spark-1.3'
 
 
 def request_of(chars):

@@ -7,6 +7,7 @@ import tempfile
 import threading
 import time
 import unittest
+from tests.portable_fixture import setUpModule as setUpModule
 from unittest import mock
 from ai_router import compaction_summary, providers
 from ai_router.credentials import Credentials
@@ -16,7 +17,6 @@ from tests.harness import (
     start_server as _start_server,
     test_state as _test_state,
 )
-
 
 def _external_responses():
     """OpenRouter Codes adapter; Plan 141 makes adapters per-provider."""

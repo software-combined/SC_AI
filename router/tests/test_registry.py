@@ -181,16 +181,13 @@ class RegistryTests(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     load(json.dumps([bad]))
 
-    def test_muse_contributor_is_the_only_portable_row(self):
-        self.assertEqual(by_slug('meta/muse-spark-1.3-contributor').history_mode,
-                         'portable')
-        self.assertEqual(by_slug('meta/muse-spark-1.3').history_mode, 'native')
-        portable = [m.slug for m in MODELS if m.history_mode == 'portable']
-        self.assertEqual(portable, ['meta/muse-spark-1.3-contributor'])
-        self.assertEqual([by_slug(s).schema_mode for s in
-                          ('meta/muse-spark-1.3',
-                           'meta/muse-spark-1.3-contributor')],
-                         ['json_text', 'json_text'])
+    def test_withdrawn_meta_routes_are_absent(self):
+        from ai_router.catalogue import RETIRED_SLUGS
+        for slug in ('meta/muse-spark-1.3-contributor', 'meta/muse-ember-1.1:free'):
+            self.assertIsNone(by_slug(slug))
+            self.assertIn(slug, RETIRED_SLUGS)
+        spark = by_slug('meta/muse-spark-1.3')
+        self.assertEqual((spark.history_mode, spark.schema_mode), ('native', 'json_text'))
 
     def test_capability_flags_default_conservative(self):
         model = Model(slug='x/y', provider='openrouter', display_name='X',

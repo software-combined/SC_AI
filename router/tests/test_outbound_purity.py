@@ -18,6 +18,7 @@ from tests.fakes import FakeUpstream, install_fake
 from tests.harness import (StubCredentials, auth_file, isolated_home, post, start_server,
                            stub_credentials, test_state)
 from tests.test_agent_handoffs import native_tools
+from tests.portable_fixture import setUpModule as setUpModule
 from tests.test_replay_golden import EXPECTED, FIXTURES, golden_name
 
 NATIVE = 'subscription:gpt-6-astra'

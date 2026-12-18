@@ -7,6 +7,8 @@ as Python 3.9 for the installer.
 SUBSCRIPTION = frozenset({'gpt-reserve', 'gpt-5.6-sol', 'gpt-5.6-luna'})
 
 EXTERNAL = frozenset({
+    'meta/muse-ember-1.1:free', 'meta/muse-spark-1.3-contributor',
+    'minimax/minimax-m3.1-flash', 'z-ai/glm-5.3',
     'openai/gpt-6.2-astra', 'deepseek/deepseek-v4.1-flash-1017',
     '~anthropic/claude-sonnet-latest', '~anthropic/claude-fable-latest',
     '~anthropic/claude-haiku-latest', '~anthropic/claude-opus-latest',
