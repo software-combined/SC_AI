@@ -1,6 +1,6 @@
 import json
 import unittest
-from tests.portable_fixture import install_contributor as setUpModule
+from tests.portable_fixture import setUpModule as setUpModule
 
 from ai_router import provider_defs
 from ai_router.providers import ExternalResponsesProvider

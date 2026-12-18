@@ -18,7 +18,7 @@ import copy
 import json
 import os
 import unittest
-from tests.portable_fixture import install_contributor as setUpModule
+from tests.portable_fixture import setUpModule as setUpModule
 from pathlib import Path
 
 from ai_router import provider_defs, request_context, wire_shape

@@ -6,7 +6,7 @@ from unittest.mock import patch
 from ai_router import registry
 
 
-def install_contributor():
+def setUpModule():
     slug = 'meta/muse-spark-1.3-contributor'
     spark = registry.by_slug('meta/muse-spark-1.3')
     row = replace(spark, slug=slug, history_mode='portable',

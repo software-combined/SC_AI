@@ -7,7 +7,7 @@ import tempfile
 import threading
 import time
 import unittest
-from tests.portable_fixture import install_contributor as setUpModule
+from tests.portable_fixture import setUpModule as setUpModule
 from unittest import mock
 from ai_router import compaction_summary, providers
 from ai_router.credentials import Credentials
