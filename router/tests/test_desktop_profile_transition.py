@@ -92,7 +92,7 @@ class DesktopProfileTransitionTests(fixtures.SyncFixture):
         diagnostics = mock.Mock()
         diagnostics._status_document.return_value = dict(clients={'claude-desktop': {}})
         owners = dict(diagnostics=diagnostics, claude_desktop_switch=self.owner, update_status=module('update_status'),
-                      desktop_startup=SimpleNamespace(enabled=lambda home: False))
+                      desktop_harnesses=mock.Mock(detect=dict), desktop_startup=mock.Mock(enabled=lambda home: False))
         with mock.patch.object(control, 'load', side_effect=owners.__getitem__):
             self.assertEqual(control.snapshot(self.home)['clients'][0]['selected'], 'subscription')
         doc = json.loads((self.first / 'config.json').read_bytes())

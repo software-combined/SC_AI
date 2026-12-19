@@ -40,8 +40,8 @@ class NativePackageTests(unittest.TestCase):
 
     @unittest.skipIf(os.name == 'nt', 'Unix shell launchers run on macOS and Linux')
     def test_launchers_use_their_own_resources_with_spaces(self):
-        mac = self.root / 'Install SCG Router.app/Contents'
-        launcher = mac / 'MacOS/Install SCG Router'
+        mac = self.root / 'Install Softcom Router.app/Contents'
+        launcher = mac / 'MacOS/Install Softcom Router'
         launcher.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / 'packaging/native/mac-launcher.sh', launcher)
         launcher.chmod(0o755)
@@ -76,7 +76,7 @@ class NativePackageTests(unittest.TestCase):
         self.assertEqual(script.count('--action install'), 2)
         self.assertIn('DestDir: "{app}"', script)
         self.assertNotIn('python.exe"; Parameters:', script)
-        self.assertIn("WizardForm.Caption := 'SCG Router'", script)
+        self.assertIn("WizardForm.Caption := 'Softcom Router'", script)
         self.assertIn('SetupIconFile=@ICON@', script)
 
     def test_windows_extracts_into_a_build_specific_directory(self):

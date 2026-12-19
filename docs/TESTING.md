@@ -57,6 +57,22 @@ A push to `main` runs no second copy. The tag gates that reuse these runs are in
 [releasing](release/releasing.md#how-to-ship). Local pre-commit requirements
 still apply.
 
+## Desktop design checks
+
+From `router/`, run the offline checks before capturing screens.
+
+```sh
+python3.14 -m unittest tests.test_desktop_design tests.test_desktop_app tests.test_desktop_prompts tests.test_popup_style
+```
+
+The checks compare the shared palette with the [desktop guide](DESIGN.md#desktop-design-system),
+measure contrast and flag desktop code that creates a separate palette or root window.
+The [visual workflow](UI-UX.md#desktop-visual-checks) captures light and dark
+samples on native runners. In GitHub Actions, open **Auto: Check desktop visuals**
+for the reviewed commit. Download the three desktop artifacts and open each
+`index.html`. If a job fails, its artifact can be partial. Check the failed step
+before treating any missing screen as covered.
+
 ## Test layers
 
 | Layer | Where it is described |

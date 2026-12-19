@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'packaging' / 'native'))
 import native_build  # noqa: E402
 import native_linux_gui  # noqa: E402
+import native_linux_tk  # noqa: E402
 import native_stage  # noqa: E402
 import native_menu_build  # noqa: E402
 import native_resources_archive  # noqa: E402
@@ -101,6 +102,8 @@ def main(argv=None):
     with tempfile.TemporaryDirectory(prefix='.native-build-', dir=args.out) as tmp:
         resources = Path(tmp) / 'Resources'
         metadata = _stage(args, resources)
+        if args.target.startswith('linux/'):
+            native_linux_tk.build(resources / 'runtime/python')
         native_menu_build.build(resources, args.target)
         metadata = json.loads((resources / 'installer.json').read_text())
         artifact = _package(args, resources, metadata)

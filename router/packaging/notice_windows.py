@@ -10,6 +10,16 @@ from native_payload import load, metadata
 
 FAILED = ('Codex could not restart automatically. Finish active work, then quit and reopen '
           'Codex yourself and start a new chat. Your key and saved chats are unchanged.')
+RESTART = ('Restart Codex to load Softcom Router?\n\n'
+           'Finish active work before restarting Codex. You can also restart it yourself later.')
+LABELS = ('Restart Codex', 'Later')
+
+
+def present(home, message, labels=('OK',)):
+    answer = load('desktop_prompt').show(home, message, labels, require_answer=True)
+    if answer is None:
+        return load('windows_dialog').show(message, home, len(labels) > 1, labels=labels)
+    return answer
 
 
 def command(home):
@@ -34,6 +44,10 @@ def pending(home):
     if doc.get('shown'):
         if doc.get('names'):
             text.acknowledge(home, doc['names'])
+        return path, raw, None
+    state = load('service')._state
+    if state.setup_pending(state.read(state.path(home))):
+        # A paused key step can outlive the setup window.
         return path, raw, None
     names = doc.get('names')
     if not isinstance(names, list):
@@ -60,6 +74,15 @@ def save(atomic, path, doc, raw):
     return updated
 
 
+def codex_open():
+    """Only a verified desktop window counts. A tray process or CLI is insufficient."""
+    try:
+        codex = load('windows_codex')
+        return codex.visible(codex.identity())
+    except (OSError, ValueError, RuntimeError):
+        return None
+
+
 def show(home):
     if os.environ.get('ROUTER_NO_NOTICE') == '1':
         return False
@@ -70,27 +93,47 @@ def show(home):
         path, raw, doc = pending(home)
         if doc is None:
             return False
-        text, dialog, atomic = load('notice_text'), load('windows_dialog'), load('atomic_write')
+        text, atomic = load('notice_text'), load('atomic_write')
         clients = text.clients(doc.get('clients'))
-        restart = clients in ('codex', 'both')
+        targets_codex = clients in ('codex', 'both')
+        opened = codex_open() if targets_codex else False
+        restart = opened is True
         has_restart_reason = bool(doc.get('attachment') or doc.get('client_change'))
-        message = text.message(doc['version'], clients, doc['names'], has_restart_reason)
-        if restart:
-            message += '\n\nFinish active work before restarting Codex.'
-        answer = dialog.show(message, home, restart, labels=('Restart Codex', 'Later')
-                             if restart else ('OK',))
+        if targets_codex and not restart:
+            if not doc['names']:
+                doc.update(shown=True, restart_pending=False, freshness='unknown',
+                           restart_result='unknown' if opened is None else 'not_open')
+                save(atomic, path, doc, raw)
+                return False
+            message = 'New models in Softcom Router\n\n' + '\n'.join(doc['names'])
+            if clients == 'both':
+                message += '\n\nRestart Claude Code to use them.'
+        elif restart and has_restart_reason:
+            message = RESTART
+            if doc['names']:
+                message += '\n\nNew models:\n' + '\n'.join(doc['names'])
+        else:
+            message = text.message(doc['version'], clients, doc['names'])
+            if restart:
+                message += '\n\nFinish active work before restarting Codex.'
+        answer = present(home, message, LABELS if restart else ('OK',))
         doc.update(shown=True, restart_pending=restart,
                    restart_result=('pending' if answer else 'later') if restart else 'not_required')
         try:
             raw = save(atomic, path, doc, raw)
         except atomic.ConcurrentChange:
-            dialog.show('SCG Router changed while this notice was open. Finish active work, '
-                        'then quit and reopen Codex yourself and choose Check setup in SCG Router.',
-                        home, False, labels=('OK',))
+            present(home, 'Softcom Router changed while this notice was open. '
+                    'Choose Check setup in Softcom Router.' + (
+                        ' Finish active work, then quit and reopen Codex yourself.' if restart else ''))
             return True
         if doc['names']:
             text.acknowledge(home, doc['names'])
         if not restart or not answer:
+            return True
+        opened = codex_open()
+        if not opened:
+            doc.update(restart_pending=False, restart_result='unknown' if opened is None else 'not_open')
+            save(atomic, path, doc, raw)
             return True
         platform = load('claude_desktop_platform')
         app = platform.App('com.openai.codex', ())
@@ -108,7 +151,7 @@ def show(home):
             try:
                 save(atomic, path, doc, raw)
             finally:
-                dialog.show(FAILED, home, False, labels=('OK',))
+                present(home, FAILED)
         else:
             doc.update(restart_pending=False, restart_result='done')
             save(atomic, path, doc, raw)

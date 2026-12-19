@@ -122,6 +122,8 @@ def close_command(identity, seen):
     quote = _shell.ps_quote
     norm = lambda value: value.replace('\\', '/').casefold()
     roots = [str(pid) for pid, row in seen.items() if norm(row['exe']) == norm(identity['exe'])]
+    if not roots:
+        return None
     births = ';'.join('%s=%s' % (pid, quote(seen[int(pid)]['born'])) for pid in roots)
     script = "$ErrorActionPreference='Stop';$births=@{%s};foreach($n in @(%s)){" % (births, ','.join(roots))
     script += '$c=Get-CimInstance -ClassName Win32_Process -Filter "ProcessId=$n";'
@@ -160,7 +162,24 @@ def identity(bundle_id, query):
              'com.anthropic.claudefordesktop': "@('Claude')"}
     if bundle_id not in names:
         raise OSError('Unknown desktop app')
-    return query(
+    # The per-user Squirrel installer has no Store package. Its stable
+    # launcher starts a versioned executable inside the same directory.
+    local = r"""
+$scg_stage='package';
+if (@(Get-AppxPackage -Name Claude).Count -eq 0) {
+    $root=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'AnthropicClaude';
+    $launcher=Join-Path $root 'claude.exe';
+    if (!(Test-Path -LiteralPath $launcher -PathType Leaf)) { @{missing=$true}|ConvertTo-Json -Compress;return };
+    $versions=@(Get-ChildItem -LiteralPath $root -Directory | Where-Object {
+        $_.Name -match '^app-\d+(\.\d+){2,3}$' -and
+        (Test-Path -LiteralPath (Join-Path $_.FullName 'claude.exe') -PathType Leaf)
+    } | Sort-Object { [version]$_.Name.Substring(4) } -Descending);
+    if (!$versions.Count) { throw 'identity' };
+    @{root=$root;exe=(Join-Path $versions[0].FullName 'claude.exe');launcher=$launcher;
+      user=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value}|ConvertTo-Json -Compress;return
+};
+""" if bundle_id == 'com.anthropic.claudefordesktop' else ''
+    result = query(local +
         "$scg_stage='start_apps';$names=%s;" % names[bundle_id] +
         "$a=@(Get-StartApps | Where-Object {$_.Name -in $names});"
         "if($a.Count -ne 1 -or $a[0].AppID -notmatch '!'){throw 'identity'};"
@@ -174,3 +193,6 @@ def identity(bundle_id, query):
         "if(-not (Test-Path -LiteralPath $exe -PathType Leaf)){throw 'identity'};"
         "@{root=$p[0].InstallLocation;exe=$exe;app=$a[0].AppID;"
         "user=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value} | ConvertTo-Json -Compress")
+    if result.get('missing'):
+        raise QueryError('app_identity', 'app_unavailable')
+    return result

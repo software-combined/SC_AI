@@ -61,6 +61,36 @@ class StoreOnboardingTests(unittest.TestCase):
                 mock.patch.object(choice, '_load', return_value=desktop):
             return choice.detect('win32')
 
+    def test_closed_store_app_with_shared_skydive_executable_uses_main_activation_and_cli(self):
+        manifest = self.root / 'AppxManifest.xml'
+        policy = self.resolver.windows_codex
+        for order in (('Skydive', 'App'), ('App', 'Skydive')):
+            apps = ''.join(f'<Application Id="{name}" Executable="app/ChatGPT.exe"/>' for name in order)
+            manifest.write_text('<Package><Applications>' + apps +
+                '<Application Id="CodexCoreCommandRunner" Executable="app/resources/codex-command-runner.exe"/>'
+                '</Applications></Package>')
+            self.assertEqual(policy.identity()['app'], policy.FAMILY + '!App')
+            harnesses = module('desktop_harnesses')
+            with mock.patch.object(harnesses.load('claude_desktop_platform'), '_windows_codex', policy), \
+                    mock.patch.object(harnesses, '_run', side_effect=OSError):
+                self.assertIs(harnesses.detect()['codex'], True)
+            self.assertEqual(self.detect(), ('codex',))
+            self.assertEqual(self.commands[-1], [str(self.cli), '--version'])
+        self.api.entries.assert_not_called()
+        self.api.activate.assert_not_called()
+
+    def test_skydive_does_not_allow_an_ambiguous_or_unverified_desktop(self):
+        manifest = self.root / 'AppxManifest.xml'
+        (self.app.parent / 'Codex.exe').write_bytes(b'MZ other')
+        main = '<Application Id="App" Executable="app/ChatGPT.exe"/>'
+        extra = '<Application Id="Skydive" Executable="app/ChatGPT.exe"/>'
+        for apps in (extra, main + main, main + extra + extra, main + extra.replace('Skydive', 'Unknown'),
+                     main.replace('app/', '../') + extra, main + extra.replace('ChatGPT', 'Codex')):
+            with self.subTest(apps=apps):
+                manifest.write_text('<Package><Applications>' + apps + '</Applications></Package>')
+                self.assertEqual(self.detect(), ())
+        self.assertEqual(self.commands, [])
+
     def test_all_four_consumers_use_store_cli_and_preserve_disabled_plugins(self):
         skills = module('agent_skills')
         readiness, diagnostics = module('native_readiness'), module('diagnostics')

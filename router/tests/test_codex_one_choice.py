@@ -25,6 +25,7 @@ class OneChoiceMenuTests(unittest.TestCase):
         config._codex.codex_attachment.return_value = {'openai_mode': 'subscription'}
         modules = dict(diagnostics=diagnostics, codex_switch_config=config,
                        update_status=module('update_status'),
+                       desktop_harnesses=SimpleNamespace(detect=dict),
                        desktop_startup=SimpleNamespace(enabled=lambda _home: False))
         for variant, status in (('switched', 'ChatGPT sign-in not used'),
                                 ('switched_signed_in', 'ChatGPT sign-in required'),

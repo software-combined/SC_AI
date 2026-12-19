@@ -9,9 +9,9 @@ automatic update jobs.
 
 - Install the assistants you want to use: Codex, Claude Code or the Claude
   desktop app. Sign in to each one with your own ChatGPT or Claude subscription.
-- Use **Sign in with my work account** in the key window when your
-  organisation enables it. If you choose your own OpenRouter key, enter it
-  only in that window; a coding agent must never handle it.
+- Sign in to Softcom Hub with your Microsoft work account to request an
+  OpenRouter key. You can also enter your own key in the secure window.
+  Never share the key with a coding agent.
 - Optional: an AWS Bedrock API key enables the Bedrock models. Create it in
   the AWS console for one region, enable the models you want in that
   region, and enter the key only in the key window when the router asks
@@ -27,9 +27,9 @@ automatic update jobs.
 - Optional [Refuseless access](desktop-menu.md#optional-refuseless-access)
   uses a separate key window. The preview models are awaiting verification.
 
-## Set up SCG Router
+## Set up Softcom Router
 
-1. Download SCG Router from `https://hub.softwarecombined.com/install` and
+1. Download Softcom Router from `https://hub.softwarecombined.com/install` and
    choose your computer.
 2. Open the installer: the DMG on macOS, the EXE on Windows or the AppImage on
    Ubuntu. On Ubuntu, you may need to allow the file to run as a program in
@@ -39,35 +39,35 @@ automatic update jobs.
 3. Wait for setup to finish. It asks no questions about your assistants. It
    looks for Codex, Claude Code and the Claude desktop app on this computer
    and connects each one it finds.
-4. If setup needs a key, a key window opens. Choose **Sign in with my work
-   account**, or **Use my own key** and enter your key there. If a key is
-   already saved, this window does not open.
-5. Read the closing notice. It names the assistants that setup connected and
-   says how to restart each one. Restart them.
+4. If setup asks for a key, choose Microsoft work sign-in or **Enter my own
+   OpenRouter API key**. Right-click the key field and choose **Paste**.
+   If Softcom Hub cannot supply a key, choose **Enter API key** or **Later**.
+5. Softcom Router opens after setup. If you chose **Later**, add the key in
+   **Providers**. Follow any instructions to reopen connected apps.
 6. Start a new chat, choose a model and check that it replies.
 
-**Check setup** in the SCG Router menu checks the reply and SC tools.
-If no assistant was connected, the closing notice says to install Codex or
-Claude if needed, then open SCG Router and choose **Update or repair**.
+**Support → Check setup** in Softcom Router checks the reply and SC tools.
+If setup missed Codex or Claude, open **Harnesses** and choose **Check again**.
+Choose **Set up…** to connect the apps Router found.
 
 Claude desktop stays on its Claude subscription after setup. To use OpenRouter
-models in it, choose **Claude**, then **OpenRouter**, in the SCG Router menu.
+models in it, choose **Change connection** for Claude, then **OpenRouter** in Softcom Router.
 
 ## After setup
 
-The SCG Router app saves setup in your user account. You can delete the
+The Softcom Router app saves setup in your user account. You can delete the
 download or eject the disk image. Opening a newer installer updates SCG
 Router. With the same or an older download, the installer keeps the installed
-version and shows **SCG Router is up to date**.
+version and shows **Softcom Router is up to date**.
 
-Open SCG Router to check setup, repair it, connect another assistant, replace
+Open Softcom Router to check setup, repair it, connect another assistant, replace
 your key or remove the router. These keep the existing channel and settings,
 and plugins you turned off stay off.
-**Update or repair** and **Connect another assistant** both connect any
+**Repair** and **Connect another assistant** both connect any
 assistant installed since setup and keep the existing connections. A saved
 choice can limit this; see [saved choices and flags](#reference-saved-choices-and-flags).
 
-Windows Store Codex needs no separate CLI install or PATH change. SCG Router
+Windows Store Codex needs no separate CLI install or PATH change. Softcom Router
 finds its current package for setup, SC tools and scheduled updates. If
 Windows cannot confirm the package, setup does not connect it and shows no
 download instruction.
@@ -80,11 +80,11 @@ The default channel is `stable`. Use `--channel=beta` on macOS/Linux or
 Each assistant connects on its own: if one cannot connect, the others still
 do. If a newly found Claude desktop cannot connect, setup skips it without a
 message. An assistant that is already connected and cannot be updated makes
-setup report a failure after the others finish; choose **Update or repair**
+setup report a failure after the others finish; choose **Repair**
 to try it again.
 
 Only a manual run looks for new assistants: the installer, the install script,
-**Update or repair** and **Connect another assistant**. Scheduled and Express
+**Repair** and **Connect another assistant**. Scheduled and Express
 updates keep the connected assistants and add none. Once an assistant is
 connected, a run that passes only `--openai-mode`, `--claude-mode` or
 `--anthropic-mode` changes the modes of the connected assistants and adds none.
@@ -101,7 +101,7 @@ decides what a manual run adds:
   does not change this.
 - `--clients none` (no terminal assistant, also the result of
   `--clients none --desktop`): the installer, the install script and
-  **Update or repair** add nothing and keep this choice.
+  **Repair** add nothing and keep this choice.
   **Connect another assistant** (installer flag `--connect-found`) connects
   the assistants it finds and then saves the connected terminal assistants as
   the choice. Otherwise only `--clients` or `--client` changes it.
@@ -125,7 +125,7 @@ command for your intended setup:
 The install script needs no checkout. Run the current install script again
 to connect a newly installed assistant, or use the
 [installed interpreter and installer](../clients/claude-code.md#setup).
-For Claude desktop, choose **Claude**, then **OpenRouter**, in the SCG Router menu.
+For Claude desktop, choose **Change connection** for Claude, then **OpenRouter** in Softcom Router.
 Claude restarts on OpenRouter. The first switch sets up the OpenRouter profile; switch back and forth once to bring your saved Code tasks.
 Then choose Code, a folder and a
 model. All gateway rows bill OpenRouter. [Claude setup](../clients/claude-code.md) explains
@@ -141,9 +141,9 @@ Claude sign-in and every reply goes to OpenRouter.
 
 It checks the download's checksum, tests the runtime, installs the background
 service and connects the assistants. If no key is saved, it opens the key
-window. That window asks one question: sign in with your work account or use
-your own key. In native setup, the window shows no confirmation of its own;
-the one closing notice names the connected assistants and how to restart them.
+window. Microsoft sign-in lets Softcom Hub request an OpenRouter key.
+You can use your own key instead. The closing notice names the connected
+assistants and tells you which ones to reopen.
 Setup assumes you use the ChatGPT and Claude subscriptions you sign in to.
 For a computer without one, IT passes `--openai-mode none` or
 `--claude-mode none`. Setup writes no instructions file for your assistants.

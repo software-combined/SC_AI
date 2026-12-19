@@ -53,11 +53,11 @@ RETURN_OPENROUTER = ('Switch the ChatGPT app (Codex) back to OpenRouter models w
 DESTINATIONS = {variant: 'OpenRouter models' for variant in ROUTED_VARIANTS}
 DESTINATIONS[SWITCHED_BACK] = 'your ChatGPT subscription'
 MAC_ONLY = 'Switch Codex is available on Mac.'
-BUSY = 'SCG Router is updating. Try again in a minute.'
-WAITING = 'Waiting for SCG Router to finish an update. Cancel leaves Codex unchanged.'
+BUSY = 'Softcom Router is updating. Try again in a minute.'
+WAITING = 'Waiting for Softcom Router to finish an update. Cancel leaves Codex unchanged.'
 NOTHING_TO_SWITCH = ('The ChatGPT app (Codex) already uses OpenRouter models without a '
                      'ChatGPT subscription, so there is nothing to switch.')
-NOT_READY = ('SCG Router is still checking which OpenRouter models your key can use. '
+NOT_READY = ('Softcom Router is still checking which OpenRouter models your key can use. '
              'Try again in a few minutes.')
 STAYED_OPEN = ('The ChatGPT app (Codex) did not close. Quit it from the ChatGPT menu, close '
                'any Codex sessions in Terminal, then open Switch Codex again.')
@@ -78,8 +78,8 @@ SIGNIN_FALLBACK = ('ChatGPT sign-in could not be verified. Try OpenRouter withou
 WINDOWS_STAYED_OPEN = 'Codex is still running. Finish active work, quit Codex, then try again.'
 WINDOWS_CLOSE = 'Codex will fully close. Running tasks will stop.'
 WINDOWS_RECOVER = 'Finish an earlier Codex switch? It will restart. ' + WINDOWS_CLOSE
-INSTALLATION_REQUIRED = 'SCG Router needs an update or repair before Codex can switch. Open SCG Router to continue.'
-SERVING_NOT_READY = 'SCG Router is not ready. Open SCG Router, then try Switch Codex again.'
+INSTALLATION_REQUIRED = 'Open Softcom Router and check setup in Support before switching Codex.'
+SERVING_NOT_READY = 'Softcom Router is not ready. Open Softcom Router, then try Switch Codex again.'
 
 
 SwitchError = _transaction.SwitchError
@@ -260,9 +260,10 @@ def _switch(home, run, ops, prove, ready, record, target=None, expected=None, of
                   else PROMPTS[target]) if root else QUIT_FIRST
         if sys.platform == 'win32':
             prompt += '\n\n' + WINDOWS_CLOSE
-        answer = _timed(record, 'confirmation', lambda: _dialog.confirm_result(prompt, home, run=run)
+        labels = ('Switch and restart' if root else 'Continue', 'Cancel')
+        answer = _timed(record, 'confirmation', lambda: _dialog.confirm_result(prompt, home, run=run, labels=labels)
                         if offer_kind is not None and ops is _platform and sys.platform != 'win32' else
-                        ops.confirm(prompt, sys.platform, run=run,
+                        ops.confirm(prompt, sys.platform, run=run, labels=labels,
                                     **({'home': home} if sys.platform == 'win32' else {})))
         if answer is not True:
             return False if offer_kind is not None and answer is None else None

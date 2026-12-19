@@ -47,11 +47,11 @@ back to another region or provider.
 1. IT creates the key in the OpenRouter dashboard with a monthly allowance
    and hands it to the user over an existing trusted channel (never commit
    it, never paste it into chat or email threads beyond that handoff).
-2. The user installs and a native window opens by itself. It asks one
-   question: sign in with a work account or use their own key. Subscription
+2. After installation, the user signs in to Softcom Hub with a Microsoft
+   work account or enters their own OpenRouter API key. Subscription
    modes come from the installer defaults, saved choices or IT flags. The
-   window validates the key against OpenRouter before storing anything and shows
-   remaining credit; the key lands in `openrouter.key` (mode 600), which the
+   window validates the key with OpenRouter before saving it in
+   `openrouter.key` (mode 600), which the
    router reads per request. A host with no dialog tool (headless Linux, SSH)
    opens the loopback page instead, and an interactive terminal prints the
    link so the operator can paste it into a browser. The installed

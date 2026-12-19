@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Install SCG Router
+Name=Install Softcom Router
 Exec=AppRun
 Icon=router
 Categories=Utility;

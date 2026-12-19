@@ -38,7 +38,7 @@ class FakeApp:
             raise self.identity
         return {'root': str(self.root)}
 
-    def confirm(self, message, platform_name, run=None, *, home=None):
+    def confirm(self, message, platform_name, run=None, *, home=None, labels=None):
         self.calls.append(('confirm', message))
         return self.answer
 

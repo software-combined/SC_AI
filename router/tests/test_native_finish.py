@@ -18,7 +18,7 @@ class NativeFinishTests(unittest.TestCase):
         self.home = self.root / 'home'
         self.home.mkdir()
 
-    def onboard(self, clients, stdout, platform='darwin', serving=True):
+    def onboard(self, clients, stdout, platform='darwin', serving=True, opened=True, key_result=0):
         setup = module('native_setup')
         dialog = mock.MagicMock()
         dialog.Progress.return_value.__enter__.return_value.cancelled = False
@@ -35,26 +35,35 @@ class NativeFinishTests(unittest.TestCase):
                 mock.patch.object(setup, 'run_installer',
                                   return_value=SimpleNamespace(returncode=0, stdout=stdout)) as installer, \
                 mock.patch.object(setup, 'record_channel') as channel, \
-                mock.patch.object(setup, 'status', return_value={'serving': serving}), \
-                mock.patch.object(setup, '_key', return_value=0) as key:
-            self.assertEqual(setup.onboard(self.source, self.home, 'install'), 0)
+                mock.patch.object(setup._completion, 'codex_open', return_value=opened), \
+                mock.patch.object(setup, 'status', return_value={'serving': serving}) as status, \
+                mock.patch.object(setup, '_key', return_value=key_result) as key:
+            self.assertEqual(setup.onboard(self.source, self.home, 'install'), int(key_result == 1))
+        owners['desktop_menu'].start.assert_called_once_with(self.home, self.source, after_update=False)
+        if key_result:
+            status.assert_not_called()
+        else:
+            status.assert_called_once_with(self.source, self.home, readiness=False)
         key.assert_called_once_with(self.source, self.home, confirm=False)
         dialog.choose.assert_not_called()
         dialog.confirm.assert_not_called()
         dialog.confirm_result.assert_not_called()
         return dialog, owners['notice'], installer.call_args.args[2], channel
 
+    def test_deferred_or_unsuccessful_key_setup_still_opens_app_without_claiming_readiness(self):
+        for result in (1, 2):
+            dialog, *_ = self.onboard({'codex': {}}, 'installed', 'win32', key_result=result)
+            dialog.message.assert_not_called()
+
     def test_fresh_install_shows_one_client_aware_notice_after_the_access_step(self):
-        cases = (({'codex': {}}, 'SCG Router is ready. Quit and reopen Codex to use it.'),
-                 ({'claude': {}}, 'SCG Router is ready. Restart Claude Code to use it.'),
-                 ({'codex': {}, 'claude': {}}, 'SCG Router is ready for Codex and Claude Code. '
-                  'Quit and reopen Codex. Restart Claude Code.'),
+        cases = (({'codex': {}}, 'Setup complete\n\nRestart Codex.'),
+                 ({'claude': {}}, 'Setup complete\n\nRestart Claude Code.'),
+                 ({'codex': {}, 'claude': {}}, 'Setup complete\n\nRestart Codex and Claude Code.'),
                  ({'codex': {}, 'claude': {}, 'claude-desktop': {}},
-                  'SCG Router is ready for Codex, Claude Code and Claude desktop. Quit and reopen Codex. '
-                  'Restart Claude Code. Quit and reopen Claude. To use OpenRouter models in Claude, '
-                  'choose Claude, then OpenRouter, in the SCG Router menu.'),
-                 ({}, 'No assistant was connected. Install Codex or Claude if needed, '
-                  'then open SCG Router and choose Update or repair.'))
+                  'Setup complete\n\nRestart Codex, Claude Code and Claude Desktop.\n\n'
+                  'To use OpenRouter in Claude Desktop, choose\nHarnesses → Claude → Change connection → OpenRouter.'),
+                 ({}, 'Softcom Router is installed. No assistant was connected. '
+                  'In Harnesses, choose Check again, then Set up to connect Codex or Claude.'))
         for platform in ('darwin', 'win32'):
             for clients, expected in cases:
                 with self.subTest(platform=platform, clients=sorted(clients)):
@@ -65,8 +74,45 @@ class NativeFinishTests(unittest.TestCase):
                     dialog.message.assert_called_once_with(expected, home=self.home)
                     notice.suppress_closed_client_restart.assert_called_once_with(self.home)
 
+    def test_closed_or_unconfirmed_codex_gets_only_a_ready_message(self):
+        for opened in (False, None):
+            dialog, notice, _, _ = self.onboard({'codex': {}}, '', 'win32', opened=opened)
+            dialog.message.assert_called_once_with(
+                'Setup complete\n\nOpen Codex.', home=self.home)
+            self.assertEqual(module('setup_completion').finish_message(['codex', 'claude'], codex_open=opened),
+                             'Setup complete\n\nOpen Codex. Restart Claude Code.')
+            notice.suppress_closed_client_restart.assert_called_once_with(self.home)
+
+    def test_setup_diagnostics_record_timings_without_command_output(self):
+        self.onboard({'codex': {}}, 'synthetic private output', 'win32', opened=False)
+        rows = [json.loads(line) for line in (self.home / 'logs/maintenance.jsonl').read_text().splitlines()]
+        self.assertEqual([row['event'] for row in rows], [
+            'files_ready', 'installer_returned', 'key_step_started', 'key_step_returned', 'status_checked'])
+        for row in rows:
+            timing = 'duration_ms' if row['event'] == 'status_checked' else 'elapsed_ms'
+            self.assertEqual(set(row), {'at', 'task', 'event', timing})
+            self.assertGreaterEqual(row[timing], 0)
+
+    def test_windows_setup_blocks_background_notices_even_if_key_setup_fails(self):
+        setup, worker = module('native_setup'), module('notice_windows')
+        path = self.home / 'update-notice.json'
+        path.write_text(json.dumps(dict(version='1.0.0', clients='codex', attachment='test', names=[])))
+
+        def attempt_notice(*args):
+            self.assertFalse(worker.show(self.home))
+            self.assertNotIn('shown', json.loads(path.read_text()))
+            return 1
+
+        with mock.patch.object(setup, 'sys', SimpleNamespace(platform='win32')), \
+                mock.patch.object(setup, '_onboard', side_effect=attempt_notice), \
+                mock.patch.object(worker, 'codex_open', return_value=False) as probe:
+            self.assertEqual(setup.onboard(self.source, self.home, 'install'), 1)
+            probe.assert_not_called()
+            worker.show(self.home)
+            probe.assert_called_once()
+
     def test_a_router_that_is_not_serving_gets_the_repair_notice_instead(self):
-        repair = 'SCG Router needs repair. Open the SCG Router menu and choose Update or repair.'
+        repair = 'Softcom Router needs repair. Open Softcom Router and choose Repair in Support.'
         dialog, notice, _, _ = self.onboard({'codex': {}}, 'installed 1.0.1; health verified\n', serving=False)
         dialog.message.assert_called_once_with(repair, home=self.home)
         notice.suppress_closed_client_restart.assert_not_called()
@@ -81,7 +127,7 @@ class NativeFinishTests(unittest.TestCase):
         dialog, notice, flags, channel = self.onboard({'codex': {}}, 'up to date 1.2.0\n')
         self.assertEqual(flags, ['--install-package'])
         channel.assert_not_called()  # An older package must not fail or adopt its channel.
-        dialog.message.assert_called_once_with('SCG Router is up to date.', home=self.home)
+        dialog.message.assert_called_once_with('Softcom Router is up to date.', home=self.home)
         notice.suppress_closed_client_restart.assert_not_called()
 
     def test_finish_wording_never_claims_a_checked_reply_or_misnames_clients(self):
@@ -89,8 +135,8 @@ class NativeFinishTests(unittest.TestCase):
         claude = owner.finish_message({'claude': {}})
         self.assertNotIn('Codex', claude)
         desktop = owner.finish_message({'claude-desktop': {}})
-        self.assertIn('Quit and reopen Claude', desktop)
-        self.assertIn('choose Claude, then OpenRouter', desktop)
+        self.assertIn('Restart Claude Desktop.', desktop)
+        self.assertIn('Claude → Change connection → OpenRouter', desktop)
         for clients in ({'codex': {}}, {'claude': {}}, {'claude-desktop': {}}):
             self.assertNotIn('repl', owner.finish_message(clients).lower())
 

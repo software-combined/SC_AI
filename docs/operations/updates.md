@@ -9,7 +9,13 @@ Every install polls the public feed at
 no enrolment, no GitHub account and no repository access. The `channel`
 file in the router home (`~/.codex/mixed-model-router`) selects the
 document: `beta` follows the pre-release document, anything else (or a
-missing file) follows `stable`. Checks run every 4 hours (macOS
+missing file) follows `stable`. Choose Main or Beta in **About** to change
+the channel. The first switch preserves the previous serial in
+`feed-serial.stable` or `feed-serial.beta`. Each channel then tracks its
+own serial. The switch leaves the installed version in place. A custom
+`feed` file disables switching.
+
+Checks run every 4 hours (macOS
 `StartInterval` 14400, systemd `OnUnitInactiveSec=4h`, Windows `PT4H`);
 Linux also runs a first check 5 minutes after the timer activates, and
 macOS runs one when the job loads. Every channel document carries a
@@ -70,7 +76,7 @@ first install from a handed-off release directory with
 one-shot pin that is never persisted.
 
 `docs/start/agent-install-prompt.md` guides staff through the native installer
-and permanent SCG Router app. It selects assistants before setup, uses the
+and permanent Softcom Router app. It selects assistants before setup, uses the
 secure work-account route and diagnoses failures through retained tools.
 Credentials, licence/security decisions and assistant restarts stay with the user.
 
@@ -129,9 +135,16 @@ or renamed a row.
 A release before 0.6.9 recorded a `--feed` install's own build number in
 `<home>/feed-serial`, so a local build could leave a number the published
 feed has not reached. Every scheduled check then refuses the real feed with
-`stale feed serial N is older than M`. Delete `<home>/feed-serial` to clear
-it; the next unpinned update records the channel's own serial. Installs from
-0.6.9 on leave that file alone.
+`stale feed serial N is older than M`. Check the installed version and
+the signed feed before investigating a stale serial. Keep the serial
+records when switching channels.
+
+## When the service is stopped
+
+Stopping the service in Settings pauses both scheduled update passes.
+The updater checks for `service-paused` under the update lock before applying
+changes or reconciling the installation. Start verifies the running version before
+clearing the marker. Manual repair or rollback can also restore service.
 
 ## Safe update, restart, reinstall
 

@@ -234,7 +234,7 @@ class SealedSwitchTests(unittest.TestCase):
     def test_sealed_switch_changes_only_mode(self):
         before = self.rig.files()
         for expected in ('1p', '3p'):
-            self.rig.run.side_effect = [switches.result('button returned:Continue'),
+            self.rig.run.side_effect = [switches.result('button returned:Switch and restart'),
                                        switches.result('stopped'), switches.result()]
             self.assertEqual(self.rig.switch(), expected)
             self.assertEqual(json.loads(self.rig.config.read_text())['deploymentMode'], expected)

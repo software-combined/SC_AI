@@ -2,6 +2,59 @@
 
 ## Unreleased
 
+- Show the installed and target versions during upgrades. Skip current Codex
+  plugins and bound waits when the plugin list is unavailable.
+- Speed up desktop navigation, refresh Harnesses on entry and recognise
+  standalone Claude installations on Windows.
+- Use the colour icon on Windows and Mac while the service runs. Select
+  Router running to see how the service, desktop app and tray work together.
+
+- Shorten the setup confirmation to a single restart instruction and a separate
+  optional step for Claude Desktop.
+- Restart the running Linux Codex edition from the new models notice. Show
+  manual steps if Router cannot confirm that Codex reopened.
+
+- Recognise the Linux Claude Desktop system launcher and its running app
+  separately from Claude Code.
+
+- Detect the Linux Codex app registered as ChatGPT and recognise an open
+  ChatGPT Extra build. Show the time and result of each harness check.
+
+- Increase Linux text size by up to 25% across the app, setup and dialogs.
+
+- Detect Windows Store Codex when two app entries share the same executable.
+  Choose Check again in Harnesses to repeat detection without launching an app.
+- Confirm installation before Microsoft work sign-in. If Softcom Hub cannot
+  provide a key, enter an OpenRouter API key now or later. Right-click to paste.
+- Open the desktop app after installation and successful restarts. Warn before
+  restarting when a connected desktop app is open, a request is in progress
+  or Router cannot check for active requests.
+
+- Explain why work key setup can pause and how to resume it. On Windows, keep
+  restart notices out of setup and offer a restart only for an open Codex window.
+- Skip extra checks for installed plugins when showing the setup completion message.
+
+- Keep connection and setup choices readable in dark mode on macOS.
+
+- Keep the navigation rail and full layout on standard macOS windows.
+
+- Stop and start the background service in Settings. Explain the impact on connected
+  apps before stopping. Pause automatic updates until the service starts again.
+- Match the Softcom Hub light and dark themes across the desktop app, installer
+  progress, sign-in choices, masked provider keys and confirmations.
+
+- Simplify the tray menu with About, Restart and Quit. Show the version when an update is available.
+  Explain possible interruptions before a restart and confirm that Quit closes the desktop controls only.
+
+- Open on Harnesses with Codex and Claude status in a smaller fixed window.
+  Keep key management in Providers.
+- Keep navigation visible between pages. Choose a light or dark appearance in Settings and switch between Main and Beta in About.
+
+- Rename the desktop app to Softcom Router. Add Providers and About, including automatic update checks.
+- Open a desktop window to manage connections, access, updates and support.
+  Keep quick actions in the tray. Linux commands no longer show checkboxes.
+- Name the affected app and action in restart, key and removal dialogs.
+
 ## 1.6.21
 
 - Add paid Muse Ember 1.1. Remove the withdrawn free Ember 1.1 and Spark

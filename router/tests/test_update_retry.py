@@ -21,7 +21,7 @@ class QuietRetryTests(unittest.TestCase):
         self.install = install_mod_factory()
         self.updater = self.install._updater
         self.warning = module('update_warning')
-        self.latest = dict(version='1.0.0', serial=9, express=True,
+        self.latest = dict(version='1.0.0', serial=9, express=True, channel='stable',
             url='https://dist.softwarecombined.com/bundles/test.tar.gz')
         self.verifier = module('feed_verify')
         self.seed, public = self.verifier.generate_keypair()

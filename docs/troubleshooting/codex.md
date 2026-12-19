@@ -49,13 +49,10 @@ A minimal HTTP request can pass because it does not request encrypted output.
 
 ## Codex Send button is greyed out or ChatGPT subscription access is unavailable
 
-Open **SCG Router → Codex** and check the displayed ChatGPT sign-in status.
-If OpenRouter is not checked, choose it and read the confirmation. If that
-confirmation keeps sign-in, confirm it, then select the checked OpenRouter
-choice again to offer the signed-out connection. If the status already says
-sign-in is not used, do not reselect it: that offers the signed-in connection.
-During a limit, confirm the signed-out choice. To sign in again,
-select the checked OpenRouter choice or choose **ChatGPT + OpenRouter**.
+Open Softcom Router and choose **Change connection** for Codex.
+During a limit, choose **OpenRouter without ChatGPT sign-in** and review
+the change. To sign in again, choose **OpenRouter with ChatGPT sign-in**
+or **ChatGPT + OpenRouter**.
 The commands below remain recovery steps for installations without the
 [desktop menu](../start/desktop-menu.md) and have their stated history limits.
 
@@ -86,10 +83,10 @@ These Windows commands do not provide the Mac helper's preservation of both chat
 & $RouterPython $RouterInstaller --python $RouterPython --home $RouterRoot --clients codex --openai-mode none --anthropic-mode $RouterClaudeRoute
 if ($LASTEXITCODE -ne 0) { throw 'The connection change failed. Stop and contact IT.' }
 & $RouterPython $RouterInstaller --python $RouterPython --home $RouterRoot --setup
-if ($LASTEXITCODE -ne 0) { throw 'SCG Router did not restart. Stop and contact IT.' }
+if ($LASTEXITCODE -ne 0) { throw 'Softcom Router did not restart. Stop and contact IT.' }
 ```
 
-4. The second command restarts SCG Router and opens its key window. If your key
+4. The second command restarts Softcom Router and opens its key window. If your key
    already works, choose **Cancel**; the connection change and restart still apply.
 5. Reopen Codex and start a new chat. Select a model labelled `· OpenRouter`, then send a short greeting.
 6. Check that Send works and that you receive a reply. OpenRouter charges your key.
@@ -101,7 +98,7 @@ from the same PowerShell window. Recreate the paths first if needed:
 & $RouterPython $RouterInstaller --python $RouterPython --home $RouterRoot --clients codex --openai-mode subscription --anthropic-mode $RouterClaudeRoute
 if ($LASTEXITCODE -ne 0) { throw 'The connection change failed. Stop and contact IT.' }
 & $RouterPython $RouterInstaller --python $RouterPython --home $RouterRoot --setup
-if ($LASTEXITCODE -ne 0) { throw 'SCG Router did not restart. Stop and contact IT.' }
+if ($LASTEXITCODE -ne 0) { throw 'Softcom Router did not restart. Stop and contact IT.' }
 ```
 
 In the key window, choose **Cancel** if your key already works.

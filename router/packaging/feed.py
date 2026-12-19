@@ -188,11 +188,38 @@ def fetch_feed(url, etag, _fetch=None, _live_feed=None):
     return 200, _fetch(url), etag
 
 
+def serial_path(home):
+    """Older installations use one counter until the first desktop switch."""
+    home = Path(home)
+    channel = loader.load(Path(__file__).with_name('update_status.py')).channel(home)
+    path = home / ('feed-serial.' + channel)
+    if path.is_symlink():
+        raise SystemExit('invalid feed serial file')
+    return path if path.exists() else home / 'feed-serial'
+
+
+def record_serial(home, serial):
+    writer = loader.load(Path(__file__).with_name('atomic_write.py'))
+    writer.replace_text(serial_path(home), str(serial) + '\n')
+
+
+def channel_document(url, doc):
+    """Prevent a correctly signed release from being replayed on the wrong public channel."""
+    if url in (FEED_URL, _feed_verify.beta_feed_url(FEED_URL)):
+        expected = 'stable' if url == FEED_URL else 'beta'
+        if not isinstance(doc, dict) or doc.get('channel') != expected:
+            raise SystemExit('feed channel mismatch')
+    return doc
+
+
 def feed_serial(home):
     """Last accepted feed serial; 0 when no serialed release was installed."""
     home = Path(home)
     try:
-        return int((home / 'feed-serial').read_text().strip())
+        value = int(serial_path(home).read_text().strip())
+        if value < 0:
+            raise ValueError
+        return value
     except FileNotFoundError:
         return 0
     except ValueError:

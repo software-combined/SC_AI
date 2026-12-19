@@ -27,8 +27,9 @@ class ToolTests(unittest.TestCase):
         self.assertTrue(key_dialog.tool('win32', which).endswith('powershell'))
         self.assertIsNone(key_dialog.tool('plan9', which))
 
-    def test_linux_needs_zenity(self):
-        self.assertIsNone(key_dialog.tool('linux', lambda name: None))
+    def test_linux_native_fallback_needs_a_retained_or_system_tool(self):
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict('os.environ', {'ROUTER_HOME': home}):
+            self.assertIsNone(key_dialog.tool('linux', lambda name: None))
 
 
 class DialogArgvTests(unittest.TestCase):
@@ -36,7 +37,7 @@ class DialogArgvTests(unittest.TestCase):
         argv = key_dialog.argv('/usr/bin/osascript', 'darwin')
         script = argv[argv.index('-e') + 1]
         self.assertIn('with hidden answer', script)
-        self.assertIn('buttons {"Cancel", "Continue"}', script)
+        self.assertIn('buttons {"Cancel", "Check and save"}', script)
         self.assertEqual(script.count('display dialog'), 1)
         self.assertIn(key_dialog.owner().ICON.name, script)
 

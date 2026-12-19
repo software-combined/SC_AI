@@ -154,7 +154,7 @@ jobs:
           path: router/dist
       - name: Linux graphical build dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y zenity libgdk-pixbuf2.0-bin
+        run: sudo apt-get update && sudo apt-get install -y zenity libgdk-pixbuf2.0-bin libxft-dev libxss-dev
       - name: Pinned Linux menu toolchain
         if: runner.os == 'Linux'
         run: rustup toolchain install 1.90.0 --profile minimal

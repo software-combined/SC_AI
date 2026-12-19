@@ -1,0 +1,67 @@
+"""Keep desktop layout, colours and evidence consistent across platforms."""
+import ast
+from pathlib import Path
+import re
+import sys
+import unittest
+from unittest.mock import Mock, patch
+
+from tests.test_native_setup import module
+
+ROOT = Path(__file__).resolve().parents[2]
+PACKAGING = ROOT / 'router/packaging'
+
+
+def luminance(value):
+    channels = [int(value[i:i+2], 16) / 255 for i in (1, 3, 5)]
+    red, green, blue = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in channels]
+    return red * .2126 + green * .7152 + blue * .0722
+
+
+class DesignTests(unittest.TestCase):
+    def test_linux_text_grows_with_room_for_all_tabs(self):
+        with patch.dict(sys.modules, tkinter=Mock()):
+            metrics = module('desktop_theme').window_metrics
+        self.assertEqual(metrics('x11', 2880, 1800), (1024, 570, 1.25))
+        self.assertEqual(metrics('x11', 1366, 768), (1024, 570, 1.25))
+        self.assertEqual(metrics('x11', 800, 600), (768, 504, 1))
+        for system in ('aqua', 'win32'):
+            self.assertEqual(metrics(system, 1920, 1080), (860, 500, 1))
+
+    def test_palette_matches_design_guide_and_preserves_contrast(self):
+        guide = (ROOT / 'docs/DESIGN.md').read_text(encoding='utf-8')
+        roles = re.findall(r'\| `(\w+)` \| `(#[\da-f]{6})` \| `(#[\da-f]{6})` \|', guide)
+        # Load only the theme. A real Tk display is exercised by desktop_visual.
+        with patch.dict(sys.modules, tkinter=Mock()):
+            theme = module('desktop_theme')
+        for dark in (False, True):
+            palette = theme.palette(dark)
+            self.assertEqual({row[0]: row[1 + dark] for row in roles}, palette)
+            for text, surface, minimum in [('ink', 'surface', 4.5), ('muted', 'bg', 4.5), ('muted', 'surface', 4.5),
+                                           ('on_primary', 'primary', 4.5), ('accent', 'selected', 4.5),
+                                           ('good', 'positive', 4.5), ('ring', 'surface', 3)]:
+                low, high = sorted(luminance(palette[name]) for name in (text, surface))
+                self.assertGreaterEqual((high + .05) / (low + .05), minimum, (dark, text, surface))
+
+    def test_new_desktop_surfaces_reuse_the_theme_and_window(self):
+        for path in PACKAGING.glob('desktop_*.py'):
+            tree = ast.parse(path.read_text(encoding='utf-8'))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                    if re.fullmatch(r'#[a-fA-F0-9]{3,8}', node.value):
+                        self.assertEqual(path.name, 'desktop_theme.py', (path.name, node.lineno))
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+                    if node.func.attr in ('Tk', 'Toplevel'):
+                        self.assertEqual(path.name, 'desktop_window.py', (path.name, node.lineno))
+
+    def test_visual_workflow_runs_native_previews_and_retains_evidence_on_failure(self):
+        workflow = (ROOT / '.github/workflows/desktop-visual.yml').read_text(encoding='utf-8')
+        for runner, target in [('windows-2025', 'windows/x86_64'), ('macos-15', 'darwin/arm64'),
+                               ('ubuntu-24.04', 'linux/x86_64')]:
+            self.assertIn('runner: ' + runner + ', target: ' + target, workflow)
+        self.assertIn('tests.test_desktop_design', workflow)
+        self.assertIn('tools/desktop_visual_runtime.py "${{ matrix.target }}" visual-results --dialogs', workflow)
+        self.assertIn('if: always()', workflow)
+        self.assertIn('path: router/visual-results/', workflow)
+        self.assertIn('contents: read', workflow)
+        self.assertNotIn('contents: write', workflow)

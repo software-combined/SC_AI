@@ -32,7 +32,7 @@ Scheduled checks can reconnect Codex when its complete Router block is missing.
 This requires an active attachment receipt and a healthy Router.
 Partial blocks, conflicting connection settings and damaged receipts require manual review.
 Use the supported detach or removal action to disable automatic reconnection.
-After attachment or repair, **Restart Codex to load SCG Router** offers **Quit and reopen** and **Later**.
+After attachment or repair, **Restart Codex to load Softcom Router** offers **Restart Codex** and **Later**.
 If no dialog is available, the notice stays pending.
 The content-free `logs/maintenance.jsonl` records regular and Express check outcomes.
 It also records tray helper exits, retry decisions and controller exception types.
@@ -40,7 +40,7 @@ An unexpected tray exit gets one retry. Quit keeps the current controller closed
 New resource updates launch the menu quietly, including when sign-in startup is Off.
 On Windows, missing or invalid preferences default to On. A valid saved Off stays Off.
 Installs and updates reconcile the startup shortcut without saving a preference.
-Use the menu's **Start at sign-in** action to save a choice.
+Use **Settings → Show the menu at sign-in** to save a choice.
 Windows menu locks use the native session ID, so scheduled updates share the existing menu.
 The menu starts before a startup repair warning; duplicate launches do not show another warning.
 
@@ -67,12 +67,12 @@ Device acceptance on Windows follows the
 
 Temporary network, update-signature and download failures retry on the existing schedule.
 The current Router keeps running. Rejected updates cannot install.
-The menu shows **Updates will retry automatically**; these failures do not open Repair dialogs.
+**About** shows when the automatic check will retry. These failures do not open Repair dialogs.
 A verified successful feed check clears its earlier feed error, including an unchanged Express check.
-If retry status persists, run **Check for updates** and share the safe error code with IT.
+If retry status persists, choose **About → Check now** and share the safe error code with IT.
 
 A repair warning can appear when the router runs the latest version.
-Read versions and the last check time in **Check setup** or the tray **Updates** menu.
+Read versions and the last check time in **Support → Check setup** or **About**.
 It means an installation is incomplete, a saved component failed, or an installer repeatedly failed.
 A successful version check does not verify those components or clear a pending installation repair.
 Missed checks alone do not require repair; the computer may have been asleep.
@@ -85,7 +85,7 @@ Choose **Repair now** after finishing active work. If the warning returns, run *
 Share the reported part names with IT. Do not share keys or authentication files.
 
 If Windows reports that Router could not check its stored key, retry shortly.
-This message does not mean the key is invalid. If it persists, open **SCG Router**
+This message does not mean the key is invalid. If it persists, open **Softcom Router**
 and run **Check setup**. Permission-query diagnostics contain operation names,
 Windows error numbers and timings, without key contents.
 After three days, summarise `permission_query_failed`, `CREDENTIAL_PERMISSION` and
@@ -98,7 +98,7 @@ Reproduce sign-in, sign-out or account switching only in an isolated standard Wi
 Compare configuration timestamps, size and block presence; do not read authentication files.
 
 If Codex is installed but setup cannot verify it, setup does not connect it.
-Choose **Update or repair** to look again. Do not install a separate CLI or
+Choose **Repair** to look again. Do not install a separate CLI or
 change PATH. Contact IT if Codex still does not connect.
 Setup distinguishes an absent app, unclear Windows identity and an invalid
 included setup tool. Preflight and plugin registration report fixed diagnostic
@@ -119,7 +119,7 @@ A failure restores the previous connection and attempts reopening.
 Confirmation and waiting windows use the verified native helper. Older helpers use
 a hidden PowerShell dialog with the same icon and safe Cancel action.
 If required Router components differ, switching refuses before closing Codex.
-Open SCG Router to finish its update or repair. A temporary service check failure
+Open Softcom Router to finish its update or repair. A temporary service check failure
 asks you to retry; it does not establish installation damage.
 Switching back remains available with coherent files when the Router is offline.
 Claude desktop process checks retain a sixty-second limit for busy sessions.

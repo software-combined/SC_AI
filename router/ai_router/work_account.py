@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 import subprocess
+import sys
 import threading
 import uuid
 from pathlib import Path
@@ -11,11 +12,24 @@ from . import key_dialog, key_store, provider_defs, state
 
 MANUAL = object()
 CANCELLED = object()
-CHOICES = (('work', 'Sign in with my work account'), ('key', 'Use my own key'))
+QUESTION = 'Set up OpenRouter'
+INSTALL_QUESTION = 'Softcom Router is installed\n\nSet up OpenRouter to use external models.'
+CHOICES = (('work', 'Use my Microsoft work account with Softcom Hub'),
+           ('key', 'Enter my own OpenRouter API key'))
+WORK_KEY_HOLD = (
+    'Work key setup paused\n\n'
+    'Softcom Hub couldn’t confirm which OpenRouter key to use for your work account. '
+    'You may already have a key, or a previous setup may have stopped partway through.\n\n'
+    'Ask Software Combined IT to check the OpenRouter key linked to your work email. '
+    'Once they confirm access, sign in again from Providers.')
 
 
 class SignInFailed(RuntimeError):
     """Fixed text only; upstream responses can contain credentials."""
+
+
+class SavedKey(SignInFailed):
+    """Do not offer replacement when a saved key must be kept."""
 
 
 def _load(name):
@@ -40,7 +54,7 @@ def configuration():
             raise ValueError()
         return config
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        raise SignInFailed('Work account setup needs IT attention.') from None
+        raise SignInFailed('Softcom Hub sign-in is unavailable. Ask IT to check your installation.') from None
 
 
 def provision(config=None, authorize=None, post=None, *, cancelled=None):
@@ -52,8 +66,8 @@ def provision(config=None, authorize=None, post=None, *, cancelled=None):
         if cancelled and cancelled():
             return CANCELLED
         if not key_store.replacement_allowed(state.default_home(), provider_defs.OPENROUTER.id):
-            raise SignInFailed('A key is already saved. SCG Router will keep it. '
-                               'Choose Check setup, or contact IT if access needs attention.')
+            raise SavedKey('A key is already saved. Softcom Router will keep it. '
+                           'Choose Check setup, or contact IT if access needs attention.')
         session = (authorize(authorization) if authorize else
                    oauth.authorize(authorization, cancelled=cancelled))
         if cancelled and cancelled():
@@ -74,19 +88,26 @@ def provision(config=None, authorize=None, post=None, *, cancelled=None):
             raise ValueError()
         return key
     except oauth.SignInRequired as exc:
-        message = {409: 'Your work key needs an IT check. Contact Software Combined IT.',
+        message = {409: WORK_KEY_HOLD,
                    429: 'Work key setup is busy. Try again later.',
                    503: 'Work key setup is unavailable. Try again later.'}.get(exc.status)
         if message is None:
-            message = ('This work account does not have Router access. Contact IT.'
+            message = ('This Microsoft work account does not have Router access. Contact IT.'
                        if exc.code == 'access_denied' else
-                       'Work account sign-in did not finish. Try again or contact IT.')
+                       'Microsoft sign-in did not finish. Try again or contact IT.')
         raise SignInFailed(message) from None
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        raise SignInFailed('Your work key could not be prepared. Try again or contact IT.') from None
+        raise SignInFailed('Router couldn’t get an OpenRouter key from Softcom Hub. Try again or contact IT.') from None
 
 
 def _ask(dialog, tool_path, platform_name, question, items, run):
+    if run is None and platform_name == sys.platform:
+        method = key_dialog.prompt(question, ('Continue', 'Cancel'), options=items, timeout=key_dialog.TIMEOUT_S)
+        if method is not None:
+            return method or CANCELLED
+    if tool_path == '':
+        raise OSError('No sign-in window available')
+    run = run or subprocess.run
     result = run(dialog.argv(tool_path, platform_name, question, items),
                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=key_dialog.TIMEOUT_S,
                  creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
@@ -125,13 +146,14 @@ def _waiting(issue=None):
             return False
         cancelled.set()
         if code not in (0, 1):
-            raise SignInFailed('The sign-in window could not open. Open SCG Router to try again.')
+            raise SignInFailed('The sign-in window could not open. Open Softcom Router to try again.')
         return True
 
     try:
-        with native.Progress('Finish signing in in your browser. Preparing your work key can take '
+        with native.Progress('Sign in to Softcom Hub with your Microsoft work account in your browser. '
+                             'Preparing your OpenRouter key can take '
                              'a few minutes.\n\nCancel stops setup on this computer. '
-                             'A key request already sent may still finish.', home=home) as progress:
+                             'A key request already sent may still finish.', home=home, themed=True) as progress:
             if stopped(progress):
                 return CANCELLED
             threading.Thread(target=request, daemon=True).start()
@@ -144,21 +166,20 @@ def _waiting(issue=None):
                 error = result['error']
                 if isinstance(error, SignInFailed):
                     raise error
-                raise SignInFailed('Work account sign-in could not finish. Try again or contact IT.')
+                raise SignInFailed('Microsoft sign-in could not finish. Try again or contact IT.')
         if progress.cancelled or cancelled.is_set():
             return CANCELLED
         return result['key']
     except (OSError, subprocess.SubprocessError):
-        raise SignInFailed('The sign-in window could not open. Open SCG Router to try again.') from None
+        raise SignInFailed('The sign-in window could not open. Open Softcom Router to try again.') from None
     finally:
         cancelled.set()
 
 
 def collect(tool_path, platform_name, run=None, issue=None):
     """Ask the one access question with the shared two-action chooser."""
-    run = run or subprocess.run
-    dialog = _load('client_dialog')
-    method = _ask(dialog, tool_path, platform_name, 'How do you want to connect?', CHOICES, run)
+    question = INSTALL_QUESTION if os.environ.get('ROUTER_NO_KEY_CONFIRM') == '1' else QUESTION
+    method = _ask(_load('client_dialog'), tool_path, platform_name, question, CHOICES, run)
     if method is CANCELLED:
         return CANCELLED
     if method == 'key':
@@ -167,3 +188,21 @@ def collect(tool_path, platform_name, run=None, issue=None):
     if key is CANCELLED:
         return CANCELLED
     return {'key': key}
+
+
+def recovery_message(reason, installed):
+    heading = 'Softcom Router is installed' if installed else 'OpenRouter needs a key'
+    if reason == WORK_KEY_HOLD:
+        reason = ('Softcom Hub couldn’t confirm which OpenRouter key belongs to your Microsoft work account. '
+                  'Ask Software Combined IT to check the key linked to your work email.')
+    return heading + '\n\n' + reason + (
+        '\n\nEnter your own OpenRouter API key now or add it later in Providers.')
+
+
+def offer_manual(error, installed):
+    text = recovery_message(str(error), installed)
+    labels = ('Enter API key', 'Later')
+    answer = key_dialog.prompt(text, labels)
+    if answer is None:
+        return _load('native_dialog').confirm_result(text, state.default_home(), labels=labels)
+    return answer

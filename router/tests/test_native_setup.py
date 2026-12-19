@@ -63,7 +63,10 @@ class NativePayloadTests(unittest.TestCase):
                 return readiness if name == 'native_readiness' else native_load(name)
             run = mock.Mock(return_value=SimpleNamespace(returncode=0, stdout='{"serving":true}'))
             with mock.patch.object(setup, 'load', side_effect=load):
+                self.assertTrue(setup.status(source, home, run, readiness=False)['serving'])
+                readiness.check.assert_not_called()
                 facts = setup.status(source, home, run)
+                readiness.check.assert_called_once()
             self.assertTrue(facts['onboarding']['ready'])
             self.assertEqual(facts['downloads'], {'access_ready': True, 'public': True})
             self.assertEqual((home / 'download-auth.json').read_text(), '{old or corrupt auth')

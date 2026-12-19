@@ -12,11 +12,12 @@ A repair that owns every connection asks only when Claude desktop uses
 OpenRouter; any other repair asks when a connection needs rewriting.
 Scheduled updates never call it. Public bootstrap scripts retain the saved
 channel and working runtime; repair never starts key setup.
-`client_dialog` is the one dialog owner. It holds the `SCG Router` title, the
-bundled icon and each platform's launch: macOS through `osascript`, Windows
-through `windows_shell` and Linux through the tool `dialog_tool` finds. Other
-dialog modules keep their own wording and answers and ask it to draw. The
-runtime key window loads it only when a window opens. `tests/test_popup_style.py`
+`client_dialog` owns the Softcom Router title, bundled icon, desktop prompt
+loader and native fallbacks. Setup and runtime key entry use the same themed
+window. The key travels to the owning process through a private stdout pipe.
+Only failure to open the window permits a native retry. Cancellation, expiry
+or a malformed reply never triggers a second prompt. The installer and
+work-account flow wait for the progress window to open before proceeding. `tests/test_popup_style.py`
 fails when another module restates the title or icon or starts a dialog tool.
 `dialog_tool` is a standard-library leaf shared by installer and runtime dialogs.
 It validates retained setup paths before selecting the Linux wrapper.
@@ -140,14 +141,14 @@ clear verified facts or interfere with installation. Missing dialogs leave
 the warning pending. Controls bind manual-check results to installed version,
 channel and source before displaying them.
 
-`notice_windows` owns Windows restart presentation and calls the existing
-desktop identity, shutdown and visible-reopen checks. Retained setup resources
-keep it available after the updater's extraction is removed. Its dialog lock
-prevents stacked notices. Presentation and pending restart are separate facts:
-a failed restart stays pending with manual steps, without automatic repeat
-prompts. A notice that older setup already offered stays quiet in the background.
-Compared atomic writes preserve a newer notice that arrives meanwhile.
-Graphical setup suppresses detached notices while it owns completion guidance.
+The retained `notice_windows` worker shares a dialog lock with setup through key entry
+and completion. It verifies a visible Codex window for this user and session before
+offering a restart and again after consent. Shutdown and visible reopen remain verified.
+New models can appear alone. Failed restarts keep manual steps pending without repeating
+prompts. Compared atomic writes preserve newer notices. Previous offers stay quiet.
+Setup checks service health. Check setup also verifies plugins and replies.
+`logs/maintenance.jsonl` records setup time through file preparation, installation
+and key entry (including user input time), plus the separate health check duration.
 
 `update_reconcile` runs after applying-update installation locks close, including
 unchanged regular and Express checks. It runs post-update repair in one fixed order:

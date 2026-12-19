@@ -227,7 +227,7 @@ def do_rollback(args, *, platform_backend, restart_router, wait_version,
         print(f'would roll back to {args.version} under {home}')
         return 0
     if os.path.lexists(home / '.claude-profile-rotation-pending.json'):
-        raise SystemExit('Choose Claude in SCG Router to recover the saved Claude profile before rollback.')
+        raise SystemExit('Choose Claude in Softcom Router to recover the saved Claude profile before rollback.')
     platform_backend().check(home)
     target = home / 'releases' / args.version
     if not target.is_dir() or not (target / 'packaging' / 'VERSION').exists():

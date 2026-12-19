@@ -128,8 +128,9 @@ def _management(source, skills, state, attached, run):
             shutil.copytree(source / name, plugin / name)
         # The router management plugin intentionally has its own marketplace.
         # It must not join or rename the existing SCG plugins marketplace.
-        skills.sync(state, plugin.parent, base=skills.shared_base() / 'router-management',
-                    clients=attached, run=run, marketplace='scg-router-management')
+        summary = skills.sync(state, plugin.parent, base=skills.shared_base() / 'router-management',
+                              clients=attached, run=run, marketplace='scg-router-management')
+        print('router management: ' + summary)
 
 
 def maintain(home, source, state, python=None, backend=None):
@@ -195,11 +196,11 @@ def activate(home, delivery, python):
 def recover(home, delivery):
     """Caller holds install.lock; an earlier automatic child cannot undo removal."""
     if delivery.get('automatic') and (Path(home) / '.router-removed').exists():
-        print('deferred: SCG Router was removed; open setup to install it again')
+        print('deferred: Softcom Router was removed; open setup to install it again')
         raise SystemExit(0)
     backend = delivery.get('backend')
     if backend and not delivery.get('dry_run') and backend.recover_interrupted(home) == _load('update_status').FAILED:
-        raise SystemExit('Installation recovery needs repair. Open SCG Router to retry.')
+        raise SystemExit('Installation recovery needs repair. Open Softcom Router to retry.')
 
 
 def recover_current(home, delivery, python, version):
@@ -232,7 +233,7 @@ def _finalize(home, delivery):
     restored = owner.restore(home, delivery['backend']) == _load('update_status').RESTORED
     if restored and _load('service').current_version(home) != '0.0.0':
         owner.defer(home, prepared['version'])
-    raise SystemExit('SCG Router installation did not finish. Updates will retry; open SCG Router if repair is needed.')
+    raise SystemExit('Installation did not finish. Updates will retry. Open Softcom Router for repair.')
 
 
 def finish(home, run=subprocess.run, native=None, fetch=None, *,
@@ -256,11 +257,12 @@ def finish(home, run=subprocess.run, native=None, fetch=None, *,
         source = controller_source or source
         attached = clients(home, state)
         skills = _load('agent_skills')
+        run = _load('plugin_refresh').bounded(run)
         print('agent skills: ' + skills.sync(state, source / 'plugins', clients=attached, run=run,
                                              router_home=home, python=python))
         _management(source, skills, state, attached, run)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
-        print('SCG setup tools need repair; open SCG Router to retry.')
+        print('SCG setup tools need repair; open Softcom Router to retry.')
     if native:
         _load('native_resources').deliver(home, native['latest'], native['feed'], fetch)
 
@@ -290,7 +292,7 @@ def run_install(args, install, *, run, fetch):
                     controller_source=delivery.get('controller_source'),
                     python=delivery.get('python'), backend=delivery.get('backend'))
             except (Exception, SystemExit):
-                print('SCG setup tools need repair; open SCG Router to retry.')
+                print('SCG setup tools need repair; open Softcom Router to retry.')
             if delivery.get('maintenance_done'):
                 try:
                     result(Path(args.home).expanduser(), delivery, rc == 0,
