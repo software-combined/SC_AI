@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Shorten the setup confirmation to a single restart instruction and a separate
+  optional step for Claude Desktop.
+- Restart the running Linux Codex edition from the new models notice. Show
+  manual steps if Router cannot confirm that Codex reopened.
+
+- Recognise the Linux Claude Desktop system launcher and its running app
+  separately from Claude Code.
+
+- Detect the Linux Codex app registered as ChatGPT and recognise an open
+  ChatGPT Extra build. Show the time and result of each harness check.
+
+- Increase Linux text size by up to 25% across the app, setup and dialogs.
+
 - Detect Windows Store Codex when two app entries share the same executable.
   Choose Check again in Harnesses to repeat detection without launching an app.
 - Confirm installation before Microsoft work sign-in. If Softcom Hub cannot

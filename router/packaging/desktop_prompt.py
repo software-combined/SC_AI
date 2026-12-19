@@ -88,7 +88,7 @@ def _entry(ui, body, name, sample):
     ui.text(body, name + ' key', 10, bold=True, gap=(14, 5))
     box = tk.Frame(body, bg=ui.surface, highlightcolor=ui.ring, highlightbackground=ui.input, highlightthickness=2)
     box.pack(fill='x')
-    entry = tk.Entry(box, font=(ui.family, -16), bg=ui.surface, fg=ui.ink, insertbackground=ui.ink,
+    entry = tk.Entry(box, font=(ui.family, -ui.px(16)), bg=ui.surface, fg=ui.ink, insertbackground=ui.ink,
                      selectbackground=ui.selected, selectforeground=ui.accent, borderwidth=0, highlightthickness=0,
                      exportselection=False, show='•', readonlybackground=ui.surface)
     entry.pack(fill='x', padx=12, pady=10)
@@ -136,7 +136,7 @@ def build(text, labels, preference=None, dark=None, *, options=None, key=None, s
     root.configure(bg=ui.surface)
     ui.accepted = False
     ui.answer = False
-    width = min(478, root.winfo_screenwidth() - 90)
+    width = min(ui.px(478), root.winfo_screenwidth() - 90)
     heading, sep, detail = text.partition('\n\n')
     if not sep or len(heading) > 70:
         heading, detail = load('client_dialog').TITLE, text

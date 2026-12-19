@@ -54,9 +54,7 @@ def ready_message(clients, saved_key):
     return 'Ready. Your assistants are connected and updates are automatic.'
 
 
-RESTARTS = (('codex', 'Codex', 'quit and reopen Codex'),
-            ('claude', 'Claude Code', 'restart Claude Code'),
-            ('claude-desktop', 'Claude desktop', 'quit and reopen Claude'))
+CLIENT_LABELS = {'codex': 'Codex', 'claude': 'Claude Code', 'claude-desktop': 'Claude Desktop'}
 
 
 def codex_open(platform):
@@ -72,21 +70,18 @@ def codex_open(platform):
 
 def finish_message(clients, *, codex_open=True):
     """Name each attached assistant and its restart; never claim a reply was checked."""
-    found = [(label, 'open Codex' if name == 'codex' and not codex_open else step)
-             for name, label, step in RESTARTS if name in clients]
-    if not found:
+    if CLIENT_LABELS.keys().isdisjoint(clients):
         return ('Softcom Router is installed. No assistant was connected. '
                 'In Harnesses, choose Check again, then Set up to connect Codex or Claude.')
-    steps = [step[0].upper() + step[1:] for _, step in found]
-    if len(found) == 1:
-        text = 'Softcom Router is ready. %s to use it.' % steps[0]
-    else:
-        labels = [label for label, _ in found]
-        names = ', '.join(labels[:-1]) + ' and ' + labels[-1]
-        text = 'Softcom Router is ready for %s. %s.' % (names, '. '.join(steps))
+    names = [label for name, label in CLIENT_LABELS.items()
+             if name in clients and (name != 'codex' or codex_open)]
+    steps = ['Open Codex.'] if 'codex' in clients and not codex_open else []
+    if names:
+        apps = names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
+        steps.append('Restart %s.' % apps)
+    text = 'Setup complete\n\n' + ' '.join(steps)
     if 'claude-desktop' in clients:
-        text += (' To use OpenRouter models in Claude, open Softcom Router and choose '
-                 'Change connection for Claude, then OpenRouter.')
+        text += '\n\nTo use OpenRouter in Claude Desktop, choose\nHarnesses → Claude → Change connection → OpenRouter.'
     return text
 
 

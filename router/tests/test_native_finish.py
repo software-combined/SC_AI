@@ -56,14 +56,12 @@ class NativeFinishTests(unittest.TestCase):
             dialog.message.assert_not_called()
 
     def test_fresh_install_shows_one_client_aware_notice_after_the_access_step(self):
-        cases = (({'codex': {}}, 'Softcom Router is ready. Quit and reopen Codex to use it.'),
-                 ({'claude': {}}, 'Softcom Router is ready. Restart Claude Code to use it.'),
-                 ({'codex': {}, 'claude': {}}, 'Softcom Router is ready for Codex and Claude Code. '
-                  'Quit and reopen Codex. Restart Claude Code.'),
+        cases = (({'codex': {}}, 'Setup complete\n\nRestart Codex.'),
+                 ({'claude': {}}, 'Setup complete\n\nRestart Claude Code.'),
+                 ({'codex': {}, 'claude': {}}, 'Setup complete\n\nRestart Codex and Claude Code.'),
                  ({'codex': {}, 'claude': {}, 'claude-desktop': {}},
-                  'Softcom Router is ready for Codex, Claude Code and Claude desktop. Quit and reopen Codex. '
-                  'Restart Claude Code. Quit and reopen Claude. To use OpenRouter models in Claude, '
-                  'open Softcom Router and choose Change connection for Claude, then OpenRouter.'),
+                  'Setup complete\n\nRestart Codex, Claude Code and Claude Desktop.\n\n'
+                  'To use OpenRouter in Claude Desktop, choose\nHarnesses → Claude → Change connection → OpenRouter.'),
                  ({}, 'Softcom Router is installed. No assistant was connected. '
                   'In Harnesses, choose Check again, then Set up to connect Codex or Claude.'))
         for platform in ('darwin', 'win32'):
@@ -80,7 +78,9 @@ class NativeFinishTests(unittest.TestCase):
         for opened in (False, None):
             dialog, notice, _, _ = self.onboard({'codex': {}}, '', 'win32', opened=opened)
             dialog.message.assert_called_once_with(
-                'Softcom Router is ready. Open Codex to use it.', home=self.home)
+                'Setup complete\n\nOpen Codex.', home=self.home)
+            self.assertEqual(module('setup_completion').finish_message(['codex', 'claude'], codex_open=opened),
+                             'Setup complete\n\nOpen Codex. Restart Claude Code.')
             notice.suppress_closed_client_restart.assert_called_once_with(self.home)
 
     def test_setup_diagnostics_record_timings_without_command_output(self):
@@ -135,8 +135,8 @@ class NativeFinishTests(unittest.TestCase):
         claude = owner.finish_message({'claude': {}})
         self.assertNotIn('Codex', claude)
         desktop = owner.finish_message({'claude-desktop': {}})
-        self.assertIn('Quit and reopen Claude', desktop)
-        self.assertIn('Change connection for Claude, then OpenRouter', desktop)
+        self.assertIn('Restart Claude Desktop.', desktop)
+        self.assertIn('Claude → Change connection → OpenRouter', desktop)
         for clients in ({'codex': {}}, {'claude': {}}, {'claude-desktop': {}}):
             self.assertNotIn('repl', owner.finish_message(clients).lower())
 

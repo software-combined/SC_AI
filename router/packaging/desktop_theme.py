@@ -45,6 +45,15 @@ def palette(dark):
     return {role: pair[1 if dark else 0] for role, pair in _COLOURS.items()}
 
 
+def window_metrics(system, width, height):
+    # Pixel fonts bypass Linux desktop scaling. Leave padding at its normal size.
+    width, height = width - 32, height - 96
+    if system == 'x11':
+        scale = min(1.25, 1.25 * width / 1024, 1.25 * height / 570)
+        return min(width, 1024), min(height, 570), max(1, scale)
+    return min(width, 860), min(height, 500), 1
+
+
 def setup(ui):
     for role, colour in palette(ui.dark).items():
         setattr(ui, role, colour)
@@ -60,8 +69,8 @@ def setup(ui):
     ui.radio = [shape(ui, ui.surface, ui.muted, 9), shape(ui, ui.selected, ui.accent, 9, True)]
     ui.radios[name] = ui.radio
     # Classic macOS buttons paint a light bezel over the dark surface.
-    for tag, padding, font in (('Dialog', 11, (ui.family, -14)),
-                               ('Connection', (4, 1), (ui.family, -15, 'bold'))):
+    for tag, padding, font in (('Dialog', 11, (ui.family, -ui.px(14))),
+                               ('Connection', (4, 1), (ui.family, -ui.px(15), 'bold'))):
         radio = tag + '.TRadiobutton'
         style.element_create(tag, 'image', shape(ui, ui.surface, ui.border if tag == 'Dialog' else ui.surface, 4),
                              ('focus', 'selected', shape(ui, ui.selected, ui.ring, 4)),
@@ -94,13 +103,13 @@ def setup(ui):
         base = ui.rail if tag in ('Nav', 'Selected') else ui.bg if tag.endswith('Outer') else ui.surface
         style.configure(name, background=base,
                         foreground=fg, padding=(8, 5),
-                        anchor='w', width=0, font=(ui.family, -14, 'normal' if tag == 'Nav' else 'bold'))
+                        anchor='w', width=0, font=(ui.family, -ui.px(14), 'normal' if tag == 'Nav' else 'bold'))
         style.map(name, background=[('disabled', base), ('active', base)],
                   foreground=[('disabled', ui.muted), ('active', ui.accent if tag.startswith('Base') else fg)])
     for tag, fill, ink in [('Good', ui.positive, ui.good), ('Attention', ui.selected, ui.accent)]:
         style.element_create(tag, 'image', shape(ui, fill, fill, 12), border=12, sticky='nsew')
         style.layout(tag + '.TLabel', [(tag, {'sticky': 'nsew', 'children': [('Label.label', {'sticky': 'nswe'})]})])
-        style.configure(tag + '.TLabel', background=ui.bg, foreground=ink, font=(ui.family, -13, 'bold'))
+        style.configure(tag + '.TLabel', background=ui.bg, foreground=ink, font=(ui.family, -ui.px(13), 'bold'))
 
 
 def appearance(ui, value):

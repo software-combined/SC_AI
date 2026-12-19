@@ -52,9 +52,11 @@ class Window:
                     self.appearance = value
             except (OSError, UnicodeError):
                 pass
-        self.system_dark = dark_mode(root.tk.call('tk', 'windowingsystem')) if dark is None else dark
+        system = root.tk.call('tk', 'windowingsystem')
+        self.system_dark = dark_mode(system) if dark is None else dark
         self.dark = self.system_dark if self.appearance == 'system' else self.appearance == 'dark'
-        root.geometry('%dx%d' % (min(860, root.winfo_screenwidth()-32), min(500, root.winfo_screenheight()-96)))
+        width, height, self.scale = theme.window_metrics(system, root.winfo_screenwidth(), root.winfo_screenheight())
+        root.geometry('%dx%d' % (width, height))
         root.resizable(False, False)
         families = set(font.families(root))
         self.family = 'Inter' if 'Inter' in families else font.nametofont('TkDefaultFont').actual('family')
@@ -70,6 +72,9 @@ class Window:
         for key, step in [('<Button-4>', -1), ('<Button-5>', 1), ('<Next>', 8), ('<Prior>', -8)]:
             root.bind(key, lambda _, n=step: self.scroll(n))
         root.bind('<FocusIn>', self.reveal)
+
+    def px(self, pixels):
+        return round(pixels * self.scale)
 
     def scroll(self, step):
         if hasattr(self, 'canvas'):
@@ -111,7 +116,7 @@ class Window:
 
     def text(self, parent, value, size=11, *, bold=False, muted=False, gap=2, color=None, wrap=True):
         label = tk.Label(parent, text=value, font=(self.display if size >= 14 else self.family,
-                                                     -round(size * 1.34), 'bold' if bold else 'normal'),
+                                                     -self.px(round(size * 1.34)), 'bold' if bold else 'normal'),
                          bg=parent['bg'], fg=color or (self.muted if muted else self.ink),
                          anchor='w', justify='left', wraplength=510 if not self.narrow else 280)
         label.pack(fill='x', pady=gap)

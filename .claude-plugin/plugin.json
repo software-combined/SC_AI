@@ -1,6 +1,6 @@
 {
   "name": "scg-openrouter",
-  "version": "1.7.4",
+  "version": "1.7.8",
   "description": "SCG OpenRouter Setup: install, check, update, and remove the local mixed-model router through the canonical installer.",
   "author": {
     "name": "Software Combined"

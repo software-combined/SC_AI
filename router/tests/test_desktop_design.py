@@ -19,6 +19,15 @@ def luminance(value):
 
 
 class DesignTests(unittest.TestCase):
+    def test_linux_text_grows_with_room_for_all_tabs(self):
+        with patch.dict(sys.modules, tkinter=Mock()):
+            metrics = module('desktop_theme').window_metrics
+        self.assertEqual(metrics('x11', 2880, 1800), (1024, 570, 1.25))
+        self.assertEqual(metrics('x11', 1366, 768), (1024, 570, 1.25))
+        self.assertEqual(metrics('x11', 800, 600), (768, 504, 1))
+        for system in ('aqua', 'win32'):
+            self.assertEqual(metrics(system, 1920, 1080), (860, 500, 1))
+
     def test_palette_matches_design_guide_and_preserves_contrast(self):
         guide = (ROOT / 'docs/DESIGN.md').read_text(encoding='utf-8')
         roles = re.findall(r'\| `(\w+)` \| `(#[\da-f]{6})` \| `(#[\da-f]{6})` \|', guide)

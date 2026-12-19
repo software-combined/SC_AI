@@ -131,7 +131,8 @@ def _settle(home, resources, worker, state):
                 state['quit'] = True
                 return
             if scanning and answer.get('outcome') != 'failed':
-                state.update(facts=answer, busy=None, feedback='Harness check complete.')
+                answer['checked_harnesses'] = time.strftime('%H:%M:%S')
+                state.update(facts=answer, busy=None, feedback='')
             elif state['busy']:
                 state['feedback'] = {'failed': 'Action could not finish. Check setup in Support.',
                                      'cancelled': 'Cancelled.'}.get(answer.get('outcome'), answer.get('feedback', ''))

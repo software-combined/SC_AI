@@ -2,7 +2,7 @@
 
 The picker loads at client startup, so the dialog offers Restart Codex.
 It uses the macOS bundle, verified Windows lifecycle or installed Linux app.
-Later is always available. Linux offers restart only for an installed app.
+Later is always available. Linux offers restart only for a verified running app.
 Remember the spawned dialog PID so later notices join it rather than stack.
 A dialog that exits immediately, such as without a display, leaves the notice
 pending for a later graphical session. Failures never block or fail an update.
@@ -36,7 +36,6 @@ DISMISS = 'Later'
 REOPEN = 'Restart Codex'
 OK = 'OK'
 CODEX_BUNDLE_ID = 'com.openai.codex'
-LINUX_APP = 'chatgpt'
 PROBE_TIMEOUT = 5
 # A dialog that cannot render exits within this grace (zenity without a
 # display, osascript without a GUI).
@@ -281,29 +280,6 @@ def _darwin_script(message, icon, restart=True):
     ])
 
 
-def _linux_command(message, tool, icon=None, app=None, restart=True):
-    """argv for the Linux dialog, quitting and relaunching the app.
-
-    zenity reports the choice through its exit status, so the restart runs
-    in the same detached shell the dialog is spawned from: the installer
-    still never waits for the user. The dialog argv travels as positional
-    parameters so no path or message is ever re-parsed by the shell.
-    Without the desktop app installed the dialog is informational, exactly
-    as before.
-    """
-    dialog = _dialog().zenity(tool, 'question' if app and restart else 'info', message, shown=icon or '')
-    if not (app and restart):
-        return dialog + ['--ok-label=' + (DISMISS if restart else OK)]
-    dialog += ['--ok-label=' + REOPEN, '--cancel-label=' + DISMISS]
-    launch = ("if command -v setsid >/dev/null 2>&1; "
-              "then setsid -f %(app)s; "
-              "else nohup %(app)s >/dev/null 2>&1 & fi" % {'app': app})
-    script = ('if "$@" >/dev/null 2>&1; then '
-              'pkill -x %(app)s; sleep 2; %(launch)s; fi'
-              % {'app': app, 'launch': launch})
-    return ['sh', '-c', script, 'scg-router'] + dialog
-
-
 def dialog_command(version, platform_name=None, which=None, icon=None,
                    clients='codex', names=(), attachment=False, home=None):
     """argv for a one-shot dismissible restart dialog, or None.
@@ -326,14 +302,20 @@ def dialog_command(version, platform_name=None, which=None, icon=None,
     clients = _text.clients(clients)
     restart = clients in ('codex', 'both')
     message = _message(version, clients, names, attachment)
+    if platform_name.startswith('linux') and restart and home is not None:
+        try:
+            worker = _load('notice_linux').command(home, clients, names)
+            if worker:
+                return worker
+        except (OSError, ValueError, KeyError):
+            pass  # No retained setup. Offer manual instructions only.
     if platform_name == 'darwin' or platform_name.startswith('linux'):
         tool = _dialog().tool(platform_name, which, home)
         if tool is None:
             return None
         if platform_name == 'darwin':
             return [tool, '-e', _darwin_script(message, icon, restart)]
-        app = LINUX_APP if restart and which(LINUX_APP) is not None else None
-        return _linux_command(message, tool, icon, app, restart)
+        return _dialog().zenity(tool, 'info', message, '--ok-label=' + OK, shown=icon or '')
     if platform_name == 'win32' and home is not None:
         return _load('notice_windows').command(home)
     return None

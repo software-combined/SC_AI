@@ -163,11 +163,15 @@ def _writers(rows, identity, seen, platform_name, names=CLAUDE.writers):
             raise OSError('Claude identity changed')
     # Crash reporters write only crash reports and can outlive an app update by days.
     live = {p: r for p, r in rows.items() if 'crashpad_handler' not in norm(r['exe']).rsplit('/', 1)[-1]}
+    copies = set()
+    if identity.get('desktop_id') == 'chatgpt':
+        copies = {path for path in {row['exe'] for row in live.values()} if _linux_identity.codex_copy(path)}
     for pid, row in live.items():
         path = norm(row['exe'])
         # Browser-owned native messaging hosts outlive Claude. Actual app
         # descendants still enter and remain in seen through the walk below.
         if (path == exe or (path.startswith(root) and path != browser_host)
+                or path in copies
                 or identity.get('family') and row.get('family') == identity['family']):
             seen[pid] = row
     while True:
@@ -184,8 +188,20 @@ def _writers(rows, identity, seen, platform_name, names=CLAUDE.writers):
 
 def is_running(platform_name, run=subprocess.run, app=CLAUDE):
     identity = app_identity(platform_name, run, app=app)
-    return _writers(_snapshot(platform_name, identity, run, names=app.writers), identity, {}, platform_name,
-                    app.writers)
+    try:
+        rows = _snapshot(platform_name, identity, run, names=app.writers)
+    except OSError:
+        # A partial list can prove presence, never absence. Stopping still needs a full snapshot.
+        desktop_id = identity.get('desktop_id')
+        if desktop_id in ('chatgpt', 'com.anthropic.Claude'):
+            result = _run(['/bin/ps', '-ww', '-u', identity['user'], '-o', 'exe='], run)
+            if not result.returncode:
+                paths = set(result.stdout.splitlines())
+                if identity['exe'] in paths or (desktop_id == 'chatgpt'
+                                                and any(map(_linux_identity.codex_copy, paths))):
+                    return True
+        raise
+    return _writers(rows, identity, {}, platform_name, app.writers)
 
 
 def _checked_identity(platform_name, run, app, expected):

@@ -66,6 +66,12 @@ def tray(facts, busy=None, checked_update=None):
 def harnesses(ui, facts):
     clients = {c['id']: c for c in facts.get('clients', [])}
     detected = facts.get('detected', {})
+    if facts.get('checked_harnesses') and not ui.busy:
+        results = ['Checked at ' + facts['checked_harnesses']]
+        for name, label in (('codex', 'Codex'), ('claude', 'Claude desktop')):
+            found = detected.get(name)
+            results.append(label + (' found' if found else ' not found' if found is False else ' not verified'))
+        ui.text(ui.body, '  ·  '.join(results), 10, muted=True)
     if paused(facts):
         ui.row('Routing unavailable', 'Start the service to use these connections.', 'Settings', 'app.settings')
     elif facts.get('status') in ('Needs attention', 'Router is not running', 'Status unknown'):
@@ -76,8 +82,10 @@ def harnesses(ui, facts):
         cli = detected.get(name + '_cli')
         choices = options(client) if client else []
         current = next((r[1] for r in choices if r[-1]), None)
-        if desktop is None or (not desktop and (cli or client)):
+        if desktop is None or (not desktop and client):
             status, detail = 'Couldn’t verify', 'Check the desktop installation, then choose Check again.'
+        elif not desktop and cli:
+            status, detail = 'Desktop not found', 'Only the command-line tool was found.'
         elif not desktop:
             status, detail = 'Not detected', 'If ' + label + ' is already installed, choose Check again.'
         elif not client:

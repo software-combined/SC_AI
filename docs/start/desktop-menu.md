@@ -36,6 +36,9 @@ If Router cannot confirm the service state, try **Start**. If that fails, choose
 ## Check a harness
 
 Choose **Check again** to look for installed apps. You can leave Codex closed.
+The result shows the check time and which desktop apps Router found. On Linux,
+Router also checks the ChatGPT launcher and verifies the installed Codex package.
+Router checks the system Claude Desktop package separately from Claude Code.
 **Not detected** means Router could not find a supported installation.
 **Couldn’t verify** means Router could not confirm the desktop app's identity.
 **Not enabled** means Router found the app without an active connection.

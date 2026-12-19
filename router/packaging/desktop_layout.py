@@ -10,7 +10,7 @@ def sidebar(ui, facts):
     rail = tk.Frame(ui.shell, bg=ui.rail, padx=12, pady=16)
     rail.pack(side='top' if ui.narrow else 'left', fill='x' if ui.narrow else 'y')
     brand = tk.Label(rail, image=ui.icon, text='  ' + load('client_dialog').TITLE, compound='left',
-                     font=(ui.display, -17, 'bold'), anchor='w', bg=ui.rail, fg=ui.ink)
+                     font=(ui.display, -ui.px(17), 'bold'), anchor='w', bg=ui.rail, fg=ui.ink)
     brand.pack(fill='x', pady=(0, 8 if ui.narrow else 18))
     current = 'Providers' if ui.page == 'add' else ui.page if ui.page in pages.PAGES else 'Harnesses'
     if ui.narrow:
@@ -34,11 +34,11 @@ def sidebar(ui, facts):
                 # Separate configuration from the harness and provider lists.
                 tk.Frame(rail, height=1, bg=ui.border).pack(fill='x', pady=9, padx=10)
         ui.text_at_bottom = tk.Label(rail, text='Version ' + facts.get('version', 'Unknown'),
-                                     bg=ui.rail, fg=ui.muted, anchor='w', font=(ui.family, -13))
+                                     bg=ui.rail, fg=ui.muted, anchor='w', font=(ui.family, -ui.px(13)))
         ui.text_at_bottom.pack(side='bottom', fill='x', padx=10)
         if facts.get('preview'):
             tk.Label(rail, text='Preview  ·  Sample data', bg=ui.rail, fg=ui.accent, anchor='w',
-                     font=(ui.family, -13, 'bold')).pack(side='bottom', fill='x', padx=10, pady=4)
+                     font=(ui.family, -ui.px(13), 'bold')).pack(side='bottom', fill='x', padx=10, pady=4)
         tk.Frame(ui.shell, bg=ui.border, width=1).pack(side='left', fill='y')
     heading = tk.Frame(ui.shell, bg=ui.bg, padx=14 if ui.narrow else 24)
     heading.pack(fill='x', pady=(12 if ui.narrow else 18, 6))
@@ -113,6 +113,7 @@ def prepare(ui, facts, busy, feedback):
                         style='Good.TLabel' if ok else 'Attention.TLabel')
     ui.title.configure(text=title)
     if ui.page == 'Harnesses':
+        ui.scan.configure(text='Checking…' if busy == 'Checking harnesses…' else 'Check again')
         ui.scan.pack(before=ui.title, side='right', padx=12)
         ui.scan.state(['disabled' if busy else '!disabled'])
         ui.actions['harnesses.detect'] = ui.scan

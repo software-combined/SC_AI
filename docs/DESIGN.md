@@ -35,7 +35,9 @@ Normal text needs at least 4.5 to 1 contrast. Focus indicators need at least
 
 ### Layout and controls
 
-- Keep the standard window at 860 × 500 pixels. Switching pages preserves the
+- Keep the standard window at 860 × 500 pixels on macOS and Windows. On Linux
+  use 1024 × 570 pixels and enlarge text by 25% across the app and dialogs.
+  Reduce the increase on smaller displays. Switching pages preserves the
   navigation rail and window size. Allow scrolling on smaller displays when
   content needs it. Keep focused controls visible.
 - Use Space Grotesk for titles and Inter for body text, with the system font

@@ -84,6 +84,87 @@ class LinuxDesktopIdentityTests(unittest.TestCase):
         self.assertEqual(identity['desktop_id'], 'codex-desktop')
         self.assertEqual(identity['package_version'], '26.928.20755')
 
+    def test_chatgpt_launcher_detects_closed_codex_without_running_the_wrapper(self):
+        root = self.root / 'lib/chatgpt'
+        exe = _executable(_write_asar(root, {
+            'name': 'openai-codex-electron', 'productName': 'Codex', 'version': '1.2.3'}))
+        script = '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/ChatGPT" "$@"\n'
+        launcher = _executable(root / 'codex-launcher', script)
+        self.bin.mkdir()
+        (self.bin / 'chatgpt').symlink_to(launcher)
+        self.entry('chatgpt', 'chatgpt %U')
+        with self.env(), mock.patch('subprocess.run', side_effect=AssertionError('process started')):
+            identity = platform._linux_identity.app_identity('codex')
+            self.assertEqual(identity['desktop_id'], 'chatgpt')
+            self.assertEqual(identity['exe'], str(exe.resolve()))
+            self.assertEqual(identity['package_version'], '1.2.3')
+            launcher.write_text(script.replace('readlink', 'other-command'))
+            with self.assertRaises(OSError):
+                platform._linux_identity.app_identity('codex')
+            launcher.write_text(script)
+            self.entry('codex-desktop', 'chatgpt', extra='Hidden=true\n')
+            with self.assertRaises(OSError):
+                platform._linux_identity.app_identity('codex')
+
+    def test_chatgpt_entry_alone_is_not_codex(self):
+        exe = _executable(_write_asar(self.root / 'other', {
+            'name': 'other-electron', 'productName': 'Codex', 'version': '1.2.3'}))
+        self.entry('chatgpt', str(exe))
+        with self.env(), self.assertRaises(OSError):
+            platform._linux_identity.app_identity('codex')
+
+    def test_extra_build_counts_as_open_without_becoming_a_launch_target(self):
+        app = platform.App('com.openai.codex', ())
+        package = dict(name='openai-codex-electron', productName='Codex', version='1.2.3')
+        exe = _executable(_write_asar(self.root / 'base', package))
+        self.entry('chatgpt', str(exe))
+        cache = self.root / 'chatgpt-desktop-extra'
+        extra = _executable(_write_asar(cache / ('build-' + 'a' * 20), package))
+        with self.env(), mock.patch.dict(os.environ, XDG_CACHE_HOME=str(self.root)):
+            identity = platform.app_identity('linux', app=app)
+            self.assertEqual(identity['exe'], str(exe))
+            # An unrelated unreadable process cannot invalidate positive evidence of an open app.
+            run = mock.Mock(return_value=mock.Mock(returncode=0, stdout='-\n' + str(extra) + '\n'))
+            self.assertTrue(platform.is_running('linux', run, app))
+            rows = {1: dict(exe=str(extra), parent=0)}
+            self.assertTrue(platform._writers(rows, identity, {}, 'linux', ()))
+            _write_asar(extra.parent, dict(package, name='other'))
+            with self.assertRaises(OSError):
+                platform.is_running('linux', run, app)
+            self.assertFalse(platform._writers(rows, identity, {}, 'linux', ()))
+
+    def test_system_claude_launcher_finds_the_bundled_app_without_running_it(self):
+        launcher = _executable(self.bin / 'claude-desktop', '#!/usr/bin/env bash\n' + '# package\n' * 1800)
+        root = self.root / 'lib/claude-desktop'
+        _write_asar(root, dict(name='@ant/desktop', productName='Claude', version='19.1'))
+        exe = _executable(root / 'claude')
+        self.entry('com.anthropic.Claude', 'claude-desktop %U')
+        with self.env(), mock.patch.object(platform._linux_identity, 'CLAUDE_LAUNCHER', launcher), \
+                mock.patch.dict(os.environ, CLAUDE_ELECTRON='', CLAUDE_PROFILE=''):
+            with mock.patch('subprocess.run', side_effect=AssertionError('launcher executed')):
+                identity = platform.app_identity('linux')
+            self.assertEqual(identity['exe'], str(exe.resolve()))
+            self.assertEqual(identity['package_version'], '19.1')
+            run = mock.Mock(return_value=mock.Mock(returncode=0, stdout='-\n' + str(exe) + '\n'))
+            self.assertTrue(platform.is_running('linux', run))
+            run.return_value.stdout = '-\n/usr/bin/claude\n'
+            with self.assertRaises(OSError):
+                platform.is_running('linux', run)
+            with mock.patch.dict(os.environ, CLAUDE_ELECTRON='/other/claude'), self.assertRaises(OSError):
+                platform.app_identity('linux')
+            with mock.patch.dict(os.environ, CLAUDE_PROFILE='work'), self.assertRaises(OSError):
+                platform.app_identity('linux')
+            with mock.patch.object(platform._linux_identity, 'CLAUDE_LAUNCHER', self.root / 'other'):
+                with self.assertRaises(OSError):
+                    platform.app_identity('linux')
+            self.entry('com.anthropic.Claude', 'claude-desktop --profile=work')
+            with self.assertRaises(OSError):
+                platform.app_identity('linux')
+            self.entry('com.anthropic.Claude', 'claude-desktop %U')
+            _write_asar(root, dict(name='unrelated', productName='Claude', version='19.1'))
+            with self.assertRaises(OSError):
+                platform.app_identity('linux')
+
     def test_claude_accepts_the_reported_desktop_id_and_relative_wrapper(self):
         root = self.root / 'usr/lib/claude-desktop'
         main = _write_asar(root, {

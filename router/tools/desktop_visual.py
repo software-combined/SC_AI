@@ -72,21 +72,20 @@ def exercise(out, dark):
     ui.root.geometry('+24+44')
     facts = sample()
 
-    window_size = None
-
     def shot(name, busy=None):
-        nonlocal window_size
         capture(ui, facts, out / (('dark-' if dark else 'light-') + name + '.png'), busy)
-
-        if not ui.narrow:
-            size = (ui.root.winfo_width(), ui.root.winfo_height())
-            if window_size and size != window_size:
-                raise ValueError('Window resized on ' + name)
-            window_size = size
+        if not ui.narrow and (ui.root.winfo_width(), ui.root.winfo_height()) != window_size:
+            raise ValueError('Window resized on ' + name)
 
     try:
         ui.show()
+        ui.root.update()
+        window_size = (ui.root.winfo_width(), ui.root.winfo_height())
         shot('harnesses')
+        if sys.platform == 'linux' and ui.root.winfo_screenwidth() >= 1056 and ui.root.winfo_screenheight() >= 666:
+            title_size = int(ui.root.tk.splitlist(ui.title.cget('font'))[1])
+            if window_size != (1024, 570) or title_size != -31:
+                raise ValueError('Linux window or title did not use the larger text layout')
         # A late configure event can report an old size after the window has settled.
         ui.root.event_generate('<Configure>', width=390, height=500)
         ui.pump(facts)
@@ -118,6 +117,7 @@ def exercise(out, dark):
         if 'setup.add' not in ui.actions or 'claude.open' in ui.actions:
             raise ValueError('Incorrect disabled harness controls')
         facts['clients'].append(client('claude'))
+        facts['checked_harnesses'] = '12:34:56'
         shot('two-harnesses')
         facts['update'].update(required_action='update', latest_known_version='1.7.1')
         rail = ui.nav_buttons['Harnesses']
@@ -242,8 +242,9 @@ def examples():
     for name, action in [('stop', 'router.stop'), ('restart', 'router.restart'), ('quit', 'menu.quit')]:
         yield name, *load('desktop_service').question(action, ['codex', 'claude-desktop']), {}
     yield 'work-hold', work_account.recovery_message(work_account.WORK_KEY_HOLD, True), ('Enter API key', 'Later'), {}
-    yield 'ready', load('setup_completion').finish_message(['codex'], codex_open=False), ('OK',), {}
-    notice = load('notice_windows')
+    setup, notice = load('setup_completion'), load('notice_windows')
+    yield 'ready', setup.finish_message(['codex'], codex_open=False), ('OK',), {}
+    yield 'ready-all', setup.finish_message(setup.CLIENT_LABELS), ('OK',), {}
     yield 'codex-restart', notice.RESTART, notice.LABELS, {}
     yield 'install', load('native_dialog').Progress().text, ('Cancel',), dict(waiting=True)
     yield 'setup', 'What would you like to do?', ('Continue', 'Cancel'), dict(options=load('native_setup').ACTIONS)
@@ -263,7 +264,6 @@ def prompts(out, dark):
                 if (not ui.entry['show'] or int(ui.entry['exportselection'])
                         or not ui.actions['accept'].instate(['disabled'])):
                     raise ValueError('Unsafe or unmasked entry')
-                # Exercise the menu command without reading the user's clipboard.
                 ui.entry.bind('<<Paste>>', lambda _: ui.entry.insert(0, 'synthetic-only') or 'break')
                 ui.entry.winfo_children()[0].invoke('Paste')
             time.sleep(.2)

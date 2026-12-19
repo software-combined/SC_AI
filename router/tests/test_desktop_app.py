@@ -132,9 +132,16 @@ class DesktopTests(unittest.TestCase):
         worker = Mock()
         self.assertFalse(menu._on_event(dict(action='harnesses.detect'), None, None, worker, state, ()))
         self.assertTrue(state['busy'])
-        worker.submit.return_value.result.return_value = dict(detected=dict(codex=True))
+        worker.submit.return_value.result.return_value = dict(detected=dict(codex=True, claude=False))
         menu._settle(None, None, worker, state)
         self.assertTrue(state['facts']['detected']['codex'])
+        self.assertRegex(state['facts']['checked_harnesses'], r'^\d\d:\d\d:\d\d$')
+        pages = module('desktop_pages')
+        ui = Mock(narrow=False, busy=False)
+        pages.harnesses(ui, state['facts'])
+        result = ui.text.call_args_list[0].args[1]
+        self.assertIn('Codex found', result)
+        self.assertIn('Claude desktop not found', result)
         self.assertIsNone(state['busy'])
         worker.submit.assert_called_once_with(menu._control, None, None)
 
