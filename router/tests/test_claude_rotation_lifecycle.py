@@ -119,9 +119,9 @@ class RotationLifecycleTests(unittest.TestCase):
     def test_pending_rotation_freezes_other_client_receipts_and_automatic_repair(self):
         self.interrupt_rotation()
         before = self.rig.receipt_path.read_bytes()
-        with self.assertRaisesRegex(SystemExit, 'recover.*Claude profile'):
+        with self.assertRaisesRegex(SystemExit, 'Recover the saved Claude profile'):
             receipts.write_client_receipt(self.rig.home, 'codex', {'changed': 'blocked'})
-        with self.assertRaisesRegex(SystemExit, 'recover.*Claude profile'):
+        with self.assertRaisesRegex(SystemExit, 'Recover the saved Claude profile'):
             receipts.drop_client(self.rig.home, 'codex')
         recovery, service = load_helper('codex_recovery'), mock.Mock()
         with mock.patch.object(recovery, 'load') as load:

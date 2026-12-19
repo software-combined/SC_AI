@@ -50,7 +50,7 @@ class LinuxDesktopIdentityTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.data_home = self.root / 'data'
         self.applications = self.data_home / 'applications'
         self.applications.mkdir(parents=True)

@@ -156,7 +156,7 @@ class WindowsSwitchTransactionTests(unittest.TestCase):
         before = self.config.read_bytes(), (self.home / switcher.MARKER).read_bytes()
         self.cohort.ready.return_value = False
         with mock.patch.object(self.ops, 'app_identity', wraps=self.ops.app_identity) as identity:
-            with self.assertRaisesRegex(switcher.SwitchError, 'update or repair'):
+            with self.assertRaisesRegex(switcher.SwitchError, 'check setup in Support before switching Codex'):
                 self.switch()
         identity.assert_not_called()
         self.confirm.assert_not_called()

@@ -102,8 +102,8 @@ class LinuxRestartNoticeTests(unittest.TestCase):
         self.assertEqual(cmd[0], wrapper)
         with_app = self.notice.dialog_command(
             '1.0.0', 'linux', which=lambda name: '/usr/bin/' + name, icon='', home=self.home)
-        self.assertEqual(with_app[:2], ['sh', '-c'])
-        self.assertEqual(with_app[4], wrapper)
+        self.assertEqual(with_app[:2], [wrapper, '--info'])
+        self.assertEqual(with_app, cmd)
 
     def test_pending_notice_passes_its_home_to_the_dialog_choice(self):
         (self.home / self.notice.NOTICE_FILE).write_text(json.dumps(
