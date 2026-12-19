@@ -7255,5 +7255,489 @@
       "result": "pass"
     }
   ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-19T23:13:23.086974+00:00",
+  "model": "mistralai/mistral-5-flash",
+  "provider": "openrouter",
+  "capability_fingerprint": "608c09223cf2be6e12d60ee1c4aff18ab8f6faa94c0e3fa665a898183703f3df",
+  "runtime_fingerprint": "554149287a841c549c38e88d9255be60f520d506ee723f2d3df3d772c6701ccf",
+  "router_version": "1.7.9",
+  "router_revision": "3a28c08b33e3706363ff033a03df86fe553c3e6f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.179.0-alpha.5.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-19T23:13:57.536183+00:00",
+  "model": "mistralai/mistral-5-nano",
+  "provider": "openrouter",
+  "capability_fingerprint": "f24596e12851ce0ef31f78b245df2c718250177480f9841b1415aa9464800b36",
+  "runtime_fingerprint": "554149287a841c549c38e88d9255be60f520d506ee723f2d3df3d772c6701ccf",
+  "router_version": "1.7.9",
+  "router_revision": "3a28c08b33e3706363ff033a03df86fe553c3e6f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.179.0-alpha.5.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "fail"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-19T23:15:38.307775+00:00",
+  "model": "mistralai/mistral-5-flash",
+  "provider": "openrouter",
+  "capability_fingerprint": "608c09223cf2be6e12d60ee1c4aff18ab8f6faa94c0e3fa665a898183703f3df",
+  "runtime_fingerprint": "554149287a841c549c38e88d9255be60f520d506ee723f2d3df3d772c6701ccf",
+  "router_version": "1.7.9",
+  "router_revision": "3a28c08b33e3706363ff033a03df86fe553c3e6f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.179.0-alpha.5.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "mistralai/mistral-5-flash",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2026-12-19T23:16:07.317125+00:00",
+  "model": "mistralai/mistral-5-nano",
+  "provider": "openrouter",
+  "capability_fingerprint": "f24596e12851ce0ef31f78b245df2c718250177480f9841b1415aa9464800b36",
+  "runtime_fingerprint": "554149287a841c549c38e88d9255be60f520d506ee723f2d3df3d772c6701ccf",
+  "router_version": "1.7.9",
+  "router_revision": "3a28c08b33e3706363ff033a03df86fe553c3e6f",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.179.0-alpha.5.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.318",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "mistralai/mistral-5-nano",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
 }
 ]

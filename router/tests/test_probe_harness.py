@@ -1,10 +1,7 @@
 """Acceptance-harness verification against a scripted fake Codex binary.
 
-The probe script drives the desktop app-server over stdio; CODEX_BIN swaps
-in this fake so the harness legs themselves are proven offline: compact
-failure fails verification, compact-then-switch retrieves the marker, media
-is attached rather than silently dropped, and expected errors exit clean.
-No network, no billing, no desktop app.
+CODEX_BIN supplies an offline app-server for compaction, switching, media
+and expected-error checks over stdio. No network, billing or desktop app.
 """
 import json
 import os
@@ -356,7 +353,10 @@ class ProbeHarnessTests(unittest.TestCase):
         self.assertIn('"media_color_seen": true', proc.stdout)
         blob = '\n'.join(recorded)
         self.assertIn('"type": "image"', blob)
-        self.assertIn('"url": "data:image/png;base64,', blob)
+        import base64
+        from tools.probe_media import red_png
+        encoded = base64.b64encode(red_png(256)).decode()
+        self.assertIn('"url": "data:image/png;base64,' + encoded + '"', blob)
         self.assertNotIn('image_url', blob)
 
     def test_image_strip_path_for_text_only_model(self):
