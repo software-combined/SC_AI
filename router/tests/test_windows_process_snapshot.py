@@ -114,7 +114,7 @@ class WindowsIdentityBudgetTests(unittest.TestCase):
 
     @unittest.skipUnless(POWERSHELL, 'requires PowerShell')
     def test_per_user_claude_uses_versioned_process_and_stable_launcher(self):
-        local = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        local = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         root = local / 'AnthropicClaude'
         root.mkdir()
         launcher = root / 'claude.exe'

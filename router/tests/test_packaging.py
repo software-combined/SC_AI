@@ -140,7 +140,7 @@ class PackagingTests(unittest.TestCase):
         writers = sorted(path.relative_to(root).as_posix()
                          for path in root.rglob('*.py')
                          if '__pycache__' not in path.parts
-                         and 'activation.json' in path.read_text())
+                         and 'activation.json' in path.read_text(encoding='utf-8'))
         self.assertEqual(writers, ['codex_config.py'])
 
     def test_version_is_semver(self):
