@@ -60,7 +60,7 @@ def tray(facts, busy=None, checked_update=None):
                  item('Start', 'router.start', enabled=not busy) if paused(facts) else
                  item('Restart', 'router.restart', enabled=not busy),
                  item('Quit', 'menu.quit', enabled=not busy)])
-    return dict(schema=1, status=status, menu=rows)
+    return dict(schema=1, status=status, running=facts.get('service_state') == 'running', menu=rows)
 
 
 def harnesses(ui, facts):
@@ -194,7 +194,6 @@ def render(ui, facts, page, checked):
     elif page == 'Settings':
         load('desktop_theme').selector(ui, 'Appearance', [('system', 'System'), ('light', 'Light'),
                                                           ('dark', 'Dark')], ui.appearance, 'appearance.')
-        ui.toggle('Show the menu at sign-in', facts.get('autostart', False), 'startup.toggle')
         state = facts.get('service_state')
         if state == 'running':
             panel = ui.panel()
@@ -202,13 +201,16 @@ def render(ui, facts, page, checked):
             ui.button(buttons, 'Restart…', 'router.restart')
             ui.button(buttons, 'Stop…', 'router.stop')
             ui.text(panel, 'Background service', 12, bold=True)
-            ui.text(panel, 'Running  ·  Routes model requests.', 10, muted=True)
+            ui.text(panel, 'Installed and running. Routing continues when you quit the app.', 10, muted=True)
         elif state in ('stopped', 'interrupted', 'offline'):
             detail = {'stopped': 'Stopped  ·  Automatic updates paused.', 'offline': 'Not running.',
                       'interrupted': 'Status uncertain. Start to restore routing and updates.'}
             ui.row('Background service', detail[state], 'Start', 'router.start', True)
         else:
             ui.row('Background service', 'Status unknown. Check setup in Support.', 'Support', 'app.support')
+        ui.toggle('Show the menu at sign-in', facts.get('autostart', False), 'startup.toggle')
+        ui.text(ui.body, 'The tray or menu bar icon opens the desktop app. Quitting closes both and leaves '
+                'the service as it is.', 10, muted=True)
         ui.row('Remove Softcom Router', 'Restore harness settings. Saved keys stay on this computer.',
                'Remove…', 'setup.remove')
     elif page == 'Support':

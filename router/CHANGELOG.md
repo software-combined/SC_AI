@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Show the installed and target versions during upgrades. Skip current Codex
+  plugins and bound waits when the plugin list is unavailable.
+- Speed up desktop navigation, refresh Harnesses on entry and recognise
+  standalone Claude installations on Windows.
+- Use the colour icon on Windows and Mac while the service runs. Select
+  Router running to see how the service, desktop app and tray work together.
+
 - Shorten the setup confirmation to a single restart instruction and a separate
   optional step for Claude Desktop.
 - Restart the running Linux Codex edition from the new models notice. Show

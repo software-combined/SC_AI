@@ -21,7 +21,7 @@ def detect():
             found[name] = True
         except OSError as exc:
             reason = getattr(exc, 'facts', {}).get('reason')
-            uncertain = reason == 'timeout' or (name == 'codex' and reason and reason != 'app_unavailable')
+            uncertain = reason and reason != 'app_unavailable'
             found[name] = None if uncertain else False
         except (subprocess.SubprocessError, ValueError, KeyError, TypeError):
             found[name] = None

@@ -219,7 +219,8 @@ def _on_event(event, home, resources, worker, state, actions):
     if action == 'refresh':
         state['next_check'] = 0
     elif action == 'harnesses.detect' and not state['busy']:
-        state.update(scanning=True, busy='Checking harnesses…', job=worker.submit(_control, home, resources))
+        state.update(scanning=True, busy='Checking harnesses…',
+                     job=state.get('job') or worker.submit(_control, home, resources))
     elif action == 'menu.quit' and not state.get('desktop') and not state['busy']:
         state['quit'] = True
         return True
@@ -313,7 +314,7 @@ def run_menu(home, resources, *, autostart=False, after_update=False, offer_warn
                         state['job'] = worker.submit(_offer_warning, home)
                     try:
                         visible = state['window'] and state['window'].root.state() != 'withdrawn'
-                        event = events.get(timeout=0.04 if visible else 0.5)
+                        event = events.get(timeout=0.012 if visible else 0.5)
                     except queue.Empty:
                         continue
                     if _on_event(event, home, resources, worker, state, control.ACTIONS):

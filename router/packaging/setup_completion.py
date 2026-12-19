@@ -1,5 +1,6 @@
 """Installer-owned key and native completion; runtime only records its answers."""
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -14,6 +15,43 @@ class SavedKeyError(ValueError):
     def __init__(self):
         super().__init__('Your saved key is kept, but setup could not finish. '
                          'Try Check setup again. If it still fails, contact Software Combined IT.')
+
+
+def package_progress(current, target, running):
+    if current == target:
+        title = 'Checking Softcom Router ' + target
+    else:
+        title = f'Updating Softcom Router from {current} to {target}'
+    detail = (f'The background service is running (version {running}).' if running
+              else 'The background service could not be reached.')
+    return title + '\n\n' + detail + ' Cancel closes setup after the current step finishes.'
+
+
+def package_plan(home, state, target, dialog):
+    """Return package flags and progress text, or stop before changing the installation."""
+    from native_payload import load
+    service = load('service')
+    current = load('update_status').version(service.current_version(home))
+    flags = ['--install-package']
+    if not current or current == '0.0.0':
+        return flags, {}
+    if load('bundle').newer(current, target):
+        dialog.message(f'Softcom Router {current} is already installed. '
+                       f'This installer contains an older version ({target}).', home=home)
+        return None
+    port, token = state.get('port'), state.get('token')
+    if (type(port) is not int or not 0 < port <= 65535 or not isinstance(token, str)
+            or not re.fullmatch('[A-Za-z0-9_-]+', token)):
+        return flags, {}
+    health = service.health(state, timeout=0.5) or {}
+    running = load('update_status').version(health.get('version'))
+    if current == target and running != current:
+        if dialog.confirm_result(f'Softcom Router {current} is installed.\n\n'
+                'The expected background service is not running. Repair and start it now?',
+                home, labels=('Repair and start', 'Cancel')) is not True:
+            return None
+        flags.append('--repair')
+    return flags, dict(text=package_progress(current, target, running))
 
 
 def complete_native(resources, home, run_installer):

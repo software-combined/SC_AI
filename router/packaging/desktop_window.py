@@ -62,7 +62,7 @@ class Window:
         self.family = 'Inter' if 'Inter' in families else font.nametofont('TkDefaultFont').actual('family')
         self.display = 'Space Grotesk' if 'Space Grotesk' in families else self.family
         theme.setup(self)
-        self.auto_check = False
+        self.auto_check = self.refresh_harnesses = False
         self.shell = self.content = None
         self.page, self.previous = 'Harnesses', None
         self.narrow = False
@@ -94,6 +94,7 @@ class Window:
 
     def navigate(self, page):
         self.auto_check = page == 'About'
+        self.refresh_harnesses = page == 'Harnesses'
         self.page = page
         if page not in pages.PAGES:
             self.previous = None

@@ -100,6 +100,7 @@ class WindowsDialogTests(unittest.TestCase):
                   for p in self.home.rglob('*') if p.is_file()}
         with mock.patch.object(native, 'sys', SimpleNamespace(platform='win32')), \
                 mock.patch.object(native.platform, '_windows_dialogs', self.dialog), \
+                mock.patch.object(native.platform._dialogs, 'desktop_answer', return_value=None), \
                 mock.patch.object(native.platform, 'show_message', side_effect=lambda text, platform, home=None:
                                   show_message(text, platform, run=run, home=home)), \
                 mock.patch.object(setup, 'metadata'), \

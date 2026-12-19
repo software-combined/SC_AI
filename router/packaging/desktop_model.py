@@ -110,7 +110,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
         item(''), item('Start at sign-in', 'startup.toggle', enabled=changing,
                        checked=facts.get('autostart', False)),
         item('Quit Softcom Router menu', 'menu.quit', enabled=changing)]
-    return dict(schema=1, status=status, menu=rows)
+    return dict(schema=1, status=status, running=power == 'running', menu=rows)
 
 
 def chooser(rows):

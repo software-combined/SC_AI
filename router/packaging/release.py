@@ -34,7 +34,7 @@ PACKAGING_FILES = (
     'packaging/notice.py', 'packaging/notice_text.py', 'packaging/notice_windows.py', 'packaging/notice_linux.py',
     # Plan 179: the router carries the agent skills, so a machine needs no
     # git account and no marketplace command to receive them.
-    'packaging/agent_skills.py', 'packaging/chat_spend_binding.py',
+    'packaging/agent_skills.py', 'packaging/plugin_refresh.py', 'packaging/chat_spend_binding.py',
     'packaging/client_executable.py', 'packaging/setup_completion.py',
     'packaging/install_delivery.py', 'packaging/repair_ui.py', 'packaging/native_payload.py',
     'packaging/windows_installation.py', 'packaging/windows_repeat.py',

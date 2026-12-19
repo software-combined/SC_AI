@@ -11,13 +11,18 @@ func emit(_ action: String) {
 final class RouterMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var statusItem: NSStatusItem!
     var menuOpen = false
+    var activeIcon: NSImage?
+    var idleIcon: NSImage?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
             if CommandLine.arguments.count > 1 {
-                button.image = templateIcon(CommandLine.arguments[1])
+                activeIcon = NSImage(contentsOfFile: CommandLine.arguments[1])
+                activeIcon?.size = NSSize(width: 18, height: 18)
+                idleIcon = templateIcon(CommandLine.arguments[1])
+                button.image = idleIcon
             }
             button.toolTip = "Softcom Router"
             button.setAccessibilityLabel("Softcom Router controls")
@@ -78,6 +83,7 @@ final class RouterMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func update(_ doc: [String: Any]) {
         guard let rows = doc["menu"] as? [[String: Any]] else { return }
+        statusItem.button?.image = (doc["running"] as? Bool == true) ? activeIcon : idleIcon
         let fresh = build(rows)
         if let menu = statusItem.menu {
             // Replace the items in place: a menu opened before the refresh reply

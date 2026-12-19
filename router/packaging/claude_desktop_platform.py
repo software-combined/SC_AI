@@ -231,10 +231,11 @@ def request_stop(platform_name, run=subprocess.run, timeout=65, app=CLAUDE, *, i
     elif platform_name == 'win32':
         argv = _windows_identity.close_command(identity, seen)
     else:
+        argv = None
+    if argv is None:
         name = 'Codex' if app.bundle_id == 'com.openai.codex' else 'Claude'
         if not confirm('Please quit %s, then choose Continue.' % name, platform_name, run):
             return False
-        argv = None
     try:
         if argv and _run(argv, run, max(0.1, min(30, timeout)), platform_name).returncode:
             return False
@@ -268,8 +269,8 @@ def open_app(platform_name, run=subprocess.run, app=CLAUDE, *, identity=None):
     elif platform_name == 'win32':
         if identity.get('family') == _windows_codex.FAMILY:
             return _windows_codex.open_app(identity)
-        argv = _shell.argv("$ErrorActionPreference='Stop';Start-Process " + _ps(
-            _windows_codex._native.app_uri(identity['app'])))
+        target = identity.get('launcher') or _windows_codex._native.app_uri(identity['app'])
+        argv = _shell.argv("$ErrorActionPreference='Stop';Start-Process " + _ps(target))
     else:
         argv = ['gtk-launch', identity['desktop_id']]
     answer = _run(argv, run, 10, platform_name)

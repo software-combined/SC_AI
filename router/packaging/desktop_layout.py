@@ -42,7 +42,7 @@ def sidebar(ui, facts):
         tk.Frame(ui.shell, bg=ui.border, width=1).pack(side='left', fill='y')
     heading = tk.Frame(ui.shell, bg=ui.bg, padx=14 if ui.narrow else 24)
     heading.pack(fill='x', pady=(12 if ui.narrow else 18, 6))
-    ui.status = ttk.Label(heading, style='Good.TLabel')
+    ui.status = ttk.Button(heading, cursor='hand2', command=lambda: ui.navigate('Settings'))
     ui.status.pack(side='bottom' if ui.narrow else 'right', anchor='w' if ui.narrow else 'center')
     ui.title = ui.text(heading, '', 19, bold=True)
     ui.scan = ttk.Button(heading, text='Check again', cursor='hand2', style='BaseOuter.TButton',
@@ -109,8 +109,8 @@ def prepare(ui, facts, busy, feedback):
     title = {'codex': 'Codex connection', 'claude': 'Claude connection', 'add': 'Add provider'}.get(ui.page, ui.page)
     status = busy or facts['status']
     ok = status == 'Running'
-    ui.status.configure(text='●  ' + ('Router running' if ok else status),
-                        style='Good.TLabel' if ok else 'Attention.TLabel')
+    ui.status.configure(text='●  ' + ('Router running  ›' if ok else status),
+                        style='GoodOuter.TButton' if ok else 'AttentionOuter.TButton')
     ui.title.configure(text=title)
     if ui.page == 'Harnesses':
         ui.scan.configure(text='Checking…' if busy == 'Checking harnesses…' else 'Check again')

@@ -18,6 +18,7 @@ internal sealed class RouterMenu : ApplicationContext {
     readonly Control dispatcher = new Control();
     readonly MenuJson json = new MenuJson();
     readonly string iconPath;
+    bool running;
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr value);
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
 
@@ -60,10 +61,12 @@ internal sealed class RouterMenu : ApplicationContext {
                            (light ? Color.Black : Color.White);
         using (var image = new Bitmap(iconPath))
         using (var pixels = new Bitmap(image, new Size(32, 32))) {
-            for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) {
-                var value = pixels.GetPixel(x, y);
-                int white = Math.Min(value.R, Math.Min(value.G, value.B));
-                pixels.SetPixel(x, y, Color.FromArgb((255 - white) * value.A / 255, foreground));
+            if (!running) {
+                for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) {
+                    var value = pixels.GetPixel(x, y);
+                    int white = Math.Min(value.R, Math.Min(value.G, value.B));
+                    pixels.SetPixel(x, y, Color.FromArgb((255 - white) * value.A / 255, foreground));
+                }
             }
             IntPtr native = pixels.GetHicon();
             var replacement = (Icon)Icon.FromHandle(native).Clone();
@@ -114,6 +117,11 @@ internal sealed class RouterMenu : ApplicationContext {
     }
 
     void Update(Dictionary<string, object> doc) {
+        bool active = doc.ContainsKey("running") && Convert.ToBoolean(doc["running"]);
+        if (active != running) {
+            running = active;
+            RefreshIcon();
+        }
         var menu = icon.ContextMenuStrip;
         if (menu == null) {
             menu = new ContextMenuStrip();
@@ -247,7 +255,7 @@ internal sealed class RouterMenu : ApplicationContext {
             if (args.Length == 3 && args[0] == "--repeat") {
                 var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
                 if (!WindowsRepeat.Ready(args[1], profile)) return 2;
-                ShowDialog(args[2], "Softcom Router is up to date.", new object[] { "OK" }, false);
+                ShowDialog(args[2], "Softcom Router is up to date. The background service is running.", new object[] { "OK" }, false);
                 return 0;
             }
             if (args.Length != 1) return 2;

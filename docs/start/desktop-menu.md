@@ -7,7 +7,9 @@ Quit leaves the background service in its current state. Open Softcom Router aga
 
 The menu bar on Mac and the tray on Windows and Linux provide shortcuts.
 Left-click the Windows icon to open the app. Right-click for the menu.
-Windows may put this icon in the overflow area.
+Windows may put this icon in the overflow area. On Windows and Mac the icon
+uses the Router colours while the background service runs. Select **Router running**
+in the app to see the service controls in Settings.
 
 **About** opens the About tab. When an update is available, **Update to version**
 shows the release number and asks for the same confirmation as **Update** in About.
@@ -16,7 +18,9 @@ request in progress, or if it cannot check for active requests.
 Codex and Claude stay open. Let tasks finish first.
 After a successful restart, Router brings Harnesses forward. Wait for
 **Router running** before sending a new request.
-Open **Harnesses** in the app to launch a harness or change a connection.
+Opening **Harnesses** checks for installed apps again, including the Windows
+Store and standalone versions of Claude. Choose **Check again** to repeat the
+scan while the page is open. Select **Set up…** to connect a newly detected app.
 
 ## Stop or start routing
 

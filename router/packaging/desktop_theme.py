@@ -3,10 +3,13 @@ import tkinter as tk
 from tkinter import ttk
 
 
-def shape(ui, fill, edge, radius=8, dot=False):
+def shape(ui, fill, edge, radius=8, *, dot=None):
     # A small, stretchable image keeps rounded edges on real ttk buttons.
     size = radius * 2 + 1
-    image = tk.PhotoImage(master=ui.root, width=size, height=size)
+    # ttk tiles the centre and edges on every hover. A 1px centre requires
+    # thousands of image copies on Windows. Only radio dots need a circle.
+    dx, dy = (47, 15) if dot is None else (0, 0)
+    image = tk.PhotoImage(master=ui.root, width=size + dx, height=size + dy)
     for y in range(size):
         for x in range(size):
             d = ((x - radius) ** 2 + (y - radius) ** 2) ** .5
@@ -14,7 +17,8 @@ def shape(ui, fill, edge, radius=8, dot=False):
                 color = edge if d > radius - 1 else fill
                 if dot and d < radius * .45:
                     color = edge
-                image.put(color, (x, y))
+                image.put(color, (x + (dx if x > radius else 0), y + (dy if y > radius else 0),
+                                  x + 1 + (dx if x >= radius else 0), y + 1 + (dy if y >= radius else 0)))
     ui.images.append(image)
     return image
 
@@ -66,7 +70,8 @@ def setup(ui):
         return
     style.theme_create(name, parent='clam')
     style.theme_use(name)
-    ui.radio = [shape(ui, ui.surface, ui.muted, 9), shape(ui, ui.selected, ui.accent, 9, True)]
+    ui.radio = [shape(ui, ui.surface, ui.muted, 9, dot=False),
+                shape(ui, ui.selected, ui.accent, 9, dot=True)]
     ui.radios[name] = ui.radio
     # Classic macOS buttons paint a light bezel over the dark surface.
     for tag, padding, font in (('Dialog', 11, (ui.family, -ui.px(14))),
@@ -90,6 +95,8 @@ def setup(ui):
             ('Primary', ui.primary, ui.on_primary, ui.primary, ui.hover),
             ('BaseOuter', ui.surface, ui.ink, ui.input, ui.selected),
             ('PrimaryOuter', ui.primary, ui.on_primary, ui.primary, ui.hover),
+            ('GoodOuter', ui.positive, ui.good, ui.positive, ui.positive),
+            ('AttentionOuter', ui.selected, ui.accent, ui.selected, ui.selected),
             ('Nav', ui.rail, ui.muted, ui.rail, ui.secondary),
             ('Choice', ui.selected, ui.accent, ui.tint, ui.selected),
             ('Selected', ui.selected, ui.accent, ui.tint, ui.selected)):
@@ -106,10 +113,6 @@ def setup(ui):
                         anchor='w', width=0, font=(ui.family, -ui.px(14), 'normal' if tag == 'Nav' else 'bold'))
         style.map(name, background=[('disabled', base), ('active', base)],
                   foreground=[('disabled', ui.muted), ('active', ui.accent if tag.startswith('Base') else fg)])
-    for tag, fill, ink in [('Good', ui.positive, ui.good), ('Attention', ui.selected, ui.accent)]:
-        style.element_create(tag, 'image', shape(ui, fill, fill, 12), border=12, sticky='nsew')
-        style.layout(tag + '.TLabel', [(tag, {'sticky': 'nsew', 'children': [('Label.label', {'sticky': 'nswe'})]})])
-        style.configure(tag + '.TLabel', background=ui.bg, foreground=ink, font=(ui.family, -ui.px(13), 'bold'))
 
 
 def appearance(ui, value):

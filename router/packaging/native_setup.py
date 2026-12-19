@@ -27,7 +27,9 @@ def environment(resources):
 
 def run_installer(resources, home, flags=(), run=subprocess.run):
     key, repair, package = (flag in flags for flag in ('--setup', '--repair', '--install-package'))
-    args = install_arguments(resources, home, key=key, repair=repair)
+    args = install_arguments(resources, home, key=key, repair=repair and not package)
+    if package and repair:
+        args.append('--repair')  # Use the verified local package, not the remote repair feed.
     args += [flag for flag in flags if flag not in ('--setup', '--repair', '--install-package')]
     if flags and not (key or repair or package) and '--desktop' not in args:
         # Mode-only completion follows every attachment, Claude desktop included.
@@ -257,13 +259,17 @@ def _onboard(resources, home, action):
     if action == 'remove':
         return _remove(resources, home, dialog, doc)
     package_install = action == 'install'
-    if package_install and read_json(home / 'mixed-router-state.json'):
-        flags = ['--install-package']
+    progress_args = {}
+    if package_install and (state := read_json(home / 'mixed-router-state.json')):
+        plan = _completion.package_plan(home, state, doc['version'], dialog)
+        if plan is None:
+            return 0
+        flags, progress_args = plan
     else:  # A manual run attaches every assistant it finds; nothing asks which.
         flags = ['--repair'] if existing else []
     if action == 'add':  # An explicit request: it also connects over a saved `--clients none`.
         flags.append('--connect-found')
-    with dialog.Progress(home=home) as progress:
+    with dialog.Progress(home=home, **progress_args) as progress:
         permanent = retained(resources, home)
         milestone('files_ready')
         python = permanent / 'runtime' / doc['runtime_exec']
@@ -279,7 +285,7 @@ def _onboard(resources, home, action):
     # A same-version or older package changes nothing, so its channel is not adopted.
     up_to_date = package_install and existing and any(
         line.startswith('up to date') for line in output.splitlines())
-    if not up_to_date:
+    if not up_to_date and not (package_install and '--repair' in flags):
         record_channel(permanent, home, existing=existing, package=package_install)
     try:
         permanent = load('native_resources').current(home)

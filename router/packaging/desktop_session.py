@@ -35,4 +35,10 @@ def tick(state, request, send):
             state.update(desktop=False, needs_fallback=True)
             return
     if state['window']:
-        state['window'].pump(state['facts'], state['busy'], state['checked_update'], state.get('feedback', ''))
+        window = state['window']
+        window.pump(state['facts'], state['busy'], state['checked_update'], state.get('feedback', ''))
+        if window.refresh_harnesses is True:
+            window.refresh_harnesses = False
+            # A pending snapshot already checks both apps. Actions refresh on completion.
+            if state.get('job') is None:
+                state['next_check'] = 0

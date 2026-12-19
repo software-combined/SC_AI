@@ -18,7 +18,6 @@ def descendants(parent):
         yield child
         yield from descendants(child)
 
-
 def check_radio_backgrounds(ui, image):
     if ui.dark:
         for row in descendants(ui.root):
@@ -28,7 +27,6 @@ def check_radio_backgrounds(ui, image):
                 area = image.crop((x, y, x + row.winfo_width(), y + row.winfo_height()))
                 if sum(area.convert('L').histogram()[170:]) > area.width * area.height // 2:
                     raise ValueError('Light background behind dark-mode radio label')
-
 
 def capture(window, facts, path, busy=None):
     root = window.root
@@ -122,7 +120,10 @@ def exercise(out, dark):
         facts['update'].update(required_action='update', latest_known_version='1.7.1')
         rail = ui.nav_buttons['Harnesses']
         for page in load('desktop_pages').PAGES[1:]:
-            ui.show(page)
+            if page == 'Settings':
+                ui.status.invoke()
+            else:
+                ui.show(page)
             shot(page.lower().replace(' ', '-'))
             if ui.nav_buttons['Harnesses'] is not rail or not rail.winfo_ismapped():
                 raise ValueError('Navigation was rebuilt')
@@ -237,7 +238,6 @@ def exercise(out, dark):
 
 
 def examples():
-    sys.path.insert(0, str(ROOT))
     from ai_router import key_dialog, provider_defs
     for name, action in [('stop', 'router.stop'), ('restart', 'router.restart'), ('quit', 'menu.quit')]:
         yield name, *load('desktop_service').question(action, ['codex', 'claude-desktop']), {}
@@ -246,6 +246,7 @@ def examples():
     yield 'ready', setup.finish_message(['codex'], codex_open=False), ('OK',), {}
     yield 'ready-all', setup.finish_message(setup.CLIENT_LABELS), ('OK',), {}
     yield 'codex-restart', notice.RESTART, notice.LABELS, {}
+    yield 'upgrade', setup.package_progress('1.7.8', '1.7.9', '1.7.8'), ('Cancel',), dict(waiting=True)
     yield 'install', load('native_dialog').Progress().text, ('Cancel',), dict(waiting=True)
     yield 'setup', 'What would you like to do?', ('Continue', 'Cancel'), dict(options=load('native_setup').ACTIONS)
     yield 'signin', work_account.INSTALL_QUESTION, ('Continue', 'Cancel'), dict(options=work_account.CHOICES)
@@ -297,7 +298,6 @@ def prompts(out, dark):
 
 def dialogs(out, helper=None):
     """Run only on a disposable desktop. These processes have no action handlers."""
-    sys.path.insert(0, str(ROOT))
     from ai_router import key_dialog
     owner = key_dialog.owner()
     tool = owner.tool()

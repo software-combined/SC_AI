@@ -128,8 +128,9 @@ def _management(source, skills, state, attached, run):
             shutil.copytree(source / name, plugin / name)
         # The router management plugin intentionally has its own marketplace.
         # It must not join or rename the existing SCG plugins marketplace.
-        skills.sync(state, plugin.parent, base=skills.shared_base() / 'router-management',
-                    clients=attached, run=run, marketplace='scg-router-management')
+        summary = skills.sync(state, plugin.parent, base=skills.shared_base() / 'router-management',
+                              clients=attached, run=run, marketplace='scg-router-management')
+        print('router management: ' + summary)
 
 
 def maintain(home, source, state, python=None, backend=None):
@@ -256,6 +257,7 @@ def finish(home, run=subprocess.run, native=None, fetch=None, *,
         source = controller_source or source
         attached = clients(home, state)
         skills = _load('agent_skills')
+        run = _load('plugin_refresh').bounded(run)
         print('agent skills: ' + skills.sync(state, source / 'plugins', clients=attached, run=run,
                                              router_home=home, python=python))
         _management(source, skills, state, attached, run)
