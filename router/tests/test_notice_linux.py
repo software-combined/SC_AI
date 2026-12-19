@@ -98,7 +98,8 @@ class ProfileRestartTests(unittest.TestCase):
         spawn = subprocess.Popen
 
         def start():
-            app = spawn([executable, '30'])
+            # Multicall coreutils selects sleep by argv[0]. Keep the app path for /proc.
+            app = spawn(['sleep', '30'], executable=executable)
             self.addCleanup(app.wait)
             self.addCleanup(app.terminate)
             return app

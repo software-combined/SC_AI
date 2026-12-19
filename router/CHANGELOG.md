@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-## 1.7.9
+## 1.7.10
+
+- Keep the app logo sharp when you magnify it in the Mac Dock.
+- Ship the desktop app and setup changes from the 1.7.9 beta. Correct the
+  Windows and Linux test fixtures used to verify the release.
+
+## 1.7.9 (beta only)
 
 - Show the installed and target versions during upgrades. Skip current Codex
   plugins and bound waits when the plugin list is unavailable.

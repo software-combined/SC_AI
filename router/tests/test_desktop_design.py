@@ -19,6 +19,25 @@ def luminance(value):
 
 
 class DesignTests(unittest.TestCase):
+    def test_mac_dock_gets_large_artwork_while_sidebar_stays_small(self):
+        tk = Mock()
+        with patch.dict(sys.modules, tkinter=tk):
+            desktop = module('desktop_window')
+        root = tk.Tk.return_value
+        root.winfo_screenwidth.return_value = 1440
+        root.winfo_screenheight.return_value = 900
+        tk.font.families.return_value = ('Inter', 'Space Grotesk')
+        width = int.from_bytes(desktop.dialog.ICON.read_bytes()[16:20], 'big')  # PNG header
+        tk.PhotoImage.return_value.subsample.side_effect = lambda step: len(range(0, width, step))
+        with patch.object(desktop.theme, 'setup'):
+            for system in ('aqua', 'win32', 'x11'):
+                with self.subTest(system=system):
+                    root.tk.call.return_value = system
+                    root.iconphoto.reset_mock()
+                    ui = desktop.Window(Mock(), dark=False)
+                    self.assertEqual(ui.icon, 36)
+                    root.iconphoto.assert_called_once_with(True, 570 if system == 'aqua' else 36)
+
     def test_linux_text_grows_with_room_for_all_tabs(self):
         with patch.dict(sys.modules, tkinter=Mock()):
             metrics = module('desktop_theme').window_metrics
