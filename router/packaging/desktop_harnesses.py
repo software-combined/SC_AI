@@ -20,8 +20,9 @@ def detect():
             platform.app_identity(sys.platform, app=app, run=_run)
             found[name] = True
         except OSError as exc:
-            # An ambiguous or unsupported package also fails identity checks.
-            found[name] = None if getattr(exc, 'facts', {}).get('reason') == 'timeout' else False
+            reason = getattr(exc, 'facts', {}).get('reason')
+            uncertain = reason == 'timeout' or (name == 'codex' and reason and reason != 'app_unavailable')
+            found[name] = None if uncertain else False
         except (subprocess.SubprocessError, ValueError, KeyError, TypeError):
             found[name] = None
     path = load('client_executable').client_path()

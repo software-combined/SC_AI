@@ -77,9 +77,9 @@ def harnesses(ui, facts):
         choices = options(client) if client else []
         current = next((r[1] for r in choices if r[-1]), None)
         if desktop is None or (not desktop and (cli or client)):
-            status, detail = 'Desktop unavailable', 'Router could not verify the desktop app. Check setup in Support.'
+            status, detail = 'Couldn’t verify', 'Check the desktop installation, then choose Check again.'
         elif not desktop:
-            status, detail = 'Not detected', 'Install ' + label + ' to use it with Router.'
+            status, detail = 'Not detected', 'If ' + label + ' is already installed, choose Check again.'
         elif not client:
             status, detail = 'Not enabled', 'The desktop app is installed but has no Router connection.'
         elif not current:
@@ -120,7 +120,8 @@ def providers(ui, facts, adding):
         ui.text(ui.body, 'Choose a provider to set up its key.', muted=True)
         for p in available:
             note = ('Use the key for your configured AWS region. The first request checks it.'
-                    if p['regional'] else 'Use your work account or a personal key.' if p['action'] == 'setup.key'
+                    if p['regional'] else 'Use Microsoft work sign-in or enter your OpenRouter API key.'
+                    if p['action'] == 'setup.key'
                     else 'Use your own key with organisation approval.')
             ui.row(p['label'], note, 'Set up…', p['action'])
         if not available:

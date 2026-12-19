@@ -19,7 +19,7 @@ Give your agent this prompt before starting setup:
 > or download Codex again merely because command lookup cannot find it.
 > Store Codex includes the supported setup tool; Router must discover it.
 >
-> When setup needs model access, guide me through Sign in with work account
+> When setup needs a key, guide me through Microsoft work sign-in to Softcom Hub
 > in the secure setup window when my organisation enables that route.
 > If I explicitly choose my own key, I enter it only in that window.
 > Never request, read or paste keys, tokens, setup links or configuration

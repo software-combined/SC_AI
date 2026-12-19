@@ -22,6 +22,15 @@ class DesktopTests(unittest.TestCase):
             self.assertEqual(owner.detect(), dict(codex=True, claude=False, codex_cli=False, claude_cli=True))
         self.assertEqual(platform.app_identity.call_count, 2)
 
+    def test_missing_codex_and_an_unverified_package_have_distinct_states(self):
+        owner = module('desktop_harnesses')
+        native = owner.load('windows_native')
+        platform = Mock()
+        with patch.object(owner, 'load', return_value=platform), patch.object(owner.shutil, 'which', return_value=None):
+            for reason, expected in [('invalid_identity', None), ('query_failed', None), ('app_unavailable', False)]:
+                platform.app_identity.side_effect = native.NativeError('app_identity', reason)
+                self.assertIs(owner.detect()['codex'], expected)
+
     def test_setup_from_disabled_card_requires_confirmation_for_all_detected_apps(self):
         owner = module('desktop_providers')
         setup = Mock()
@@ -98,6 +107,7 @@ class DesktopTests(unittest.TestCase):
 
     def test_restart_and_quit_confirm_their_distinct_effects(self):
         control = module('desktop_control')
+        self.enterContext(patch.object(control.lifecycle, 'open_clients', return_value=['codex']))
         with tempfile.TemporaryDirectory() as folder, patch.object(
                 control.load('native_dialog'), 'confirm_result') as confirm, patch.object(
                 control, '_installer', return_value=Mock(returncode=0, stdout='')) as installer:
@@ -115,6 +125,81 @@ class DesktopTests(unittest.TestCase):
             self.assertIn('may fail', confirm.call_args.args[0])
             installer.assert_called_once()
             self.assertEqual(installer.call_args.args[1], ['--restart'])
+
+    def test_rescan_replaces_missing_installation_with_fresh_status_without_launching_apps(self):
+        menu = module('desktop_menu')
+        state = dict(busy=None, facts=dict(detected=dict(codex=False)), needs_fallback=False)
+        worker = Mock()
+        self.assertFalse(menu._on_event(dict(action='harnesses.detect'), None, None, worker, state, ()))
+        self.assertTrue(state['busy'])
+        worker.submit.return_value.result.return_value = dict(detected=dict(codex=True))
+        menu._settle(None, None, worker, state)
+        self.assertTrue(state['facts']['detected']['codex'])
+        self.assertIsNone(state['busy'])
+        worker.submit.assert_called_once_with(menu._control, None, None)
+
+    def test_idle_restart_reopens_window_after_success_and_skips_closed_harnesses(self):
+        menu, control = module('desktop_menu'), module('desktop_control')
+        home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        service = control.load('service')
+        self.enterContext(patch.object(service._state, 'read', return_value=dict(port=1, token='synthetic')))
+        self.enterContext(patch.object(service, 'health', return_value=dict(inflight=0)))
+        clients = {'codex': {}, 'claude': {}, 'claude-desktop': {}}
+        with patch.object(control.load('codex_config'), 'read_receipt', return_value=dict(clients=clients)), \
+                patch.object(control.load('setup_completion'), 'codex_open', return_value=False), \
+                patch.object(control.load('claude_desktop_platform'), 'is_running', return_value=False), \
+                patch.object(control.load('native_dialog'), 'confirm_result') as confirm, \
+                patch.object(control, '_installer', return_value=Mock(returncode=0, stdout='')) as installer:
+            answer = control.execute(home, home, 'router.restart')
+            confirm.assert_not_called()
+            installer.assert_called_once()
+            installer.return_value.returncode = 1
+            with self.assertRaises(RuntimeError):
+                control.execute(home, home, 'router.restart')
+        state = dict(job=Mock(), busy='Restart requested…', checked_update=None, facts={}, needs_fallback=False)
+        state['job'].result.return_value = answer
+        menu._settle(home, home, Mock(), state)
+        self.assertEqual(state['show'], 'overview')
+        self.assertEqual(state['facts']['service_state'], 'running')
+        self.assertIn('restarted', state['feedback'])
+
+    def test_restart_does_not_assume_idle_when_activity_is_unknown(self):
+        control = module('desktop_control')
+        home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        service = control.load('service')
+        with patch.object(service._state, 'read', return_value=dict(port=1, token='synthetic')), \
+                patch.object(service, 'health') as health, \
+                patch.object(control.load('native_dialog'), 'confirm_result', return_value=False) as confirm, \
+                patch.object(control, '_installer') as installer:
+            for response in (None, {}, {'inflight': False}, {'inflight': -1}):
+                health.return_value = response
+                self.assertEqual(control.execute(home, home, 'router.restart')['outcome'], 'cancelled')
+                self.assertIn('couldn’t check', confirm.call_args.args[0])
+                self.assertEqual(confirm.call_args.kwargs['labels'], ('Restart', 'Cancel'))
+            installer.assert_not_called()
+
+    def test_restart_warns_only_about_open_attached_apps_or_an_active_request(self):
+        control = module('desktop_control')
+        home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        clients = {'codex': {}, 'claude-desktop': {}}
+        service = control.load('service')
+        with patch.object(control.load('codex_config'), 'read_receipt', return_value=dict(clients=clients)), \
+                patch.object(control.load('setup_completion'), 'codex_open', return_value=False) as codex_open, \
+                patch.object(control.load('claude_desktop_platform'), 'is_running', return_value=True) as claude, \
+                patch.object(service._state, 'read', return_value=dict(port=1, token='synthetic')), \
+                patch.object(service, 'health', return_value=dict(inflight=1)) as health, \
+                patch.object(control.load('native_dialog'), 'confirm_result', return_value=False) as confirm, \
+                patch.object(control, '_installer') as installer:
+            for opened, running, label in ((False, True, 'Claude'), (True, False, 'Codex'),
+                                           (False, False, 'request is in progress')):
+                codex_open.return_value, claude.return_value = opened, running
+                self.assertEqual(control.execute(home, home, 'router.restart')['outcome'], 'cancelled')
+                text = confirm.call_args.args[0]
+                self.assertIn(label, text)
+                self.assertEqual('Codex' in text, opened)
+                self.assertEqual('Claude' in text, running)
+            health.assert_called_once()
+            installer.assert_not_called()
 
     def test_confirmation_names_only_attached_harnesses(self):
         service = module('desktop_service')

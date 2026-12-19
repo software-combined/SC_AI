@@ -125,7 +125,7 @@ class NativePackageUpgradeTests(unittest.TestCase):
                                   'Softcom Router is up to date.',
                                   'Softcom Router is ready. Quit and reopen Codex to use it.'])
                 self.assertEqual(owners['desktop_menu'].start.call_args_list,
-                                 [mock.call(home, source, after_update=True)] * 3)
+                                 [mock.call(home, source, after_update=False)] * 3)
             self.assertEqual(len(commands), 3)
             no_prompt.assert_not_called()
             self.assertEqual(key.read_text(), 'synthetic-saved-key\n')

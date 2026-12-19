@@ -10,7 +10,7 @@ import sys
 import time
 
 from PIL import ImageChops, ImageGrab
-from desktop_preview import ROOT, client, load, sample
+from desktop_preview import ROOT, client, load, sample, work_account
 
 
 def descendants(parent):
@@ -92,7 +92,8 @@ def exercise(out, dark):
         ui.pump(facts)
         if ui.narrow or 'Harnesses' not in ui.nav_buttons:
             raise ValueError('Standard window lost the navigation rail')
-        if ui.title.cget('text') != 'Harnesses' or {'app.access', 'setup.add', 'claude.open'} & ui.actions.keys():
+        if ('harnesses.detect' not in ui.actions or ui.title.cget('text') != 'Harnesses'
+                or {'app.access', 'setup.add', 'claude.open'} & ui.actions.keys()):
             raise ValueError('Expected only available harness controls on the opening page')
         ui.actions['app.codex'].invoke()
         shot('connections')
@@ -237,16 +238,16 @@ def exercise(out, dark):
 
 def examples():
     sys.path.insert(0, str(ROOT))
-    from ai_router import key_dialog, provider_defs, work_account
+    from ai_router import key_dialog, provider_defs
     for name, action in [('stop', 'router.stop'), ('restart', 'router.restart'), ('quit', 'menu.quit')]:
         yield name, *load('desktop_service').question(action, ['codex', 'claude-desktop']), {}
-    yield 'work-hold', work_account.WORK_KEY_HOLD, ('OK',), {}
+    yield 'work-hold', work_account.recovery_message(work_account.WORK_KEY_HOLD, True), ('Enter API key', 'Later'), {}
     yield 'ready', load('setup_completion').finish_message(['codex'], codex_open=False), ('OK',), {}
     notice = load('notice_windows')
     yield 'codex-restart', notice.RESTART, notice.LABELS, {}
     yield 'install', load('native_dialog').Progress().text, ('Cancel',), dict(waiting=True)
     yield 'setup', 'What would you like to do?', ('Continue', 'Cancel'), dict(options=load('native_setup').ACTIONS)
-    yield 'signin', 'How do you want to connect?', ('Continue', 'Cancel'), dict(options=work_account.CHOICES)
+    yield 'signin', work_account.INSTALL_QUESTION, ('Continue', 'Cancel'), dict(options=work_account.CHOICES)
     for provider in provider_defs.external_defs():
         yield ('key-' + provider.id, key_dialog.key_prompt(provider.id),
                (key_dialog.save_label(provider.id), 'Cancel'), dict(key=provider.label))
@@ -262,8 +263,9 @@ def prompts(out, dark):
                 if (not ui.entry['show'] or int(ui.entry['exportselection'])
                         or not ui.actions['accept'].instate(['disabled'])):
                     raise ValueError('Unsafe or unmasked entry')
-                ui.entry.insert(0, 'synthetic-only')
-                root.update()
+                # Exercise the menu command without reading the user's clipboard.
+                ui.entry.bind('<<Paste>>', lambda _: ui.entry.insert(0, 'synthetic-only') or 'break')
+                ui.entry.winfo_children()[0].invoke('Paste')
             time.sleep(.2)
             root.update()
             x, y = root.winfo_rootx(), root.winfo_rooty()
@@ -274,7 +276,7 @@ def prompts(out, dark):
             if len(image.getcolors(image.width * image.height)) < 24:
                 raise ValueError('Unreadable dialog')
             for widget in descendants(root):
-                if widget.winfo_width() < widget.winfo_reqwidth() - 3:
+                if widget.winfo_class() != 'Menu' and widget.winfo_width() < widget.winfo_reqwidth() - 3:
                     raise ValueError('Clipped dialog content')
             if len(labels) == 2:
                 ui.actions['cancel'].invoke()

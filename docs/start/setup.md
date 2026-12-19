@@ -9,9 +9,9 @@ automatic update jobs.
 
 - Install the assistants you want to use: Codex, Claude Code or the Claude
   desktop app. Sign in to each one with your own ChatGPT or Claude subscription.
-- Use **Sign in with my work account** in the key window when your
-  organisation enables it. If you choose your own OpenRouter key, enter it
-  only in that window; a coding agent must never handle it.
+- Sign in to Softcom Hub with your Microsoft work account to request an
+  OpenRouter key. You can also enter your own key in the secure window.
+  Never share the key with a coding agent.
 - Optional: an AWS Bedrock API key enables the Bedrock models. Create it in
   the AWS console for one region, enable the models you want in that
   region, and enter the key only in the key window when the router asks
@@ -39,16 +39,16 @@ automatic update jobs.
 3. Wait for setup to finish. It asks no questions about your assistants. It
    looks for Codex, Claude Code and the Claude desktop app on this computer
    and connects each one it finds.
-4. If setup needs a key, a key window opens. Choose **Sign in with my work
-   account**, or **Use my own key** and enter your key there. If a key is
-   already saved, this window does not open.
-5. Read the closing notice. It names the assistants that setup connected and
-   says how to restart each one. Restart them.
+4. If setup asks for a key, choose Microsoft work sign-in or **Enter my own
+   OpenRouter API key**. Right-click the key field and choose **Paste**.
+   If Softcom Hub cannot supply a key, choose **Enter API key** or **Later**.
+5. Softcom Router opens after setup. If you chose **Later**, add the key in
+   **Providers**. Follow any instructions to reopen connected apps.
 6. Start a new chat, choose a model and check that it replies.
 
 **Support → Check setup** in Softcom Router checks the reply and SC tools.
-If no assistant was connected, the closing notice says to install Codex or
-Claude if needed, then open Softcom Router and choose **Repair**.
+If setup missed Codex or Claude, open **Harnesses** and choose **Check again**.
+Choose **Set up…** to connect the apps Router found.
 
 Claude desktop stays on its Claude subscription after setup. To use OpenRouter
 models in it, choose **Change connection** for Claude, then **OpenRouter** in Softcom Router.
@@ -141,9 +141,9 @@ Claude sign-in and every reply goes to OpenRouter.
 
 It checks the download's checksum, tests the runtime, installs the background
 service and connects the assistants. If no key is saved, it opens the key
-window. That window asks one question: sign in with your work account or use
-your own key. In native setup, the window shows no confirmation of its own;
-the one closing notice names the connected assistants and how to restart them.
+window. Microsoft sign-in lets Softcom Hub request an OpenRouter key.
+You can use your own key instead. The closing notice names the connected
+assistants and tells you which ones to reopen.
 Setup assumes you use the ChatGPT and Claude subscriptions you sign in to.
 For a computer without one, IT passes `--openai-mode none` or
 `--claude-mode none`. Setup writes no instructions file for your assistants.

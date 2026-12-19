@@ -75,8 +75,8 @@ def finish_message(clients, *, codex_open=True):
     found = [(label, 'open Codex' if name == 'codex' and not codex_open else step)
              for name, label, step in RESTARTS if name in clients]
     if not found:
-        return ('No assistant was connected. Install Codex or Claude if needed, '
-                'then open Softcom Router and choose Repair.')
+        return ('Softcom Router is installed. No assistant was connected. '
+                'In Harnesses, choose Check again, then Set up to connect Codex or Claude.')
     steps = [step[0].upper() + step[1:] for _, step in found]
     if len(found) == 1:
         text = 'Softcom Router is ready. %s to use it.' % steps[0]

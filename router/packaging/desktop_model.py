@@ -77,7 +77,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
     if key_status == 'saved':
         rows.append(item('OpenRouter key: Saved', enabled=False))
     elif key_status in ('needed', 'attention'):
-        rows.append(item('Sign in with work account…' if key_status == 'needed' else
+        rows.append(item('Set up OpenRouter…' if key_status == 'needed' else
                          'Model access needs attention…', 'setup.key', enabled=changing))
     version, running = facts.get('version', 'Unknown'), facts.get('running_version', 'Unknown')
     updates = [item('Installed version ' + version, enabled=False)]
@@ -102,7 +102,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
             ('setup.status', 'Check setup…'), ('setup.resume', 'Repair…'),
             ('setup.add', 'Connect another assistant…'),
             ('setup.refuseless', 'Add Refuseless key…'),
-            ('setup.key', 'Sign in with work account…' if key_status == 'needed' else 'Replace model key…'),
+            ('setup.key', 'Set up OpenRouter…' if key_status == 'needed' else 'Replace model key…'),
             *controls, ('setup.remove', 'Remove Router…'))]),
         item('Updates', children=updates),
         item('Help', children=[item('Troubleshooting…', 'help.guide', enabled=changing),

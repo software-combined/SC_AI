@@ -45,6 +45,8 @@ def sidebar(ui, facts):
     ui.status = ttk.Label(heading, style='Good.TLabel')
     ui.status.pack(side='bottom' if ui.narrow else 'right', anchor='w' if ui.narrow else 'center')
     ui.title = ui.text(heading, '', 19, bold=True)
+    ui.scan = ttk.Button(heading, text='Check again', cursor='hand2', style='BaseOuter.TButton',
+                         command=lambda: ui.visit('harnesses.detect'))
     ui.viewport = tk.Frame(ui.shell, bg=ui.bg)
     ui.viewport.pack(fill='both', expand=True)
 
@@ -110,6 +112,12 @@ def prepare(ui, facts, busy, feedback):
     ui.status.configure(text='●  ' + ('Router running' if ok else status),
                         style='Good.TLabel' if ok else 'Attention.TLabel')
     ui.title.configure(text=title)
+    if ui.page == 'Harnesses':
+        ui.scan.pack(before=ui.title, side='right', padx=12)
+        ui.scan.state(['disabled' if busy else '!disabled'])
+        ui.actions['harnesses.detect'] = ui.scan
+    else:
+        ui.scan.pack_forget()
     if ui.narrow and facts.get('preview'):
         ui.text(ui.body, 'Preview  ·  Sample data', 10, color=ui.accent)
     if feedback and not busy:

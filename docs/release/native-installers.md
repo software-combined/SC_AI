@@ -108,8 +108,8 @@ uses OpenRouter, because that connection changes while Claude is closed. Automat
 updates never force an assistant closed. A one-shot public repair does not
 replace a saved custom feed. Controller and stable-launcher delivery can finish
 even when an assistant receipt needs attention. Connection conflicts retain
-their own warning. Choose **Sign in with work account** when model access is missing.
-The secure window also offers **Use my own key**. **Providers → Manage key…**
+their own warning. Use a Microsoft work account to get a key through Softcom Hub,
+or choose **Enter my own OpenRouter API key**. **Providers → Manage key…**
 remains available for recovery. A saved key is kept unless the provider confirms
 that it no longer works; an outage or an unknown result does not permit replacement.
 Fresh subscription installs retain the assistant's native model default.

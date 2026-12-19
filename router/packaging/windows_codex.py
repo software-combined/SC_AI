@@ -50,7 +50,13 @@ def identity(*, api=None):
             _native.app_uri(aumid)
             candidates.append(dict(root=str(root), exe=str(exe), app=aumid,
                 family=FAMILY, package=packages[0], user=api.user(), session=api.session()))
-        if len(candidates) == 1:
+        # Recent Store builds register a second activation for the same desktop binary.
+        # Launch only the main App. Never use Skydive as a fallback for a missing App.
+        if len(candidates) == 2 and candidates[0]['exe'] == candidates[1]['exe']:
+            by_id = {entry['app']: entry for entry in candidates}
+            if by_id.keys() == {FAMILY + '!App', FAMILY + '!Skydive'}:
+                return by_id[FAMILY + '!App']
+        if len(candidates) == 1 and candidates[0]['app'] != FAMILY + '!Skydive':
             return candidates[0]
     except _native.NativeError:
         raise

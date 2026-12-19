@@ -36,6 +36,9 @@ jobs:
         run: |
           python -m unittest tests.test_native_stage tests.test_native_packages tests.test_native_setup tests.test_native_readiness tests.test_native_menu_build
           python -m unittest tests.test_native_finish tests.test_notice_windows tests.test_windows_codex tests.test_work_account
+          python -m unittest tests.test_desktop_app \
+            tests.test_windows_client_discovery.StoreOnboardingTests.test_closed_store_app_with_shared_skydive_executable_uses_main_activation_and_cli \
+            tests.test_windows_client_discovery.StoreOnboardingTests.test_skydive_does_not_allow_an_ambiguous_or_unverified_desktop
       - name: Verify packaged runtime, menu and bundle
         run: |
           python - <<'PY'

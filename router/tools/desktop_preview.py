@@ -8,6 +8,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'packaging'))
+sys.path.insert(0, str(ROOT))
+from ai_router import work_account  # noqa: E402
 from native_payload import load  # noqa: E402
 
 
@@ -35,7 +37,7 @@ class Preview:
         from copy import deepcopy
         dialog = load('native_dialog')
         facts = self.facts
-        if not action:
+        if not action or action == 'harnesses.detect':
             return deepcopy(facts)
         if action in ('codex.subscription', 'codex.signed_in', 'codex.openrouter_fallback',
                       'claude.openrouter', 'claude.subscription'):
@@ -52,8 +54,7 @@ class Preview:
             provider = next(p for p in facts['providers'] if p['action'] == action)
             prompt = load('desktop_prompt')
             if action == 'setup.key':
-                choice = prompt.show(home, 'How do you want to connect?', ('Continue', 'Cancel'),
-                                     options=(('work', 'Sign in with my work account'), ('key', 'Use my own key')))
+                choice = prompt.show(home, work_account.QUESTION, ('Continue', 'Cancel'), options=work_account.CHOICES)
                 if not choice:
                     return dict(outcome='cancelled')
                 if choice == 'work':
@@ -99,6 +100,7 @@ class Preview:
             if action == 'menu.quit':
                 return dict(outcome='quit')
             facts['running_version'] = facts['version']
+            return dict(outcome='done', service_state='running', feedback='Preview restarted.', show='overview')
         elif action == 'updates.install':
             latest = load('desktop_model').release_status(facts)[1]
             if not latest or not dialog.confirm_result(

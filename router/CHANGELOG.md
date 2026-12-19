@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Detect Windows Store Codex when two app entries share the same executable.
+  Choose Check again in Harnesses to repeat detection without launching an app.
+- Confirm installation before Microsoft work sign-in. If Softcom Hub cannot
+  provide a key, enter an OpenRouter API key now or later. Right-click to paste.
+- Open the desktop app after installation and successful restarts. Warn before
+  restarting when a connected desktop app is open, a request is in progress
+  or Router cannot check for active requests.
+
 - Explain why work key setup can pause and how to resume it. On Windows, keep
   restart notices out of setup and offer a restart only for an open Codex window.
 - Skip extra checks for installed plugins when showing the setup completion message.

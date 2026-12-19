@@ -1,6 +1,7 @@
 """Desktop service controls. Pause and resume only the installed router job."""
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -25,10 +26,38 @@ def question(action, clients, paused=False):
                 'The background service will keep running for ' + (apps if names else 'your apps') + '.',
                 ('Quit app', 'Cancel'))
     if action == 'router.restart':
+        if not names:
+            return ('Restart Softcom Router?\n\nA request is in progress. Restarting now may interrupt it. '
+                    'Wait for it to finish before restarting.', ('Restart', 'Cancel'))
         return ('Restart Softcom Router?\n\n' + apps + ' will stay open. '
                 'A reply or the next step of a task may fail during restart.\n\n'
                 'Wait for active tasks to finish before restarting.', ('Restart', 'Cancel'))
     raise ValueError('Unknown desktop action')
+
+
+def open_clients(clients):
+    from native_payload import load
+    opened = []
+    if 'codex' in clients and load('setup_completion').codex_open(sys.platform):
+        opened.append('codex')
+    if 'claude-desktop' in clients:
+        try:
+            if load('claude_desktop_platform').is_running(sys.platform):
+                opened.append('claude-desktop')
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+            pass
+    return opened
+
+
+def active_request(home):
+    from native_payload import load
+    service = load('service')
+    state = service._state.read(service._state.path(home))
+    if not state or not state.get('port') or not state.get('token'):
+        return None
+    health = service.health(state, timeout=1) or {}
+    count = health.get('inflight')
+    return count > 0 if type(count) is int and count >= 0 else None
 
 
 def confirm(action, home, dialog):
@@ -37,6 +66,16 @@ def confirm(action, home, dialog):
         clients = load('codex_config').read_receipt(home).get('clients', {})
     except (OSError, ValueError):
         clients = {}
+    if action == 'router.restart':
+        clients = open_clients(clients)
+        if not clients:
+            active = active_request(home)
+            if active is False:
+                return True
+            if active is None:
+                return dialog.confirm_result(
+                    'Restart Softcom Router?\n\nRouter couldn’t check for active requests. '
+                    'Restarting may interrupt work in progress.', home, labels=('Restart', 'Cancel')) is True
     text, labels = question(action, clients, os.path.lexists(home / 'service-paused'))
     return dialog.confirm_result(text, home, labels=labels) is True
 

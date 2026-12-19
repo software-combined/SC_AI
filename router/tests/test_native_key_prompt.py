@@ -191,6 +191,7 @@ class NativeKeyPromptTests(unittest.TestCase):
                 codex_config=SimpleNamespace(read_receipt=lambda *a: {'clients': {}}))
             def child(*args, **kwargs):
                 with mock.patch.object(work_account, 'collect', side_effect=work_account.SignInFailed('Contact IT.')), \
+                        mock.patch.object(work_account, 'offer_manual', return_value=None), \
                         mock.patch.object(key_prompt.key_dialog, 'message',
                                           side_effect=lambda tool, text, **kw: messages.append(text)):
                     code = key_prompt.run_window('http://127.0.0.1:1/t/setup/n',

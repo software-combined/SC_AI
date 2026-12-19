@@ -63,7 +63,7 @@ alongside the existing Linux build dependencies.
 From `router/`, run `python3.14 tools/desktop_preview.py` with a graphical
 Python that includes Tk. This uses sample data. An optional `--helper`
 accepts the compiled native menu binary for the current operating system.
-Choose **Providers → Manage key → Use my own key** to review the read-only sample.
+Choose **Providers → Manage key → Enter my own OpenRouter API key** to review the read-only sample.
 Choose **Support → Repair** to preview setup progress. Close the standalone
 window or select **Quit** to exit the tray preview.
 

@@ -200,6 +200,8 @@ def execute(home, resources, action, run=subprocess.run):
             raise Notice('Softcom Router could not check for updates. '
                          'Check your internet connection, then try again.')
         raise RuntimeError('Router action failed')
+    if action == 'router.restart':
+        return dict(outcome='done', service_state='running', feedback='Softcom Router restarted.', show='overview')
     if action == 'updates.check':
         checked = json.loads(result.stdout)
         available = checked.get('available') if version(checked.get('available')) != 'Unknown' else None

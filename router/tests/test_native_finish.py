@@ -18,7 +18,7 @@ class NativeFinishTests(unittest.TestCase):
         self.home = self.root / 'home'
         self.home.mkdir()
 
-    def onboard(self, clients, stdout, platform='darwin', serving=True, opened=True):
+    def onboard(self, clients, stdout, platform='darwin', serving=True, opened=True, key_result=0):
         setup = module('native_setup')
         dialog = mock.MagicMock()
         dialog.Progress.return_value.__enter__.return_value.cancelled = False
@@ -37,14 +37,23 @@ class NativeFinishTests(unittest.TestCase):
                 mock.patch.object(setup, 'record_channel') as channel, \
                 mock.patch.object(setup._completion, 'codex_open', return_value=opened), \
                 mock.patch.object(setup, 'status', return_value={'serving': serving}) as status, \
-                mock.patch.object(setup, '_key', return_value=0) as key:
-            self.assertEqual(setup.onboard(self.source, self.home, 'install'), 0)
-        status.assert_called_once_with(self.source, self.home, readiness=False)
+                mock.patch.object(setup, '_key', return_value=key_result) as key:
+            self.assertEqual(setup.onboard(self.source, self.home, 'install'), int(key_result == 1))
+        owners['desktop_menu'].start.assert_called_once_with(self.home, self.source, after_update=False)
+        if key_result:
+            status.assert_not_called()
+        else:
+            status.assert_called_once_with(self.source, self.home, readiness=False)
         key.assert_called_once_with(self.source, self.home, confirm=False)
         dialog.choose.assert_not_called()
         dialog.confirm.assert_not_called()
         dialog.confirm_result.assert_not_called()
         return dialog, owners['notice'], installer.call_args.args[2], channel
+
+    def test_deferred_or_unsuccessful_key_setup_still_opens_app_without_claiming_readiness(self):
+        for result in (1, 2):
+            dialog, *_ = self.onboard({'codex': {}}, 'installed', 'win32', key_result=result)
+            dialog.message.assert_not_called()
 
     def test_fresh_install_shows_one_client_aware_notice_after_the_access_step(self):
         cases = (({'codex': {}}, 'Softcom Router is ready. Quit and reopen Codex to use it.'),
@@ -55,8 +64,8 @@ class NativeFinishTests(unittest.TestCase):
                   'Softcom Router is ready for Codex, Claude Code and Claude desktop. Quit and reopen Codex. '
                   'Restart Claude Code. Quit and reopen Claude. To use OpenRouter models in Claude, '
                   'open Softcom Router and choose Change connection for Claude, then OpenRouter.'),
-                 ({}, 'No assistant was connected. Install Codex or Claude if needed, '
-                  'then open Softcom Router and choose Repair.'))
+                 ({}, 'Softcom Router is installed. No assistant was connected. '
+                  'In Harnesses, choose Check again, then Set up to connect Codex or Claude.'))
         for platform in ('darwin', 'win32'):
             for clients, expected in cases:
                 with self.subTest(platform=platform, clients=sorted(clients)):

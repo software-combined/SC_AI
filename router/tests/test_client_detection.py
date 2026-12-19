@@ -94,7 +94,7 @@ class DetectAndAttachTests(unittest.TestCase):
             self.assertNotIn('clients', install_mod.ensure_state(home))  # No `none` choice is saved.
         notice = install_mod._completion.finish_message({})
         self.assertIn('No assistant was connected', notice)
-        self.assertIn('choose Repair', notice)
+        self.assertIn('choose Check again', notice)
         native = (_ROOT / 'packaging/native_setup.py').read_text()
         self.assertNotIn('webbrowser', native)  # No download page opens.
 

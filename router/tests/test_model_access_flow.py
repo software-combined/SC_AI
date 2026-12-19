@@ -185,7 +185,7 @@ class ModelAccessTests(unittest.TestCase):
                 access = [row for row in rows if row['action'] == 'setup.key']
                 if key_status in ('needed', 'attention'):
                     self.assertEqual(len(access), 1)
-                    self.assertIn('work account' if key_status == 'needed' else 'attention',
+                    self.assertIn('Set up OpenRouter' if key_status == 'needed' else 'attention',
                                   access[0]['label'])
                 elif key_status == 'saved':
                     saved = next(row for row in rows if row['label'] == 'OpenRouter key: Saved')

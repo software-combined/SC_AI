@@ -106,11 +106,11 @@ class SetupTests(unittest.TestCase):
     def test_staff_flow_on_each_platform_uses_no_key_input_or_key_arguments(self):
         for platform in ('darwin', 'win32', 'linux'):
             with self.subTest(platform):
-                fields, calls = self.collect(platform, ['Sign in with my work account'])
+                fields, calls = self.collect(platform, ['Use my Microsoft work account with Softcom Hub'])
                 self.assertEqual(fields, {'key': KEY})
                 self.assertEqual(len(calls), 1, 'the access question is the only question')
                 commands = str(calls)
-                self.assertIn('How do you want to connect?', commands)
+                self.assertIn('Set up OpenRouter', commands)
                 self.assertNotIn('subscription', commands.lower())
                 self.assertNotIn('write for you', commands)
                 self.assertNotIn(KEY, commands)
@@ -120,7 +120,7 @@ class SetupTests(unittest.TestCase):
                 self.assertIn('router-icon.png', commands)
 
     def test_manual_choice_preserves_existing_key_setup(self):
-        fields, _ = self.collect('darwin', ['Use my own key'])
+        fields, _ = self.collect('darwin', ['Enter my own OpenRouter API key'])
         self.assertIs(fields, work_account.MANUAL)
 
     def test_cancel_does_not_issue_a_key(self):
@@ -150,13 +150,53 @@ class SetupTests(unittest.TestCase):
         fallback.assert_called_once_with('http://127.0.0.1:1/t/setup/n')
         issue.assert_not_called()
 
-    def test_denied_sign_in_asks_nothing_more(self):
+    def test_denied_sign_in_returns_control_to_the_key_window(self):
         run = mock.Mock(return_value=subprocess.CompletedProcess([], 0,
-            'Sign in with my work account', ''))
+            'Use my Microsoft work account with Softcom Hub', ''))
         issue = mock.Mock(side_effect=work_account.SignInFailed('Contact IT.'))
         with self.assertRaises(work_account.SignInFailed):
             work_account.collect('/dialog', 'darwin', run, issue)
         self.assertEqual(run.call_count, 1)
+
+    def test_setup_can_continue_with_manual_key_after_work_sign_in_failure(self):
+        with mock.patch.object(work_account, 'collect', side_effect=work_account.SignInFailed(
+                work_account.WORK_KEY_HOLD)) as issue, \
+                mock.patch.object(key_dialog, 'prompt', return_value=True) as ask, \
+                mock.patch.object(key_dialog, 'collect', return_value={'key': KEY}) as manual, \
+                mock.patch.object(key_dialog, 'message') as message, \
+                mock.patch.object(key_prompt, 'submit', return_value=(200, {'ok': True})) as submit:
+            url = 'http://127.0.0.1:1/t/setup/n'
+            self.assertEqual(key_prompt.run_window(url, tool_path='/dialog', work=True, confirm=False), 0)
+        issue.assert_called_once()
+        manual.assert_called_once()
+        submit.assert_called_once_with(url, {'key': KEY}, opener=None)
+        message.assert_not_called()
+        text, labels = ask.call_args.args
+        self.assertIn('Softcom Router is installed', text)
+        self.assertIn('Microsoft work account', text)
+        self.assertIn('OpenRouter API key', text)
+        self.assertEqual(labels, ('Enter API key', 'Later'))
+
+    def test_later_and_protected_saved_keys_never_submit_or_repeat_sign_in(self):
+        for error, result in ((work_account.SignInFailed('Unavailable'), 2), (work_account.SavedKey('Saved'), 1)):
+            with mock.patch.object(work_account, 'collect', side_effect=error) as issue, \
+                    mock.patch.object(key_dialog, 'prompt', return_value=False) as ask, \
+                    mock.patch.object(key_dialog, 'message'), mock.patch.object(key_prompt, 'submit') as submit:
+                self.assertEqual(key_prompt.run_window('http://127.0.0.1:1/t/setup/n',
+                    tool_path='/dialog', work=True), result)
+            self.assertEqual(ask.call_count, int(result == 2))
+            issue.assert_called_once()
+            submit.assert_not_called()
+
+    def test_rejected_hub_key_can_be_replaced_before_any_save(self):
+        with mock.patch.object(work_account, 'collect', return_value={'key': KEY}) as issue, \
+                mock.patch.object(key_dialog, 'prompt', return_value=True), \
+                mock.patch.object(key_dialog, 'collect', return_value={'key': 'synthetic-only'}), \
+                mock.patch.object(key_prompt, 'submit', side_effect=[(422, {}), (200, {'ok': True})]) as submit:
+            self.assertEqual(key_prompt.run_window('http://127.0.0.1:1/t/setup/n',
+                tool_path='/dialog', work=True, confirm=False), 0)
+        issue.assert_called_once()
+        self.assertEqual([c.args[1]['key'] for c in submit.call_args_list], [KEY, 'synthetic-only'])
 
     def test_managed_local_failure_does_not_repeat_browser_sign_in(self):
         with mock.patch.object(work_account, 'collect', return_value={'key': KEY}) as issue, \

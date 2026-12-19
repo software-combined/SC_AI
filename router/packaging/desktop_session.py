@@ -2,6 +2,17 @@
 from native_payload import load
 
 
+def activity(action):
+    if action.endswith('.open'):
+        return 'Opening…'
+    if action.startswith(('codex.', 'claude.')):
+        return 'Switching…'
+    return {'updates.review': 'Checking for updates…', 'updates.install': 'Updating…',
+            'router.start': 'Starting…', 'router.stop': 'Stop requested…',
+            'router.restart': 'Restart requested…', 'menu.quit': 'Confirm quit…',
+            'setup.key': 'Connecting…'}.get(action, 'Working…')
+
+
 def tick(state, request, send):
     try:
         request.unlink()

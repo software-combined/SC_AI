@@ -124,12 +124,15 @@ def _settle(home, resources, worker, state):
     """Fold a finished job into the menu, then start a due refresh or control window."""
     job = state['job']
     if job and job.done():
+        scanning = state.pop('scanning', False)
         try:
             answer = job.result()
             if answer.get('outcome') == 'quit':
                 state['quit'] = True
                 return
-            if state['busy']:
+            if scanning and answer.get('outcome') != 'failed':
+                state.update(facts=answer, busy=None, feedback='Harness check complete.')
+            elif state['busy']:
                 state['feedback'] = {'failed': 'Action could not finish. Check setup in Support.',
                                      'cancelled': 'Cancelled.'}.get(answer.get('outcome'), answer.get('feedback', ''))
                 if answer.get('service_state') in ('running', 'stopped'):
@@ -140,9 +143,11 @@ def _settle(home, resources, worker, state):
                 if (window and answer.get('outcome') == 'done' and state['busy'] == 'Switching…'
                         and window.page in ('codex', 'claude') and window.root.state() == 'normal'):
                     window.show()
-                if window and window.page == 'add' and window.root.state() == 'normal':
-                    if answer.get('outcome') == 'done':
-                        window.show('Providers')
+                if answer.get('show') == 'overview' and answer.get('outcome') == 'done':
+                    state['show'] = 'overview'
+                elif (window and window.page == 'add' and window.root.state() == 'normal'
+                      and answer.get('outcome') == 'done'):
+                    window.show('Providers')
                 state['checked_update'] = answer.get('checked_update', state['checked_update'])
             elif answer.get('outcome') == 'failed':
                 # Keep the last known rows so connections stay reachable.
@@ -212,20 +217,14 @@ def _on_event(event, home, resources, worker, state, actions):
     action = event.get('action')
     if action == 'refresh':
         state['next_check'] = 0
+    elif action == 'harnesses.detect' and not state['busy']:
+        state.update(scanning=True, busy='Checking harnesses…', job=worker.submit(_control, home, resources))
     elif action == 'menu.quit' and not state.get('desktop') and not state['busy']:
         state['quit'] = True
         return True
     elif action in actions and not state['busy']:
         state['feedback'] = ''
-        state['busy'] = ('Checking for updates…' if action == 'updates.review' else
-                         'Starting…' if action == 'router.start' else
-                         'Stop requested…' if action == 'router.stop' else
-                         'Restart requested…' if action == 'router.restart' else
-                         'Confirm quit…' if action == 'menu.quit' else
-                         'Opening…' if action.endswith('.open') else
-                         'Switching…' if action.startswith(('codex.', 'claude.')) else
-                         'Connecting…' if action == 'setup.key' else
-                         'Updating…' if action == 'updates.install' else 'Working…')
+        state['busy'] = load('desktop_session').activity(action)
         state['job'] = worker.submit(_control, home, resources, action)
     return False
 

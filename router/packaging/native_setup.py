@@ -123,7 +123,7 @@ def _check(resources, home, dialog):
         return
     if facts.get('service_key_usable') is False:
         if dialog.confirm_result('Model access needs setup.\n\n'
-                'Sign in with your work account or enter your own key in the secure window.',
+                'Use your Microsoft work account with Softcom Hub or enter your own OpenRouter API key.',
                 home, labels=('Set up access', 'Cancel')) is True:
             _key(resources, home, replace=True)
         return
@@ -292,20 +292,23 @@ def _onboard(resources, home, action):
         load('native_controller').install(home, source)
         load('native_shortcuts').install(home, permanent, python)
         load('native_resources').confirm_controls(home, permanent)
-    load('desktop_menu').start(home, permanent, after_update=True)
     atomic = load('atomic_write')
     if not package_install or read_json(home / 'setup-progress.json').get('version') != doc['version']:
         atomic.replace_json(home / 'setup-progress.json',
                             {'version': doc['version'], 'started': time.time(), 'confirmed_clients': []})
     if progress.cancelled:
+        load('desktop_menu').start(home, permanent, after_update=True)
         return 0
-    milestone('key_step_started')
-    key_result = _key(permanent, home, confirm=False)
-    milestone('key_step_returned')
-    if key_result in (1, 2):
+    try:
+        milestone('key_step_started')
+        key_result = _key(permanent, home, confirm=False)
+        milestone('key_step_returned')
+        if key_result == 0:
+            _finish(permanent, home, dialog, up_to_date)
         return 1 if key_result == 1 else 0
-    _finish(permanent, home, dialog, up_to_date)
-    return 0
+    finally:
+        # Keep Providers accessible even when the key window failed or was deferred.
+        load('desktop_menu').start(home, permanent, after_update=not package_install)
 
 
 REPAIR_NOTICE = 'Softcom Router needs repair. Open Softcom Router and choose Repair in Support.'

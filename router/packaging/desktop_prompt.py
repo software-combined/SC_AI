@@ -96,6 +96,20 @@ def _entry(ui, body, name, sample):
         entry.insert(0, 'sample-only')
         entry.configure(state='readonly')
     else:
+        menu = tk.Menu(entry, tearoff=False, bg=ui.surface, fg=ui.ink,
+                       activebackground=ui.selected, activeforeground=ui.accent)
+        menu.add_command(label='Paste', command=lambda: entry.event_generate('<<Paste>>'))
+
+        def popup(event):
+            entry.focus_set()
+            menu.tk_popup(event.x_root, event.y_root)
+            return 'break'
+
+        if ui.root.tk.call('tk', 'windowingsystem') == 'aqua':
+            entry.bind('<Button-2>', popup)
+            entry.bind('<Control-Button-1>', popup)
+        else:
+            entry.bind('<Button-3>', popup)
         ui.input_value = tk.StringVar(ui.root)
         entry.configure(textvariable=ui.input_value)
         ui.input_value.trace_add('write', lambda *_: ui.actions['accept'].state(
@@ -126,7 +140,7 @@ def build(text, labels, preference=None, dark=None, *, options=None, key=None, s
     heading, sep, detail = text.partition('\n\n')
     if not sep or len(heading) > 70:
         heading, detail = load('client_dialog').TITLE, text
-    if options:
+    if options and not sep:
         heading, detail = text, ''
     if key:
         heading, detail = 'Set up ' + key, text

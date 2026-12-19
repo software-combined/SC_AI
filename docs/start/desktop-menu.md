@@ -11,10 +11,11 @@ Windows may put this icon in the overflow area.
 
 **About** opens the About tab. When an update is available, **Update to version**
 shows the release number and asks for the same confirmation as **Update** in About.
-**Restart** asks before restarting the background service. Codex and Claude stay open.
-Wait for active tasks to finish before choosing Restart. A long reply may be cut short,
-and a request sent during the restart can fail. Wait for **Router running** before
-continuing. Check the last completed step before retrying a task.
+**Restart** warns you if Router detects an open, connected desktop app or a
+request in progress, or if it cannot check for active requests.
+Codex and Claude stay open. Let tasks finish first.
+After a successful restart, Router brings Harnesses forward. Wait for
+**Router running** before sending a new request.
 Open **Harnesses** in the app to launch a harness or change a connection.
 
 ## Stop or start routing
@@ -34,8 +35,9 @@ If Router cannot confirm the service state, try **Start**. If that fails, choose
 
 ## Check a harness
 
+Choose **Check again** to look for installed apps. You can leave Codex closed.
 **Not detected** means Router could not find a supported installation.
-**Desktop unavailable** means Router could not verify the desktop app. Check the terminal status separately.
+**Couldn’t verify** means Router could not confirm the desktop app's identity.
 **Not enabled** means Router found the app without an active connection.
 Choose **Set up…** to review setup for all detected harnesses.
 If a saved connection needs attention, choose **Support → Check setup**.
