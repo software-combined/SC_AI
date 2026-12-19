@@ -40,8 +40,11 @@ class Window:
         root.title(dialog.TITLE)
         root.protocol('WM_DELETE_WINDOW', root.withdraw)
         root.bind('<Escape>', lambda _: self.show() if self.page not in pages.PAGES else root.withdraw())
-        self.icon = tk.PhotoImage(file=str(dialog.ICON)).subsample(48)
-        root.iconphoto(True, self.icon)
+        system = root.tk.call('tk', 'windowingsystem')
+        artwork = tk.PhotoImage(file=str(dialog.ICON))
+        self.icon = artwork.subsample(48)
+        # Keep 570 px for Dock magnification. Retina Tk doubles each dimension.
+        root.iconphoto(True, artwork.subsample(3) if system == 'aqua' else self.icon)
         self.preference = preference
         self.images, self.radios = [], {}
         self.appearance = 'system'
@@ -52,7 +55,6 @@ class Window:
                     self.appearance = value
             except (OSError, UnicodeError):
                 pass
-        system = root.tk.call('tk', 'windowingsystem')
         self.system_dark = dark_mode(system) if dark is None else dark
         self.dark = self.system_dark if self.appearance == 'system' else self.appearance == 'dark'
         width, height, self.scale = theme.window_metrics(system, root.winfo_screenwidth(), root.winfo_screenheight())
