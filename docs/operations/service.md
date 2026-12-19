@@ -4,16 +4,16 @@ Removing the router, the operator commands and the platform service details.
 
 ## Uninstall
 
-On Windows, open Settings → Apps → Installed apps, choose **SCG Router**, then
-**Uninstall**. The Start menu also has **Uninstall SCG Router**. On every platform,
-the SCG Router menu offers **Manage Router → Remove Router…**. Each asks first;
+On Windows, open Settings → Apps → Installed apps, choose **Softcom Router**, then
+**Uninstall**. The Start menu also has **Uninstall Softcom Router**. On every platform,
+Softcom Router offers **Settings → Remove…**. Each asks first;
 **Cancel** changes nothing.
 
 Removal leaves Codex and terminal sessions open and restores their settings in place.
 It asks to close Claude desktop only while Claude uses OpenRouter, because that
 connection is switched back while Claude is closed. If an update is running,
 removal waits up to five minutes for it, then reports that nothing was removed.
-A successful removal closes the SCG Router menu and removes its sign-in entry.
+A successful removal closes the Softcom Router menu and removes its sign-in entry.
 On Windows it also removes the Start menu entries and the Settings → Apps entry.
 The final message names any assistant to reopen.
 
@@ -50,7 +50,7 @@ account or computer, not after removal.
 
 ## Operator surface
 
-The [desktop menu](../start/desktop-menu.md) exposes the same setup, key, restart, update,
+The [desktop app](../start/desktop-menu.md) exposes the same setup, key, restart, update,
 removal and support owners. Closing the menu leaves routing running.
 Menu delivery has its own status and retained files, separate from service health.
 

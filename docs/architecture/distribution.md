@@ -6,13 +6,26 @@ It calls the existing client switchers, offer, setup, support and update owners.
 Menu and graphical setup use `install_delivery.run_logged` for content-free
 launch and child-exit records in `update.log`. `native_payload.succeeded` rejects
 deferred zero exits consistently; child exit is separate from verified installation.
-`desktop_service.py` uses the platform service lifecycle for bounded restart.
-`desktop_model.py` gives native shells and the fallback window identical actions.
+`desktop_service.py` owns Start, Stop and Restart. Stop and Start acquire the
+update lock before the install lock. A pending or stopped marker defers automatic
+updates and reconciliation until a verified start or successful manual installation.
+`desktop_prompt.py` renders desktop and installer confirmations, notices,
+progress, choices and masked key fields using the desktop theme.
+`desktop_harnesses.py` checks desktop app identities and terminal tool availability.
+Only detection results reach the window. The switchers verify identity again before acting.
+`desktop_pages.py` defines tray shortcuts and window content. `desktop_layout.py` and
+`desktop_window.py` render the interface with Tk on the main thread.
+`desktop_theme.py` saves the appearance preference. `desktop_channel.py`
+switches between Main and Beta under the update and install locks.
+`feed.py` checks the signed channel and tracks its release serial.
+`desktop_session.py` handles activation and refresh. `desktop_model.py` retains
+the update eligibility rules and the compatibility menu for earlier resources.
 `desktop_menu.py` runs one shell per installation and graphical session.
 Windows uses the native session ID rather than launcher environment variables.
 Only the lock-owning controller offers a startup warning, through its worker
 after the helper starts and the first menu document is sent.
-On Mac, a session-scoped reopen request tells that shell to open its menu.
+With 1.7 resources a session-scoped reopen request focuses the application window.
+Sign-in and update launches stay quiet. Earlier Mac helpers can reopen their menu.
 Fallback windows run one selected action and then close.
 It serializes actions in a worker, while native menus stay responsive.
 `desktop_startup.py` owns per-user startup entries and the persistent preference.

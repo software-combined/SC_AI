@@ -180,7 +180,7 @@ def detach_json(home, client, receipts, entry=None):
 
 def preflight(home, receipts, python=None):
     if os.path.lexists(Path(home) / '.claude-profile-rotation-pending.json'):
-        raise SystemExit('Choose Claude in SCG Router to recover the saved profile before removal.')
+        raise SystemExit('Choose Claude in Softcom Router to recover the saved profile before removal.')
     path = receipts.receipt_path_for(home)
     raw = read(path)
     if raw is not None:

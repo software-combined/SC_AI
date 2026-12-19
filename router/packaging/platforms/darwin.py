@@ -42,6 +42,8 @@ class Backend(_platforms.NoRepair):
         """Write plists and hand over; mirrors the pre-split else-branch."""
         svc = self._svc
         uid, agents = self._uid(), self._agents()
+        if (Path(home) / 'service-paused').exists():
+            self._enable()
         needs_reload = _launchd.main_plist_needs_reload(
             self._run, uid, python, home, state, agents)
         _launchd.write_plist(agents / (svc.LABEL + '.plist'),
@@ -81,6 +83,23 @@ class Backend(_platforms.NoRepair):
         self._run(['launchctl', 'bootout', f'gui/{self._uid()}/{self._svc.LABEL}'],
                   capture_output=True)
 
+    def _enable(self):
+        self._run(['launchctl', 'enable', f'gui/{self._uid()}/{self._svc.LABEL}'], check=True, capture_output=True)
+
+    def pause(self, home):
+        uid, svc = self._uid(), self._svc
+        self._run(['launchctl', 'disable', f'gui/{uid}/{svc.LABEL}'], check=True, capture_output=True)
+        if not _launchd.unload(self._run, uid, svc.LABEL, timeout=svc.UNLOAD_TIMEOUT_S, sleep=svc._sleep):
+            raise RuntimeError('Service did not exit')
+        self._run(['launchctl', 'print', f'gui/{uid}'], check=True, capture_output=True)
+
+    def resume(self, home):
+        self._enable()
+        svc = self._svc
+        if not _launchd.load(self._run, self._uid(), svc.LABEL, agents=self._agents(),
+                             timeout=svc.LOAD_TIMEOUT_S, sleep=svc._sleep):
+            raise RuntimeError('Service did not start')
+
     def start_updates(self, home):
         return None  # launchd starts the updater job on load; nothing to do.
 
@@ -105,6 +124,8 @@ class Backend(_platforms.NoRepair):
         self._run(['launchctl', 'bootout', f'gui/{uid}/{svc.LABEL}'], capture_output=True)
         self._run(['launchctl', 'bootout', f'gui/{uid}/{svc.UPDATE_LABEL}'], capture_output=True)
         self._run(['launchctl', 'bootout', f'gui/{uid}/{_launchd.EXPRESS_LABEL}'], capture_output=True)
+        if (Path(home) / 'service-paused').exists():
+            self._enable()
         for name in (svc.LABEL, svc.UPDATE_LABEL, _launchd.EXPRESS_LABEL):
             try:
                 (agents / (name + '.plist')).unlink()

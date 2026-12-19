@@ -36,6 +36,14 @@ fn items(rows: &[Row]) -> Vec<MenuItem<RouterMenu>> {
             }.into();
         }
         let action = row.action.clone();
+        if !row.checked && action.as_deref() != Some("startup.toggle") {
+            return menu::StandardItem {
+                label: row.label.clone(), enabled: row.enabled,
+                activate: Box::new(move |_| {
+                    if let Some(id) = &action { emit(serde_json::json!({"action": id})); }
+                }), ..Default::default()
+            }.into();
+        }
         menu::CheckmarkItem {
             label: row.label.clone(), enabled: row.enabled, checked: row.checked,
             activate: Box::new(move |_| {
@@ -48,11 +56,16 @@ fn items(rows: &[Row]) -> Vec<MenuItem<RouterMenu>> {
 struct RouterMenu { snapshot: Snapshot, icon: String }
 impl ksni::Tray for RouterMenu {
     const MENU_ON_ACTIVATE: bool = true;
-    fn id(&self) -> String { "com.softwarecombined.router.menu".into() }
-    fn title(&self) -> String { "SCG Router".into() }
+    fn id(&self) -> String {
+        if std::env::var_os("SCG_ROUTER_PREVIEW").is_some() {
+            return "com.softwarecombined.router.preview".into();
+        }
+        "com.softwarecombined.router.menu".into()
+    }
+    fn title(&self) -> String { "Softcom Router".into() }
     fn icon_name(&self) -> String { self.icon.clone() }
     fn tool_tip(&self) -> ksni::ToolTip {
-        ksni::ToolTip { title: "SCG Router".into(), description: self.snapshot.status.clone(),
+        ksni::ToolTip { title: "Softcom Router".into(), description: self.snapshot.status.clone(),
                        ..Default::default() }
     }
     fn menu(&self) -> Vec<MenuItem<Self>> { items(&self.snapshot.menu) }
@@ -139,6 +152,17 @@ mod tests {
             .name("org.kde.StatusNotifierWatcher").unwrap()
             .serve_at("/StatusNotifierWatcher", Watcher { host, registrations }).unwrap()
             .build().unwrap()
+    }
+
+    #[test]
+    fn commands_and_status_are_not_unchecked_preferences() {
+        let rows: Vec<Row> = serde_json::from_str(r#"[
+            {"label":"Running","action":null,"enabled":false,"checked":false,"children":[]},
+            {"label":"Open Codex","action":"codex.open","enabled":true,"checked":false,"children":[]},
+            {"label":"Startup","action":"startup.toggle","enabled":true,"checked":false,"children":[]}
+        ]"#).unwrap();
+        assert!(matches!(items(&rows).as_slice(),
+            [MenuItem::Standard(_), MenuItem::Standard(_), MenuItem::Checkmark(_)]));
     }
 
     #[test]

@@ -50,7 +50,13 @@ def identity(*, api=None):
             _native.app_uri(aumid)
             candidates.append(dict(root=str(root), exe=str(exe), app=aumid,
                 family=FAMILY, package=packages[0], user=api.user(), session=api.session()))
-        if len(candidates) == 1:
+        # Recent Store builds register a second activation for the same desktop binary.
+        # Launch only the main App. Never use Skydive as a fallback for a missing App.
+        if len(candidates) == 2 and candidates[0]['exe'] == candidates[1]['exe']:
+            by_id = {entry['app']: entry for entry in candidates}
+            if by_id.keys() == {FAMILY + '!App', FAMILY + '!Skydive'}:
+                return by_id[FAMILY + '!App']
+        if len(candidates) == 1 and candidates[0]['app'] != FAMILY + '!Skydive':
             return candidates[0]
     except _native.NativeError:
         raise
@@ -251,16 +257,23 @@ def _stop(identity, select, api, allow_terminate, record, retention):
     return True
 
 
+def visible(identity, *, api=None):
+    api = api or bindings()
+    windows = {pid for _, pid in api.windows(visible=True)}
+    if not windows:
+        return False
+    rows = snapshot(identity, {}, (), api=api)
+    return any(pid in windows and row['family'] == identity['family']
+               and norm(row['exe']) == norm(identity['exe']) for pid, row in rows.items())
+
+
 def open_app(identity, *, api=None):
     api = api or bindings()
     validate(identity, api=api)
     api.activate(identity['app'])
     deadline = time.monotonic() + 30
     while True:
-        visible = {pid for _, pid in api.windows(visible=True)}
-        rows = snapshot(identity, {}, (), api=api)
-        if any(pid in visible and row['family'] == identity['family']
-               and norm(row['exe']) == norm(identity['exe']) for pid, row in rows.items()):
+        if visible(identity, api=api):
             validate(identity, api=api)
             return
         if time.monotonic() >= deadline:

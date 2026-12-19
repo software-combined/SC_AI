@@ -224,7 +224,7 @@ class DesktopSetupTests(unittest.TestCase):
                 self.assertEqual(install_mod.do_install(args,
                                  _fetch=lambda _: b'{"version":"0.6.99"}'), 0)
             self.assertFalse((root / 'Applications/Switch Claude.app').exists())
-            self.assertIn('Update SCG Router', output.getvalue())
+            self.assertIn('Update Softcom Router', output.getvalue())
             self.assertIn('claude-desktop', install_mod._codex_config.read_receipt(home)['clients'])
             self.assertEqual((home / 'current').read_text(), '0.6.99')
 

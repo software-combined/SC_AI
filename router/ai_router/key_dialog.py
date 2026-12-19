@@ -1,4 +1,4 @@
-"""Platform dialogs behind the first-run key window (Plan 139).
+"""Themed first-run key window and platform fallbacks.
 
 One place owns how each OS asks for the key and how it reports a plain
 message. `ai_router.key_prompt` owns the flow on
@@ -11,20 +11,26 @@ dialog is drawn, so the runtime never imports installer code at startup.
 """
 import functools
 import importlib.util
+import os
 import subprocess
 import sys
 from pathlib import Path
 
-from . import dialog_tool, provider_defs
+from . import dialog_tool, provider_defs, state
 
 TIMEOUT_S = 900  # matches ai_router.setup.SETUP_TTL_S
 
 def key_prompt(provider_id=None):
     """Key prompt for one provider; checked wording only when it checks."""
     defn = provider_defs.get(provider_id) or provider_defs.OPENROUTER
-    checked = ('checked before it is saved' if defn.key_info_shape != 'none'
-               else 'saved as you paste it; the first request checks it')
-    return f'Paste the {defn.label} key you were given. It is {checked}, and kept only on this computer.'
+    check = ('Router checks it before saving.' if defn.key_info_shape != 'none'
+             else 'Choose Save key to store it. Your first request checks it.')
+    return f'Paste your {defn.label} key. {check} It stays on this computer.'
+
+
+def save_label(provider_id):
+    defn = provider_defs.get(provider_id) or provider_defs.OPENROUTER
+    return 'Save key' if defn.key_info_shape == 'none' else 'Check and save'
 
 
 KEY_PROMPT = key_prompt()
@@ -42,13 +48,22 @@ def owner():
 
 def tool(platform_name=None, which=None):
     """Path to this platform's dialog tool, or None when there is no GUI."""
-    return dialog_tool.tool(platform_name, which)
+    native = dialog_tool.tool(platform_name, which)
+    if (not native and which is None and platform_name in (None, sys.platform)
+            and (not sys.platform.startswith('linux') or os.environ.get('DISPLAY'))
+            and importlib.util.find_spec('tkinter')):
+        return ''  # Tk only. Never execute this as a native command.
+    return native
+
+
+def prompt(text, labels, **fields):
+    return owner().desktop_prompt().show(state.default_home(), text, labels, **fields)
 
 
 def _macos_script(provider_id=None):
     """One AppleScript run that returns the hidden key answer."""
     return 'text returned of (%s)' % owner().display_dialog(
-        key_prompt(provider_id), ('Cancel', 'Continue'), 'Continue',
+        key_prompt(provider_id), ('Cancel', save_label(provider_id)), save_label(provider_id),
         extra=' default answer "" with hidden answer')
 
 
@@ -96,7 +111,7 @@ def _windows_script(provider_id=None):
         "$r.FlowDirection = 'LeftToRight'; $r.WrapContents = $false; "
         "$r.AutoSize = $true; $r.AutoSizeMode = 'GrowAndShrink'; "
         "$r.Margin = New-Object System.Windows.Forms.Padding(0, 12, 0, 0); "
-        "$b = New-Object System.Windows.Forms.Button; $b.Text = 'Save and connect'; "
+        "$b = New-Object System.Windows.Forms.Button; $b.Text = '%s'; "
         "$b.AutoSize = $true; "
         "$b.Add_Click({ $f.Tag = 'save'; $f.Close() }); $r.Controls.Add($b); "
         "$c = New-Object System.Windows.Forms.Button; $c.Text = 'Cancel'; "
@@ -107,12 +122,14 @@ def _windows_script(provider_id=None):
         "$f.Add_Shown({ $f.Activate(); $k.Focus() }); "
         "[void]$f.ShowDialog(); if ($f.Tag -ne 'save') { exit 2 }; "
         "[Console]::Out.Write($k.Text)"
-        % (owner().ps_quote(owner().TITLE), picture, owner().ps_quote(key_prompt(provider_id))))
+        % (owner().ps_quote(owner().TITLE), picture, owner().ps_quote(key_prompt(provider_id)),
+           save_label(provider_id)))
 
 
 def _zenity_argv(tool_path, provider_id=None):
     defn = provider_defs.get(provider_id) or provider_defs.OPENROUTER
-    return owner().zenity(tool_path, 'forms', key_prompt(provider_id), '--add-password=%s key' % defn.label)
+    return owner().zenity(tool_path, 'forms', key_prompt(provider_id), '--ok-label=' + save_label(provider_id),
+                          '--cancel-label=Cancel', '--add-password=%s key' % defn.label)
 
 
 def argv(tool_path, platform_name, provider_id=None):
@@ -132,6 +149,14 @@ def collect(tool_path, platform_name=None, run=None, provider_id=None):
     """
     if platform_name is None:
         platform_name = sys.platform
+    if run is None and platform_name == sys.platform:
+        provider = provider_defs.get(provider_id) or provider_defs.OPENROUTER
+        answer = prompt(key_prompt(provider_id), (save_label(provider_id), 'Cancel'),
+                        key=provider.label, timeout=TIMEOUT_S)
+        if answer is not None:
+            return {'key': answer} if isinstance(answer, str) else None
+    if not tool_path:
+        raise OSError('No key window available')
     if run is None:
         run = subprocess.run
     result = run(argv(tool_path, platform_name, provider_id),
@@ -171,6 +196,10 @@ def message(tool_path, text, platform_name=None, run=None):
     """Best-effort native message; a missing dialog tool is not an error."""
     if platform_name is None:
         platform_name = sys.platform
+    if run is None and platform_name == sys.platform and prompt(text, ('OK',), timeout=60) is not None:
+        return
+    if not tool_path:
+        return
     if run is None:
         run = subprocess.run
     try:

@@ -158,7 +158,8 @@ class RealProgressWaitingTests(unittest.TestCase):
         native = module('native_dialog')
         child = mock.Mock()
         child.poll.side_effect = [None, None, None, final_poll]
-        with mock.patch.object(native, 'sys', SimpleNamespace(platform='win32')), \
+        with mock.patch.object(native.dialog.desktop_prompt(), 'progress', return_value=None), \
+                mock.patch.object(native, 'sys', SimpleNamespace(platform='win32')), \
                 mock.patch.object(native.platform._windows_dialogs, 'progress', return_value=child), \
                 mock.patch.dict(os.environ, {'ROUTER_HOME': 'synthetic-home'}), \
                 mock.patch.object(work_account, '_load', return_value=native), \

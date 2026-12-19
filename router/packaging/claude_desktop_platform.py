@@ -52,13 +52,19 @@ def _dialog(message, platform_name, confirm, run, tool_path=None, detailed=False
                                       or 'button returned:' + labels[0] in answer.stdout)
 
 
-def confirm(message, platform_name, run=subprocess.run, *, home=None):
+def confirm(message, platform_name, run=subprocess.run, *, home=None, labels=('Continue', 'Cancel')):
+    answer = _dialogs.desktop_answer(message, labels)
+    if answer is not None:
+        return answer
     if platform_name == 'win32' and home is not None:
-        return _windows_dialogs.show(message, home, True, run)
-    return _dialog(message, platform_name, True, run)
+        return _windows_dialogs.show(message, home, True, run, labels=labels)
+    return _dialog(message, platform_name, True, run, labels=labels)
 
 
 def show_message(message, platform_name, run=subprocess.run, *, home=None):
+    answer = _dialogs.desktop_answer(message, ('OK',))
+    if answer is not None:
+        return answer
     if platform_name == 'win32' and home is not None:
         return _windows_dialogs.show(message, home, False, run, labels=('OK',))
     return _dialog(message, platform_name, False, run, labels=('OK',))
@@ -157,11 +163,15 @@ def _writers(rows, identity, seen, platform_name, names=CLAUDE.writers):
             raise OSError('Claude identity changed')
     # Crash reporters write only crash reports and can outlive an app update by days.
     live = {p: r for p, r in rows.items() if 'crashpad_handler' not in norm(r['exe']).rsplit('/', 1)[-1]}
+    copies = set()
+    if identity.get('desktop_id') == 'chatgpt':
+        copies = {path for path in {row['exe'] for row in live.values()} if _linux_identity.codex_copy(path)}
     for pid, row in live.items():
         path = norm(row['exe'])
         # Browser-owned native messaging hosts outlive Claude. Actual app
         # descendants still enter and remain in seen through the walk below.
         if (path == exe or (path.startswith(root) and path != browser_host)
+                or path in copies
                 or identity.get('family') and row.get('family') == identity['family']):
             seen[pid] = row
     while True:
@@ -178,8 +188,20 @@ def _writers(rows, identity, seen, platform_name, names=CLAUDE.writers):
 
 def is_running(platform_name, run=subprocess.run, app=CLAUDE):
     identity = app_identity(platform_name, run, app=app)
-    return _writers(_snapshot(platform_name, identity, run, names=app.writers), identity, {}, platform_name,
-                    app.writers)
+    try:
+        rows = _snapshot(platform_name, identity, run, names=app.writers)
+    except OSError:
+        # A partial list can prove presence, never absence. Stopping still needs a full snapshot.
+        desktop_id = identity.get('desktop_id')
+        if desktop_id in ('chatgpt', 'com.anthropic.Claude'):
+            result = _run(['/bin/ps', '-ww', '-u', identity['user'], '-o', 'exe='], run)
+            if not result.returncode:
+                paths = set(result.stdout.splitlines())
+                if identity['exe'] in paths or (desktop_id == 'chatgpt'
+                                                and any(map(_linux_identity.codex_copy, paths))):
+                    return True
+        raise
+    return _writers(rows, identity, {}, platform_name, app.writers)
 
 
 def _checked_identity(platform_name, run, app, expected):
@@ -209,10 +231,11 @@ def request_stop(platform_name, run=subprocess.run, timeout=65, app=CLAUDE, *, i
     elif platform_name == 'win32':
         argv = _windows_identity.close_command(identity, seen)
     else:
+        argv = None
+    if argv is None:
         name = 'Codex' if app.bundle_id == 'com.openai.codex' else 'Claude'
         if not confirm('Please quit %s, then choose Continue.' % name, platform_name, run):
             return False
-        argv = None
     try:
         if argv and _run(argv, run, max(0.1, min(30, timeout)), platform_name).returncode:
             return False
@@ -246,8 +269,8 @@ def open_app(platform_name, run=subprocess.run, app=CLAUDE, *, identity=None):
     elif platform_name == 'win32':
         if identity.get('family') == _windows_codex.FAMILY:
             return _windows_codex.open_app(identity)
-        argv = _shell.argv("$ErrorActionPreference='Stop';Start-Process " + _ps(
-            _windows_codex._native.app_uri(identity['app'])))
+        target = identity.get('launcher') or _windows_codex._native.app_uri(identity['app'])
+        argv = _shell.argv("$ErrorActionPreference='Stop';Start-Process " + _ps(target))
     else:
         argv = ['gtk-launch', identity['desktop_id']]
     answer = _run(argv, run, 10, platform_name)

@@ -25,7 +25,7 @@ class Platform(launch.FakePlatform):
         super().__init__(events, stopped=stopped)
         self.opens, self.messages, self.prompts = opens, [], []
 
-    def confirm(self, message, _platform, run=None):
+    def confirm(self, message, _platform, run=None, *, labels=None):
         self.prompts.append(message)
         return super().confirm(message, _platform, run)
 

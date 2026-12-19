@@ -1,12 +1,6 @@
 """Windows backend: Task Scheduler lifecycle and ACL key protection.
 
-Per-user Scheduled Tasks at logon (no admin, no stored password), updater on
-a 4-hour repeat, pythonw.exe for both tasks through a home-root task
-launcher that routes stdout/stderr to the router log directory, and icacls
-owner-only protection verified after writing. Offline-testable: every
-Windows command goes through the injected `run` seam, task XML is pure
-rendering over (python, home, user), and the shutdown request goes through
-the patchable `_post_shutdown` seam. Repair hooks come from `windows_installation`.
+Per-user tasks use the home-root launcher and windows_installation repair hooks.
 """
 import os
 import json
@@ -299,9 +293,7 @@ class Backend(_installation.Repair):
         return True
 
     def _drain(self, home, timeout, *, legacy=False):
-        # Always ask: /shutdown is authenticated, idempotent and cheap when
-        # nothing is serving, so a misread task status can never suppress
-        # the drain. Returns False when the instance is still running.
+        # Always ask for an authenticated drain even if task status was stale.
         try:
             _post_shutdown(self.state(home))
         except (OSError, ValueError, KeyError):
@@ -314,6 +306,14 @@ class Backend(_installation.Repair):
             if self._task_state(ROUTER_TASK, home, legacy=legacy) is not None:
                 self._task_state(ROUTER_TASK, home, 'disable', legacy=legacy)
                 self._end_router(home, DRAIN_TIMEOUT_S, legacy=legacy)
+
+    pause = drain_router
+
+    def resume(self, home):
+        legacy, task = self._router(home)
+        if task is None:
+            raise RuntimeError('Missing service task')
+        self._run_task(ROUTER_TASK, home, legacy=legacy)
 
     def _end_router(self, home, timeout, *, legacy=False):
         if not self._drain(home, timeout, legacy=legacy):

@@ -10,11 +10,17 @@ from native_payload import OwnershipConflict, load, metadata
 
 BUNDLE_ID = 'com.softwarecombined.router.setup'
 # Written after a successful removal. A running menu exits when it appears, and
-# opening SCG Router shows setup again. Installing entry points clears it.
+# opening Softcom Router shows setup again. Installing entry points clears it.
 REMOVED = '.router-removed'
 UNINSTALL_KEY = r'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SCG.Router'
 _shell = load('windows_shell')
 _quote = _shell.ps_quote
+
+
+def _launcher(directory, name):
+    """Keep existing launcher paths so updates and uninstall still find them."""
+    legacy = directory / name.replace('Softcom Router', 'SCG Router')
+    return legacy if legacy.exists() else directory / name
 
 
 def _desktop_arg(value):
@@ -34,8 +40,8 @@ def install(home, resources, python, run=subprocess.run):
     load('service')._install_home_file(home, Path(__file__).resolve().parents[1], 'native_launch.py')
     if sys.platform == 'darwin':
         load('claude_desktop_platform').install_mac_app(
-            Path.home() / 'Applications' / 'SCG Router.app', BUNDLE_ID,
-            str(python), home, 'native_launch.py', run=run)
+            _launcher(Path.home() / 'Applications', 'Softcom Router.app'), BUNDLE_ID,
+            str(python), home, 'native_launch.py', plist={'CFBundleDisplayName': 'Softcom Router'}, run=run)
     elif sys.platform == 'win32':
         _windows(home, resources, python, run)
     else:
@@ -60,10 +66,10 @@ def _linux(home, resources, python, atomic):
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / (BUNDLE_ID + '.desktop')
     if target.exists() and ('X-SCGRouterHome=' + str(home)) not in target.read_text():
-        raise OwnershipConflict('SCG Router shortcut belongs to another installation')
+        raise OwnershipConflict('Softcom Router shortcut belongs to another installation')
     icon = resources / 'router/packaging/assets/router-icon.png'
-    text = ('[Desktop Entry]\nType=Application\nName=SCG Router\n'
-            'Comment=Set up, check or repair SCG Router\nTerminal=false\n'
+    text = ('[Desktop Entry]\nType=Application\nName=Softcom Router\n'
+            'Comment=Set up, check or repair Softcom Router\nTerminal=false\n'
             'Exec=%s %s\nIcon=%s\nCategories=Utility;\nX-SCGRouterHome=%s\n'
             % (_desktop_arg(python), _desktop_arg(home / 'native_launch.py'), icon, home))
     atomic.replace_text(target, text)
@@ -81,15 +87,15 @@ def _windows(home, resources, python, run):
         raise ValueError('The bundled Windows setup application is incomplete.')
     launch, icon = home / 'native_launch.py', resources / 'router-icon.ico'
     script = "$ErrorActionPreference='Stop';$w=New-Object -ComObject WScript.Shell;"
-    for name, arguments in (('SCG Router.lnk', [launch]),
-                            ('Uninstall SCG Router.lnk', [launch, '--action', 'remove'])):
+    for name, arguments in (('Softcom Router.lnk', [launch]),
+                            ('Uninstall Softcom Router.lnk', [launch, '--action', 'remove'])):
         script += ("$s=$w.CreateShortcut(%s);$s.TargetPath=%s;$s.Arguments=%s;"
                    "$s.WorkingDirectory=%s;$s.IconLocation=%s;$s.Save();"
-                   % (_quote(directory / name), _quote(pythonw),
+                   % (_quote(_launcher(directory, name)), _quote(pythonw),
                       _quote(subprocess.list2cmdline([str(item) for item in arguments])),
                       _quote(home), _quote(icon)))
     # Settings > Apps lists this per-user entry; its Uninstall runs the same removal.
-    values = (('DisplayName', 'SCG Router'), ('Publisher', 'Software Combined'),
+    values = (('DisplayName', 'Softcom Router'), ('Publisher', 'Software Combined'),
               ('DisplayVersion', metadata(resources)['version']), ('DisplayIcon', icon),
               ('InstallLocation', home), ('UninstallString', subprocess.list2cmdline(
                   [str(pythonw), str(launch), '--action', 'remove'])))
@@ -111,7 +117,8 @@ def _windows_remove(home, run):
               "$w.CreateShortcut($p).Arguments.Contains(%s)){Remove-Item -LiteralPath $p}};"
               "$k=%s;if((Test-Path -LiteralPath $k) -and (Get-ItemProperty -LiteralPath $k).InstallLocation"
               " -eq %s){Remove-Item -LiteralPath $k}"
-              % (_quote(_start_menu() / 'SCG Router.lnk'), _quote(_start_menu() / 'Uninstall SCG Router.lnk'),
+              % (_quote(_launcher(_start_menu(), 'Softcom Router.lnk')),
+                 _quote(_launcher(_start_menu(), 'Uninstall Softcom Router.lnk')),
                  _quote(launch), _quote(UNINSTALL_KEY), _quote(home)))
     _shell.run_script(script, run, check=True, capture_output=True, timeout=30)
 
@@ -145,9 +152,9 @@ def _cohort_links(home):
     startup = load('desktop_startup')
     launch = home / 'native_launch.py'
     root = str(home / 'setup') + os.sep
-    return [dict(name='open', path=str(directory / 'SCG Router.lnk'), marker='', root=root,
+    return [dict(name='open', path=str(_launcher(directory, 'Softcom Router.lnk')), marker='', root=root,
                  arguments=subprocess.list2cmdline([str(launch)])),
-            dict(name='remove', path=str(directory / 'Uninstall SCG Router.lnk'), marker='', root=root,
+            dict(name='remove', path=str(_launcher(directory, 'Uninstall Softcom Router.lnk')), marker='', root=root,
                  arguments=subprocess.list2cmdline([str(launch), '--action', 'remove'])),
             dict(name='startup', path=str(startup.windows_target()), root=root,
                  marker=startup.IDENTITY + ':' + str(home),
@@ -160,10 +167,10 @@ def _valid_registry(home, values):
     if (not isinstance(values, dict) or set(values) - set(_REGISTRY_NAMES)
             or os.path.normcase(str(Path(str(values.get('InstallLocation'))).resolve()))
             != os.path.normcase(str(Path(home).resolve()))):
-        raise ValueError('Invalid SCG Router registration snapshot')
+        raise ValueError('Invalid Softcom Router registration snapshot')
     for name, value in values.items():
         if type(value) is not (int if name in ('NoModify', 'NoRepair') else str):
-            raise ValueError('Invalid SCG Router registration value')
+            raise ValueError('Invalid Softcom Router registration value')
 
 
 def _registry_snapshot(home):
@@ -181,7 +188,7 @@ def _registry_snapshot(home):
                 continue
             wanted = winreg.REG_DWORD if name in ('NoModify', 'NoRepair') else winreg.REG_SZ
             if kind != wanted:
-                raise ValueError('Unsupported SCG Router registration value')
+                raise ValueError('Unsupported Softcom Router registration value')
             values[name] = value
     _valid_registry(home, values)
     return values
@@ -197,7 +204,7 @@ def _read_links(rows, run):
         except FileNotFoundError:
             continue
         if stat.S_ISLNK(mode):
-            raise ValueError('Unsafe SCG Router shortcut')
+            raise ValueError('Unsafe Softcom Router shortcut')
         absent = False
     if absent:
         links = {row['name']: None for row in rows}
@@ -205,11 +212,11 @@ def _read_links(rows, run):
         result = _shell.run_json(_LINK_READ, rows, run, check=True, timeout=30)
         links = json.loads(result.stdout)
     if not isinstance(links, dict) or set(links) != {'open', 'remove', 'startup'}:
-        raise ValueError('Invalid SCG Router shortcut snapshot')
+        raise ValueError('Invalid Softcom Router shortcut snapshot')
     for value in links.values():
         if value is not None:
             if not isinstance(value, str):
-                raise ValueError('Invalid SCG Router shortcut data')
+                raise ValueError('Invalid Softcom Router shortcut data')
             base64.b64decode(value, validate=True)
     return links
 
@@ -260,7 +267,7 @@ def _registry_restore(home, before):
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as key:
                 names = {winreg.EnumValue(key, i)[0] for i in range(winreg.QueryInfoKey(key)[1])}
             if names - set(_REGISTRY_NAMES):
-                raise ValueError('SCG Router registration changed')
+                raise ValueError('Softcom Router registration changed')
             winreg.DeleteKey(winreg.HKEY_CURRENT_USER, path)
     else:
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, path) as key:
@@ -271,7 +278,7 @@ def _registry_restore(home, before):
                 elif current and name in current:
                     winreg.DeleteValue(key, name)
     if _registry_snapshot(home) != before:
-        raise ValueError('Restored SCG Router registration did not match')
+        raise ValueError('Restored Softcom Router registration did not match')
 
 
 def restore(home, before, run=subprocess.run):
@@ -282,12 +289,12 @@ def restore(home, before, run=subprocess.run):
     if (not isinstance(before, dict) or set(before) != {'links', 'registry', 'startup_on'}
             or not isinstance(before['links'], dict) or set(before['links']) != {'open', 'remove', 'startup'}
             or type(before['startup_on']) is not bool):
-        raise ValueError('Invalid SCG Router shortcut snapshot')
+        raise ValueError('Invalid Softcom Router shortcut snapshot')
     _valid_registry(home, before['registry'])
     saved = {}
     for name, value in before['links'].items():
         if value is not None and not isinstance(value, str):
-            raise ValueError('Invalid SCG Router shortcut data')
+            raise ValueError('Invalid Softcom Router shortcut data')
         saved[name] = base64.b64decode(value, validate=True) if value is not None else None
     # Inspect saved links away from the real entry points before publishing any byte.
     with tempfile.TemporaryDirectory() as temporary:
@@ -298,7 +305,7 @@ def restore(home, before, run=subprocess.run):
             if saved[row['name']] is not None:
                 path.write_bytes(saved[row['name']])
         if _read_links(rows, run) != before['links']:
-            raise ValueError('Invalid saved SCG Router shortcut')
+            raise ValueError('Invalid saved Softcom Router shortcut')
     current = snapshot(home, run)  # Refuse a foreign entry before any write.
     changed_preference = before['startup_on'] != current['startup_on']
     atomic = load('atomic_write')
@@ -321,4 +328,4 @@ def restore(home, before, run=subprocess.run):
     after = snapshot(home, run)
     for name in saved:
         if not (changed_preference and name == 'startup') and after['links'][name] != before['links'][name]:
-            raise ValueError('Restored SCG Router shortcut did not match')
+            raise ValueError('Restored Softcom Router shortcut did not match')

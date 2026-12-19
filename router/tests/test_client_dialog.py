@@ -10,7 +10,7 @@ dialog = load(_ROOT / 'packaging' / 'client_dialog.py', 'router_client_dialog')
 
 
 QUESTION = 'What would you like to do?'
-ITEMS = (('resume', 'Update or repair'), ('status', 'Check setup'), ('key', 'Set up model access'))
+ITEMS = (('resume', 'Repair'), ('status', 'Check setup'), ('key', 'Set up model access'))
 
 
 class ClientDialogTests(unittest.TestCase):
@@ -31,7 +31,7 @@ class ClientDialogTests(unittest.TestCase):
 
     def test_linux_offers_every_item_with_a_single_default(self):
         command = dialog.argv('zenity', 'linux', QUESTION, ITEMS)
-        self.assertEqual(command[-6:], ['TRUE', 'Update or repair', 'FALSE', 'Check setup',
+        self.assertEqual(command[-6:], ['TRUE', 'Repair', 'FALSE', 'Check setup',
                                         'FALSE', 'Set up model access'])
 
     def test_answer_maps_a_label_back_to_its_key(self):

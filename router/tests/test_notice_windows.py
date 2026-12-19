@@ -1,12 +1,37 @@
 """Restart failures remain actionable, pending and quiet until a new reason arrives."""
 import contextlib
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from tests.test_native_setup import module, resources
+from tests.test_windows_codex import API
+
+
+class WindowDetectionTests(unittest.TestCase):
+    def test_only_a_visible_desktop_window_for_this_user_and_session_counts(self):
+        worker = module('notice_windows')
+        codex = worker.load('windows_codex')
+        api = API(Path('/fixture'))
+        identity = dict(root=str(api.root), exe=str(api.root / 'app/ChatGPT.exe'),
+                        family=codex.FAMILY, user=api.user(), session=api.session())
+        self.enterContext(mock.patch.object(codex, 'bindings', return_value=api))
+        discover = self.enterContext(mock.patch.object(codex, 'identity', return_value=identity))
+        self.assertFalse(worker.codex_open())
+        api.activate('fixture')
+        self.assertTrue(worker.codex_open())
+        api.visible = False
+        self.assertFalse(worker.codex_open())
+        for change in (dict(user='other'), dict(session=2), dict(family='other'),
+                       dict(exe='/other/codex.exe')):
+            api.activate('fixture')
+            api.rows[10].update(change)
+            self.assertFalse(worker.codex_open())
+        discover.side_effect = OSError('unavailable')
+        self.assertIsNone(worker.codex_open())
 
 
 class WindowsNoticeTests(unittest.TestCase):
@@ -19,23 +44,83 @@ class WindowsNoticeTests(unittest.TestCase):
                         names=['Example: Model 1'])
         self.path.write_text(json.dumps(self.doc))
         self.owner = module('notice_windows')
+        self.opened = self.enterContext(mock.patch.object(self.owner, 'codex_open', return_value=True))
         self.dialog = mock.Mock()
         self.dialog.show.return_value = True
+        self.prompt = mock.Mock()
+        self.prompt.show.return_value = None
         self.platform = mock.Mock()
         self.native = mock.MagicMock()
         self.platform.request_stop.return_value = True
         self.text = self.owner.load('notice_text')
         self.enterContext(mock.patch.object(self.text, 'acknowledge'))
         self.log = mock.Mock()
-        service = mock.Mock(install_lock=lambda *args: contextlib.nullcontext(True))
         real = self.owner.load
-        owners = dict(windows_dialog=self.dialog, claude_desktop_platform=self.platform,
-                      native_dialog=self.native, notice_text=self.text, service=service, update_reconcile=self.log)
+        owners = dict(windows_dialog=self.dialog, desktop_prompt=self.prompt, claude_desktop_platform=self.platform,
+                      native_dialog=self.native, notice_text=self.text, update_reconcile=self.log)
         self.enterContext(mock.patch.object(self.owner, 'load',
                                             side_effect=lambda name: owners.get(name) or real(name)))
 
     def read(self):
         return json.loads(self.path.read_text())
+
+    def test_unfinished_key_setup_defers_both_launch_and_presentation(self):
+        state = self.owner.load('service')._state
+        state.path(self.home).write_text(json.dumps({'setup': {'nonce': 'fixture', 'expires': 9000000000}}))
+        spawn = mock.Mock()
+        self.assertFalse(self.owner.offer(self.home, spawn))
+        self.assertFalse(self.owner.show(self.home))
+        spawn.assert_not_called()
+        self.prompt.show.assert_not_called()
+        self.assertEqual(self.read(), self.doc)
+
+    def test_desktop_prompt_later_never_raises_a_second_native_dialog(self):
+        self.prompt.show.side_effect = module('desktop_prompt').show
+        self.path.write_text(json.dumps(dict(self.doc, names=[])))
+        with mock.patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess([], 1, 'false\n')):
+            self.owner.show(self.home)
+        self.assertEqual(self.prompt.show.call_args.args, (self.home, self.owner.RESTART, ('Restart Codex', 'Later')))
+        self.dialog.show.assert_not_called()
+        self.assertEqual(self.read()['restart_result'], 'later')
+
+    def test_unconfirmed_desktop_reply_keeps_notice_and_names_pending(self):
+        self.prompt.show.side_effect = module('desktop_prompt').show
+        for reply in (subprocess.TimeoutExpired('prompt', 300), subprocess.CompletedProcess([], 1, ''),
+                      subprocess.CompletedProcess([], 4, 'true'), subprocess.CompletedProcess([], 0, 'bad')):
+            with self.subTest(reply=reply), mock.patch.object(subprocess, 'run', side_effect=[reply]):
+                with self.assertRaises(OSError):
+                    self.owner.show(self.home)
+                self.assertEqual(self.read(), self.doc)
+                self.text.acknowledge.assert_not_called()
+                self.dialog.show.assert_not_called()
+                self.platform.request_stop.assert_not_called()
+
+    def test_closed_or_unverified_codex_consumes_only_the_restart_reason_quietly(self):
+        for opened in (False, None):
+            self.opened.return_value = opened
+            self.path.write_text(json.dumps(dict(self.doc, names=[])))
+            self.assertFalse(self.owner.show(self.home))
+            self.assertFalse(self.read()['restart_pending'])
+            self.assertFalse(self.owner.offer(self.home, spawn=mock.Mock()))
+            self.dialog.show.assert_not_called()
+            self.prompt.show.assert_not_called()
+            self.platform.open_app.assert_not_called()
+
+    def test_closed_codex_keeps_new_model_names_without_a_restart_offer(self):
+        self.opened.return_value = False
+        self.owner.show(self.home)
+        self.assertIn(self.doc['names'][0], self.dialog.show.call_args.args[0])
+        self.assertNotIn('Restart Codex', self.dialog.show.call_args.args[0])
+        self.assertEqual(self.dialog.show.call_args.kwargs['labels'], ('OK',))
+        self.text.acknowledge.assert_called_once_with(self.home, self.doc['names'])
+        self.platform.open_app.assert_not_called()
+
+    def test_closed_while_deciding_does_not_launch_codex(self):
+        self.opened.side_effect = [True, False]
+        self.owner.show(self.home)
+        self.platform.request_stop.assert_not_called()
+        self.platform.open_app.assert_not_called()
+        self.assertEqual(self.read()['restart_result'], 'not_open')
 
     def test_only_verified_quit_and_visible_reopen_complete_the_restart(self):
         def reopen(*args, **kwargs):

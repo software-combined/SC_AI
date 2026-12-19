@@ -5,7 +5,7 @@ Choose the native installer for your computer. Windows uses the EXE and
 needs no separate Codex CLI, Python install or PATH change.
 Give your agent this prompt before starting setup:
 
-> Set up SCG Router through the current approved staff instructions.
+> Set up Softcom Router through the current approved staff instructions.
 > Setup connects the assistants it finds on this computer (Codex, Claude Code
 > and Claude desktop), so do not ask which ones to connect. Keep my existing
 > subscriptions as the default and preserve other clients and saved choices.
@@ -13,13 +13,13 @@ Give your agent this prompt before starting setup:
 > Use the native installer for my computer.
 > You can download, open and navigate the supported app within my authorisation.
 > Leave credentials, assistant preferences, licence and security decisions to me.
-> If Router is already installed, open its permanent SCG Router app.
-> Read its status first. Use Update or repair for a diagnosed fault or to connect
+> If Router is already installed, open its permanent Softcom Router app.
+> Read its status first. Use Repair for a diagnosed fault or to connect
 > a newly installed assistant. Do not create a parallel installation
 > or download Codex again merely because command lookup cannot find it.
 > Store Codex includes the supported setup tool; Router must discover it.
 >
-> When setup needs model access, guide me through Sign in with work account
+> When setup needs a key, guide me through Microsoft work sign-in to Softcom Hub
 > in the secure setup window when my organisation enables that route.
 > If I explicitly choose my own key, I enter it only in that window.
 > Never request, read or paste keys, tokens, setup links or configuration
@@ -36,7 +36,7 @@ Give your agent this prompt before starting setup:
 > exact blocker and the next action without claiming setup is complete.
 >
 > Verify the connected assistants, installed SC plugins and automatic updates
-> through SCG Router's Check setup. Follow the current Router management
+> through Softcom Router's Check setup. Follow the current Router management
 > skill and retained troubleshooting guide for read-only status diagnostics.
 > Use the retained interpreter and tools, without guessing paths or commands.
 > Handle missing model access through Set up model access before a test reply.

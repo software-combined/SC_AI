@@ -70,8 +70,11 @@ class SharedPlatformTests(unittest.TestCase):
         self.assertFalse(platform._writers(rows, identity, {}, 'darwin', CODEX.writers))
         with self.assertRaisesRegex(OSError, 'unverified'):
             platform._writers(rows, identity, {}, 'darwin')
-        with self.assertRaises(OSError):
-            platform.app_identity('linux', app=CODEX)
+
+    def test_absent_linux_launchers_do_not_resolve_codex(self):
+        with mock.patch.object(platform._linux_identity, '_data_dirs', return_value=[self.root]):
+            with self.assertRaises(OSError):
+                platform.app_identity('linux', app=CODEX)
 
 
 if __name__ == '__main__':

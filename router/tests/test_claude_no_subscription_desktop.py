@@ -90,6 +90,7 @@ class MenuTests(unittest.TestCase):
         owner.attached_profile.return_value = (None, {'deploymentMode': '3p'})
         modules = dict(diagnostics=diagnostics, claude_desktop_switch=owner,
                        update_status=module('update_status'),
+                       desktop_harnesses=SimpleNamespace(detect=dict),
                        desktop_startup=SimpleNamespace(enabled=lambda home: False))
         with mock.patch.object(control, 'load', side_effect=modules.__getitem__):
             row, = control.snapshot(Path('/unused'))['clients']

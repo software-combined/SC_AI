@@ -45,6 +45,13 @@ On Windows, run the checks with Python's `-X utf8` option so repository
 documentation fixtures use their UTF-8 encoding. The Windows encoding
 regressions explicitly disable UTF-8 mode to cover the default runtime.
 
+## Desktop changes
+
+Follow the [desktop design system](docs/DESIGN.md#desktop-design-system) and
+[design checks](docs/TESTING.md#desktop-design-checks). Include the visual run
+and the screens you reviewed in the pull request. Call out any platform that
+still needs review. Use sample data only.
+
 ## Branches and pull requests
 
 - Fork the repository, branch from `development`, and target `development` for normal

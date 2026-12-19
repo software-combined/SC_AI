@@ -24,7 +24,7 @@ files, provider keys, subscription sign-in or assistant configuration.
    `https://hub.softwarecombined.com/install`. Never substitute an unverified
    package or a plugin-cache install.
 4. When model access is missing, let the user sign in with their Microsoft
-   work account in the installer's secure window, or choose **Use my own key**.
+   work account in the secure window, or choose **Enter my own OpenRouter API key**.
    A saved key stays in place unless the provider confirms that it no longer works.
    Never ask for the key, subscription credentials or a setup URL in chat.
 5. Keep unfinished setup pending until a fresh assistant session produces a

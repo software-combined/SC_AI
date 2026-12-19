@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import client_executable
 import chat_spend_binding
+import plugin_refresh
 
 client_path = client_executable.client_path
 
@@ -220,14 +221,10 @@ def _plugin_choices(client, call):
 
 
 def register(client, root, names, run=subprocess.run, which=shutil.which, marketplace=MARKETPLACE):
-    """Register the local marketplace and install each plugin, tolerantly.
-
-    Both clients are idempotent about an existing marketplace and an installed
-    plugin, so a non-zero exit is counted rather than raised: a client that
-    refuses one plugin must not cost the others or the router install. Each
-    refusal keeps the command and the client's own error line, so the install
-    log names the failure instead of only counting it.
-    """
+    """Register the local marketplace and report individual refusals."""
+    pending = plugin_refresh.pending(root, names, marketplace) if client == 'codex' else None
+    if pending == []:
+        return 'codex: no plugin changes', 0
     path = client_path()
     try:
         executable = client_executable.resolve(client, path=path, run=run, which=which)
@@ -241,17 +238,21 @@ def register(client, root, names, run=subprocess.run, which=shutil.which, market
         # The resolved path, not the bare name: on Windows an npm client is
         # `codex.cmd`, which `which` finds but CreateProcess cannot start.
         return run([executable, *command[1:]], capture_output=True, text=True,
-                   timeout=180, env=env)
+                   timeout=8 if command[-1] == '--json' else 20, env=env)
 
     # Read before any change: removing the old Codex source hides its plugins.
-    choices = _plugin_choices(client, call)
-    if choices is None:
-        return f'{client}: plugin choices unavailable; registration deferred', 1
-    installed, disabled = choices
-    off = {n for n in names if f'{n}@{marketplace}' in disabled}
-    commands = _commands(client, root, [n for n in names if n not in off], marketplace, installed)
-    if client == 'codex' and _old_codex_source(call, marketplace):
-        commands.insert(0, ['codex', 'plugin', 'marketplace', 'remove', marketplace])
+    if pending is not None:
+        names, off = pending, set()
+        commands = [['codex', 'plugin', 'add', f'{n}@{marketplace}'] for n in names]
+    else:
+        choices = _plugin_choices(client, call)
+        if choices is None:
+            return f'{client}: plugin choices unavailable; registration deferred', 1
+        installed, disabled = choices
+        off = {n for n in names if f'{n}@{marketplace}' in disabled}
+        commands = _commands(client, root, [n for n in names if n not in off], marketplace, installed)
+        if client == 'codex' and _old_codex_source(call, marketplace):
+            commands.insert(0, ['codex', 'plugin', 'marketplace', 'remove', marketplace])
     refused = 0
     failures = []
     moved = False
@@ -265,6 +266,10 @@ def register(client, root, names, run=subprocess.run, which=shutil.which, market
         except (OSError, subprocess.SubprocessError) as exc:
             refused += 1
             failures.append(f'{label}: {type(exc).__name__}: {_one_line(exc)}')
+            if isinstance(exc, subprocess.TimeoutExpired):
+                if index + 1 < len(commands):
+                    failures.append(f'{len(commands) - index - 1} remaining commands deferred')
+                break
             continue
         if done.returncode != 0:
             refused += 1

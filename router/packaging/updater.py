@@ -270,7 +270,7 @@ def _verified_feed(feed, body, _fetch):
     if sig is None:
         raise UpdateError('feed_signature', 'feed signature missing')
     try:
-        return fv.checked_feed(body, sig, _FEED_VERIFY_KEY)
+        return _fmod.channel_document(feed, fv.checked_feed(body, sig, _FEED_VERIFY_KEY))
     except SystemExit as exc:
         raise UpdateError('feed_signature', str(exc) or 'feed signature rejected')
 
@@ -335,11 +335,11 @@ def _apply_update(args, home, sleep, _fetch, _read_feed, _announce):
         raise UpdateError('feed_invalid', 'feed document is not JSON')
     if not isinstance(latest, dict) or not _status.version(latest.get('version')):
         raise UpdateError('feed_invalid', 'feed document has no valid version')
-    _persist_models_url(home, latest)
     try:
         _svc.check_serial(home, latest, pinned=bool(args.feed))
     except SystemExit as exc:
         raise UpdateError('feed_serial', str(exc) or 'feed document refused')
+    _persist_models_url(home, latest)
     if not args.feed and (not express_only or latest.get('express') is True):
         _models.accept(home, latest)
         _models.refresh(home, _fetch)
@@ -466,9 +466,10 @@ def do_update(args, _fetch=None, _read_feed=None, _sleep=None, _announce=None):
     task, result = ('express' if getattr(args, 'express_only', False) else 'regular'), 0
     _reconcile.log(home, task, 'launched')
     with _svc.install_lock(home, 'update.lock') as held:
-        if not held:
+        paused = os.path.lexists(home / 'service-paused')
+        if not held or paused:
             _reconcile.log(home, task, 'completed', outcome='deferred')
-            print('deferred: another update check is in progress')
+            print('deferred: service paused' if paused else 'deferred: another update check is in progress')
             return 0
         _remove_retired_session(home)
         try:

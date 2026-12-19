@@ -55,7 +55,7 @@ class SwitchTests(unittest.TestCase):
                           self.run(['quit'], timeout=65).stdout == 'stopped').start()
         mock.patch.object(switcher._platform, 'open_app', side_effect=lambda *_a, **_k:
                           self.run(['/usr/bin/open', '-b', switcher.BUNDLE_ID])).start()
-        self.run = mock.Mock(side_effect=[result('button returned:Continue'),
+        self.run = mock.Mock(side_effect=[result('button returned:Switch and restart'),
                                           result('stopped'), result()])
         self.policy = mock.Mock(return_value=False)
     def files(self):
@@ -70,7 +70,7 @@ class SwitchTests(unittest.TestCase):
         before = self.files()
         for expected in ('1p', '3p'):
             with self.subTest(expected=expected):
-                self.run.side_effect = [result('button returned:Continue'), result('stopped'), result()]
+                self.run.side_effect = [result('button returned:Switch and restart'), result('stopped'), result()]
                 self.assertEqual(self.switch(), expected)
                 self.assertEqual(json.loads(self.config.read_text()),
                                  {'deploymentMode': expected, 'keep': {'nested': True}})
@@ -84,7 +84,7 @@ class SwitchTests(unittest.TestCase):
     def test_cancel_and_check_timeout_before_quit_never_write_or_reopen(self):
         # request_stop raises only before its quit request; later outcomes: test_claude_switch_recovery.
         cases = ([result(returncode=1)],
-                 [result('button returned:Continue'), subprocess.TimeoutExpired('ps', 5)])
+                 [result('button returned:Switch and restart'), subprocess.TimeoutExpired('ps', 5)])
         for answers in cases:
             with self.subTest(answers=answers):
                 before = self.files()
@@ -103,7 +103,7 @@ class SwitchTests(unittest.TestCase):
             if argv[0] == '/usr/bin/open':
                 return result()
             if 'display dialog' in argv[-1]:
-                return result('button returned:Continue')
+                return result('button returned:Switch and restart')
             doc = json.loads(self.config.read_text())
             doc['writtenOnExit'] = 42
             self.config.write_text(json.dumps(doc))
@@ -178,7 +178,7 @@ class SwitchTests(unittest.TestCase):
     def test_reopened_or_unknown_app_after_copy_prevents_mode_write(self):
         for status in (True, None, OSError('status unavailable')):
             with self.subTest(status=status):
-                self.run.side_effect = [result('button returned:Continue'), result('stopped'), result()]
+                self.run.side_effect = [result('button returned:Switch and restart'), result('stopped'), result()]
                 before = self.files()
                 with mock.patch.object(switcher._platform, 'is_running',
                                        side_effect=[False, status]):
@@ -232,7 +232,7 @@ class SwitchTests(unittest.TestCase):
     def test_changed_attachment_after_quit_is_not_overwritten(self):
         def run(argv, **kwargs):
             if 'display dialog' in argv[-1]:
-                return result('button returned:Continue')
+                return result('button returned:Switch and restart')
             self.config.write_text('{"deploymentMode":"1p","changed":true}')
             return result('stopped')
         self.run.side_effect = run
@@ -268,7 +268,7 @@ class SwitchTests(unittest.TestCase):
         self.assertEqual(self.files(), before)
 
     def test_failed_reopen_keeps_chosen_mode_and_explains_next_action(self):
-        self.run.side_effect = [result('button returned:Continue'), result('stopped'),
+        self.run.side_effect = [result('button returned:Switch and restart'), result('stopped'),
                                subprocess.CalledProcessError(1, 'open')]
         with self.assertRaisesRegex(switcher.SwitchError, 'Open Claude to continue'):
             self.switch()
@@ -282,8 +282,8 @@ class SwitchTests(unittest.TestCase):
                 self.switch()
                 script = self.run.call_args.args[0][-1]
                 self.assertIn(label, script)
-                self.assertIn('"SCG Router"', script)
-                self.assertIn('buttons {"Cancel", "Continue"}', script)
+                self.assertIn('"Softcom Router"', script)
+                self.assertIn('buttons {"Cancel", "Switch and restart"}', script)
                 self.assertIn(json.dumps(str(switcher._platform._dialogs.ICON), ensure_ascii=False), script)
                 for word in ('nonce', 'loopback', 'catalogue', 'token', 'endpoint', 'process'):
                     self.assertNotIn(word, script.lower())

@@ -184,12 +184,14 @@ class NativeKeyPromptTests(unittest.TestCase):
             (home / 'current').write_text('synthetic-release')
             state = dict(setup=dict(nonce='synthetic', expires=99999999999),
                          port=1, token='synthetic', clients='codex')
-            owners = dict(native_dialog=SimpleNamespace(message=messages.append),
+            owners = dict(client_dialog=SimpleNamespace(desktop_home=None),
+                native_dialog=SimpleNamespace(message=messages.append),
                 diagnostics=SimpleNamespace(_provider_defs=lambda: SimpleNamespace(unhandled=lambda *a: True),
                                             _key_private=None),
                 codex_config=SimpleNamespace(read_receipt=lambda *a: {'clients': {}}))
             def child(*args, **kwargs):
                 with mock.patch.object(work_account, 'collect', side_effect=work_account.SignInFailed('Contact IT.')), \
+                        mock.patch.object(work_account, 'offer_manual', return_value=None), \
                         mock.patch.object(key_prompt.key_dialog, 'message',
                                           side_effect=lambda tool, text, **kw: messages.append(text)):
                     code = key_prompt.run_window('http://127.0.0.1:1/t/setup/n',

@@ -1,0 +1,64 @@
+name: "Auto: Check desktop visuals"
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/router-desktop]
+  pull_request:
+    branches: [development, main]
+    paths:
+      - '.github/workflows/desktop-visual.yml'
+      - 'docs/DESIGN.md'
+      - 'docs/UI-UX.md'
+      - 'router/packaging/**'
+      - 'router/ai_router/key_dialog.py'
+      - 'router/ai_router/work_account.py'
+      - 'router/ai_router/key_prompt.py'
+      - 'router/tools/desktop_*.py'
+      - 'router/tests/test_desktop*.py'
+
+permissions:
+  contents: read
+jobs:
+  visual:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, target: linux/x86_64}
+          - {runner: windows-2025, target: windows/x86_64}
+          - {runner: macos-15, target: darwin/arm64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Prepare Linux display and font support
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libxft-dev libxss-dev fonts-dejavu-core zenity dbus-x11 python3-dbus python3-gi gir1.2-dbusmenu-gtk3-0.4
+      - name: Prepare Linux menu compiler
+        if: runner.os == 'Linux'
+        run: rustup toolchain install 1.90.0 --profile minimal
+      - name: Exercise desktop controls with synthetic data
+        working-directory: router
+        shell: bash
+        run: |
+          python -m unittest tests.test_desktop_design tests.test_desktop_app tests.test_desktop_channel tests.test_desktop_power
+          python -m unittest tests.test_popup_style tests.test_desktop_reopen tests.test_desktop_prompts
+          python -m unittest tests.test_key_prompt tests.test_native_key_prompt tests.test_work_account_waiting
+          display=()
+          if [ "$RUNNER_OS" = Linux ]; then
+            display=(dbus-run-session -- xvfb-run -a -s '-screen 0 1600x1100x24')
+          fi
+          "${display[@]}" python tools/desktop_visual_runtime.py "${{ matrix.target }}" visual-results --dialogs
+      - name: Save synthetic window gallery
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-${{ matrix.runner }}
+          path: router/visual-results/
+          if-no-files-found: error
+          retention-days: 14

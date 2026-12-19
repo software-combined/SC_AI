@@ -109,7 +109,7 @@ class FeedTests(unittest.TestCase):
         (home / 'releases' / '1.0.0' / 'packaging').mkdir(parents=True)
         (home / 'releases' / '1.0.0' / 'packaging' / 'VERSION').write_text('1.0.0\n')
         (home / 'current').write_text('1.0.0\n')
-        latest = {'version': '2.0.0', 'url': ORIGIN + '/bundles/2.0.0.tar.gz',
+        latest = {'version': '2.0.0', 'channel': 'stable', 'url': ORIGIN + '/bundles/2.0.0.tar.gz',
                   'sha256': hashlib.sha256(b'blob').hexdigest(), 'serial': 1,
                   'download_auth': {'legacy': 'ignored'}}
         seen = []

@@ -123,6 +123,18 @@ desktop entry, resolves its supported command shape, and validates the matching
 Electron `resources/app.asar` package metadata. It reads only `package.json`
 from the archive and never launches the desktop command or wrapper. Linux
 tray switching uses this verified entry and waits for bundled writers.
+When the Codex desktop entry is absent, Router also checks the ChatGPT entry.
+A verified running ChatGPT Extra copy counts as an open writer. Its cached
+executable never becomes a launch target.
+
+The retained `notice_linux` worker checks the Codex profile lock and executable,
+then rechecks the same process after consent. It waits for exit before launching
+the same edition and checks for a new profile owner. It never signals by name.
+
+For the Linux system Claude Desktop launcher, Router verifies the default
+bundled `claude` executable and its adjacent app archive. A named profile or
+executable override cannot identify the default app. A partial process list
+can confirm an open desktop but cannot prove it has closed.
 Native desktop acceptance remains separate from these source and filesystem checks. A
 process that execs another program keeps its start time and stays tracked; an
 exited process still waiting for its parent (a zombie) can no longer write, so

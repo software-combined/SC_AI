@@ -126,6 +126,7 @@ class ExpressUpdates(unittest.TestCase):
     def test_stable_and_beta_express_reach_the_same_applying_path(self):
         for channel in ('stable', 'beta'):
             with self.subTest(channel=channel):
+                self.latest['channel'] = channel
                 (self.home / 'channel').write_text(channel)
                 (self.home / 'current').write_text('1.0.0')
                 self.assertEqual(self.run_update(), 0)

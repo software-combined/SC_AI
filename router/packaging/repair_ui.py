@@ -14,7 +14,7 @@ def _load(name):
 def close_assistants(home, run=subprocess.run, *, removing=False, owned=False):
     """Explicit repair/removal only. Scheduled updates never call this helper.
 
-    `owned` means every attachment is already SCG Router's own, so repair rewrites nothing.
+    `owned` means every attachment is already Softcom Router's own, so repair rewrites nothing.
     """
     entries = _load('codex_config').read_receipt(home).get('clients', {})
     labels = {'codex': 'Codex', 'claude': 'Claude Code', 'claude-desktop': 'Claude desktop'}
@@ -32,9 +32,9 @@ def close_assistants(home, run=subprocess.run, *, removing=False, owned=False):
     if removing:
         question = ('Removal will switch Claude desktop back to your Claude subscription.\n\n'
                     'Choose Continue to close Claude after its work finishes. '
-                    'Choose Cancel to keep SCG Router.')
+                    'Choose Cancel to keep Softcom Router.')
     else:
-        question = ('Update or repair will refresh settings for %s.\n\n'
+        question = ('Repair will refresh settings for %s.\n\n'
                     'Close any active terminal sessions first. Choose Continue to close desktop apps '
                     'after their work finishes. Choose Cancel to leave setup for later.' % names)
     if dialog.confirm_result(question, home) is not True:

@@ -17,8 +17,21 @@ _tool = loader.load(Path(__file__).resolve().parents[1] / 'ai_router/dialog_tool
 _shell = loader.load(Path(__file__).resolve().with_name('windows_shell.py'))
 ps_quote = _shell.ps_quote  # One PowerShell literal rule for every Windows dialog.
 
-TITLE = 'SCG Router'
+TITLE = 'Softcom Router'
 ICON = Path(__file__).resolve().parent / 'assets' / 'router-icon.png'
+
+
+desktop_home = None  # The desktop and graphical installer opt in for their own sessions.
+
+
+def desktop_prompt():
+    return loader.load(Path(__file__).with_name('desktop_prompt.py'))
+
+
+def desktop_answer(text, labels):
+    if desktop_home is None:
+        return None
+    return desktop_prompt().show(desktop_home, text, labels)
 
 
 def tool(platform_name=None, which=None, home=None):

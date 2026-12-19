@@ -95,11 +95,12 @@ Publishing a new feed alone cannot repair an old controller that rejects downloa
 before making its first network request. Do not claim automatic recovery on such
 hosts without proving their update path works.
 
-Linux dialogs use the retained setup wrapper after the download is deleted,
+Setup and key entry use the bundled desktop theme. On Linux, native fallback
+dialogs use the retained setup wrapper after the download is deleted,
 with system Zenity as a fallback. The wrapper scopes GTK dependencies to its
 dialog child, so service processes do not inherit bundled library overrides.
 
-**Update or repair** uses the newest verified maintenance controller and the
+**Repair** uses the newest verified maintenance controller and the
 public release for the saved channel. The explicit `--repair` path preserves
 keys, subscription sign-ins, connected assistants and disabled tools. It asks
 to close assistants only when a connection needs rewriting, or when Claude desktop
@@ -107,15 +108,15 @@ uses OpenRouter, because that connection changes while Claude is closed. Automat
 updates never force an assistant closed. A one-shot public repair does not
 replace a saved custom feed. Controller and stable-launcher delivery can finish
 even when an assistant receipt needs attention. Connection conflicts retain
-their own warning. Choose **Sign in with work account** when model access is missing.
-The secure window also offers **Use my own key**. **Manage Router > Replace model key**
+their own warning. Use a Microsoft work account to get a key through Softcom Hub,
+or choose **Enter my own OpenRouter API key**. **Providers → Manage key…**
 remains available for recovery. A saved key is kept unless the provider confirms
 that it no longer works; an outage or an unknown result does not permit replacement.
 Fresh subscription installs retain the assistant's native model default.
 Explicit model choices and the default for users without a subscription are preserved.
 Setup applies subscription answers to the connected assistants before its closing notice.
 That one notice names each connected assistant and how to restart it. It does not
-claim that a reply works; **Check setup** in the menu checks that.
+claim that a reply works; **Support → Check setup** checks that.
 
 Claude desktop can connect without a terminal client. Automatic SC tool delivery
 also needs the Claude Code setup tools from the desktop app's Install page.
@@ -124,7 +125,7 @@ It guides existing desktop users there instead of repeating a repair request.
 This does not attach the terminal client or restart an assistant.
 Manual CLI setup waits for the access window after attaching the selected assistants.
 It then applies saved subscription answers. Cancelled or unavailable windows leave
-setup pending. Keep the saved key and choose **Check setup** in SCG Router to finish.
+setup pending. Keep the saved key and choose **Check setup** in Softcom Router to finish.
 
 ## Acceptance matrix
 
@@ -135,7 +136,7 @@ separate from native-package acceptance.
 | Gate | Required evidence |
 | --- | --- |
 | Fresh computer | Install with no Python or Git; use an installed, signed-in supported assistant. |
-| Retained files | Delete the download or eject the DMG, then restart the router and the SCG Router app. |
+| Retained files | Delete the download or eject the DMG, then restart the router and the Softcom Router app. |
 | Existing user | Upgrade and same-version repair preserve key, channel, custom feed, instructions, policy and disabled plugins. |
 | Assistant attachment | Verify desktop-only setup and attaching another assistant without detaching the first. |
 | Ready state | See one closing notice naming the attached assistants. After their restart, **Check setup** observes a routed reply and enabled SC tools. Reopening the same installer shows only the up-to-date notice. |

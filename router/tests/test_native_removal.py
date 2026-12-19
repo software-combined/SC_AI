@@ -2,7 +2,7 @@
 
 Reproduced on Windows 20/10/2026: removal during an update printed "deferred" and
 exited 0 without removing anything; after a successful removal the tray menu kept
-running; and Settings > Apps had no SCG Router entry to uninstall from.
+running; and Settings > Apps had no Softcom Router entry to uninstall from.
 """
 import io
 import os
@@ -109,8 +109,8 @@ class WindowsEntryTests(unittest.TestCase):
                 installed = run.call_args.args[0][-1]
                 shortcuts._windows_remove(home, run)
                 removed = run.call_args.args[0][-1]
-        for text in ('SCG Router.lnk', 'Uninstall SCG Router.lnk', shortcuts.UNINSTALL_KEY,
-                     "'DisplayName' -Value 'SCG Router'", "'DisplayVersion' -Value '1.3.6'",
+        for text in ('Softcom Router.lnk', 'Uninstall Softcom Router.lnk', shortcuts.UNINSTALL_KEY,
+                     "'DisplayName' -Value 'Softcom Router'", "'DisplayVersion' -Value '1.3.6'",
                      '--action remove', "throw 'ownership'"):
             self.assertIn(text, installed)
         # Removal deletes a shortcut or the Apps entry only when it points at this home.
@@ -151,7 +151,7 @@ class RemovalFlowTests(unittest.TestCase):
                     codex_switch_config=mock.Mock(), repair_ui=mock.Mock(),
                     native_controller=mock.Mock(**{'launcher_source.return_value': Path('/source')}),
                     codex_config=mock.Mock(**{'read_receipt.return_value': {'clients': {'codex': {}}}}))
-                dialog.confirm.return_value = True
+                dialog.confirm_result.return_value = True
                 run = mock.Mock(return_value=SimpleNamespace(returncode=0, stdout=stdout))
                 with mock.patch.object(setup, 'load', side_effect=owners.__getitem__), \
                         mock.patch.object(setup.subprocess, 'run', run):
