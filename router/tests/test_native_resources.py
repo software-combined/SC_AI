@@ -253,8 +253,7 @@ class NativeResourcesTests(unittest.TestCase):
 class WindowsPreparationTests(unittest.TestCase):
     def test_controller_retention_does_not_advance_its_pointer_until_activation(self):
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            source, home = root / 'source', root / 'home'
+            source, home = Path(temporary) / 'source', Path(temporary) / 'home'
             home.mkdir()
             (home / 'control-version').write_bytes(b'1.3.21\r\n')
             blob, _, _ = payload('1.3.23')
@@ -264,17 +263,18 @@ class WindowsPreparationTests(unittest.TestCase):
             self.assertTrue(installer.is_file())
             self.assertEqual((home / 'control-version').read_bytes(), b'1.3.21\r\n')
             self.assertFalse((home / 'update_launch.py').exists())
-            controller.install(home, installer.parent.parent)
+            with mock.patch('shutil.copy2', side_effect=AssertionError('redundant copy')):
+                controller.install(home, installer.parent.parent)
             self.assertEqual((home / 'control-version').read_text().strip(), '1.3.23')
 
     def test_verified_native_staging_keeps_live_pointers_and_preferences_unchanged(self):
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            owner, home, latest, data = NativeResourcesTests().fixture(root)
+            owner, home, latest, data = NativeResourcesTests().fixture(Path(temporary))
             for name, value in (('setup-current', b'old\r\n'), ('desktop-preferences.json', b'{"autostart":false}')):
                 (home / name).write_bytes(value)
             before = {p.name: p.read_bytes() for p in home.iterdir() if p.is_file()}
-            permanent = owner.stage(home, latest, 'file:///latest.json', lambda _: data)
+            with mock.patch('shutil.copytree', side_effect=AssertionError('redundant copy')):
+                permanent = owner.stage(home, latest, 'file:///latest.json', lambda _: data)
             self.assertTrue((permanent / 'installer.json').is_file())
             self.assertEqual({p.name: p.read_bytes() for p in home.iterdir() if p.is_file()}, before)
             with self.assertRaises(ValueError):

@@ -250,7 +250,8 @@ def register(client, root, names, run=subprocess.run, which=shutil.which, market
             return f'{client}: plugin choices unavailable; registration deferred', 1
         installed, disabled = choices
         off = {n for n in names if f'{n}@{marketplace}' in disabled}
-        commands = _commands(client, root, [n for n in names if n not in off], marketplace, installed)
+        active = plugin_refresh.fallback_names(client, root, names, marketplace, installed, off)
+        commands = _commands(client, root, active, marketplace, installed)
         if client == 'codex' and _old_codex_source(call, marketplace):
             commands.insert(0, ['codex', 'plugin', 'marketplace', 'remove', marketplace])
     refused = 0

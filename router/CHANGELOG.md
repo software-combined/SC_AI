@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Start manual updates immediately. Reduce repeated Windows setup copies and
+  task snapshot waits. Refresh the Chat Spend runtime path without reinstalling
+  an unchanged plugin while its server is running.
+
 ## 1.7.12
 
 - Ship scg-optimise-ci 0.1.20 to measure CI cost and wait, protect regression

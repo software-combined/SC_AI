@@ -14,7 +14,7 @@ from tests.test_native_setup import module
 
 class DesktopUpdateTests(unittest.TestCase):
     def setUp(self):
-        self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.enterContext(patch.dict(os.environ, CODEX_HOME=str(self.home)))
 
     def test_tray_tracks_service_even_during_updates_and_key_setup(self):
@@ -43,6 +43,14 @@ class DesktopUpdateTests(unittest.TestCase):
         session.tick(state, self.home / 'request', None)
         self.assertEqual(state['next_check'], 30)
         window.send.assert_not_called()
+
+    def test_manual_desktop_update_drops_inherited_scheduler_origin(self):
+        control = module('desktop_control')
+        run = Mock(return_value=subprocess.CompletedProcess([], 0, stdout='updated'))
+        with patch.dict(os.environ, ROUTER_UPDATE_ORIGIN='control'):
+            control._installer(self.home, ['--update'], run)
+            self.assertNotIn('ROUTER_UPDATE_ORIGIN', run.call_args.kwargs['env'])
+            self.assertEqual(os.environ['ROUTER_UPDATE_ORIGIN'], 'control')
 
     def test_package_versions_health_and_cancelled_repair(self):
         setup = module('native_setup')
@@ -92,6 +100,47 @@ class DesktopUpdateTests(unittest.TestCase):
         self.assertEqual(register()[1], 0)
         self.assertEqual(run.call_count, 1)
         self.assertEqual(run.call_args.args[0], ['codex', 'plugin', 'add', 'changed@local'])
+
+    def test_chat_spend_runtime_refresh_preserves_the_running_plugin(self):
+        skills = module('agent_skills')
+        name, market = 'scg-chat-spend', skills.MARKETPLACE
+        root = self.home / 'marketplace'
+        src = root / 'plugins' / name
+        cache = self.home / 'plugins/cache' / market / name / '0.1.4'
+        (src / '.codex-plugin').mkdir(parents=True)
+        (src / '.codex-plugin/plugin.json').write_text('{"version":"0.1.4"}')
+        (src / 'codex-mcp.json').write_text('{"mcpServers":{"scg_chat_spend":{}}}')
+        (src / 'server.py').write_bytes(b'original\r\n')
+        (self.home / 'old-python').touch()
+        skills.chat_spend_binding.bind(src, self.home, str(self.home / 'old-python'))
+        shutil.copytree(src, cache)
+        (cache / 'server.py').write_bytes(b'original\n')
+        skills.chat_spend_binding.bind(src, self.home, sys.executable)
+        (self.home / 'config.toml').write_text(
+            f'[marketplaces."{market}"]\nsource_type="local"\nsource={json.dumps(str(root))}\n'
+            f'[plugins."{name}@{market}"]\nenabled=true\n')
+        run = Mock(return_value=Mock(returncode=0))
+        with (cache / 'server.py').open() as active:
+            skills.register('codex', root, [name], run, marketplace=market)
+            self.assertEqual(run.call_count, 0)
+            self.assertEqual(active.read(), 'original\n')
+        self.assertEqual((cache / 'codex-mcp.json').read_bytes(), (src / 'codex-mcp.json').read_bytes())
+        # An unknown sibling triggers CLI discovery without reinstalling the live server.
+        listing = {'installed': [{'pluginId': f'{name}@{market}', 'enabled': True}]}
+        run.return_value = subprocess.CompletedProcess([], 0, stdout=json.dumps(listing))
+        skills.register('codex', root, [name, 'new'], run, which=Mock(return_value='codex'), marketplace=market)
+        added = [call.args[0][-1] for call in run.call_args_list if call.args[0][1:3] == ['plugin', 'add']]
+        self.assertEqual(added, [f'new@{market}'])
+        # Unrelated edits must go through the normal client-owned installation path.
+        binding = cache / 'codex-mcp.json'
+        custom = json.loads(binding.read_text())
+        custom['mcpServers']['scg_chat_spend']['args'] = ['custom']
+        binding.write_text(json.dumps(custom))
+        self.assertEqual(skills.plugin_refresh.pending(root, [name], market), [name])
+        self.assertEqual(json.loads(binding.read_text()), custom)
+        shutil.copyfile(src / binding.name, binding)
+        (src / 'server.py').write_text('new release')
+        self.assertEqual(skills.plugin_refresh.pending(root, [name], market), [name])
 
     def test_slow_plugin_defers_only_its_own_marketplace(self):
         skills = module('agent_skills')

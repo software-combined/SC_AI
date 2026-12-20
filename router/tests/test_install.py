@@ -303,6 +303,7 @@ class InstallTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 feed_verify.beta_feed_url('not-a-url')
 
+    @mock.patch.dict(os.environ, ROUTER_UPDATE_ORIGIN='control')
     def test_jitter_bounded(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp) / 'home'

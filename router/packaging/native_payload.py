@@ -134,7 +134,7 @@ def retain_directory(staged, destination):
             time.sleep(0.1)
 
 
-def retained(resources, home, expected_target=None, *, repair=False):
+def retained(resources, home, expected_target=None, *, repair=False, staged_download=False):
     """Stage and atomically retain one immutable package; returns its path."""
     resources, home = Path(resources).resolve(), Path(home).expanduser()
     doc = metadata(resources, expected_target)
@@ -166,6 +166,10 @@ def retained(resources, home, expected_target=None, *, repair=False):
         if not repair:
             raise ValueError('The installed setup files have changed.')
         destination = base / (destination.name + '-repair-' + uuid.uuid4().hex[:12])
+    if staged_download:
+        # Only an isolated, verified download can be consumed. Keep external installer files intact.
+        retain_directory(resources, destination)
+        return destination
     with tempfile.TemporaryDirectory(dir=base) as temporary:
         staged = Path(temporary) / 'Resources'
         shutil.copytree(resources, staged)
