@@ -1,5 +1,14 @@
 # Changelog
 
+## scg-optimise-ci 0.1.20 (2026-12-20)
+
+- Measure what still costs time and money if tests take zero seconds.
+  Check scheduling and reporting delays against representative runs.
+- Keep hosted coverage separate from supplemental proof. Match reports
+  to the production inventory and preserve unique defect checks.
+- Verify faster local test commands and deferred fixture setup. Add ten
+  cases covering cost, coverage, evidence reuse and failure handling.
+
 ## scg-optimise-ci 0.1.19 (2026-12-20)
 
 - Count real attempts, billable work and time to a required decision.

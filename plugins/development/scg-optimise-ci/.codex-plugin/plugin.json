@@ -1,6 +1,6 @@
 {
   "name": "scg-optimise-ci",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "description": "Diagnose slow, failing or blocked CI, billing, repeated work and test growth. Protect coverage, regression tests and release gates.",
   "author": {"name": "Software Combined"},
   "skills": "./skills/",

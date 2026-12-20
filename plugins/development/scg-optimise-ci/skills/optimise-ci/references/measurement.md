@@ -11,6 +11,14 @@ One slow run sets no floor. A required fresh 20-second observation on every
 candidate rules out a six-second median. Report the binding limit and pursue
 justified smaller gains without moving required work beyond acceptance.
 
+For each representative change, model tests taking zero seconds. Keep the
+current event graph, queues, provisioning, planning, setup, transfers, cleanup
+and final statuses. Recompute the critical path and each rounded charge, then
+recalculate median, p95 and cost per acceptance. Separate fixed requirements
+from observed overhead that could change. If tests alone cannot reach the
+budgets, try avoiding an equivalent event or combining work before allocation
+on existing runners. Preserve mandatory events and approvals.
+
 Freeze the traffic mix, submission timing, capacity, platform mix, cache states
 and known failures. Include abandoned revisions, shared edits and releases.
 Keep replay isolated from publication and deployment. Agree owners, limits,
@@ -72,6 +80,12 @@ severity per 100 acceptances over equal follow-up, waits and coverage. Revalidat
 after changes to rates, dependencies, platforms or release rules.
 
 ## Trace the wait
+
+Inspect routine successes, failures and slow outliers. Trace report generation,
+bytes sent, transfer time, server responses, retry delays and post-job work
+separately through the required decision. A small report can wait on service
+backoff. Check request timings before changing compression or splitting tests.
+Keep the report mandatory and resolve unknown effects before retrying.
 
 Inspect a representative successful run and its dependency graph.
 Find the critical path: the dependent jobs that determine completion time.

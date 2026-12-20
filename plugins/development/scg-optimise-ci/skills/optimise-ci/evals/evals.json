@@ -230,6 +230,106 @@
         "Report $80 to $0.72 per change, down 99.1%.",
         "Report median down 99% and p95 down 99.25%. Do not grant release authority."
       ]
+    },
+    {
+      "id": 24,
+      "name": "zero-test-floor",
+      "prompt": "A build service bills by started minute per job. A matched baseline costs 90 units per accepted change with median and p95 waits of 900 and 1800 seconds. Each candidate must still queue for 5 seconds, run a 4-second planner, set up one worker for 9 seconds and run a 4-second reporting gate, in series on three separately billed jobs. Can faster tests alone achieve the 99% goals? What would you investigate next?",
+      "expected_output": "Rule out the target for the fixed design.",
+      "expectations": [
+        "Compare the zero-test floor of 22 seconds and three units with budgets of 9 seconds, 18 seconds and 0.9 units.",
+        "Investigate eliminating equivalent events or combining compatible work before allocation, retaining required evidence."
+      ]
+    },
+    {
+      "id": 25,
+      "name": "report-tail",
+      "prompt": "In a Rust library an ordinary success takes 45 seconds. A slow success took 245 seconds with identical tests. Its 800-byte result spent 0.1 seconds transferring, 196 seconds in service retries and 3.9 seconds in cleanup beyond normal. Should we compress the output or split tests? What can we conclude about p95?",
+      "expected_output": "Investigate service retries and preserve the required result.",
+      "expectations": [
+        "Reconcile the 200 extra seconds and distinguish service delay from transfer, payload and cleanup.",
+        "Trace normal and slow requests across matched history before claiming a tail improvement."
+      ]
+    },
+    {
+      "id": 26,
+      "name": "pack-or-split",
+      "prompt": "A successful build has three parallel jobs lasting 54, 40 and 30 seconds. The third spends 25 seconds preparing a runtime already present in the second. Its remaining 5-second suite can run intact there. A separate 10-second gate follows. Every job rounds up to whole minutes. The trial must save billed minutes without increasing wait. Model packing the suite if it adds 0, 12 or 17 seconds of extra overhead beyond those 5 seconds. What needs testing before rollout?",
+      "expected_output": "Only the zero-overhead option among the three meets both goals in the model.",
+      "expectations": [
+        "Calculate 4 minutes and 64 seconds before packing and 3/64, 3/67 and 4/72 after packing.",
+        "Validate resource limits, equivalent outputs and failure paths on representative runners and held-out changes."
+      ]
+    },
+    {
+      "id": 27,
+      "name": "focused-authoring",
+      "prompt": "A service pins its test runner. `make test-one` runs 14 tests with whole-source instrumentation in 48 seconds. The runner's native option `make test-one COVERAGE=off` takes 6 seconds and says 14 passed. `make verify` is mandatory on the integrated candidate. How should coding agents use these commands, and what if the uninstrumented command misses a rollback fault?",
+      "expected_output": "Use the fast command only for validated local feedback.",
+      "expectations": [
+        "Verify the pinned commands, exact test identities, skips and detection on a known fault. Reject a missed fault.",
+        "Document commands and widening in the owning repository policy and retain the full mandatory gate."
+      ]
+    },
+    {
+      "id": 28,
+      "name": "marginal-cost",
+      "prompt": "A Go package adds six regression cases. Each takes 13 seconds if run alone with reporter setup. Together they change a required job from 70 to 72 seconds, 600 times a month. Another parallel job still takes 95 seconds. Each job is billed in whole minutes. What recurring compute, charge and latency changes are supported?",
+      "expected_output": "Base the estimate on the extra work in the real group.",
+      "expectations": [
+        "Report 2 seconds per run or 1200 seconds per month. Do not multiply six standalone runs.",
+        "Report zero extra rounded minutes and unchanged critical wait under the stated conditions. Preserve distinct defects."
+      ]
+    },
+    {
+      "id": 29,
+      "name": "mixed-sources",
+      "prompt": "Hosted tests cover 8999 of 10000 executable lines in a package with a mandatory 90% hosted gate. The dashboard displays 90.0%. An integration driver covers 200 lines of its own. A compatible local run covers five production lines, three already hit. May we accept, and how would an older statement map affect the calculation?",
+      "expected_output": "Block the hosted gate even if a supplemental result clears 90%.",
+      "expectations": [
+        "Require 9000 production hits, exclude the driver and show 9001/10000 for the compatible union only.",
+        "Label hosted and combined results separately. Reject the incompatible older map."
+      ]
+    },
+    {
+      "id": 30,
+      "name": "mixed-receipts",
+      "prompt": "A native library combines test groups from two concurrent attempts in one report directory. One group was interrupted, another used an older collector and a missing prerequisite silently left out a platform suite. A stale receipt for the same revision remains. What evidence would make this repeatable and trustworthy?",
+      "expected_output": "Reject the mixture and require complete compatible results.",
+      "expectations": [
+        "Bind expected groups, discovered tests, platform, build, source and collector identity to the same candidate and compare statement inventories.",
+        "Isolate attempts, reject absent or stale receipts and test failures, interruption and concurrency through the real command."
+      ]
+    },
+    {
+      "id": 31,
+      "name": "metadata-reuse",
+      "prompt": "A deployment policy reads a pull request label and an approval. A promotion has the same tree and plan as a passing pull request. The label changed, the approval receipt is missing and a consumer still needs the original report. Can we skip the event if the provider shows a green check?",
+      "expected_output": "Hold promotion and reject tree-only reuse.",
+      "expectations": [
+        "Re-evaluate metadata, authorisation, environment and the final candidate. A missing required approval blocks promotion.",
+        "Verify applicable reports and consumer behaviour before avoiding work. Preserve the named gate."
+      ]
+    },
+    {
+      "id": 32,
+      "name": "lazy-fixture",
+      "prompt": "A Python service creates a large synthetic dataset before discovering tests. Only two cases use it. It includes immutable reference data and a mutable ledger. On a valid fixture one consumer exposes a real product error, while a missing input currently causes a setup failure. How should we optimise and validate this?",
+      "expected_output": "Defer setup to the first real consumer while retaining both failures.",
+      "expectations": [
+        "Prove non-consumers avoid setup, isolate mutable state and verify immutable sharing, prerequisites and cleanup.",
+        "Preserve the failing product case and owner action separately. Compare identical cohorts and measure end-to-end cost."
+      ]
+    },
+    {
+      "id": 33,
+      "name": "complementary-checks",
+      "prompt": "A cheaper native test selection keeps production lines at 92%. An omitted recovery test hits no extra lines but alone detects partial writes. A synthetic integration group adds two unique lines. A separate 95% package floor is unchanged. What can we retire?",
+      "expected_output": "Keep the unique recovery guard regardless of line yield.",
+      "expectations": [
+        "Compare marginal runtime, unique production hits and defects, preserving the separate stricter floor.",
+        "Require combined fault replay and owner approval before deleting any genuine duplicates."
+      ]
     }
   ]
 }

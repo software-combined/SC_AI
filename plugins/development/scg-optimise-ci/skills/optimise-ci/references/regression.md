@@ -5,7 +5,8 @@
 1. Freeze measurable production units (such as packages or services) before
    comparing. Enforce at least 90% for each. A pooled pass cannot offset a weak
    unit. Inventory all shipped executable source, including files the suite never
-   loads. Check the actual instrumentation, discovery roots, subprocesses, generated code,
+   loads. Separate production sources from test and integration drivers. Never
+   credit a driver's own lines to the product. Check discovery, subprocesses, generated code,
    source maps and exclusion changes against that inventory. Document justified
    exclusions and review changes with the owner. Never drop hard cases to pass.
 2. Collect original reports for the exact candidate, required jobs, platforms,
@@ -18,7 +19,8 @@
    or double-count overlaps. Check required per-platform and package gates
    independently before pooling. Compare like scopes before and after.
 4. Require a positive denominator and compare raw counts, for example
-   `100 * covered >= 90 * executable`. A rounded 90% may fail. Report
+   `100 * covered >= 90 * executable`. Require the ceiling of the applicable
+   floor times the denominator. A rounded 90% may fail. Report
    whole-source, component, branch, function and changed-line results separately.
    An affected run or a high changed-line score cannot certify the whole tree.
    For a proven documentation-only scope with no executable source, record
@@ -31,9 +33,25 @@
    policy allows. Avoid adding another full run merely to collect it.
 
 Below the floor, show the gap at a fixed denominator
-(`ceil(0.90 * executable) - covered` lines), identify unprotected behaviours
+(`ceil(required_fraction * executable) - covered` lines), identify unprotected behaviours
 and add focused regressions. Preserve existing blocks and prevent backsliding
 while repairing the gap. An interim ratchet cannot certify 90%.
+
+## If combining hosted, local or native reports
+
+Keep the default hosted result visible. A combined diagnostic cannot repair
+a mandatory hosted failure. Before pooling, compare the expected groups and
+test identities with actual discovery, executions, skips and receipts. Match
+each group to its declared build digest, test version, platform, source roots,
+control files and collector version. Require compatible source content and
+statement maps. Never infer equivalence from matching filenames or totals.
+
+Isolate attempts and publish completion evidence only after every required
+group succeeds. Exercise missing prerequisites, missing or conflicting
+receipts, interrupted and concurrent attempts, stale versions and partial
+discovery through the real command. Reject any incomplete group. Report
+incremental runtime, newly covered production lines and distinct defects per
+group. Even a test with zero extra hits can be the only recovery guard.
 
 ## Review test additions as well as removals
 
@@ -49,10 +67,11 @@ For a fix, demonstrate the regression fails for the expected reason before
 the fix and passes afterwards. If necessary, use an isolated disposable copy
 with one realistic fault. Never inject faults into a shared tree or live service.
 For each change record added and removed cases, fixture and setup time,
-suite duration, retries and runner use per change. Estimate additional monthly
-cost as extra cost per run × monthly runs plus upkeep. Measure added acceptance
-seconds separately. Flag repeated scenarios,
-rising tail time or compute with no new behaviour. Set a budget from local
+suite duration, retries and runner use per change. Compare the real group
+with and without the additions. Charge shared reporter setup once. Apply
+billing increments before subtracting costs. Multiply the difference by
+monthly runs and add upkeep. Measure added acceptance seconds separately.
+Flag repeated scenarios, rising tail time or compute with no new behaviour. Set a budget from local
 history with owner, reason and review date for exceptions. A valuable guard
 can justify more time. Review cheaper ways to exercise it before pruning.
 
@@ -73,8 +92,11 @@ Keep the fake within the narrowest fixture scope and restore state after each te
 Where practical, make unexpected live service calls fail immediately.
 Preserve assertions, healthy and failure cases, intentional timeout tests and real integration coverage.
 
-Build expensive shared state once per fixture scope, such as a seeded database template,
-then give each test its own copy. Copies keep isolation that one shared instance would lose.
+Trace fixture consumers. Defer costly synthetic setup to first use when
+non-consumers need none of it. Share only proven immutable inputs under
+matching prerequisites. Give each test its own mutable copy. Check every
+caller, including non-consumers, missing prerequisites and concurrent use.
+Keep authentic setup failures and compare the same test identities and outputs.
 Register cleanup before the first step that can fail, so a failed seed leaks no process or file.
 Engine settings tuned for long production work can slow short test workloads.
 Change them only in test configuration, and compare the same cases before and after.
@@ -103,6 +125,8 @@ A retry can gather diagnostics. Preserve both attempts and resolve the cause bef
 Separate infrastructure loss, such as a lost runner or provider outage, from test failure using provider evidence.
 Make each failure report name the test, the failed assertion and a command that reproduces it on the same candidate and environment.
 Record both outcomes, the inputs and the environment. Report the flaky test to its owner.
+Keep independent product defects visible with a reproducer, affected result
+and owner action. A faster passing subset cannot clear them.
 Fix the cause, such as shared state, order dependence, timing, unpinned inputs or a live service.
 Do not raise timeouts or add automatic retries to hide it.
 Quarantine a test only with the owner's approval, a named owner and an exit condition.

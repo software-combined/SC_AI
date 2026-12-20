@@ -10,7 +10,8 @@ Aim for 99% lower all-in cost per distinct accepted change and 99% lower
 median and p95 (95th percentile) time from candidate submission to required
 decision. Test feasibility first. Each must fall to at most 1% of its own
 positive matched baseline to claim the goal. Report smaller gains honestly.
-Use the target repository's rules, tools and required checks. Start small.
+Start on existing infrastructure. Use the repository's rules and tools.
+Model zero test time with all remaining costs and waits before tuning suites.
 This skill grants no permission to spend, change settings, publish or deploy.
 See [automatic updates](../../references/updates.md) for delivery.
 
@@ -44,16 +45,18 @@ Separate wait, runner seconds, provider-rounded charges and actual invoices.
 Apply the [coverage and regression checks](references/regression.md) before
 and after the change. Require **at least 90% of all executable production
 lines in each measurable production unit**. Define units before measuring.
-Preserve higher baselines and stricter repository,
-package, branch, function, platform and changed-line gates. Enforce the
-whole-source threshold on raw counts through a blocking check. Include
+Record the existing and required floors. Preserve higher baselines and
+stricter repository, package, branch, function, platform and changed-line
+gates. Exclude test drivers. Show hosted and supplemental results separately.
+Enforce the whole-source threshold on raw counts through a blocking check. Include
 unloaded files and merge compatible hits once. Selected tests cannot certify
 the whole repository. Missing or invalid evidence blocks acceptance.
 For non-code work explain applicability and require relevant checks such as
 schema validation, link checks, rendered previews or policy tests.
 
 If below 90%, report the shortfall and protect existing checks while closing
-the gap. Do not sign off the optimisation until the floor is met. For each
+the gap. Preserve independent product failures and assign them to an owner.
+Withhold acceptance until coverage and required checks pass. For each
 new or removed test name the defect and observable behaviour. Prove the
 retained regression fails on the defect and passes on the fix. Measure the
 added monthly cost and wait. Retain unique guards. Replay all protected faults
@@ -69,7 +72,8 @@ A small repository needs no artificial domains.
 Read the applicable [execution rules](references/execution.md) before changing
 events, jobs, setup, caching, selection, plugins, vendors or deployments.
 
-- Remove avoidable triggers before adding workers. For job changes, show
+- Look for work to remove on ordinary successes. Test combined changes to
+  setup, suite placement and overlap against held-out runs. For job changes, show
   one row per planner, worker and serial gate, even if the value is unknown.
   Give allocations, wait, runner seconds and rounded cost for each. Then
   compare net cost and critical-path wait.
@@ -85,6 +89,8 @@ events, jobs, setup, caching, selection, plugins, vendors or deployments.
 ## 4. Leave discoverable rules for coding agents
 
 In implementation mode, add or update persistent repository instructions.
+Measure a fast local command with identical focused tests and defect detection.
+Document it first, then the mandatory checks on the combined candidate.
 Follow [the repository rule checklist](references/agent-rules.md). Link the
 actual agent entry point to one owning policy. Reuse complete rules unchanged.
 For a read-only assessment, show gaps and the exact proposed patch without
