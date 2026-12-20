@@ -20,6 +20,7 @@ except ImportError:  # run as a script: the sibling module is on sys.path
 
 ROOT = Path(__file__).resolve().parent
 CODEX_BIN = codex_bin()
+PROBE_IMAGE = red_png(256) if '--image' in sys.argv else b''
 
 def _flag_value(name):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
@@ -216,9 +217,8 @@ def model_modalities(model):
 def media_items():
     """Attached synthetic media for --image/--audio; sizes are the evidence."""
     items = []
-    if '--image' in sys.argv:
-        items.append({'type': 'image',
-                      'url': 'data:image/png;base64,' + base64.b64encode(red_png()).decode()})
+    if PROBE_IMAGE:
+        items.append({'type': 'image', 'url': 'data:image/png;base64,' + base64.b64encode(PROBE_IMAGE).decode()})
     if '--audio' in sys.argv:
         # Audio key mirrors the image shape; upstream still rejects this leg.
         items.append({'type': 'audio',
@@ -457,7 +457,7 @@ try:
                 raise RuntimeError(str(event['params']))
     if attached:
         capable = 'image' in model_modalities(model)
-        print(json.dumps({'media_attached': {'image_bytes': len(red_png()) if '--image' in sys.argv else 0,
+        print(json.dumps({'media_attached': {'image_bytes': len(PROBE_IMAGE),
                                              'audio_bytes': len(silent_wav()) if '--audio' in sys.argv else 0,
                                              'image_capable': capable}}), flush=True)
         if '--image' in sys.argv and capable:

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.11
+
+- Add Mistral 5 Flash and Nano to the Codex and Claude Code pickers
+  where OpenRouter permits access. Both accept text and images.
+
 ## 1.7.10
 
 - Keep the app logo sharp when you magnify it in the Mac Dock.
