@@ -93,13 +93,13 @@ class ProfileRestartTests(unittest.TestCase):
         self.enterContext(mock.patch.dict(os.environ, XDG_CONFIG_HOME=str(home)))
         lock = home / 'Codex/SingletonLock'
         lock.parent.mkdir()
-        executable = home / 'ChatGPT'
+        # Ubuntu's multicall coreutils selects the command by executable filename.
+        executable = home / 'sleep'
         shutil.copy('/bin/sleep', executable)
         spawn = subprocess.Popen
 
         def start():
-            # Multicall coreutils selects sleep by argv[0]. Keep the app path for /proc.
-            app = spawn(['sleep', '30'], executable=executable)
+            app = spawn([str(executable), '30'])
             self.addCleanup(app.wait)
             self.addCleanup(app.terminate)
             return app

@@ -4,14 +4,16 @@
 
 ## 1.7.11
 
+- Release the desktop app, setup changes and sharper Mac Dock logo from the
+  two betas. Fix the Ubuntu restart test and allow for slow PowerShell startup
+  in the Windows identity test.
 - Add Mistral 5 Flash and Nano to the Codex and Claude Code pickers
   where OpenRouter permits access. Both accept text and images.
 
-## 1.7.10
+## 1.7.10 (beta only)
 
 - Keep the app logo sharp when you magnify it in the Mac Dock.
-- Ship the desktop app and setup changes from the 1.7.9 beta. Correct the
-  Windows and Linux test fixtures used to verify the release.
+- Update the Windows and Linux test fixtures used to verify the release.
 
 ## 1.7.9 (beta only)
 
