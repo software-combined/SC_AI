@@ -124,14 +124,18 @@ class WindowsIdentityBudgetTests(unittest.TestCase):
                 '[Security.Principal.WindowsIdentity]::GetCurrent().User.Value', "'%s'" % USER)
             script = 'function Get-AppxPackage { param($Name) };' + script
             kwargs.pop('creationflags', None)
+            # Cold PowerShell startup on Windows ARM can exceed the app's query budget.
+            self.assertEqual(kwargs['timeout'], 30)
+            kwargs['timeout'] = 60
             return subprocess.run([POWERSHELL, '-NoProfile', '-NonInteractive', '-Command', script], **kwargs)
 
         with self.assertRaises(OSError) as missing:
             platform.app_identity('win32', run)
         self.assertEqual(missing.exception.facts['reason'], 'app_unavailable')
         launcher.touch()
-        with self.assertRaises(OSError):
+        with self.assertRaises(OSError) as incomplete:
             platform.app_identity('win32', run)
+        self.assertEqual(incomplete.exception.facts['reason'], 'query_exit')
         for version in ('1.9.0', '1.10.0'):
             folder = root / ('app-' + version)
             folder.mkdir()
