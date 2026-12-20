@@ -33,7 +33,7 @@ class MiniMaxRegistryTests(unittest.TestCase):
         self.assertEqual(projected['slug'], PAID)
         self.assertEqual(projected['default_reasoning_level'], 'low')
 
-    def test_picker_replacements_keep_saved_routes_and_hide_previews(self):
+    def test_picker_replacements_keep_saved_routes(self):
         pairs = [('z-ai/glm-5.3', 'z-ai/glm-5.4'),
                  ('minimax/minimax-m3.1-flash', 'minimax/minimax-m4')]
         stale = [{'slug': old} for old, _ in pairs]
@@ -45,6 +45,14 @@ class MiniMaxRegistryTests(unittest.TestCase):
             self.assertIn(new, visible)
         self.assertTrue(by_slug('z-ai/glm-5.4').drop_images)
         self.assertIn('z-ai/glm-5.3-flash', visible)
+
+    def test_mistral_5_models_are_visible_with_image_input(self):
+        visible = {row['slug'] for row in merge({'models': []})['models']}
         for slug in ('mistralai/mistral-5-flash', 'mistralai/mistral-5-nano'):
-            self.assertEqual(by_slug(slug).tier, 'preview')
-            self.assertNotIn(slug, visible)
+            with self.subTest(slug=slug):
+                row = by_slug(slug)
+                self.assertEqual((row.tier, row.listed), ('verified', True))
+                self.assertIn(slug, visible)
+                self.assertTrue(visible_for(row, 'claude'))
+                self.assertIn('image', row.modalities)
+                self.assertFalse(row.drop_images)
