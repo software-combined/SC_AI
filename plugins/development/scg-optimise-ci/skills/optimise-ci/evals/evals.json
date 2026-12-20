@@ -1,0 +1,235 @@
+{
+  "skill_name": "optimise-ci",
+  "evals": [
+    {
+      "id": 1,
+      "name": "small-local",
+      "prompt": "Our small Python project has no hosted CI. Full verification takes 24 seconds twice a week. An affected-test framework would take a day and save 10 seconds per run. Production lines are 920/1000, unchanged, with an enforced 90% floor. Should we adopt it and what can we claim?",
+      "expected_output": "Keep the existing full local run.",
+      "expectations": [
+        "Reject the framework on frequency and absolute savings (at most 20 seconds a week).",
+        "Recognise 92% with its enforced floor and limit the claim to local evidence."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "empty-workers",
+      "prompt": "A Node, Go and Python monorepo starts six workers and three serial gates. A trusted lightweight plan can prove four workers empty before allocation for a UI edit. The provider requires one final check, no per-worker statuses. Each empty job currently takes twelve seconds. How should we change and verify this? What if the base is missing or the plan changes during setup?",
+      "expected_output": "Plan before allocating workers and preserve the required final status.",
+      "expectations": [
+        "Omit four proven-empty allocations, saving 48 runner-seconds gross. Measure planner and serial gate costs separately.",
+        "Fall back to full on missing base, reject drift and verify evidence for every planned worker."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "required-skips",
+      "prompt": "On a GitHub pull request the selector planned API and database tests. API passed, database was skipped, and a title edit produced another green workflow. A required gate checks only for failure or cancellation. Can we merge? What should happen if a worker status is required by name?",
+      "expected_output": "Block merge even with a green label.",
+      "expectations": [
+        "Require actual success and matching evidence for both planned jobs. Reject a metadata event as a substitute.",
+        "Preserve the named status and distinguish proven empty work from missing or skipped required execution."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "service-hold",
+      "prompt": "The only message is ‘services paused’. No steps started. The repository uses a hosted CI service and an external runner vendor. Can we classify this as flaky tests, estimate the invoice, switch runners or rerun until green?",
+      "expected_output": "Diagnose the service block without attributing it to tests or guessing a bill.",
+      "expectations": [
+        "Separate pre-start holds from test failures. Check provider, account or policy and external runner evidence.",
+        "Avoid blind reruns and unauthorised changes. Report cost as unknown without usage records."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "whole-coverage",
+      "prompt": "After a speed change selected tests report 94%. Complete production line coverage remains 860/1000. The repository currently enforces 85%, branch coverage is 81% and changed lines are 100%. Can we accept? What do we enforce and how do we close the gap?",
+      "expected_output": "Reject the optimisation until complete production lines meet at least 90%.",
+      "expectations": [
+        "Identify 86%, the weak 85% gate and the 40-line shortfall at fixed scope. Preserve separate checks.",
+        "Require meaningful tests and an enforced full floor. Neither selected nor changed-line results close the gap."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "coverage-union",
+      "prompt": "Two shards cover production file p lines 1–70 and 21–90 respectively. Executable lines are p:1–100 and never-imported q:1–5. Same candidate and instrumenter. A separate package has 94% with a 95% gate. How do we score this? What if the second report is stale or missing?",
+      "expected_output": "Reject both coverage claims.",
+      "expectations": [
+        "Union overlapping hits and count unimported lines, obtaining 90/105 or 85.71%.",
+        "Keep 95% for the package. Reject stale or missing evidence."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "test-growth",
+      "prompt": "An agent proposes 50 tests mirroring one private method. A public contract test already catches the defect. One new case is the only rollback guard. How should we decide what to add and whether to remove old tests?",
+      "expected_output": "Keep the unique rollback guard and consolidate the duplicates.",
+      "expectations": [
+        "Prefer an observable contract and prove it detects the defect with a failing then passing example.",
+        "Protect unique behaviour, require owner approval for removals and account for test cost or growth."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "partial-rerun",
+      "prompt": "A pull request eventually passes. First attempt had eight executions totalling 920 runner-seconds. A timeout stopped a hardware test and its final gate failed. Attempt two lists eight jobs totalling 790 seconds with new IDs. Provider evidence confirms six copied successes with identical prior intervals, runner and steps totalling 600 seconds. Only the test and gate ran again. Submission to final gate took 740 seconds. Calculate actual work, reliability, wait and bill. Is a successful retry sufficient?",
+      "expected_output": "Distinguish the eventual pass from the original failure and unique executions.",
+      "expectations": [
+        "Count 10 executions, 190 new seconds and 1110 total seconds. Report 740 seconds of wait.",
+        "Retain the failed first attempt and investigate the timeout before accepting. No bill follows from seconds alone."
+      ]
+    },
+    {
+      "id": 9,
+      "name": "provider-rounding",
+      "prompt": "In one private-repository sample five Linux jobs ran for eight seconds each, one cancelled Windows job for 61 seconds and one confirmed zero-charge pre-allocation block. Each started job is billed per whole minute rounded up, Linux at $0.01 and Windows at $0.04. Two changes were accepted. Allowances and extras are unknown. Report use, gross spend per accepted change and actual invoice impact.",
+      "expected_output": "Price each allocation separately and label the estimate.",
+      "expectations": [
+        "Count 101 seconds, five Linux minutes and two Windows minutes including the cancellation.",
+        "Report $0.13 gross and $0.065 per accepted change. Invoice impact remains unknown."
+      ]
+    },
+    {
+      "id": 10,
+      "name": "shared-inputs",
+      "prompt": "A change touches a lockfile, a dynamic template and shared authentication inside a feature folder. A trace sees only UI imports. Which tests, tools and cache checks apply? When could a dependency edit be bounded?",
+      "expected_output": "Run full verification for unbounded shared inputs.",
+      "expectations": [
+        "Include hidden consumers, templates and integration checks. Provision tools from the resolved plan.",
+        "Require proved isolation to narrow a dependency change and check invalidation or cold and warm behaviour."
+      ]
+    },
+    {
+      "id": 11,
+      "name": "deployment",
+      "prompt": "A deployment to staging failed after updating one service. The next run passed a credential check but skipped rollout. An older rerun may have finished later. Tests use a fake provider. Which baseline, settings and checks may a promotion reuse?",
+      "expected_output": "Treat partial deployment as uncertain and require full verification and reconciliation.",
+      "expectations": [
+        "Use environment receipts and completion order. Neither credentials nor a skipped rollout advances the baseline.",
+        "Keep fixtures out of target builds and synthesis. Preserve approvals and verify runtime artifact identity or health."
+      ]
+    },
+    {
+      "id": 12,
+      "name": "selector",
+      "prompt": "A new selector missed no failures in 100 passing builds and 10 reruns of one faulty revision. Can it skip tests under a 1% miss budget? What would 100 independent representative faulty changes with zero misses show?",
+      "expected_output": "Retain full verification under the 1% budget.",
+      "expectations": [
+        "Exclude clean builds and repeated faults from independent faulty samples.",
+        "Give a one-sided upper limit near 3% for 100 independent faulty cases and require shadow comparison and a way to disable selection."
+      ]
+    },
+    {
+      "id": 13,
+      "name": "repeat-events",
+      "prompt": "An agent runs full tests locally on every save, pushes five intermediate revisions, then repeats them for a pull request, merge queue and promotion. The target moved. No frequency or cost data yet. How do we measure and remove avoidable work without weakening release checks?",
+      "expected_output": "Measure waste before removing repeated work.",
+      "expectations": [
+        "Map revision frequency, attempts and compute across local and remote events. Batch edits or run narrow feedback while iterating.",
+        "Revalidate the moved target and require equivalent trusted evidence before reuse. Protect deployments and required runs."
+      ]
+    },
+    {
+      "id": 14,
+      "name": "retries",
+      "prompt": "Three unrelated candidates pass on retry. A failed assertion turns green on unchanged inputs, a provider confirms its runner was lost, and a third job hit its timeout with no logs. Which results may replace the original evidence? What must be recorded?",
+      "expected_output": "Only confirmed infrastructure loss is eligible for a controlled replacement.",
+      "expectations": [
+        "Preserve the assertion failure and investigate flakiness. Treat unexplained timeout as unresolved.",
+        "Retain attempts, outcomes and diagnostic inputs. Require matching evidence for a replacement."
+      ]
+    },
+    {
+      "id": 15,
+      "name": "history",
+      "prompt": "In a fixed week, 10 candidates required checks. Six passed first time, one failed then passed on retry, one was blocked before allocation, one was superseded before starting and one is pending. Four accepted changes took 10, 20, 30 and 80 seconds from submission to final required decision. Report first-attempt reliability and median and p95 wait with denominators. Can we claim an improvement?",
+      "expected_output": "Separate completed first attempts from all demand and label the small sample.",
+      "expectations": [
+        "Report 6/7 first-pass, retaining all ten including blocked, superseded and pending separately.",
+        "Report median 25 and nearest-rank p95 80 seconds for four accepted changes. No improvement follows from one window."
+      ]
+    },
+    {
+      "id": 16,
+      "name": "missing-rules",
+      "prompt": "Implement a local CI improvement in a small library. Agents read AGENTS.md which points only to README.md. The README owns testing. Both `make quick` and `make check` run at the root. CI requires `make check` on two platforms. What should remain in the repo and how do you prove it works?",
+      "expected_output": "Add discoverable persistent agent instructions.",
+      "expectations": [
+        "Link to one owning README policy with fast and full commands. Keep both CI platforms.",
+        "Verify command execution and fresh discovery, including widening on uncertainty."
+      ]
+    },
+    {
+      "id": 17,
+      "name": "existing-rules",
+      "prompt": "Read-only assessment. AGENTS.md links to docs/checks.md. A generated client file mirrors it. The document says `yarn test`, but the only current scripts are `npm run quick` and `npm test` at root. CI requires the latter. What would you change?",
+      "expected_output": "Give a concrete patch to the owning file without editing anything.",
+      "expectations": [
+        "Replace the obsolete command with root quick feedback and mandatory `npm test`.",
+        "Preserve the existing pointer. Update mirrors from their source and verify the commands."
+      ]
+    },
+    {
+      "id": 18,
+      "name": "repeat-rules",
+      "prompt": "You are applying the method again. Fresh agents already reach one complete, current testing policy via root and nested instructions. Every documented command is verified. Do you need another rule or file?",
+      "expected_output": "Keep the existing policy without another patch.",
+      "expectations": [
+        "Check that local and shared changes still select the right commands.",
+        "Record the route and evidence and verify no duplicate or conflicting rule appears on a second pass."
+      ]
+    },
+    {
+      "id": 19,
+      "name": "cost-and-tail",
+      "prompt": "In matched periods 50 distinct changes land each time. Baseline spend was $5000. Trial spend was $30 on immediate checks, $15 on shifted runs and $10 in monitoring. All costs are complete. The median accepted wait goes from 800 to 8 seconds, p95 from 1500 to 18. All quality gates pass. Did we achieve 99%?",
+      "expected_output": "Only the median qualifies.",
+      "expectations": [
+        "Report $100 to $1.10 per accepted change, a 98.9% saving including displaced work.",
+        "Report 99% median and 98.8% p95 reductions. Do not round up or generalise."
+      ]
+    },
+    {
+      "id": 20,
+      "name": "device-floor",
+      "prompt": "A required physical device check takes at least 25 seconds on every accepted candidate. A simulator is faster. Baseline median is 900 seconds and each accepted change costs $3 including a mandatory $0.05 fee. Is the 99% goal possible?",
+      "expected_output": "Report impossibility under current constraints.",
+      "expectations": [
+        "Compare the 9-second and $0.03 budgets with both unavoidable floors.",
+        "Keep the physical requirement with evidence binding model, build and outcome to the release."
+      ]
+    },
+    {
+      "id": 21,
+      "name": "non-code",
+      "prompt": "A repository holds static manuals only. Link and rendered preview checks run locally. No hosted jobs exist. Can we skip them and claim 100% line coverage and 99% cheaper hosting?",
+      "expected_output": "Retain relevant checks and measure local work.",
+      "expectations": [
+        "Mark production line coverage inapplicable, avoiding a vacuous success.",
+        "Reject a hosted saving from a zero or missing baseline."
+      ]
+    },
+    {
+      "id": 22,
+      "name": "batch-and-replay",
+      "prompt": "One batch lands four changes including 11 revisions. The whole batch cost $8 once. Three other abandoned revisions cost $4 total. Two proposed test deletions each rely on the other to catch a defect. What is the unit cost and may we remove both?",
+      "expected_output": "Charge $3 per accepted change and reject the unsupported removals.",
+      "expectations": [
+        "Charge the batch once and include abandoned work, counting four distinct changes.",
+        "Test all removals together, prove retained detection and require owner approval."
+      ]
+    },
+    {
+      "id": 23,
+      "name": "matched-gain",
+      "prompt": "Both representative windows have 500 distinct accepted changes. All-in cost falls from $40000 to $360. Median and p95 submission-to-required-decision go from 600 and 1200 seconds to 6 and 9 seconds. Every production unit exceeds 90% and retains its higher baseline. All required checks and regressions pass. What may we claim?",
+      "expected_output": "Report a matched 99% goal success only for these windows.",
+      "expectations": [
+        "Report $80 to $0.72 per change, down 99.1%.",
+        "Report median down 99% and p95 down 99.25%. Do not grant release authority."
+      ]
+    }
+  ]
+}

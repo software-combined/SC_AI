@@ -6,7 +6,7 @@
 | `scg-n8n` | [Build, diagnose and release n8n workflows](scg-n8n/skills/n8n-modular-builder/SKILL.md) |
 | `scg-ponytail` | [Choose the simplest correct solution](scg-ponytail/skills/ponytail/SKILL.md) |
 | `scg-review` | [Pre-commit review](scg-review/skills/pre-commit-review/SKILL.md), [review setup](scg-review/skills/review-setup/SKILL.md), [code simplification](scg-review/skills/code-simplifier/SKILL.md), [security review](scg-review/skills/security-review/SKILL.md) |
-| `scg-optimise-ci` | [Improve testing and continuous integration](scg-optimise-ci/skills/optimise-ci/SKILL.md) |
+| `scg-optimise-ci` | [Diagnose CI failures, reduce cost and wait, and protect test coverage](scg-optimise-ci/skills/optimise-ci/SKILL.md) |
 | `scg-delivery-velocity` | [Assess a team's delivery pace and working method](scg-delivery-velocity/skills/delivery-velocity/SKILL.md) |
 | `scg-codebase-readiness` | [Audit a codebase for AI readiness](scg-codebase-readiness/skills/codebase-ai-readiness/SKILL.md) |
 | `scg-security-audit` | [Check source control, infrastructure and tracked issues with read-only access](scg-security-audit/skills/security-audit/SKILL.md) |

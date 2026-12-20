@@ -1,5 +1,14 @@
 # Changelog
 
+## scg-optimise-ci 0.1.19 (2026-12-20)
+
+- Count real attempts, billable work and time to a required decision.
+  Test whether a 99% reduction in both cost and waiting is feasible.
+- Require at least 90% production line coverage per measurable unit.
+  Keep stricter gates and show that retained tests catch regressions.
+- Require discoverable repository rules for coding agents. Include 23
+  evaluation cases for selection, cost, coverage and release safety.
+
 ## scg-subagents 0.10.0 (2026-12-18)
 
 - Choose models and fallbacks for task quality and reliability before cost.
