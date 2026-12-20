@@ -1,5 +1,14 @@
 # Changelog
 
+## scg-agent-factory 1.3.0 (2026-12-21)
+
+- Keep the project manager focused on orchestration. Specialists handle
+  delivery, testing, progress pages and cleanup, even on small projects.
+- Separate older combined roles on resume. If dispatch fails, hold the
+  affected task and continue independent work.
+- Move occasional procedures into linked guides. Assess delivery using
+  time to first verified result, returns for rework and human interventions.
+
 ## scg-optimise-ci 0.1.20 (2026-12-20)
 
 - Measure what still costs time and money if tests take zero seconds.

@@ -1,8 +1,10 @@
 # Project progress template
 
 Use this bundled template for one maintained progress page per project or
-delivery scope. It also works without a Factory team. Keep existing ownership
-and the owning backlog. The page presents work; it does not authorise it.
+delivery scope. In Factory, the manager assigns one specialist to build,
+refresh and verify the page. The manager reads the evidence and reports
+progress. Outside Factory, keep existing ownership and the owning backlog.
+The page presents work without authorising it.
 
 ## Create or reuse the page
 
