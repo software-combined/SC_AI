@@ -12,9 +12,12 @@ branch, merge queue, schedule, promotion and release. Find suites that repeat on
 Decide which answer each event needs. A pull request needs its required answer before merge.
 A push can run small guards. A scheduled run can cover broader combinations on a named revision.
 Reuse a result across events only under the equivalence rule in "Preserve integration and release evidence".
-A promotion or release push often carries the exact tree its pull request already verified.
-Confirm that tree identity from trusted provider events, reuse the result for identical checks and run only the checks
-the deployment adds. A moved target or a changed tree needs a fresh run.
+For a promotion, re-evaluate the new event, labels, permissions, approvals and
+target even when tree and plan match. Require the complete expected test and
+report inventory. Verify each consumer still receives and accepts the evidence.
+Missing approvals or reports block acceptance. Reuse only equivalent trusted
+passes where policy permits. Run the additional deployment checks. A moved
+target or a changed tree needs fresh verification.
 
 A scheduled or background check needs an owner, a named revision, retained results
 and a failure report that reaches someone who can repair it. An old passing run never
@@ -27,6 +30,19 @@ before allocation. Protect deployments, required evidence and shared consumers.
 Verify concurrency keys across forks, events, targets and matrix entries.
 
 ## If changing the job graph
+
+For a costly recurring success, replay a few plausible layouts on the same
+timeline. Place compatible whole suites in idle capacity. Remove duplicated
+tool setup, share a proven build or isolated service, and overlap independent
+work. Model them together so savings never count the same minutes twice.
+Measure CPU, peak memory, new startup and failure costs, per-job rounding and
+the final gate. Identify which job would now finish last.
+
+Choose on earlier runs, then test on reserved later runs with the same output
+and failure checks. Vary overhead by a few seconds and reject a fragile win.
+Confirm on representative hardware without retries. A local setup improvement
+can leave both the bill and end-to-end wait unchanged. Avoid a new dependency
+for an unproven gain.
 
 Remove a dependency only after checking artifacts, generated inputs, services,
 credentials, shared state and required execution order.

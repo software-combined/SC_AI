@@ -44,7 +44,7 @@ class PluginLayoutTests(unittest.TestCase):
     def test_optimise_ci_delivers_linked_guides_and_gradable_cases(self):
         cases = self.delivered_evals('scg-optimise-ci', 'optimise-ci')
         self.assertEqual(len({case['prompt'].strip() for case in cases.values()}), len(cases))
-        self.assertTrue(set(range(1, 24)).issubset(cases))
+        self.assertTrue(set(range(1, 34)).issubset(cases))
         for case_id, case in cases.items():
             with self.subTest(case_id=case_id):
                 self.assertIsInstance(case['expectations'], list)
