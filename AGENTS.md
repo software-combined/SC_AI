@@ -20,6 +20,8 @@ and the standard library only. See [README.md](README.md) for setup.
 - Never run `git reset --hard` or `git checkout --` without explicit approval.
 - Read the installed `scg-ponytail:ponytail` skill in full before coding or
   reviewing code.
+- For local feedback, test scope and handling CI failures, follow
+  [the coding agent rules](docs/TESTING.md#coding-agent-rules).
 - Before each commit, run the [four checks](docs/TESTING.md#before-every-commit)
   and the installed `pre-commit-review` skill.
 

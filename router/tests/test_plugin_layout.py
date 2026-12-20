@@ -11,16 +11,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PluginLayoutTests(unittest.TestCase):
-    def test_n8n_marketplace_delivers_one_entry_and_all_linked_guides(self):
+    def delivered_evals(self, name, skill):
         catalog = ROOT.parent / '.agents/plugins/marketplace.json'
         entries = json.loads(catalog.read_text())['plugins']
-        paths = [entry['source']['path'] for entry in entries if entry['name'] == 'scg-n8n']
-        self.assertEqual(paths, ['./plugins/development/scg-n8n'])
+        paths = [entry['source']['path'] for entry in entries if entry['name'] == name]
+        self.assertEqual(paths, [f'./plugins/development/{name}'])
         source = ROOT.parent / paths[0]
         target = self.root / 'marketplace'
         skills.write_marketplace(target, ROOT.parent / 'plugins')
-        plugin = target / 'plugins/scg-n8n'
-        entry = plugin / 'skills/n8n-modular-builder/SKILL.md'
+        plugin = target / 'plugins' / name
+        entry = plugin / 'skills' / skill / 'SKILL.md'
         self.assertEqual(list(plugin.rglob('SKILL.md')), [entry])
         bundled = set(release.plugin_files(ROOT))
         cases = entry.parent / 'evals/evals.json'
@@ -39,6 +39,21 @@ class PluginLayoutTests(unittest.TestCase):
         scenarios = json.loads(cases.read_text(encoding='utf-8'))['evals']
         by_id = {case['id']: case for case in scenarios}
         self.assertEqual(len(by_id), len(scenarios))
+        return by_id
+
+    def test_optimise_ci_delivers_linked_guides_and_gradable_cases(self):
+        cases = self.delivered_evals('scg-optimise-ci', 'optimise-ci')
+        self.assertEqual(len({case['prompt'].strip() for case in cases.values()}), len(cases))
+        self.assertTrue(set(range(1, 34)).issubset(cases))
+        for case_id, case in cases.items():
+            with self.subTest(case_id=case_id):
+                self.assertIsInstance(case['expectations'], list)
+                self.assertTrue(case['prompt'].strip())
+                self.assertTrue(case['expected_output'].strip())
+                self.assertGreaterEqual(len({item.strip() for item in case['expectations'] if item.strip()}), 2)
+
+    def test_n8n_marketplace_delivers_one_entry_and_all_linked_guides(self):
+        by_id = self.delivered_evals('scg-n8n', 'n8n-modular-builder')
         # Preserve the original 73 checks and at least two per supplementary case.
         original = (6, 7, 10, 8, 7, 6, 6, 6, 6, 6, 5)
         for case_id in range(1, 25):

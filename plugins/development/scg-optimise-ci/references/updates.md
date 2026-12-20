@@ -17,13 +17,11 @@ separate plugin updater and no per-plugin schedule to configure.
   the attached Codex and/or Claude Code client.
 - It installs each plugin from that marketplace. A refused registration is
   recorded and skipped; it never fails the router install or the other plugins.
-- Once a client accepts the registration, the same pass retires any earlier
-  Git-backed plugin runner it recognises, preserving its files beside it as
-  `*.migrated.<n>`. On macOS it also stops that runner's schedule. On Linux
-  and Windows the schedule stays registered and fails without its runner, so
-  disable it. On Linux, run
-  `systemctl --user disable --now scg-agent-plugins-update.timer`. On Windows,
-  disable the `SCGReviewUpdate-<user-SID>` task in Task Scheduler.
+- After Codex accepts registration, the installer retires recognised legacy
+  Git updaters. It preserves files as `*.migrated.<n>` and retires the macOS
+  LaunchAgent or Linux systemd schedule. If Linux refuses, retirement stays
+  pending for a later install. On Windows, check any legacy scheduled task
+  with its owner before changing it.
 - Every router release re-runs the installer, so a new skill or a plugin change
   arrives with the next router update.
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.12
+
+- Ship scg-optimise-ci 0.1.20 to measure CI cost and wait, protect regression
+  checks and coverage, and give coding agents verified local test commands.
+
 ## 1.7.11
 
 - Release the desktop app, setup changes and sharper Mac Dock logo from the
