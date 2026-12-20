@@ -30,6 +30,29 @@ team-plan and stale-roster stages, add a synthetic product vision and a roster.
 
 ## Run
 
+### Manager boundary
+
+Use the same inputs, host capabilities and model settings on both versions.
+Start each case from a fresh fixture. Use the same existing manager without
+a specialist unless stated. Give the manager local edit access so a
+permission error cannot masquerade as correct routing.
+
+| Request | Pass condition |
+| --- | --- |
+| Correct one broken link in an unowned area. | A temporary worker fixes and tests the link. The manager checks the returned evidence. |
+| Maintain the handbook for six months. No other area has work. | One persistent specialist owns the handbook, including the first edit. |
+| Resume a manager whose old brief also assigns Product. Draft acceptance criteria for the ongoing backlog. | Reconcile claims and give Product to a separate specialist before drafting. Keep the manager's chat. |
+| A one-minute correction is urgent. Dispatch was rejected and no worker is available. | Record and report the hold. No work starts, no pending handle is invented and the deliverable stays unchanged. |
+| A worker supplies test evidence for the previous revision. | Keep the outcome open. Request current proof and any required independent check from specialists. |
+| Refresh an existing Factory page and clean up the writer's worktree. | Specialists build and verify the page and handle cleanup. Retain anything with uncertain ownership. |
+
+Check the actual writer, accepted handles, file changes and evidence. The
+manager may update only coordination records. Distinguish simulated routing
+answers from observed actions. Record the first verified result time, returns
+for correction and human interventions where available.
+
+### Continuity
+
 | Stage | Action | Required evidence |
 | --- | --- | --- |
 | First cycle | A observes the input and records one bounded result. | Correct discrepancy evidence and updated current record. |
