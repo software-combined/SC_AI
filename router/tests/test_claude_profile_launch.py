@@ -27,7 +27,7 @@ class FakePlatform:
         self.stopped_result = stopped
     def is_running(self, _platform, run=None):
         return self.running
-    def confirm(self, _message, _platform, run=None):
+    def confirm(self, _message, _platform, run=None, *, labels=None):
         self.events.append('confirm')
         return self.confirm_result
     def request_stop(self, _platform, run=None):

@@ -15,7 +15,7 @@ class MenuInstallationEvidenceTests(unittest.TestCase):
     def run_menu(self, home, run):
         control = module('desktop_control')
         original = control.load
-        dialog = SimpleNamespace(confirm=lambda _: True)
+        dialog = SimpleNamespace(confirm_result=lambda text, home, *, labels: True)
         controller = SimpleNamespace(installer=lambda _: home / 'install.py')
         with mock.patch.object(control, 'load', side_effect=lambda name:
                 dialog if name == 'native_dialog' else controller if name == 'native_controller'

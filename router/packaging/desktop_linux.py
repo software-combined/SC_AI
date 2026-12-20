@@ -19,6 +19,7 @@ MAX_DESKTOP_ENTRY = 64 * 1024
 MAX_WRAPPER = 16 * 1024
 MAX_ASAR_HEADER = 64 * 1024 * 1024
 MAX_PACKAGE_JSON = 1024 * 1024
+CLAUDE_LAUNCHER = Path('/usr/bin/claude-desktop')
 _ASSIGNMENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*=.*\Z')
 _ENV_NAME = re.compile(r'[A-Za-z_][A-Za-z0-9_]*\Z')
 
@@ -59,9 +60,9 @@ def _desktop_entry(desktop_id):
                                                       'DBusActivatable'))):
                 _refuse()
             return _exec_argv(entry['Exec'])
-        except (OSError, UnicodeError, configparser.Error, KeyError, ValueError) as exc:
+        except (OSError, UnicodeError, configparser.Error, KeyError, ValueError):
             _refuse()
-    _refuse()
+    return None
 
 def _boolean(entry, key):
     value = entry.get(key, 'false').lower()
@@ -132,10 +133,24 @@ def _command_path(argv):
     if not stat.S_ISREG(mode) or not os.access(candidate, os.X_OK): _refuse()
     return candidate
 
-def _wrapper_target(wrapper, expected_executable):
+def _system_claude(argv):
+    # The packaged Bash launcher selects a different binary for named profiles.
+    if (argv not in (['claude-desktop'], [str(CLAUDE_LAUNCHER)]) or os.getenv('CLAUDE_ELECTRON')
+            or os.getenv('CLAUDE_PROFILE') not in (None, '', 'default')):
+        _refuse()
+    target = CLAUDE_LAUNCHER.parents[1] / 'lib/claude-desktop/claude'
+    if _command_path([str(target)]) != target or _is_script(target):
+        _refuse()
+    return target
+
+
+def _wrapper_target(wrapper, expected_executable, argv):
     try:
         with wrapper.open('rb') as source:
             raw = source.read(MAX_WRAPPER + 1)
+        if (expected_executable == 'claude-desktop' and wrapper == CLAUDE_LAUNCHER
+                and raw.startswith(b'#!/usr/bin/env bash\n')):
+            return _system_claude(argv)
         if len(raw) > MAX_WRAPPER:
             _refuse()
         lines = raw.decode('utf-8').splitlines()
@@ -145,6 +160,13 @@ def _wrapper_target(wrapper, expected_executable):
         _refuse()
     body = [line.strip() for line in lines[1:] if line.strip() and not line.lstrip().startswith('#')]
     if len(body) != 1 or not body[0].endswith(' "$@"'): _refuse()
+    # Recognise the packaged launcher's exact sibling lookup without evaluating shell code.
+    if (wrapper.name == 'codex-launcher' and expected_executable == 'ChatGPT'
+            and body[0] == 'exec "$(dirname "$(readlink -f "$0")")/ChatGPT" "$@"'):
+        sibling = wrapper.with_name('ChatGPT')
+        if sibling.is_symlink() or _is_script(sibling):
+            _refuse()
+        return _command_path([str(sibling)])
     try:
         words = shlex.split(body[0])
     except ValueError as exc:
@@ -206,15 +228,35 @@ def _read_pickle_string(value):
     if payload_size != len(value) - 4 or 8 + padded != len(value): _refuse()
     return value[8:8 + string_size].decode('utf-8')
 
+def codex_copy(path):
+    """A shared-profile ChatGPT Extra process is evidence of use, never a launch target."""
+    if not path.endswith('/ChatGPT'):
+        return False
+    root = Path(path).parent
+    cache = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache')
+    if root.parent != cache / 'chatgpt-desktop-extra' or not re.fullmatch(r'build-[0-9a-f]{20}', root.name):
+        return False
+    try:
+        _package_version(root / 'resources/app.asar', *APPS['codex'][2:])
+    except OSError:
+        return False
+    return True
+
+
 def app_identity(app):
     try:
         desktop_id, executable_name, package_name, product_name = APPS[app]
     except (KeyError, TypeError):
         _refuse()
     argv = _desktop_entry(desktop_id)
+    if argv is None and app == 'codex':
+        desktop_id = 'chatgpt'
+        argv = _desktop_entry(desktop_id)
+    if argv is None:
+        _refuse()
     executable = _command_path(argv)
     if executable.name != executable_name or _is_script(executable):
-        executable = _wrapper_target(executable, executable_name)
+        executable = _wrapper_target(executable, executable_name, argv)
     root = executable.parent.resolve()
     version = _package_version(root / 'resources' / 'app.asar', package_name, product_name)
     return {

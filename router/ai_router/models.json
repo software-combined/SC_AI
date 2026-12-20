@@ -1007,8 +1007,8 @@
     "apply_patch": "none",
     "experimental_tools": [],
     "web_search": false,
-    "tier": "preview",
-    "listed": false,
+    "tier": "verified",
+    "listed": true,
     "priority": 130
   },
   {
@@ -1038,8 +1038,8 @@
     "apply_patch": "none",
     "experimental_tools": [],
     "web_search": false,
-    "tier": "preview",
-    "listed": false,
+    "tier": "verified",
+    "listed": true,
     "priority": 131
   },
   {

@@ -3,6 +3,8 @@ import json
 import shutil
 import subprocess
 import unittest
+import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -80,6 +82,19 @@ class WindowsSnapshotTests(unittest.TestCase):
 
 
 class WindowsIdentityBudgetTests(unittest.TestCase):
+    def test_old_claude_version_requests_manual_quit_and_rechecks_writers(self):
+        identity = dict(root=r'C:\Apps\Claude', exe=r'C:\Apps\Claude\app-2.0.0\claude.exe', user=USER)
+        rows = {10: dict(parent=1, user=USER, born='fixture', exe=r'C:\Apps\Claude\app-1.0.0\claude.exe')}
+        for answer in (False, True):
+            with mock.patch.object(platform, '_checked_identity', return_value=identity), \
+                    mock.patch.object(platform, '_snapshot', side_effect=[rows, {}]) as probe, \
+                    mock.patch.object(platform, 'confirm', return_value=answer) as confirm, \
+                    mock.patch.object(platform, '_run') as run:
+                self.assertIs(platform.request_stop('win32'), answer)
+                self.assertIn('quit Claude', confirm.call_args.args[0])
+                self.assertEqual(probe.call_count, 2 if answer else 1)
+                run.assert_not_called()
+
     def test_post_quit_probe_failure_reopens_both_clients_but_pre_quit_failure_does_not(self):
         failed = platform._windows_identity.QueryError('process_snapshot', 'timeout', elapsed_ms=5000)
         rows = {10: dict(pid=10, parent=1, user=USER, born='fixture', exe=IDENTITY['exe'])}
@@ -96,6 +111,42 @@ class WindowsIdentityBudgetTests(unittest.TestCase):
                     self.assertEqual(reopen.call_count, expected)
                     if expected:
                         self.assertEqual(reopen.call_args.kwargs['identity'], IDENTITY)
+
+    @unittest.skipUnless(POWERSHELL, 'requires PowerShell')
+    def test_per_user_claude_uses_versioned_process_and_stable_launcher(self):
+        local = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        root = local / 'AnthropicClaude'
+        root.mkdir()
+        launcher = root / 'claude.exe'
+        def run(command, **kwargs):
+            script = command[-1].replace("[Environment]::GetFolderPath('LocalApplicationData')",
+                                         platform._ps(local)).replace(
+                '[Security.Principal.WindowsIdentity]::GetCurrent().User.Value', "'%s'" % USER)
+            script = 'function Get-AppxPackage { param($Name) };' + script
+            kwargs.pop('creationflags', None)
+            # Cold PowerShell startup on Windows ARM can exceed the app's query budget.
+            self.assertEqual(kwargs['timeout'], 30)
+            kwargs['timeout'] = 60
+            return subprocess.run([POWERSHELL, '-NoProfile', '-NonInteractive', '-Command', script], **kwargs)
+
+        with self.assertRaises(OSError) as missing:
+            platform.app_identity('win32', run)
+        self.assertEqual(missing.exception.facts['reason'], 'app_unavailable')
+        launcher.touch()
+        with self.assertRaises(OSError) as incomplete:
+            platform.app_identity('win32', run)
+        self.assertEqual(incomplete.exception.facts['reason'], 'query_exit')
+        for version in ('1.9.0', '1.10.0'):
+            folder = root / ('app-' + version)
+            folder.mkdir()
+            (folder / 'claude.exe').touch()
+        identity = platform.app_identity('win32', run)
+        self.assertEqual(Path(identity['exe']), folder / 'claude.exe')
+        self.assertEqual(Path(identity['launcher']), launcher)
+        with mock.patch.object(platform, 'app_identity', return_value=identity):
+            start = mock.Mock(return_value=SimpleNamespace(returncode=0))
+            platform.open_app('win32', run=start, identity=identity)
+            self.assertIn('Start-Process ' + platform._ps(launcher), start.call_args.args[0][-1])
 
     def test_identity_allows_a_slow_store_query(self):
         run = mock.Mock(return_value=SimpleNamespace(returncode=0,

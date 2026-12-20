@@ -29,7 +29,7 @@ LAUNCHER_ID = 'com.softwarecombined.router.claude-switch'
 DESTINATIONS = {'1p': 'your Claude subscription', '3p': 'OpenRouter'}
 PROFILE_ACTIONS = ('start', 'switch')
 NO_SUBSCRIPTION = ('No Claude subscription is set up on this computer, so Claude stays '
-                   'on OpenRouter. To add one, open SCG Router and choose Replace model key.')
+                   'on OpenRouter. To add one, open Softcom Router and choose Replace model key.')
 
 
 class SwitchError(Exception):
@@ -72,7 +72,7 @@ def attached_profile(home):
             raise ValueError('unknown selection')
         return profile / 'claude_desktop_config.json', doc
     except (OSError, ValueError, TypeError, KeyError, SystemExit) as exc:
-        raise SwitchError('Claude is not connected to SCG Router. Run setup again.') from exc
+        raise SwitchError('Claude is not connected to Softcom Router. Run setup again.') from exc
 
 
 def _sync_context(home, third, profile_env=None):
@@ -157,7 +157,7 @@ def switch(home, *, run=subprocess.run, policy_check=None, action='switch',
         raise SwitchError('Claude could not be opened safely. Try again.')
     with _service.install_lock(home) as installation:
         if not installation:
-            raise SwitchError('SCG Router is already updating or switching. Try again shortly.')
+            raise SwitchError('Softcom Router is already updating or switching. Try again shortly.')
         with _service.install_lock(home, '.claude-profile-switch.lock') as acquired:
             if not acquired:
                 raise SwitchError('Claude is already opening or switching. Try again shortly.')
@@ -213,11 +213,11 @@ def _run_action(home, *, run, policy_check, action, sync, platform_ops, profile_
             prompt = ('Return to your Claude subscription without sharing tasks? '
                       'Claude will restart. Your OpenRouter tasks will stay in their previous profile.')
         if not platform_ops.confirm(prompt % DESTINATIONS[mode] if '%s' in prompt else prompt,
-                                    sys.platform, run=run):
+                                    sys.platform, run=run, labels=('Switch and restart', 'Cancel')):
             return None
         if platform_ops.request_stop(sys.platform, run=run) is not True:
             if not _accounts.can_reopen(home, context, attached_profile, subscription):
-                raise SwitchError('Claude account changed. Choose Claude in SCG Router to try again.')
+                raise SwitchError('Claude account changed. Choose Claude in Softcom Router to try again.')
             raise _reopened('Claude did not close in time. Finish your work and try again.',
                             platform_ops, run)
     except ValueError as exc:
@@ -230,12 +230,12 @@ def _run_action(home, *, run, policy_check, action, sync, platform_ops, profile_
             sync=sync, platform_ops=platform_ops, profile_env=profile_env, consent=account)
     except Exception as exc:
         if _accounts.pending(home):
-            raise SwitchError('Claude profile recovery is pending. Choose Claude in SCG Router '
+            raise SwitchError('Claude profile recovery is pending. Choose Claude in Softcom Router '
                               'again to recover your saved profile. Claude will stay closed.') from exc
         message = (str(exc) if isinstance(exc, SwitchError)
                    else 'Claude tasks were not fully shared. Try again.')
         if not _accounts.can_reopen(home, context, attached_profile, subscription):
-            raise SwitchError(message + ' Claude will stay closed. Choose Claude in SCG Router to try again.') from exc
+            raise SwitchError(message + ' Claude will stay closed. Try again in Softcom Router.') from exc
         raise _reopened(message, platform_ops, run) from exc
     try:
         _open(platform_ops, run)
@@ -356,7 +356,7 @@ def install_launcher(home, python, *, action='switch', applications=None,
     try:
         _load('claude_profile_launch').helper_path(home)
     except SystemExit as exc:
-        raise SwitchError('Update SCG Router before installing Switch Claude.') from exc
+        raise SwitchError('Update Softcom Router before installing Switch Claude.') from exc
     name = 'Open Claude' if action == 'start' else 'Switch Claude'
     launcher_id = LAUNCHER_ID + ('.open' if action == 'start' else '')
     applications = Path(applications) if applications else Path.home() / 'Applications'

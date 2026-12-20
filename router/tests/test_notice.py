@@ -22,7 +22,7 @@ def _notice_mod():
 
 notice_mod = _notice_mod()
 
-MSG = ('SCG Router was updated to 1.0.1. '
+MSG = ('Softcom Router was updated to 1.0.1. '
        'Quit and reopen Codex to use the new models.')
 # A home with no retained setup, so Linux tests never find a real installed wrapper.
 NO_SETUP = Path('/synthetic/router-home')
@@ -193,17 +193,17 @@ class DialogCommandTests(unittest.TestCase):
         self.assertEqual(cmd[0], '/usr/bin/osascript')
         script = cmd[cmd.index('-e') + 1]
         self.assertIn(MSG, script)
-        self.assertIn('buttons {"Later", "Quit and reopen"}', script)
-        self.assertIn('default button "Quit and reopen"', script)
+        self.assertIn('buttons {"Later", "Restart Codex"}', script)
+        self.assertIn('default button "Restart Codex"', script)
         self.assertIn('cancel button "Later"', script)
-        self.assertIn('SCG Router', script)
+        self.assertIn('Softcom Router', script)
 
     def test_darwin_restart_quits_and_relaunches_codex(self):
         cmd = notice_mod.dialog_command(
             '1.0.1', platform_name='darwin',
             which=lambda name: '/usr/bin/' + name)
         script = cmd[cmd.index('-e') + 1]
-        self.assertIn('if answer is "Quit and reopen" then', script)
+        self.assertIn('if answer is "Restart Codex" then', script)
         self.assertIn(
             'tell application id "com.openai.codex" to quit', script)
         self.assertIn('repeat 25 times', script)
@@ -279,7 +279,7 @@ class DialogCommandTests(unittest.TestCase):
             which=lambda name: '/usr/bin/' + name
             if name == 'zenity' else None)
         self.assertEqual(cmd[0], '/usr/bin/zenity')
-        self.assertIn('--ok-label=Later', cmd)
+        self.assertIn('--ok-label=OK', cmd)
         self.assertTrue(any(MSG in part for part in cmd))
 
     def test_linux_zenity_uses_the_icon_when_given(self):
@@ -290,19 +290,13 @@ class DialogCommandTests(unittest.TestCase):
             icon='/bundle/router-icon.png')
         self.assertIn('--window-icon=/bundle/router-icon.png', cmd)
 
-    def test_linux_offers_restart_when_the_app_is_installed(self):
+    def test_linux_without_retained_worker_never_offers_an_unverified_restart(self):
         cmd = notice_mod.dialog_command(
             '1.0.1', platform_name='linux', home=NO_SETUP,
             which=lambda name: '/usr/bin/' + name)
-        self.assertEqual(cmd[:2], ['sh', '-c'])
-        self.assertIn('pkill -x chatgpt', cmd[2])
-        self.assertIn('setsid -f chatgpt', cmd[2])
-        dialog = cmd[cmd.index('/usr/bin/zenity'):]
-        self.assertEqual(dialog[1], '--question')
-        self.assertIn('--ok-label=Quit and reopen', dialog)
-        self.assertIn('--cancel-label=Later', dialog)
-        # The dialog argv must stay separate list items, never re-parsed.
-        self.assertIn('--text=' + MSG, dialog)
+        self.assertEqual(cmd[:2], ['/usr/bin/zenity', '--info'])
+        self.assertIn('--text=' + MSG, cmd)
+        self.assertIn('--ok-label=OK', cmd)
 
     def test_linux_without_zenity_keeps_the_notice_pending(self):
         cmd = notice_mod.dialog_command(
@@ -337,6 +331,7 @@ class ReleaseBundleTests(unittest.TestCase):
         root = _ROOT
         release_mod = load(root / 'packaging' / 'release.py', 'router_release')
         for member in ('packaging/notice.py', 'packaging/notice_text.py', 'packaging/notice_windows.py',
+                       'packaging/notice_linux.py',
                        'packaging/assets/router-icon.png'):
             self.assertIn(member, release_mod.bundle_files(root))
         self.assertTrue(

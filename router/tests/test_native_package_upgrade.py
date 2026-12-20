@@ -57,12 +57,16 @@ class NativePackageUpgradeTests(unittest.TestCase):
                 SimpleNamespace(unhandled=lambda *_: []))
             owners = dict(native_dialog=dialog, diagnostics=diagnostics, desktop_menu=mock.Mock())
             original, invoke, key_flow = native.load, native.run_installer, native._key
+            self.enterContext(mock.patch.object(original('service'), 'health',
+                side_effect=lambda *a, **k: dict(version=(home / 'current').read_text().strip())))
             commands = []
+            expect_repair = False
             def child(command, **kwargs):
                 commands.append(command)
                 self.assertEqual(command[command.index('--feed') + 1],
                                  (source / 'payload/latest.json').as_uri())
-                self.assertFalse(set(command) & {'--repair', '--setup', '--clients'})
+                self.assertFalse(set(command) & {'--setup', '--clients'})
+                self.assertEqual('--repair' in command, expect_repair)
                 args = install_mod.build_parser().parse_args(command[2:])
                 def fetch(url):
                     self.assertTrue(url.startswith('file:'), 'package attempted a remote feed')
@@ -76,6 +80,7 @@ class NativePackageUpgradeTests(unittest.TestCase):
             no_prompt = mock.Mock(side_effect=AssertionError('saved key must not reopen access'))
             with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(io.StringIO()), \
                     mock.patch.object(native, 'sys', SimpleNamespace(platform='win32')), \
+                    mock.patch.object(native._completion, 'codex_open', side_effect=[False, True]), \
                     mock.patch.object(native, 'load', side_effect=lambda name: owners.get(name) or original(name)), \
                     mock.patch.object(native, 'retained', return_value=source), \
                     mock.patch.object(native, 'run_installer', side_effect=lambda *args: invoke(*args, run=child)), \
@@ -90,6 +95,7 @@ class NativePackageUpgradeTests(unittest.TestCase):
                 backend.return_value.pinned_release.return_value = None
                 self.assertEqual(native.main(argv), 0)
                 self.assertEqual((home / 'current').read_text().strip(), '1.0.1')
+                self.assertIn('from 1.0.0 to 1.0.1', dialog.Progress.call_args.kwargs['text'])
                 self.assertEqual((home / 'channel').read_text(), 'beta\n')
                 self.assertFalse((home / 'feed-serial').exists())
                 progress = home / 'setup-progress.json'
@@ -119,12 +125,23 @@ class NativePackageUpgradeTests(unittest.TestCase):
                 dialog.confirm.assert_not_called()
                 dialog.confirm_result.assert_not_called()
                 # One closing notice per run; the same-version repeat is only "up to date".
-                ready = 'SCG Router is ready. Quit and reopen Codex to use it.'
                 self.assertEqual([call.args[0] for call in dialog.message.call_args_list],
-                                 [ready, 'SCG Router is up to date.', ready])
+                                 ['Setup complete\n\nOpen Codex.',
+                                  'Softcom Router is up to date.',
+                                  'Setup complete\n\nRestart Codex.'])
                 self.assertEqual(owners['desktop_menu'].start.call_args_list,
-                                 [mock.call(home, source, after_update=True)] * 3)
-            self.assertEqual(len(commands), 3)
+                                 [mock.call(home, source, after_update=False)] * 3)
+                # A same-version local repair must retain the installed update channel.
+                (home / 'channel').write_text('stable\n')
+                (home / 'feed-serial').write_text('999\n')
+                expect_repair = True
+                dialog.confirm_result.return_value = True
+                with mock.patch.object(original('service'), 'health', return_value=None), \
+                        mock.patch.object(native._completion, 'codex_open', return_value=False):
+                    self.assertEqual(native.main(argv), 0)
+                self.assertEqual((home / 'channel').read_text(), 'stable\n')
+                self.assertEqual((home / 'feed-serial').read_text(), '999\n')
+            self.assertEqual(len(commands), 4)
             no_prompt.assert_not_called()
             self.assertEqual(key.read_text(), 'synthetic-saved-key\n')
             self.assertEqual(auth.read_text(), '{"synthetic_saved_signin":true}\n')
@@ -149,7 +166,9 @@ class NativePackageUpgradeTests(unittest.TestCase):
                 (home / name).write_text(value)
             dialog, original, invoke = mock.MagicMock(), native.load, native.run_installer
             child = mock.Mock(return_value=SimpleNamespace(returncode=1))
-            with mock.patch.object(native, 'load', side_effect=lambda name: dialog
+            # Keep the test launcher separate from existing desktop installations.
+            with mock.patch.dict(os.environ, HOME=str(root), XDG_DATA_HOME=str(root / 'data')), \
+                    mock.patch.object(native, 'load', side_effect=lambda name: dialog
                     if name == 'native_dialog' else original(name)), \
                     mock.patch.object(native, 'retained', return_value=source), \
                     mock.patch.object(native, 'run_installer', side_effect=lambda *args: invoke(*args, run=child)):

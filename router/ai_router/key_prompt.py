@@ -99,6 +99,13 @@ def run_window(url, tool_path=None, platform_name=None, which=None, run=None,
                 collected = key_dialog.collect(tool_path, platform_name=platform_name,
                                                run=run, provider_id=provider_id)
         except work_account.SignInFailed as exc:
+            if managed and not isinstance(exc, work_account.SavedKey):
+                answer = work_account.offer_manual(exc, installed=not confirm)
+                if answer is True:
+                    managed = False
+                    continue
+                if answer is False:
+                    return 2
             key_dialog.message(tool_path, str(exc), platform_name=platform_name, run=run)
             return 1
         except subprocess.TimeoutExpired:
@@ -126,8 +133,16 @@ def run_window(url, tool_path=None, platform_name=None, which=None, run=None,
                                    platform_name=platform_name, run=run)
             return 0
         error = payload.get('error') or 'setup failed (%s)' % status
+        if managed and status == 422 and not payload.get('key_saved'):
+            error = 'OpenRouter couldn’t verify the key from Softcom Hub.'
+            answer = work_account.offer_manual(error, installed=not confirm)
+            if answer is True:
+                managed = False
+                continue
+            if answer is False:
+                return 2
         if status == 409:
-            error = 'A key is already saved on this computer. Open SCG Router and choose Check setup.'
+            error = 'A key is already saved on this computer. Open Softcom Router and choose Check setup.'
         key_dialog.message(tool_path, error,
                            platform_name=platform_name, run=run)
         if managed or payload.get('key_saved') or status in (404, 409):

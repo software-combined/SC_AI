@@ -41,9 +41,9 @@ def message(doc):
         for key in COMPONENT_LABELS if failed.get(key) == status.FAILED))
     reason = (_join(labels) + ' need repair.') if labels else (
         'An update or repair did not finish.' if facts.get('installation_repair_required') else
-        'SCG Router has not checked for updates recently.' if facts.get('missed_scheduled_checks') else
-        'SCG Router could not finish its update check.')
-    healthy = 'SCG Router is still running. ' if doc.get('routing_healthy') is True else ''
+        'Softcom Router has not checked for updates recently.' if facts.get('missed_scheduled_checks') else
+        'Softcom Router could not finish its update check.')
+    healthy = 'Softcom Router is still running. ' if doc.get('routing_healthy') is True else ''
     return '%s\n%sFinish active work before you repair.' % (reason, healthy)
 
 
@@ -105,7 +105,7 @@ def show(home, now=None):
     try:
         repair(home)
     except (Exception, SystemExit):
-        load('native_dialog').message('Repair could not finish. Open SCG Router and choose Update or repair.')
+        load('native_dialog').message('Repair could not finish. Open Softcom Router and choose Repair.')
 
 
 def offer(home):

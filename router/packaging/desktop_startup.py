@@ -39,7 +39,9 @@ def _owned(path, home, kind):
 
 def windows_target(user_home=None):
     base = Path(os.environ.get('APPDATA') or Path(user_home or Path.home()) / 'AppData/Roaming')
-    return base / 'Microsoft/Windows/Start Menu/Programs/Startup/SCG Router.lnk'
+    directory = base / 'Microsoft/Windows/Start Menu/Programs/Startup'
+    old = directory / 'SCG Router.lnk'
+    return old if old.exists() else directory / 'Softcom Router.lnk'
 
 
 def _windows(home, python, on, user_home, run):
@@ -66,7 +68,7 @@ def configure(home, resources, on, *, platform_name=None, user_home=None, run=su
     # Installation takes its lock first; startup never acquires it in reverse.
     with load('service').install_lock(Path(home), '.desktop-startup.lock') as held:
         if not held:
-            raise ValueError('SCG Router startup is already changing. Try again shortly.')
+            raise ValueError('Softcom Router startup is already changing. Try again shortly.')
         return _configure(home, resources, enabled(home, platform_name=platform_name) if on is None else on,
                           platform_name=platform_name, user_home=user_home, run=run, save=on is not None)
 
@@ -97,7 +99,7 @@ def _configure(home, resources, on, *, platform_name=None, user_home=None, run=s
                 raise ValueError('Invalid startup directory')
             target = config / 'autostart' / (IDENTITY + '.desktop')
             quote = load('native_shortcuts')._desktop_arg
-            content = ('[Desktop Entry]\nType=Application\nName=SCG Router\nTerminal=false\n'
+            content = ('[Desktop Entry]\nType=Application\nName=Softcom Router\nTerminal=false\n'
                        'Exec=%s %s --autostart\nX-SCGRouterHome=%s\n' %
                        (quote(python), quote(home / 'desktop_launch.py'), home)).encode()
         else:
@@ -116,7 +118,7 @@ def remove(home, *, user_home=None, platform_name=None, run=subprocess.run):
     """Remove only this install's startup entry after client restoration succeeds."""
     with load('service').install_lock(Path(home), '.desktop-startup.lock') as held:
         if not held:
-            raise ValueError('SCG Router startup is already changing. Try again shortly.')
+            raise ValueError('Softcom Router startup is already changing. Try again shortly.')
         _remove(home, user_home=user_home, platform_name=platform_name, run=run)
         load('atomic_write').replace_json(Path(home) / 'desktop-preferences.json', {'autostart': False})
 

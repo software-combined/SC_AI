@@ -100,6 +100,7 @@ class WindowsDialogTests(unittest.TestCase):
                   for p in self.home.rglob('*') if p.is_file()}
         with mock.patch.object(native, 'sys', SimpleNamespace(platform='win32')), \
                 mock.patch.object(native.platform, '_windows_dialogs', self.dialog), \
+                mock.patch.object(native.platform._dialogs, 'desktop_answer', return_value=None), \
                 mock.patch.object(native.platform, 'show_message', side_effect=lambda text, platform, home=None:
                                   show_message(text, platform, run=run, home=home)), \
                 mock.patch.object(setup, 'metadata'), \
@@ -159,7 +160,7 @@ class WindowsDialogTests(unittest.TestCase):
     def test_waiting_window_uses_the_same_verified_native_helper(self):
         child = mock.Mock()
         with mock.patch.object(self.dialog.subprocess, 'Popen', return_value=child) as popen:
-            self.assertIs(self.dialog.progress(self.home, 'Waiting for SCG Router', 'Cancel'), child)
+            self.assertIs(self.dialog.progress(self.home, 'Waiting for Softcom Router', 'Cancel'), child)
         self.assertEqual(popen.call_args.args[0], [str(self.helper), '--progress', str(self.icon)])
         self.assertEqual(popen.call_args.kwargs['creationflags'], 0x08000000)
         self.assertEqual(json.loads(child.stdin.write.call_args.args[0])['labels'], ['Cancel'])
@@ -189,7 +190,7 @@ class WindowsDialogTests(unittest.TestCase):
     def test_blocked_helper_falls_back_for_the_waiting_window(self):
         responses = [OSError('blocked by endpoint protection'), mock.Mock()]
         with mock.patch.object(self.dialog.subprocess, 'Popen', side_effect=responses) as popen:
-            self.dialog.progress(self.home, 'Waiting for SCG Router', 'Cancel')
+            self.dialog.progress(self.home, 'Waiting for Softcom Router', 'Cancel')
         self.assertEqual(popen.call_args.args[0][0], self.dialog._dialog._shell.executable())
         self.assertEqual(popen.call_args.kwargs['creationflags'], 0x08000000)
 
@@ -207,11 +208,11 @@ class WindowsDialogTests(unittest.TestCase):
             self.assertEqual(run.call_args.args[0][0], self.dialog._dialog._shell.executable())
             self.assertEqual(run.call_args.kwargs['creationflags'], 0x08000000)
             script = run.call_args.args[0][-1]
-            for required in ("$f.Text='SCG Router'", "$b.Text='Continue'", "$b.DialogResult='OK'",
+            for required in ("$f.Text='Softcom Router'", "$b.Text='Continue'", "$b.DialogResult='OK'",
                              "$c.Text='Cancel'", "$c.DialogResult='Cancel'"):
                 self.assertIn(required, script)
         with mock.patch.object(self.dialog.subprocess, 'Popen') as popen:
-            self.dialog.progress(self.home, 'Waiting for SCG Router', 'Cancel')
+            self.dialog.progress(self.home, 'Waiting for Softcom Router', 'Cancel')
         self.assertEqual(popen.call_args.args[0][0], self.dialog._dialog._shell.executable())
         self.assertEqual(popen.call_args.kwargs['creationflags'], 0x08000000)
 

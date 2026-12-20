@@ -17,7 +17,7 @@ import tarfile
 from pathlib import Path
 
 if sys.version_info < (3, 14):
-    raise SystemExit('SCG Router setup needs Python 3.14 or newer. Install it, then run setup again.')
+    raise SystemExit('Softcom Router setup needs Python 3.14 or newer. Install it, then run setup again.')
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import loader  # noqa: E402
 _svc = loader.load(Path(__file__).resolve().parent / 'service.py', 'packaging.service')
@@ -444,7 +444,7 @@ def _do_install(args, _fetch=fetch, _run=None, delivery=None):
     if not args.feed:
         # One-shot rule, as for the feed URL: a pinned feed keeps its own
         # serial, so recording it makes the real feed look stale for good.
-        (home / 'feed-serial').write_text(str(serial) + '\n')
+        _svc._feed.record_serial(home, serial)
     backend.start_updates(home)
     return _healthy_end(args, home, python, setup_url, clients, latest['version'], connected)
 
@@ -571,7 +571,7 @@ def build_parser():
     parser.add_argument('--doctor', action='store_true', help='Read-only health report with one Fix line per failing row.')
     parser.add_argument('--support', action='store_true', help='Write a redacted support bundle and print its path.')
     parser.add_argument('--uninstall', action='store_true')
-    parser.add_argument('--restart', action='store_true', help='Restart SCG Router after running replies finish.')
+    parser.add_argument('--restart', action='store_true', help='Restart Softcom Router and check that it is ready.')
     parser.add_argument('--preflight', action='store_true', help='Report missing install prerequisites and exit.')
     parser.add_argument('--status', action='store_true',
                         help='Print installed version, service, client, and key status.')
@@ -581,7 +581,7 @@ def build_parser():
     parser.add_argument('--setup', action='store_true',
                         help='First-run key window: mint a setup link and open it even when a key exists.')
     parser.add_argument('--repair', action='store_true',
-                        help='Update or repair existing setup, preserving working keys and saved choices.')
+                        help='Repair existing setup, preserving working keys and saved choices.')
     parser.add_argument('--openai-mode', default=None)
     parser.add_argument('--anthropic-mode', default=None,
                         choices=('subscription', 'none'),
@@ -655,9 +655,9 @@ def main(argv=None):
             rc = action(args)
         except _delivery.Deferred:
             return 0  # The deferral was recorded and announced; the next scheduled pass retries.
+        if rc == 0 and action in (do_install, do_rollback, do_uninstall):
+            (home / 'service-paused').unlink(missing_ok=True)
         if rc == 0 and action is do_install:
-            # A pending restart notice fires only from this CLI entry point,
-            # never from do_install, so in-process callers cannot spawn one.
             _svc.notice.show_pending(home)
         return rc
 

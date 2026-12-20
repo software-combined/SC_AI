@@ -288,7 +288,7 @@ def offer_and_switch(home, dialog, platform_name=None):
             result = owner.switch(home, target=destination, expected=entry, offer_kind=kind, offer_seen=seen_at)
         except (Exception, SystemExit) as exc:
             result, failed = False, True
-            safe = str(exc) if isinstance(exc, owner.SwitchError) else 'SCG Router could not finish. Try again.'
+            safe = str(exc) if isinstance(exc, owner.SwitchError) else 'Softcom Router could not finish. Try again.'
             try:
                 dialog.message(safe)
             except (Exception, SystemExit):

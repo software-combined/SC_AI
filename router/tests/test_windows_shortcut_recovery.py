@@ -46,7 +46,7 @@ class ShortcutRecoveryTests(unittest.TestCase):
                     owner.verify(home, home / 'setup/retained', home / 'runtime/python.exe', run)
                 rows = owner._cohort_links(home)
                 rows[-1]['name'] = 'unexpected'
-                with self.assertRaisesRegex(ValueError, 'Invalid SCG Router shortcut snapshot'):
+                with self.assertRaisesRegex(ValueError, 'Invalid Softcom Router shortcut snapshot'):
                     owner._read_links(rows, run)
                 run.assert_not_called()
 
@@ -95,10 +95,10 @@ class ShortcutRecoveryTests(unittest.TestCase):
                         def inspect(candidate):
                             return SimpleNamespace(st_mode=stat.S_IFLNK) if candidate == path else lstat(candidate)
                         with mock.patch.object(Path, 'lstat', inspect), \
-                                self.assertRaisesRegex(ValueError, 'Unsafe SCG Router shortcut'):
+                                self.assertRaisesRegex(ValueError, 'Unsafe Softcom Router shortcut'):
                             owner._read_links(rows, run)
                     else:
-                        with self.assertRaisesRegex(ValueError, 'Unsafe SCG Router shortcut'):
+                        with self.assertRaisesRegex(ValueError, 'Unsafe Softcom Router shortcut'):
                             owner._read_links(rows, run)
                         path.unlink()
             run.assert_not_called()
@@ -255,7 +255,7 @@ class NativeShortcutRecoveryTests(unittest.TestCase):
                     self.assertIsNotNone(owner.snapshot(home)['registry'])
                     owner.restore(home, before)
                     self.assertIsNone(owner.snapshot(home)['registry'])
-                    path = root / 'menu/SCG Router.lnk'
+                    path = root / 'menu/Softcom Router.lnk'
                     path.parent.mkdir(exist_ok=True)
                     target = home / 'setup/retained/runtime/pythonw.exe'
                     args = subprocess.list2cmdline([str(home.resolve() / 'native_launch.py')])

@@ -13,10 +13,10 @@ def _release_helper(home):
     try:
         name = (home / 'current').read_text(encoding='utf-8').strip().split('/')[-1]
     except (OSError, ValueError):
-        raise SystemExit('SCG Router needs setup again before switching Claude.')
+        raise SystemExit('Softcom Router needs setup again before switching Claude.')
     helper = home / 'releases' / name / 'packaging' / 'claude_desktop_switch.py'
     if not name or not helper.is_file():
-        raise SystemExit('This SCG Router version does not include Switch Claude.')
+        raise SystemExit('This Softcom Router version does not include Switch Claude.')
     return helper
 
 
@@ -33,7 +33,7 @@ def helper_path(home):
         if not helper.with_name('claude_profile_sync.py').is_file():
             raise ValueError('missing sync')
     except (OSError, SyntaxError, ValueError, TypeError, StopIteration):
-        raise SystemExit('Update SCG Router before using Open Claude or Switch Claude.') from None
+        raise SystemExit('Update Softcom Router before using Open Claude or Switch Claude.') from None
     return helper
 
 
@@ -65,7 +65,7 @@ def main(argv=None):
     except Exception:
         if args.action == 'capture':
             return  # A callback never interrupts a Claude Code session.
-        raise SystemExit('Claude could not be opened safely. Run SCG Router setup again.') from None
+        raise SystemExit('Claude could not be opened safely. Run Softcom Router setup again.') from None
 
 
 if __name__ == '__main__':

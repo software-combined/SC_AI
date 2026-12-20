@@ -46,17 +46,17 @@ def mac(resources, out, version, cpu):
     final = _new_output(out, name)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         tmp = Path(tmp)
-        app = tmp / 'Install SCG Router.app'
+        app = tmp / 'Install Softcom Router.app'
         contents = app / 'Contents'
         (contents / 'MacOS').mkdir(parents=True)
         shutil.copytree(resources, contents / 'Resources')
-        launcher = contents / 'MacOS' / 'Install SCG Router'
+        launcher = contents / 'MacOS' / 'Install Softcom Router'
         shutil.copyfile(HERE / 'mac-launcher.sh', launcher)
         launcher.chmod(0o755)
         info = {
-            'CFBundleName': 'Install SCG Router',
-            'CFBundleDisplayName': 'Install SCG Router',
-            'CFBundleExecutable': 'Install SCG Router',
+            'CFBundleName': 'Install Softcom Router',
+            'CFBundleDisplayName': 'Install Softcom Router',
+            'CFBundleExecutable': 'Install Softcom Router',
             'CFBundleIdentifier': 'com.softwarecombined.scg-router-installer',
             'CFBundlePackageType': 'APPL',
             'CFBundleShortVersionString': '.'.join(version.split('.')[:3]),
@@ -71,7 +71,7 @@ def mac(resources, out, version, cpu):
         _make_icns(icon, contents / 'Resources' / 'router.icns')
         temp_dmg = tmp / name
         run(['hdiutil', 'create', '-format', 'UDZO', '-volname',
-             'Install SCG Router', '-srcfolder', app, temp_dmg])
+             'Install Softcom Router', '-srcfolder', app, temp_dmg])
         if not temp_dmg.is_file():
             raise ValueError('hdiutil did not produce a DMG')
         shutil.move(temp_dmg, final)

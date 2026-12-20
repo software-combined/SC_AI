@@ -1,12 +1,13 @@
 """Installer-owned key and native completion; runtime only records its answers."""
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 
 PENDING = ('Setup is pending. Your installed router and any saved key are kept. '
-           'Open SCG Router and choose Check setup to finish.')
+           'Open Softcom Router and choose Check setup to finish.')
 
 
 class SavedKeyError(ValueError):
@@ -14,6 +15,43 @@ class SavedKeyError(ValueError):
     def __init__(self):
         super().__init__('Your saved key is kept, but setup could not finish. '
                          'Try Check setup again. If it still fails, contact Software Combined IT.')
+
+
+def package_progress(current, target, running):
+    if current == target:
+        title = 'Checking Softcom Router ' + target
+    else:
+        title = f'Updating Softcom Router from {current} to {target}'
+    detail = (f'The background service is running (version {running}).' if running
+              else 'The background service could not be reached.')
+    return title + '\n\n' + detail + ' Cancel closes setup after the current step finishes.'
+
+
+def package_plan(home, state, target, dialog):
+    """Return package flags and progress text, or stop before changing the installation."""
+    from native_payload import load
+    service = load('service')
+    current = load('update_status').version(service.current_version(home))
+    flags = ['--install-package']
+    if not current or current == '0.0.0':
+        return flags, {}
+    if load('bundle').newer(current, target):
+        dialog.message(f'Softcom Router {current} is already installed. '
+                       f'This installer contains an older version ({target}).', home=home)
+        return None
+    port, token = state.get('port'), state.get('token')
+    if (type(port) is not int or not 0 < port <= 65535 or not isinstance(token, str)
+            or not re.fullmatch('[A-Za-z0-9_-]+', token)):
+        return flags, {}
+    health = service.health(state, timeout=0.5) or {}
+    running = load('update_status').version(health.get('version'))
+    if current == target and running != current:
+        if dialog.confirm_result(f'Softcom Router {current} is installed.\n\n'
+                'The expected background service is not running. Repair and start it now?',
+                home, labels=('Repair and start', 'Cancel')) is not True:
+            return None
+        flags.append('--repair')
+    return flags, dict(text=package_progress(current, target, running))
 
 
 def complete_native(resources, home, run_installer):
@@ -54,26 +92,34 @@ def ready_message(clients, saved_key):
     return 'Ready. Your assistants are connected and updates are automatic.'
 
 
-RESTARTS = (('codex', 'Codex', 'quit and reopen Codex'),
-            ('claude', 'Claude Code', 'restart Claude Code'),
-            ('claude-desktop', 'Claude desktop', 'quit and reopen Claude'))
+CLIENT_LABELS = {'codex': 'Codex', 'claude': 'Claude Code', 'claude-desktop': 'Claude Desktop'}
 
 
-def finish_message(clients):
+def codex_open(platform):
+    from native_payload import load
+    if platform == 'win32':
+        return load('notice_windows').codex_open()
+    try:
+        desktop = load('claude_desktop_platform')
+        return bool(desktop.is_running(platform, app=desktop.App('com.openai.codex', ())))
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        return None
+
+
+def finish_message(clients, *, codex_open=True):
     """Name each attached assistant and its restart; never claim a reply was checked."""
-    found = [(label, step) for name, label, step in RESTARTS if name in clients]
-    if not found:
-        return ('No assistant was connected. Install Codex or Claude if needed, '
-                'then open SCG Router and choose Update or repair.')
-    steps = [step[0].upper() + step[1:] for _, step in found]
-    if len(found) == 1:
-        text = 'SCG Router is ready. %s to use it.' % steps[0]
-    else:
-        labels = [label for label, _ in found]
-        names = ', '.join(labels[:-1]) + ' and ' + labels[-1]
-        text = 'SCG Router is ready for %s. %s.' % (names, '. '.join(steps))
+    if CLIENT_LABELS.keys().isdisjoint(clients):
+        return ('Softcom Router is installed. No assistant was connected. '
+                'In Harnesses, choose Check again, then Set up to connect Codex or Claude.')
+    names = [label for name, label in CLIENT_LABELS.items()
+             if name in clients and (name != 'codex' or codex_open)]
+    steps = ['Open Codex.'] if 'codex' in clients and not codex_open else []
+    if names:
+        apps = names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
+        steps.append('Restart %s.' % apps)
+    text = 'Setup complete\n\n' + ' '.join(steps)
     if 'claude-desktop' in clients:
-        text += ' To use OpenRouter models in Claude, choose Claude, then OpenRouter, in the SCG Router menu.'
+        text += '\n\nTo use OpenRouter in Claude Desktop, choose\nHarnesses → Claude → Change connection → OpenRouter.'
     return text
 
 

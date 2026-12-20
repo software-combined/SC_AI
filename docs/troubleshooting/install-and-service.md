@@ -4,7 +4,7 @@ Start with the checks in [troubleshooting](README.md).
 
 ## Windows: use the installed setup tools
 
-On Microsoft Windows 11 x64, open the permanent **SCG Router** Start menu shortcut
+On Microsoft Windows 11 x64, open the permanent **Softcom Router** Start menu shortcut
 and choose **Check setup** first. The commands below are for IT diagnostics after setup.
 Use ordinary PowerShell under the same Windows user who ran setup.
 If your organization blocks scripts, contact IT; keep its execution policy in place.
@@ -19,16 +19,16 @@ $RouterVersion = (Get-Content -Raw -LiteralPath (Join-Path $RouterRoot 'current'
 $RouterResourceName = (Get-Content -Raw -LiteralPath (Join-Path $RouterRoot 'setup-current')).Trim()
 if ($RouterVersion -notmatch '^\d+(?:\.\d+){2,3}$' -or
     $RouterResourceName -notmatch '^\d+(?:\.\d+){2,3}-[0-9a-f]{16}(?:-repair-[0-9a-f]{12})?$') {
-    throw 'Run SCG Router setup again before continuing.'
+    throw 'Run Softcom Router setup again before continuing.'
 }
 $RouterResources = Join-Path (Join-Path $RouterRoot 'setup') $RouterResourceName
 $RouterPython = Join-Path $RouterResources 'runtime\python\python.exe'
 $RouterInstaller = Join-Path $RouterRoot "releases\$RouterVersion\packaging\install.py"
-if (!(Test-Path -LiteralPath $RouterPython) -or !(Test-Path -LiteralPath $RouterInstaller)) { throw 'Run SCG Router setup again before continuing.' }
+if (!(Test-Path -LiteralPath $RouterPython) -or !(Test-Path -LiteralPath $RouterInstaller)) { throw 'Run Softcom Router setup again before continuing.' }
 $RouterSavedState = Get-Content -Raw -LiteralPath (Join-Path $RouterRoot 'mixed-router-state.json') | ConvertFrom-Json
 $RouterClaudeRoute = if ($null -ne $RouterSavedState.anthropic_mode) { $RouterSavedState.anthropic_mode } elseif ($null -ne $RouterSavedState.openai_mode) { $RouterSavedState.openai_mode } else { 'subscription' }
 Remove-Variable RouterSavedState
-if (@('subscription', 'none') -notcontains $RouterClaudeRoute) { throw 'SCG Router settings need an IT check before continuing.' }
+if (@('subscription', 'none') -notcontains $RouterClaudeRoute) { throw 'Softcom Router settings need an IT check before continuing.' }
 ```
 
 The `setup-current` pointer selects the retained setup runtime; the block does

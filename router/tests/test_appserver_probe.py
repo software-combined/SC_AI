@@ -284,7 +284,7 @@ class CodexBinaryTests(unittest.TestCase):
     def test_only_the_shared_resolver_names_a_bundled_cli_path(self):
         for path in sorted((ROOT / 'tools').glob('*.py')):
             if path.name != 'appserver_probe.py':
-                self.assertNotIn('Contents/Resources/codex', path.read_text(), path.name)
+                self.assertNotIn('Contents/Resources/codex', path.read_text(encoding='utf-8'), path.name)
 
 
 if __name__ == '__main__':
