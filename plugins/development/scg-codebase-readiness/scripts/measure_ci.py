@@ -3,30 +3,36 @@ import os
 import re
 
 CONFIG_NAMES = re.compile(
-    r"(^|/)(package\.json|pyproject\.toml|setup\.cfg|tox\.ini|ruff\.toml|\.coveragerc|biome\.json|Makefile|justfile|"
-    r"\.pre-commit-config\.ya?ml|lefthook\.ya?ml|\.golangci\.ya?ml|Directory\.(Build|Packages)\.props|[^/]*\.csproj|"
+    r"(^|/)(package\.json|pyproject\.toml|setup\.cfg|tox\.ini|ruff\.toml|\.coveragerc|biome\.json|Makefile|justfile|(?i:build\.ps1)|"
+    r"\.pre-commit-config\.ya?ml|lefthook\.ya?ml|\.golangci\.ya?ml|Directory\.(Build|Packages)\.props|"
+    r"Directory\.Build\.targets|[^/]*\.(cs|vb|fs|vcx)proj|CMakeLists\.txt|[^/]*\.cmake|\.clang-tidy|"
     r"\.dependency-cruiser\.[cm]?js|eslint\.config\.[cm]?js|\.eslintrc[^/]*|\.gitleaks\.toml|[^/]*\.config\.[cm]?[jt]s|"
     r"CODEOWNERS|tsconfig[^/]*\.json|mypy\.ini|\.?knip\.jsonc?|\.jscpd\.json|dotnet-tools\.json)$|^\.github/workflows/|^\.husky/|"
-    r"^(azure-pipelines|bitbucket-pipelines|\.gitlab-ci)\.ya?ml$|"
+    r"^(azure-pipelines[^/]*|bitbucket-pipelines|\.gitlab-ci)\.ya?ml$|"
     r"^\.azure/pipelines/[^/]+\.ya?ml$|^\.azuredevops/(pipelines/)?[^/]+\.ya?ml$")
 SIGNALS = {
     "architecture_test": r"dependency-cruiser|depcruise|arch-test|archunit|netarchtest|import-linter|eslint-plugin-boundaries",
     "size_check": r"source-limits|max-lines|check:size|file-size-limit|check_source_limits",
-    "lint": r"eslint|\bruff\b|flake8|pylint|rubocop|golangci|stylecop|biome|dotnet[ -]format|BannedApiAnalyzers",
-    "type_check": r"tsc --noEmit|\"typecheck\"|mypy|pyright|dotnet (build|test)\b",
-    "coverage": r"--coverage|\bc8\b|\bnyc\b|pytest-cov|coverlet|jacoco|codecov|coverageThreshold|thresholds\s*:|fail[_-]under|--experimental-test-coverage",
+    "lint": r"eslint|\bruff\b|flake8|pylint|rubocop|golangci|stylecop|biome|dotnet[ -]format|BannedApiAnalyzers|clang-tidy|cppcheck",
+    "format_check": r"clang-format|cmake-format|dotnet[ -]format|prettier|ruff format",
+    "type_check": r"tsc --noEmit|\"typecheck\"|mypy|pyright|dotnet build\b|"
+                  r"dotnet test\b(?![^\n;&|]*--no-build\b)|cmake\s+--build\b|\b(?:VSBuild|MSBuild)@\d+|\bmsbuild(?:\.exe)?\s",
+    "coverage": r"--coverage|\bc8\b|\bnyc\b|pytest-cov|coverlet|jacoco|codecov|coverageThreshold|thresholds\s*:|fail[_-]under|--experimental-test-coverage|"
+                r"--collect(?:[:=]|\s+)[\"']?(?:XPlat )?Code Coverage\b|llvm-cov|gcovr|lcov\b",
     "secret_scan": r"gitleaks|trufflehog|detect-secrets|ggshield|secretlint|git-secrets",
     "doc_link_check": r"check-doc-links|check-docs|markdown-link-check|lychee",
-    "strict_types": r"\"strict\"\s*:\s*true|\bstrict\s*=\s*true|mypy --strict|<Nullable>\s*enable",
-    "warnings_as_errors": r"TreatWarningsAsErrors\s*[>=]\s*true|[-/]warnaserror\b|--max-warnings[ =]+0\b",
+    "strict_types": r"\"strict\"\s*:\s*true|\bstrict\s*=\s*true|mypy --strict",
+    "warnings_as_errors": r"[-/]warnaserror\b|--max-warnings[ =]+0\b|"
+                          r"(?:^|[\s\"'(])(?:-Werror|/WX)(?=$|[\s\"')])|COMPILE_WARNING_AS_ERROR\s+(?:ON|TRUE)\b",
     "dead_code_check": r"\bknip\b|ts-prune|unimported|vulture|jscpd|deadcode",
-    "contract_check": r"oasdiff|openapi-diff|buf breaking|@pact-foundation",
+    "contract_check": r"oasdiff|openapi-diff|buf breaking|@pact-foundation|PublicApiGenerator|PublicApiAnalyzers|ApiCompat",
+    "package_publish": r"\bnuget(?:\.exe)?\s+push\b",
     "mutation_test": r"stryker|\bmutmut\b|cosmic-ray",
     "property_test": r"\bhypothesis\b|fast-check|\bfscheck\b|\bcscheck\b",
 }
 LOCKFILE = re.compile(r"(^|/)(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|poetry\.lock|uv\.lock|"
                       r"Pipfile\.lock|Cargo\.lock|go\.sum|Gemfile\.lock|composer\.lock|packages\.lock\.json|pubspec\.lock|Package\.resolved|"
-                      r"Podfile\.lock|deno\.lock)$")
+                      r"Podfile\.lock|conan\.lock|deno\.lock)$")
 UPDATE_TOOL = re.compile(r"^(\.github/dependabot\.ya?ml|(\.github/)?renovate\.json5?|\.renovaterc(\.json5?)?)$")
 TOOLCHAIN_PIN = re.compile(r"(^|/)(\.nvmrc|\.node-version|\.python-version|\.tool-versions|\.?mise\.toml)$|^global\.json$")
 # A local action, an action pinned to a full commit hash, or a Docker image pinned to an @sha256: digest
@@ -83,12 +89,26 @@ def ci_stats(root, files, read):
     return {"github_workflows": workflows, "other_ci_files": other}
 
 
-def signals(root, files, read, git):
+def signals(root, files, read, git, projects):
     texts = [read(os.path.join(root, f)) for f in files if CONFIG_NAMES.search(f)]
     text = "\n".join(t for t in texts if t is not None)
     # Not found in what could be read, but a file could not be read: unknown (null), not absent.
     missing = None if None in texts else False
     found = {name: True if re.search(rx, text, re.I) else missing for name, rx in SIGNALS.items()}
+    if not projects:
+        if re.search(r"<Nullable>\s*enable", text, re.I):
+            found["strict_types"] = True
+        if re.search(r"TreatWarningsAsErrors\s*[>=]\s*true", text, re.I):
+            found["warnings_as_errors"] = True
+    else:
+        found["projects"] = projects[:50]
+        found["project_count"] = len(projects)
+        for signal, key in (("strict_types", "nullable"), ("warnings_as_errors", "treatwarningsaserrors")):
+            settings = {p[key] for p in projects if key != "nullable" or p["path"].lower().endswith(".csproj")}
+            if settings and not found[signal]:
+                found[signal] = settings.pop() if len(settings) == 1 else None
+                if found[signal] is False:
+                    found[signal] = missing
     found["unreadable_config_files"] = texts.count(None)
     hooks_path = git(root, "config", "--get", "core.hooksPath")
     found.update({

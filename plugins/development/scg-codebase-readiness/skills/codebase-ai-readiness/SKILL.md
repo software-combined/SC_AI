@@ -59,7 +59,7 @@ The main agent is the session itself. If it runs on another model, tell the user
 
    On Windows, use `py -3 -I` in place of `python3 -I`.
 
-4. **Map.** Follow [Recon](references/recon.md): pick the size tier, run the three lanes (yourself or with subagents), and merge them into `<output>/recon.json`.
+4. **Map.** Follow [Recon](references/recon.md). Reconcile the source inventory with build targets before choosing the size tier. Run the three lanes and merge them into `<output>/recon.json`. Read build definitions and existing results only. Never configure, restore, compile, link, launch or install the audited product.
 5. **Review screens, score and list findings.** If the audited unit has screens, follow [Interface review](references/interface-review.md) and record the review in `interfaceReview`. Score each of the 22 questions. Read the recon gaps, score evidence and interface findings together. Give each independently fixable issue one stable ID in `findings` and cite what proves it. A single issue can affect several questions. Put missing evidence in `notChecked`. Build the [target checklists](references/targets.md) before assigning work. Write the draft `results.json` (see Output).
 6. **Verify the scores.** Follow [Verify](references/verify.md). Give a fresh checker the draft `results.json`, `recon.json` and `measure.json`. On re-audit include the original scope and checklists. The checker did not score and works read-only. Decide each `holds`, `adjust` or `unsupported` result against the evidence. Then give a second fresh checker the same inputs with the revised draft for [the second check](references/verify.md#second-check). It checks every `adjust` or `unsupported` question, every score of 1 or 2 and the questions behind the three actions. Keep verdicts out of both drafts. Record the outcome in `verification`. If the host cannot start a subagent, check the scores yourself and leave target confirmation pending.
 7. **Write the fix plans.** Plan every confirmed finding and each unmet target check, including evidence collection. Use one file per change under `<output>/plans/<domain>/<subdomain>/`. Findings with the same fix can link to one plan. Make the order clear where one fix depends on another. Use the [plan template](assets/PLAN_RULES.md), including its status words, and use lower-case domain names from recon. Write plans with the file tool. Repository-wide changes go under `plans/repository/<topic>/`. Start new plans at Proposed and name the finding IDs, question codes and observable closure checks. Map every remaining check to a plan in `plans/README.md` and show the status of each plan. Copy the unchanged template to `plans/PLAN_RULES.md` if the repository lacks it. Keep all files outside the audited repository.
@@ -80,8 +80,8 @@ The main agent is the session itself. If it runs on another model, tell the user
 - **"Blocks" means a required check.** A failing CI job blocks a change only when branch protection or a ruleset requires it on every branch that leads to production. Without that, a question that asks for blocking stops at level 4.
 - **Proportionate, not strict.** Judge each practice by what the repository needs. A small tool does not need the machinery of a large product, and a needless layer is a cost, not a credit.
 - Score what is in the repository at the audited commit. Plans and intentions do not count. An automatic check counts for more than a written rule, and a written rule counts for more than a habit.
-- Generated files, lockfiles, fixtures and vendored code are outside the size limits.
-- Use "not applicable" only where the framework allows it (`naAllowed`), for example automatic deployment for a library that is never deployed, API conventions for a repository with no API, interface consistency for a repository with no screens, or dependencies for one with no third-party packages, third-party CI actions or lockfiles (if any of those exist, score dependencies on them). A product shipped as releases (installers, packages or app builds) is still deployed: score automatic deployment on its release path, with a beta or pre-release channel as staging and the stable release as production. An interface the repository defines for other programs, such as an HTTP endpoint, a proxy, a command line or a file format, is an API for the contracts and API questions.
+- Apply file limits to handwritten production code. Exclude tests, generated files, lockfiles, fixtures and vendored code. Check cohesion and [local thresholds](references/standard.md#1-structure).
+- Use "not applicable" only where the framework allows it (`naAllowed`), for example automatic deployment for a library that is never deployed, API conventions for a repository with no API, interface consistency for a repository with no screens, or dependencies for one with no third-party packages, third-party CI actions or lockfiles (if any of those exist, score dependencies on them). A product shipped as releases (installers, packages or app builds) is still deployed: score automatic deployment on its release path, with a beta or pre-release channel as staging and the stable release as production. An interface the repository defines for other programs, such as an HTTP endpoint, a proxy, a command line or a file format, is an API for the contracts and API questions. Include public library interfaces.
 - Colours: 1 or 2 is red, 3 is amber, 4 or 5 is green.
 
 ## Output
@@ -95,9 +95,13 @@ The main agent is the session itself. If it runs on another model, tell the user
   "commit": "abc1234",
   "assessedAt": "2026-11-23T10:00:00+11:00",
   "frameworkId": "codebase-ai",
+  "measurementVersion": "0.1.12",
+  "fileSelection": "default",
   "summary": "One or two sentences a non-engineer can act on.",
   "actions": [
-    { "title": "Protect the integration branch", "itemCodes": ["5.1"], "firstStep": "The first concrete step." }
+    { "title": "Protect the integration branch", "itemCodes": ["5.1"], "firstStep": "Require the existing build check." },
+    { "title": "Correct the guide", "itemCodes": ["3.3"], "firstStep": "Replace the two obsolete commands." },
+    { "title": "Label the input", "itemCodes": ["2.4"], "firstStep": "Add a visible label to checkout." }
   ],
   "answers": [
     { "itemCode": "1.1", "answer": { "kind": "scored", "level": 4 }, "reason": "One plain line.", "evidence": "Paths, numbers and map IDs.", "mapIds": ["code:payables"],
@@ -114,16 +118,17 @@ The main agent is the session itself. If it runs on another model, tell the user
     }
   ],
   "notChecked": ["What was not checked, and why."],
-  "verification": { "checkedBy": "subagent", "held": 20, "changed": [ { "itemCode": "3.3", "from": 4, "to": 3, "why": "Two of five claims were wrong." } ], "rejected": [ { "itemCode": "5.1", "why": "The ruleset applies to all branches." } ], "secondCheck": { "questions": ["3.3", "5.1"], "held": 2 } }
+  "verification": { "checkedBy": "subagent", "held": 20, "changed": [ { "itemCode": "3.3", "from": 4, "to": 3, "why": "Two of five claims were wrong." } ], "rejected": [ { "itemCode": "5.1", "why": "The ruleset applies to all branches." } ], "secondCheck": { "questions": ["3.3", "5.1", "2.4"], "held": 3 } }
 }
 ```
 
 - `answer.kind` is `scored`, `not-applicable` or `unanswered`.
-- The example shows one check. Follow [Targets](references/targets.md) for complete checklists, independent confirmation and comparisons. Omit `--require-targets` only to open archives that predate checklists.
+- The example shows one answer. Supply all 22 with a reason and evidence for each. Follow [Targets](references/targets.md) for complete checklists, independent confirmation and comparisons. Omit `--require-targets` only to open older archives. Use the original version to reproduce historical confirmations.
 - `actions` holds three items, most valuable first. Each names the questions it improves.
 - `findings` includes all confirmed issues, including the ones in `interfaceReview`. Use an empty list if none were found. Give every finding a plan link under `plans/` and a check that proves closure. Use `open` for an issue that needs work, `blocked` when a prerequisite prevents closure, and `verified` when the closure check passed for the audited commit. For a blocked finding, state the prerequisite in its evidence. If a prior audit was supplied, keep its finding IDs and carry each open or blocked item forward until the closure check passes. Cite the prior evidence and the missing check for a carried finding you cannot verify again.
 - `interfaceReview` holds the inspected scope, coverage and findings. See [Interface review](references/interface-review.md) for the fields.
 - In `notChecked`, give the reason for each missing check. Say when access was limited, a safe preview could not be verified, or a check required actions outside the read-only audit.
+- Copy `measurementVersion` from `measure.json`. If it differs from the framework, rerun the measurement with this skill. Set `fileSelection` to `default` for the built-in exclusions. For corrections, use the same explicit selection rule in both results and recon.
 - If you correct a measurement, keep `measure.json` intact. Record the original and corrected counts, the audited commit and the file-selection rule in `recon.json`. Cite that entry in the affected score's evidence.
 - If the audited commit is behind its remote, say so in `summary`.
 - Write `summary`, `reason` and `actions` for a reader who is not an engineer: short sentences, plain words, no jargon without an explanation.
