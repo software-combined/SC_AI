@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Open the app from the Linux tray icon with a click or double-click.
+- Clarify when to restart an open harness to see new models on Linux.
+
 ## 1.7.12
 
 - Ship scg-optimise-ci 0.1.20 to measure CI cost and wait, protect regression

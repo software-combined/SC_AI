@@ -40,6 +40,9 @@ class Host(dbus.service.Object):
             raise AssertionError('Unexpected tray commands or order')
         if any(props.get('toggle-type') for _, props, _ in layout[2]):
             raise AssertionError('Command displays a check box')
+        icon = dbus.Interface(bus.get_object(self.name, '/StatusNotifierItem'), 'org.kde.StatusNotifierItem')
+        icon.Activate(0, 0)
+        icon.Activate(0, 0)
         self.menu.popup(None, None, None, None, 0, Gtk.get_current_event_time())
         return False
 

@@ -110,7 +110,10 @@ def offer(home, clients, names):
         action = 'Open Codex.' if not target else 'Finish active work before restarting Codex.'
     if target and (not hasattr(os, 'pidfd_open') or not hasattr(signal, 'pidfd_send_signal')):
         target, action = None, 'Quit and reopen Codex.'
-    if clients == 'both':
+    if names:
+        action = ('If your harness is open, restart it to make the new models available '
+                  'in the model selector.')
+    elif clients == 'both':
         action += ' Restart Claude Code separately.'
     heading = 'New models available' if names else 'Softcom Router is ready'
     listed = '\n'.join(names) + '\n\n' if names else ''
