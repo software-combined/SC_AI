@@ -11,10 +11,10 @@ A fresh checker reads the draft scores and the evidence, and looks for scores th
 
 ## The checklist, for every question
 
-1. **The evidence exists.** Each cited path, number and map ID is real. Compare measured numbers with `measure.json`. For a corrected count, verify the original number and reproduce the file-selection rule recorded in the recon map at the audited commit.
+1. **The evidence exists.** Each cited path, number and map ID is real. Compare measured numbers with `measure.json`. Check the measurement version and exclusions. For a corrected count, verify the original number and reproduce the file-selection rule recorded in the recon map at the audited commit.
 2. **The evidence supports the level.** The chosen descriptor matches the evidence, and the next level up does not. If the evidence sits between two levels, the lower one is chosen.
 3. **Absent and unreadable are not mixed up.** A setting that could not be read is `unanswered` with `Not checked:`, never level 1. A thing that was looked for and not found is scored.
-4. **"Blocks" is real.** A level that needs blocking cites a required check, from branch protection or a ruleset, on every branch that leads to production.
+4. **"Blocks" is real.** A missing header or reference can stop compilation while a change to the dependency list bypasses the rule. Check the dependency list too. A level that needs blocking cites a required check, from branch protection or a ruleset, on every branch that leads to production.
 5. **Same evidence, same weight.** The same fact does not lift or sink several questions beyond what each descriptor asks.
 6. **The reason is plain and true.** The one-line reason matches the evidence and a non-engineer can follow it.
 7. **Nothing private.** No secrets, credentials, customer data or local user paths appear in any output.
@@ -35,7 +35,7 @@ python3 -I <plugin-root>/scripts/report_targets.py <output>/results.json
 
 ```json
 [
-  { "itemCode": "3.2", "verdict": "holds | adjust | unsupported", "suggestedLevel": 3, "reason": "One line with the evidence.", "targetConfirmed": false, "targetEvidence": "Two plans still lack status." }
+  { "itemCode": "3.2", "verdict": "adjust", "suggestedLevel": 3, "reason": "One line with the evidence.", "targetConfirmed": false, "targetEvidence": "Two plans still lack status." }
 ]
 ```
 
@@ -58,4 +58,4 @@ A second fresh subagent, on the model the [model table](../SKILL.md#models) give
 - It gets the same checklist and inputs as the first checker. Its copy of `results.json` holds the current scores without `verification` or any `target.review` fields. Withhold the first checker's verdicts.
 - It returns the same JSON, one entry per question it checked.
 - The main agent decides its items the same way, and adds them to `verification` with `"by": "second check"` on each changed or rejected entry. Where the two checkers disagree, the evidence decides, not either checker.
-- Record the second check in `verification.secondCheck` even when nothing changes: `questions` (the codes it checked) and `held` (how many it left as they were). If it did not run, record `skipped` with the reason instead. The `held` count at the top of `verification` is the first check's only.
+- Record the second check in `verification.secondCheck` even when nothing changes: `questions` (the codes it checked) and `held` (how many it left as they were). Include changed and rejected questions, scores of 1 or 2 and all action codes. If the check did not run, record `secondCheck` as `{"skipped": "Reason"}` and leave targets pending. The `held` count at the top of `verification` is the first check's only.

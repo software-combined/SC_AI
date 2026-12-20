@@ -2,6 +2,9 @@
 
 Use the code map and `measure.json` to identify screens in the audit unit.
 Check for native screens in the map even when the measured file count is zero.
+For a whole repository, include a user-facing site it builds and publishes,
+including a documentation site. A stylesheet alone does not establish a screen.
+For a library-only unit, exclude separately shipped sites and record that scope.
 Use the flow the user named, or choose one representative flow and cover its
 screens and available states. Record the flow, the states and any exclusions.
 

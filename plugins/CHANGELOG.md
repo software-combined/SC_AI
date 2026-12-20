@@ -1,5 +1,14 @@
 # Changelog
 
+## scg-codebase-readiness 0.1.12 (2026-12-21)
+
+- Keep all 22 questions. Count C and C++ headers, managed sources and
+  test projects. Show unclassified extensions and project build settings.
+- Check boundary enforcement, local size limits, desktop previews, installer
+  evidence and dependency restores. Keep the audit read-only.
+- Require evidence, review records and linked plans for new reports. Compare
+  only like measurements. Read source files one at a time for sizing.
+
 ## scg-finance 0.2.0 (2026-12-21)
 
 - Answer simple calculations directly. Check cash timing, payment status,

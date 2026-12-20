@@ -65,9 +65,9 @@ the checklist ID returned by that checker. The ID below is a placeholder.
 ```
 
 Use `verification.checkedBy: "subagent"` only for a real independent check.
-If it cannot run, report the assessed score and leave confirmation pending.
+If either check cannot run, record why and omit `target.review`. Leave confirmation pending. Verify every linked plan exists under the output folder before building.
 Never carry a review across commits or changed checklists. The ID detects
-changes to the assessed scope, question, reason, evidence, map IDs, target and checks. To
+changes to the assessed scope, measurement version, file selection, question, reason, evidence, map IDs, target and checks. To
 reproduce an archived confirmation, use the original skill version. If the
 question changed, reassess it before claiming confirmation. The ID cannot authenticate a
 reviewer or prove the evidence is real. The independent check supplies that proof.
@@ -79,7 +79,7 @@ name alone cannot establish that they match. If the rules or scope changed
 or cannot be compared, omit the average comparison and explain why.
 For a comparable re-audit, copy the previous results into the `comparison`
 fields `priorRepository`, `priorUnit` (default `repository`), `priorFrameworkId`,
-`priorCommit` and `priorLevels`. Set `descriptorsMatch` to true only after
+`priorCommit`, `priorMeasurementVersion`, `priorFileSelection` and `priorLevels`. If the measurement version or exclusions differ, remeasure and reassess the earlier revision with the current rules, or omit the comparison. Never relabel an old score. Set `descriptorsMatch` to true only after
 checking the scoring rules against the earlier framework. If evidence is
 missing, omit the comparison. In `priorLevels`, map each code to its
 old score or null for an unscored question. Compare averages only when the
