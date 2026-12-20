@@ -27,6 +27,13 @@
 - Move occasional procedures into linked guides. Assess delivery using
   time to first verified result, returns for rework and human interventions.
 
+## scg-ponytail 0.1.5 (2026-12-21)
+
+- Reuse tests that catch the specific regression. Strengthen weak checks.
+- Check side effects before reusing code, especially when a write times out.
+- Explain material limits and verification gaps without fixed comment or
+  reply templates. Add seven evaluation cases.
+
 ## scg-optimise-ci 0.1.20 (2026-12-20)
 
 - Measure what still costs time and money if tests take zero seconds.
