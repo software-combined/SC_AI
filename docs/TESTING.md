@@ -2,6 +2,26 @@
 
 Run Router commands from `router/`. The unit suite runs offline.
 
+## Coding agent rules
+
+- Start with the smallest relevant test from `router/`. For plugin delivery,
+  run `python3.14 -m unittest tests.test_plugin_layout`. Reproduce a plausible
+  defect and show the test fails on it and passes on the fix. Extend an
+  existing case when possible. Report added wait and recurring cost, or
+  identify missing measurements. Keep unique failure and platform guards.
+- Run [all four pre-commit checks](#before-every-commit) even after a local
+  pass. Use the full path for shared or uncertain impact. Follow the plugin
+  rules for both clients. Local feedback cannot replace the required hosted
+  `Test` result on the final candidate or native release checks.
+- For CI optimisation, verify at least 90% of executable production lines
+  in each measurable unit, including unloaded files. Keep stricter gates
+  such as the [100% UI checks](#test-layers). Report missing
+  evidence. A scoped pass cannot prove repository-wide coverage.
+- Batch related fixes before pushing. Diagnose the original failure before
+  retrying. Only confirmed infrastructure loss qualifies for a replacement.
+  A passing retry cannot clear a failed assertion. Keep release approval and
+  [release checks](release/releasing.md) separate from diagnostics.
+
 ## Before every commit
 
 Run all four checks. The shared selector runs the full core suite unless every
