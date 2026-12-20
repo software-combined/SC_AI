@@ -1,45 +1,35 @@
-# Executive Output
+# Executive reporting
 
-Use this reference for board-ready, CFO-ready or dashboard-style output. The short canonical response
-pattern lives in SKILL.md; this is the longer form and the checks that go with it.
+Write for the decision at the meeting. Put the recommendation, financial
+effect and decision date first. If a number is unreliable, say which
+decision must wait and what is still safe to conclude.
 
-## Narrative Rules
+- **Board.** Give performance against plan and prior year, cash outlook,
+  downside, options and the decision requested. Quantify the few drivers
+  that explain the movement. Separate timing from a lasting change.
+- **Management.** Trace the difference to a controllable driver. Give its
+  cash and profit effects, proposed owner, action and next measure.
+- **Lender.** Use the agreed definitions and test dates. Show actual,
+  limit, headroom, downside and any evidence needed for compliance.
+- **Investor.** Separate reported, adjusted and pro forma results. Provide
+  a bridge to the accounts and distinguish forecasts from historical facts.
 
-- Lead with the insight, not the extract.
-- Quantify the top drivers in currency and percentage.
-- State whether the period is preliminary or final and the data-as-of time.
-- End with an action that names a task, an owner (a role unless a person is given) and a date. "Monitor this" and "look into this" are not actions.
-- If no action is required, say so explicitly.
+## Before calling the pack final
 
-## Executive Narrative Shell
-
-```text
-Headline: one sentence with the key financial signal
-Scope: period | entity scope | currency | book | preliminary or final | data as of
-Performance: 2-3 sentences with quantified positives
-What changed: top 2-3 quantified drivers
-Risks: 1-2 sentences with quantified concerns, labelled FLAG: or CRITICAL:
-Outlook: one sentence on the next visible trend
-Action: what should happen next | owner | by when
-```
-
-## Dashboard and Artifact Guidance
-
-- Put reporting period, entity scope, currency and data-as-of in the header.
-- Names, not internal identifiers.
-- Round headline tiles for readability; keep supporting tables at source precision with thousands separators.
-- Add a short key-takeaway footer.
-- Use `FLAG:` and `CRITICAL:` labels where a risk needs attention.
-- Apply the organisation's brand rules when a brand skill or template is available; otherwise restrained enterprise styling: green positive, amber warning, red negative, neutral surfaces, one emphasis colour for headers. Avoid decoration unless a designed artifact is requested.
-
-## Board Package Checks
-
-Before presenting board-oriented financials:
-
-- Tie net profit to the cash flow statement.
-- Tie ending cash to the balance sheet.
-- Tie the P&L and balance sheet to the same book, entity scope and consolidation basis; a management book P&L beside a statutory book balance sheet is a mixed basis and must be labelled.
-- Flag reconciliation failures before distribution.
-- Distinguish unrestricted from restricted cash.
-- Separate recurring trends from one-time items.
-- State the fiscal calendar used when the group's entities run on different calendars.
+1. Confirm the pack version, reporting period, entity perimeter, book,
+   currency, units, close status, data cutoff and approval state. Align all
+   statements or show an explicit reconciliation between bases.
+2. Tie the profit and loss statement to the equity movement and reconcile
+   profit to operating cash. Tie opening cash plus operating, investing,
+   financing and exchange movements to closing cash and the balance sheet.
+   Explain definition differences and distinguish restricted cash.
+3. Verify assets equal liabilities plus equity. Check eliminations, retained
+   earnings, non-controlling interests and material adjustments.
+4. Recompute headline numbers and ratios from the supporting schedules.
+   Compare every headline with its chart and table. Check period labels,
+   filters, totals, rounding and whether the source shows movements or
+   snapshots. Check forecast continuity against the last actual period.
+5. If a required check fails or lacks evidence, mark the pack draft and
+   identify the amount at risk, owner and evidence needed. Keep sensitive
+   detail in restricted working papers. Preparation does not authorise
+   distribution.

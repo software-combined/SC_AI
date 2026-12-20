@@ -1,85 +1,87 @@
-# Period Close and Controls
+# Finance operations and close
 
-Use this reference for month-end, quarter-end or year-end close, reconciliation review, control health
-and audit readiness. It is system-independent; the source runbook says how to check period status,
-pending approvals and unposted items in a given system.
+## Reconcile two records
 
-## Period Status Rule
+Use the same entity, book, currency, account, cutoff and sign convention.
+Get counts and independent control totals before matching. Check both
+directions for missing items. Match stable references first, then evidenced
+splits or batches. Use each row once. Keep duplicates and ambiguous matches
+open. Do not offset unrelated items or write off a difference to make it fit.
 
-Before presenting close-related numbers as final:
+Show each starting balance, supported adjustments on its own side, adjusted
+balances and the signed difference. Give exception counts, gross amounts
+in each direction and net. For each open item give its source, age, evidence,
+owner and next check. Distinguish verified timing, correction and unknown.
+A zero net difference can still hide errors.
 
-1. Confirm whether the accounting period is open or closed (and locked, where the system distinguishes).
-2. Check pending approvals when they would affect reported results.
-3. Check unposted transactions when the period is still moving.
-
-Interpretation: closed means present as final unless later adjustments are known; open means say
-preliminary; for pending approvals and unposted items quantify the count and approximate value where
-available.
-
-## Close Dependency Model
-
-| Level | Tasks |
+| Area | What proves it |
 | --- | --- |
-| 1 | Cash receipts and disbursements, payroll posting, depreciation and amortisation, routine AP accruals, intercompany posting |
-| 2 | Bank reconciliation, revenue recognition, AR and AP subledger reconciliation, FX revaluation, remaining accruals |
-| 3 | Balance sheet reconciliations, intercompany reconciliation, adjusting entries from reconciliations, preliminary trial balance |
-| 4 | Tax provision, equity roll-forward, consolidation and eliminations, draft financial statements, preliminary flux analysis |
-| 5 | Management review, final adjustments, hard close and period lock, reporting package distribution, forecast update |
+| Bank | Add deposits in transit and subtract outstanding payments from the statement balance. Adjust the ledger for verified unrecorded bank items. Check subsequent clearance. Never post timing items twice. |
+| Receivables and payables | Reconstruct open amounts at cutoff from posted invoices, credits, allocations, payments and write-offs effective by then. Reconcile to each control account. Show unapplied cash, credits, disputes and allowances separately. |
+| Intercompany | Match both entities by reciprocal counterparty, document, transaction currency and period. Compare translations, settlement timing and elimination entries separately. Show both sides of unmatched pairs even when the group nets to zero. |
+| Balance sheet | Roll opening + additions − releases or disposals ± transfers, exchange and other evidenced changes to closing. Match the register, ledger and statement. Trace stale and suspense items. |
 
-A finding at one level usually blocks everything above it; say which level a blocker sits at.
+## Run the cycle
 
-## Standard Close Calendars
+- **Collections.** Age the outstanding amount by contractual due date at the
+  cutoff. Due today or later is current. Split overdue into 1–30, 31–60,
+  61–90 and over 90 days unless policy differs. Keep missing dates unaged.
+  Separate subsequent receipts. Rank collectible balances by value, lateness,
+  dispute and promised date. Verify the live balance before follow-up.
+- **Supplier bills.** Match order, receipt or service acceptance, invoice,
+  terms and approval. Show the calculation before drafting an entry.
+  Net invoice amount + tax = gross invoice amount. Split out recoverable tax.
+  For inventory, reconcile the net purchase price plus any tax included in
+  cost under policy to the draft entry. Check for duplicates across open
+  and paid items by supplier, normalised reference, currency, amount and
+  date. Hold uncertain matches.
+  Independently verify changed payment instructions through an established
+  contact and require separate approval. Check payment status, bank and ledger
+  before any resubmission. List eligible, disputed and held amounts separately.
+- **Payroll.** Reconcile starters, leavers, approved changes, hours and
+  one-offs to the register. Gross less employee deductions and withholdings
+  gives net wages, adjusted for any separate reimbursements. Tie to the bank
+  file. Reconcile gross plus employer on-costs to expense or capitalised
+  amounts and unpaid liabilities. Hold mismatches. Use aggregate evidence.
+- **Revenue.** Read the contract, deliverables, price allocation, changes,
+  performance evidence and policy. Separate bookings, invoices, cash and
+  revenue. Reconcile cumulative earned less prior recognition to the period
+  release. Roll deferred revenue and unbilled balances separately. Use equal
+  monthly amounts only when the performance pattern supports them.
+- **Expenses and assets.** Match accruals to service received and subsequent
+  invoices, prepayments to coverage dates and assets to the register,
+  in-service date, useful life, depreciation and disposal. Check inventory
+  quantities, cutoff, valuation and recoverability. Match tax bases, codes,
+  exceptions, payments and outstanding liabilities to the return workpaper.
 
-Five-day close:
+## Draft a journal
 
-- T+1: cash, payroll, AP accruals, depreciation, prepaid amortisation, intercompany
-- T+2: revenue recognition, remaining accruals, subledger reconciliations, FX revaluation
-- T+3: balance sheet reconciliations, intercompany reconciliation, eliminations, preliminary trial balance
-- T+4: tax provision, equity roll-forward, draft financials, detailed flux, management review
-- T+5: final adjustments, hard close, period lock, reporting package, forecast refresh
+Show entity, book, date, currency, accounts and dimensions, debit and credit
+lines, calculation, support, reason, reversal if applicable, and impact on
+profit, balance sheet and cash. Check equal debits and credits in each book,
+prior postings, duplicate accruals, reversals and period status. Mark missing
+coding or support. Never invent a balancing line. Submit a draft for review
+without posting or changing a period lock.
 
-An accelerated three-day close only works when recurring entries, reconciliations and intercompany are
-largely automated before period end. Use the organisation's own calendar from the Entity Profile when it
-has one.
+## Decide whether close is ready
 
-## Reconciliation Guidance
+Follow the entity's calendar. Identify the first incomplete dependency and
+continue independent work.
 
-Reconciliation types: GL to subledger, bank, intercompany, roll-forward.
+1. Confirm cutoff, interface completeness, pending approvals, unposted items,
+   accruals and adjustments. Quantify known counts and amounts without overlap.
+2. Complete reconciliations, revenue, payroll, tax, depreciation and currency
+   revaluation. Check trial balance debits and credits and opening balances.
+3. Reconcile consolidation, eliminations, statements and subsequent changes.
+   Recheck affected totals after late journals. Confirm review and lock status
+   separately before describing results as final.
 
-Classify reconciling items as timing difference, adjustment required, or requires investigation.
+For control testing, record the objective, population, completeness check,
+sample basis, evidence, review dates and exceptions. Separate design from
+operation. Limit conclusions to coverage. Flag missing support, approvals
+after posting, conflicting roles, unexpected access and repeated breaks.
+For each blocker specify the evidence needed to clear it.
 
-Escalation when no organisation policy exists (the same scale as SKILL.md):
-
-- 31 to 60 days: monitor
-- 61 to 90 days: root cause required
-- over 90 days: stale item requiring management review
-
-## Common Close Bottlenecks
-
-- Late AP accrual inputs from departments
-- Recurring manual journal entries
-- Reconciliations started too late
-- Delayed intercompany confirmation
-- Management review happening only at the end of the process
-
-## Internal Control and Audit-Readiness Checks
-
-Apply whether or not the organisation is subject to a formal regime such as SOX; the checks are the same.
-
-- Inactive users retaining system access
-- Large round-number journal entries with weak support
-- Stale reconciling items
-- Suspense or clearing balances at period end
-- Uncategorised or incompletely coded transactions
-- Close tasks not completed before lock
-- Approval workflows bypassed or approvals recorded after posting
-
-When an issue repeats across periods, frame it as a potential control deficiency, not a one-off clean-up.
-
-## Clarifying Questions
-
-When the request is ambiguous, offer at most two of these rather than a list:
-
-- "Do you want a department (or entity) breakdown?"
-- "Should I check whether this is recurring or one-time?"
-- "Do you want cash impact as well as P&L?"
+See [AASB 102 on inventory cost](https://standards.aasb.gov.au/aasb-102-dec-2021),
+[AASB 15 on recognition and contract liabilities](https://standards.aasb.gov.au/aasb-15-may-2022)
+and [Scamwatch on payment changes](https://www.scamwatch.gov.au/types-of-scams/business-email-compromise-scams).

@@ -1,5 +1,14 @@
 # Changelog
 
+## scg-finance 0.2.0 (2026-12-21)
+
+- Answer simple calculations directly. Check cash timing, payment status,
+  journals and control totals before recommending action.
+- Find closed months without assuming period IDs. Keep posting locks and
+  reported months separate. Check date differences, signs and rounding.
+- Use one set of posted NetSuite movements for comparisons. Keep missing
+  budgets and unverified results open.
+
 ## scg-agent-factory 1.3.0 (2026-12-21)
 
 - Keep the project manager focused on orchestration. Specialists handle
