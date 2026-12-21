@@ -1,4 +1,5 @@
 """Exercise cleanup with isolated, versioned installer trees."""
+import hashlib
 import json
 import os
 import subprocess
@@ -10,6 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from tests.loading import load
+from tests.test_native_setup import resources
 
 delivery = load('packaging/install_delivery.py')
 
@@ -19,7 +21,9 @@ class RetentionTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.home = Path(temporary.name).resolve()
+        self.enterContext(patch.dict(os.environ, CODEX_HOME=str(self.home), CLAUDE_CONFIG_DIR=str(self.home)))
         self.inventory = delivery._load('retention').inventory
+        self.read_jobs = self.inventory.jobs
         self.jobs = self.enterContext(patch.object(self.inventory, 'jobs', return_value=[]))
         self.processes = self.enterContext(patch.object(self.inventory, 'processes', return_value=[]))
         self.backend = Mock()
@@ -31,18 +35,20 @@ class RetentionTests(unittest.TestCase):
             (self.home / name).write_text(self.path(tree, '1.0.10').name)
 
     def path(self, tree, version):
-        return self.home / tree / (version + ('-' + 'a'*16 if tree == 'setup' else ''))
+        digest = hashlib.sha256(b'packaged-router').hexdigest()[:16]
+        return self.home / tree / (version + ('-' + digest if tree == 'setup' else ''))
 
     def make(self, tree, version):
         root = self.path(tree, version)
-        root.mkdir(parents=True)
         if tree == 'setup':
-            (root / 'installer.json').write_text(json.dumps(dict(version=version, sha256='a'*64)))
-            (root / 'runtime').mkdir()
+            root = resources(root, version) / 'router'
         else:
-            (root / 'packaging').mkdir()
+            (root / 'packaging').mkdir(parents=True)
             (root / 'packaging/VERSION').write_text(version)
-            (root / 'MANIFEST.json').write_text(json.dumps(dict(version=version)))
+            (root / 'packaging/install.py').write_text("import sys\nprint('ready', flush=True)\nsys.stdin.read()\n")
+        files = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in (root / 'packaging').iterdir()}
+        (root / 'MANIFEST.json').write_text(json.dumps(dict(version=version, files=files)))
 
     def install(self, rc=0):
         args = SimpleNamespace(home=self.home, dry_run=False)
@@ -103,6 +109,54 @@ class RetentionTests(unittest.TestCase):
         self.assertTrue(self.path('control', '1.0.1').exists())
         self.assertTrue(old.exists())
         self.assertFalse(self.path('control', '1.0.2').exists())
+
+    def test_preserve_unrecognised_and_modified_files_in_obsolete_packages(self):
+        old = self.path('setup', '1.0.1')
+        (old / 'runtime/local.txt').write_text('keep')
+        modified = self.path('control', '1.0.1') / 'packaging/install.py'
+        modified.write_text('local edit')
+        self.install()
+        self.assertTrue(old.exists())
+        self.assertTrue(modified.exists())
+        self.assertFalse(self.path('setup', '1.0.2').exists())
+        self.assertFalse(self.path('control', '1.0.2').exists())
+
+    def test_cached_spend_plugin_and_live_callback_pin_their_interpreters(self):
+        old, older = (self.path('setup', v) for v in ('1.0.2', '1.0.1'))
+        cache = self.home / 'plugins/cache/scg-agent-plugins/scg-chat-spend/1.0.0'
+        cache.mkdir(parents=True)
+        (cache / 'codex-mcp.json').write_text(json.dumps({'command': str(old / 'runtime/python')}))
+        (self.home / 'claude-profile-hook-receipt.json').write_text('{}')
+        (self.home / 'settings.json').write_text(json.dumps({'hooks': {'command': str(older / 'runtime/python')}}))
+        self.install()
+        self.assertTrue(old.exists())
+        self.assertTrue(older.exists())
+        self.assertFalse(self.path('control', '1.0.1').exists())
+
+    @unittest.skipIf(os.name == 'nt', 'POSIX desktop launchers')
+    def test_mac_and_linux_launchers_keep_their_pinned_runtime(self):
+        old = self.path('setup', '1.0.1')
+        for platform, target in [('darwin', 'Applications/Switch Codex.app/Contents/MacOS/Switch Codex'),
+                                 ('linux', 'applications/scg-router-claude-switch.desktop')]:
+            file = self.home / target
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(str(old / 'runtime/python'))
+            with self.subTest(platform=platform), patch.object(Path, 'home', return_value=self.home), \
+                    patch.dict(os.environ, XDG_DATA_HOME=str(self.home), XDG_CONFIG_HOME=str(self.home)), \
+                    patch.object(self.inventory, 'sys', SimpleNamespace(platform=platform)), \
+                    patch.object(self.inventory, '_output', return_value=''), \
+                    patch.object(subprocess, 'run', return_value=SimpleNamespace(returncode=1)):
+                self.assertIn(str(old / 'runtime/python'), list(self.read_jobs()))
+
+    def test_native_install_icon_is_optional_after_feed_upgrade(self):
+        old = self.path('setup', '1.0.1')
+        unknown = self.path('setup', '1.0.2')
+        (old / 'router.icns').write_bytes(b'icon')
+        (unknown / 'router.icns').mkdir()
+        with patch.object(delivery._load('retention'), 'sys', SimpleNamespace(platform='darwin', executable='python')):
+            self.install()
+        self.assertFalse(old.exists())
+        self.assertTrue(unknown.exists())
 
     def test_repair_copies_do_not_count_as_extra_rollback_versions(self):
         import shutil
@@ -192,8 +246,7 @@ class RetentionTests(unittest.TestCase):
     @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux process inventory')
     def test_real_process_pins_script_and_open_file_until_exit(self):
         self.processes.side_effect = self.inventory._linux_processes
-        script = self.path('control', '1.0.1') / 'running.py'
-        script.write_text("import sys\nprint('ready', flush=True)\nsys.stdin.read()\n")
+        script = self.path('control', '1.0.1') / 'packaging/install.py'
         old = self.path('setup', '1.0.2')
         with (old / 'installer.json').open(), subprocess.Popen(
                 [sys.executable, script], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:

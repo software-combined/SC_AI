@@ -1,4 +1,5 @@
 """Best-effort cleanup under install.lock, after activation and delivery."""
+import hashlib
 import json
 import os
 import re
@@ -15,6 +16,7 @@ inventory = loader.load(Path(__file__).parent / 'platforms/retention.py')
 VERSION = r'[0-9]+(?:\.[0-9]+){2,3}'
 SETUP = re.compile(r'(' + VERSION + r')-([a-f0-9]{16})(?:-repair-[a-f0-9]{12})?')
 POINTERS = {'releases': 'current', 'control': 'control-version', 'setup': 'setup-current'}
+ICONS = {'darwin': 'router.icns', 'win32': 'router-icon.ico'}
 
 
 def _plain(path):
@@ -45,6 +47,56 @@ def _version(path):
             if _plain(manifest) and json.loads(manifest.read_text()).get('version') == path.name:
                 return path.name
     return None
+
+
+def _intact(path, version):
+    """Never remove an altered controller or unknown files inside a native package."""
+    if path.parent.name == 'releases':
+        return True  # Existing release retention uses its own version markers.
+    root = path
+    if path.parent.name == 'setup':
+        from native_payload import metadata
+        for entry in path.iterdir():
+            if not _plain(entry):
+                return False
+            if entry.name in ('installer.json', ICONS.get(sys.platform)):
+                if not entry.is_file():
+                    return False
+            elif entry.name not in {'control', 'gui', 'payload', 'router', 'runtime'} or not entry.is_dir():
+                return False
+        root = path / 'router'
+        if metadata(path)['version'] != version:
+            return False
+        active = loader.load(Path(__file__).with_name('native_resources.py')).current(path.parent.parent)
+    manifest = root / 'MANIFEST.json'
+    if not _plain(manifest):
+        return False
+    doc = json.loads(manifest.read_text())
+    remaining = doc['files']
+    if (doc['version'] != version or not isinstance(remaining, dict)
+            or not {'packaging/VERSION', 'packaging/install.py'} <= remaining.keys()):
+        return False
+    for folder, directories, files in os.walk(path, onerror=_raise):
+        directory = Path(folder)
+        if any(not _plain(directory / name) for name in directories):
+            return False
+        for name in files:
+            file = directory / name
+            if file == manifest or (directory.name == '__pycache__' and name.endswith('.pyc')):
+                continue
+            if file.is_relative_to(root):
+                key = file.relative_to(root).as_posix()
+                if (not _plain(file) or not file.is_file() or key not in remaining
+                        or hashlib.sha256(file.read_bytes()).hexdigest() != remaining.pop(key)):
+                    return False
+            # The bundled runtime has no file manifest. Match its layout to the active copy.
+            elif directory != path and not (active / file.relative_to(path)).is_file():
+                return False
+    return not remaining
+
+
+def _raise(error):
+    raise error
 
 
 def _candidates(home, tree, keep):
@@ -82,9 +134,18 @@ def _references(home, python):
     yield sys.executable
     yield __file__
     yield os.environ.get('SCG_NATIVE_RESOURCES', '')
-    yield inventory.optional(home / 'claude-profile-hook-receipt.json')
+    receipt = inventory.optional(home / 'claude-profile-hook-receipt.json')
+    if receipt:
+        yield receipt
+        # The receipt is written before the new callback is saved.
+        config = loader.load(Path(__file__).with_name('claude_config.py'))
+        yield inventory.optional(config.settings_path())
     skills = loader.load(Path(__file__).with_name('agent_skills.py'))
     yield inventory.optional(skills.marketplace_root() / 'plugins/scg-chat-spend/codex-mcp.json')
+    codex = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex')
+    cache = codex / 'plugins/cache' / skills.MARKETPLACE / 'scg-chat-spend'
+    for binding in cache.glob('*/codex-mcp.json'):
+        yield inventory.optional(binding)
     yield from inventory.processes()
 
 
@@ -118,7 +179,13 @@ def prune(home, keep, *, native=False, python=None):
             return
         pinned = _protected(candidates, _references(home, python))
         for path in candidates:
-            if path in pinned or not _plain(path.parent) or not _version(path) or inventory.locked(path):
+            if path in pinned or not _plain(path.parent):
+                continue
+            try:
+                version = _version(path)
+                if not version or not _intact(path, version) or inventory.locked(path):
+                    continue
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 continue
             pointer = home / POINTERS[path.parent.name]
             if os.path.lexists(pointer):

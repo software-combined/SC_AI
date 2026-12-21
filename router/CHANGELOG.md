@@ -2,9 +2,13 @@
 
 ## Unreleased
 
-- Automatically remove old Router installations after a successful install.
-  Keep the current version, two previous versions and any files still in use.
+## 1.7.16
 
+- Automatically remove old Router installations after a successful install.
+  Keep the current version, two previous versions and copies still in use.
+- Save disk space on Linux by keeping bundled Python links during setup.
+- Keep packages with modified Router code, unrecognised files or references
+  from desktop shortcuts and cached plugins.
 - Open the app from the Linux tray icon with a click or double-click.
 - Clarify when to restart an open harness to see new models on Linux.
 
