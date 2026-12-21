@@ -83,10 +83,10 @@ Completed restores remain complete after an I/O failure; remaining receipts
 keep the service running for a safe retry. Atomic writes compare saved content
 again after preparing the temporary file.
 
-`native_controller` retains verified installer code under an independent version
-pointer. `update_launch` selects that controller across runtime rollback.
-Linux reloads and reads back the effective stable updater command before
-pruning. Loaded jobs and a running legacy updater retain their release files.
+`update_launch` uses the verified `native_controller` across runtime rollback.
+Linux verifies the reloaded updater command. After activation, `install_delivery`
+runs `retention` under the install lock. It checks all three version pointers
+and protects loaded jobs and running programs via `platforms/retention`.
 `runtime_rebind` uses verified retained resource metadata after `setup-current`
 advances. The Windows task adapter snapshots all three owned definitions,
 updates executable bindings and shared catch-up/sign-in policy, then verifies

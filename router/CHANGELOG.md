@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Automatically remove old Router installations after a successful install.
+  Keep the current version, two previous versions and any files still in use.
+
 - Open the app from the Linux tray icon with a click or double-click.
 - Clarify when to restart an open harness to see new models on Linux.
 

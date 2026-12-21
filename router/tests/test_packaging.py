@@ -18,6 +18,7 @@ EXPLICIT_FILES = (
     'packaging/VERSION', 'packaging/install.py', 'packaging/bundle.py',
     'packaging/updater.py', 'packaging/router_launch.py',
     'packaging/service.py', 'packaging/feed.py', 'packaging/runtime.lock',
+    'packaging/retention.py', 'packaging/platforms/retention.py',
     'packaging/platforms/windows_tasks.py',
     'packaging/client_executable.py', 'packaging/setup_completion.py',
     'packaging/assets/router-icon.png',
