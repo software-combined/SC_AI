@@ -9,7 +9,7 @@
 | `scg-optimise-ci` | [Diagnose CI failures, reduce cost and wait, and protect test coverage](scg-optimise-ci/skills/optimise-ci/SKILL.md) |
 | `scg-delivery-velocity` | [Assess a team's delivery pace and working method](scg-delivery-velocity/skills/delivery-velocity/SKILL.md) |
 | `scg-codebase-readiness` | [Audit a codebase for AI readiness](scg-codebase-readiness/skills/codebase-ai-readiness/SKILL.md) |
-| `scg-security-audit` | [Check source control, infrastructure and tracked issues with read-only access](scg-security-audit/skills/security-audit/SKILL.md) |
+| `scg-security-audit` | [Find security problems in code and live systems and always get a report of what to fix first](scg-security-audit/skills/security-audit/SKILL.md) |
 | `scg-prototypes` | [Publish a prototype](scg-prototypes/skills/publish-prototype/SKILL.md) |
 
 [All domains](../README.md)
