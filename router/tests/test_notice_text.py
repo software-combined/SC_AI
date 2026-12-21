@@ -43,6 +43,17 @@ class _Reply:
 
 
 class MessageTests(unittest.TestCase):
+    def test_linux_manual_model_notice_matches_the_worker_without_a_restart_button(self):
+        for client in ('claude', 'codex', 'both'):
+            with self.subTest(client=client):
+                cmd = notice_mod.dialog_command(
+                    '1.0.1', 'linux', which=lambda name: '/usr/bin/' + name,
+                    clients=client, names=['Example'])
+                self.assertIn('--text=New models available\n\nExample\n\n'
+                              'If your harness is open, restart it to make the new models available '
+                              'in the model selector.', cmd)
+                self.assertIn('--ok-label=OK', cmd)
+
     def test_names_the_added_models_as_a_bullet_list(self):
         self.assertEqual(
             text_mod.message('1.0.1', 'codex',

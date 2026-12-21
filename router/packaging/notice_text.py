@@ -29,6 +29,13 @@ def clients(value):
     return value if value in CLIENTS else 'codex'
 
 
+def linux_models(names):
+    """Use the same model announcement with or without the Linux restart worker."""
+    return ('New models available\n\n' + '\n'.join(names) + '\n\n'
+            'If your harness is open, restart it to make the new models available '
+            'in the model selector.')
+
+
 def message(version, clients='codex', names=(), attachment=False):
     """Restart instruction for the clients this install actually serves.
 

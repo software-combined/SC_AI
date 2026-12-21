@@ -47,8 +47,9 @@ class LinuxNoticeTests(unittest.TestCase):
                 self.lock.symlink_to(owner)
             self.worker.offer(self.home, 'codex', ['Example'])
             self.assertEqual(len(self.ask.call_args.args), 2)
-            if owner is None:
-                self.assertIn('Open Codex.', self.ask.call_args.args[1])
+            self.assertEqual(self.ask.call_args.args[1], 'New models available\n\nExample\n\n'
+                             'If your harness is open, restart it to make the new models available '
+                             'in the model selector.')
         self.send.assert_not_called()
         self.launch.assert_not_called()
 
@@ -58,7 +59,10 @@ class LinuxNoticeTests(unittest.TestCase):
         with mock.patch.object(self.worker, 'owner', side_effect=[target, target, None]):
             self.worker.offer(self.home, 'both', ['Example'])
             self.assertEqual(self.ask.call_count, 1)
+            self.assertNotIn('separately', self.ask.call_args.args[1])
+            self.assertIn('If your harness is open', self.ask.call_args.args[1])
             self.worker.offer(self.home, 'codex', [])
+            self.assertNotIn('new models', self.ask.call_args_list[1].args[1])
         self.ask.assert_called_with(self.home, self.worker.MANUAL)
         self.send.assert_not_called()
         self.launch.assert_not_called()
