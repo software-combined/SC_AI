@@ -70,6 +70,63 @@ def validate_findings(findings, codes):
             fail("Each findings plan must follow plans/domain/subdomain/NNN-name.md.")
 
 
+def validate_audit(results, answers, folder, framework):
+    for field in ("measurementVersion", "fileSelection"):
+        if not isinstance(results.get(field), str) or not results[field].strip():
+            fail(f"New audits need {field}.")
+    if results["measurementVersion"] != framework["measurementVersion"]:
+        fail("Remeasure with the current skill. The measurementVersion does not match.")
+    if results.get("frameworkId") != framework["id"]:
+        fail("Use the current frameworkId.")
+    for code, answer in answers.items():
+        for field in ("reason", "evidence"):
+            if not isinstance(answer.get(field), str) or not answer[field].strip():
+                fail(f"question {code} needs {field}.")
+        if answer["answer"]["kind"] == "unanswered" and not answer["evidence"].startswith("Not checked:"):
+            fail(f"question {code} needs a Not checked: reason.")
+    for finding in results["findings"]:
+        path = folder / finding["plan"]
+        if not path.is_file() or path.resolve() != path or not path.stat().st_size:
+            fail(f"Missing, linked or empty plan for {finding['id']}.")
+    review = results.get("verification")
+    if not isinstance(review, dict) or review.get("checkedBy") not in ("self", "subagent"):
+        fail("Record who checked the scores in verification.")
+    required = {c for c, a in answers.items() if a["answer"].get("level") in (1, 2)}
+    for key in ("changed", "rejected"):
+        changes = review.get(key, [])
+        if not isinstance(changes, list):
+            fail(f"Record {key} as a list.")
+        for change in changes:
+            code = change.get("itemCode") if isinstance(change, dict) else None
+            if not isinstance(code, str) or code not in answers:
+                fail(f"Unknown question in {key}.")
+            required.add(code)
+    actions = results.get("actions")
+    if not isinstance(actions, list) or len(actions) != 3:
+        fail("Supply three actions for the second check.")
+    for action in actions:
+        codes = action.get("itemCodes") if isinstance(action, dict) else None
+        if not isinstance(codes, list) or not codes or not all(isinstance(c, str) and c in answers for c in codes):
+            fail("Each action needs valid question codes.")
+        required.update(codes)
+    second = review.get("secondCheck")
+    if not isinstance(second, dict):
+        fail("Record the second check or why it was skipped.")
+    if "skipped" in second:
+        if not isinstance(second["skipped"], str) or not second["skipped"].strip() or "questions" in second:
+            fail("Record a reason for skipping the second check.")
+        if any("review" in a.get("target", {}) for a in answers.values()):
+            fail("Leave target confirmation pending after a skipped second check.")
+        return
+    questions = second.get("questions")
+    if (not isinstance(questions, list) or not all(isinstance(c, str) and c in answers for c in questions)
+            or len(set(questions)) != len(questions) or type(second.get("held")) is not int
+            or not 0 <= second["held"] <= len(questions)):
+        fail("Record the second check questions and held count.")
+    if not required.issubset(questions):
+        fail("Second check must cover low scores, contested questions and top actions.")
+
+
 def load(results_path, require_targets=False):
     framework, items = load_framework()
     results = json.loads(pathlib.Path(results_path).read_text(encoding="utf-8"))
@@ -98,6 +155,7 @@ def load(results_path, require_targets=False):
         validate_interface_review(results["interfaceReview"])
     if "findings" in results:
         validate_findings(results["findings"], items)
+    require_targets = require_targets or "measurementVersion" in results or "fileSelection" in results
     if require_targets or any("target" in a for a in answers.values()):
         if "findings" not in results:
             fail("target checklists require a findings list.")
@@ -105,6 +163,8 @@ def load(results_path, require_targets=False):
             problem = validate_target(answer, results, items[code])
             if problem:
                 fail(f"question {code}: {problem}.")
+    if require_targets:
+        validate_audit(results, answers, pathlib.Path(results_path).resolve().parent, framework)
     return framework, results, answers
 
 

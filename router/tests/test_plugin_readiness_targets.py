@@ -17,13 +17,18 @@ class TargetReportTests(unittest.TestCase):
         self.items = {i['code']: i for d in framework['dimensions'] for i in d['items']}
         self.check = {'requirement': 'Use shared <types>', 'status': 'open',
                       'evidence': 'Orders still copy the <reply>.', 'doneWhen': 'Every caller imports the schema.'}
+        self.review = {'checkedBy': 'subagent', 'held': 22, 'changed': [], 'rejected': [],
+                       'secondCheck': {'questions': ['1.1', '4.4', '2.1'], 'held': 3}}
         self.answers = {
-            code: {'itemCode': code, 'answer': {'kind': 'scored', 'level': 4},
+            code: {'itemCode': code, 'reason': 'Partial', 'evidence': 'guide.md',
+                   'answer': {'kind': 'scored', 'level': 4},
                    'target': {'level': 5, 'checks': [dict(self.check)]}}
             for code in self.items
         }
         self.results = {'repository': 'example/shop', 'commit': 'abc1234', 'assessedAt': '2026-12-12',
-                        'summary': 'Shop audit', 'findings': [], 'answers': list(self.answers.values())}
+                        'summary': 'Shop audit', 'findings': [], 'answers': list(self.answers.values()),
+                        'frameworkId': framework['id'], 'measurementVersion': '0.1.12', 'fileSelection': 'default',
+                        'verification': self.review, 'actions': [{'itemCodes': [c]} for c in ('1.1', '4.4', '2.1')]}
 
     def build(self, *options):
         self.source.write_text(json.dumps(self.results), encoding='utf-8')
@@ -41,6 +46,7 @@ class TargetReportTests(unittest.TestCase):
         return json.loads(identifiers.stdout)[code]
 
     def test_partial_work_does_not_score_or_close_a_target(self):
+        self.review['secondCheck']['questions'].append('6.1')
         item = self.answers['6.1']
         item['answer']['level'] = 2
         item['target']['level'] = 4
@@ -51,7 +57,15 @@ class TargetReportTests(unittest.TestCase):
              'plan': 'plans/shop/orders/001-share-schema.md', 'evidence': 'orders.json',
              'doneWhen': 'Schema validates.'}
         ]
+        plan = self.source.parent / self.results['findings'][0]['plan']
+        plan.parent.mkdir(parents=True)
+        plan.write_text('Plan')
         page = self.page()
+        plan.unlink()
+        self.assertEqual(self.build('--require-targets').returncode, 1)
+        self.assertEqual(self.build().returncode, 1)
+        plan.touch()
+        self.assertEqual(self.build().returncode, 1)
         for snippet in ('3.91', '86 points across 22 scored questions', 'Target 4', '1 of 2 checks met',
                         'Use shared &lt;types&gt;', 'Orders still copy the &lt;reply&gt;.', self.check['doneWhen'],
                         'Schema in orders.json', '1 verified', 'href="#finding-1"'):
@@ -63,7 +77,6 @@ class TargetReportTests(unittest.TestCase):
         target = self.answers['1.1']['target']
         target['level'] = 4
         target['checks'][0]['status'] = 'met'
-        self.results['verification'] = {'checkedBy': 'subagent'}
         self.assertIn('Awaiting independent reassessment', self.page())
         target['review'] = {'commit': 'abc1234', 'level': 4, 'evidence': 'Reviewed all <areas>.',
                             'checklistId': self.checklist_id('1.1')}
@@ -73,9 +86,18 @@ class TargetReportTests(unittest.TestCase):
         answer = self.answers['1.1']
         for field, value in [('reason', 'Edited'), ('evidence', 'Other source'), ('mapIds', ['other'])]:
             with self.subTest(field=field):
+                original = answer.get(field)
                 answer[field] = value
                 self.assertEqual(self.build().returncode, 1)
-                del answer[field]
+                if original is None:
+                    del answer[field]
+                else:
+                    answer[field] = original
+        for second in (None, {'skipped': 'offline'}, {'questions': ['4.4', '2.1'], 'held': 2}):
+            with self.subTest(second=second):
+                self.review['secondCheck'] = second
+                self.assertEqual(self.build('--require-targets').returncode, 1)
+        self.review['secondCheck'] = {'questions': ['1.1', '4.4', '2.1'], 'held': 3}
         for key, value in (('commit', 'old'), ('level', 3), ('evidence', '')):
             with self.subTest(key=key):
                 target['review'][key], old = value, target['review'][key]
@@ -85,7 +107,6 @@ class TargetReportTests(unittest.TestCase):
         self.assertEqual(self.build().returncode, 1)
 
     def test_review_does_not_carry_over_to_a_new_target_or_edited_check_on_the_same_commit(self):
-        self.results['verification'] = {'checkedBy': 'subagent'}
         answer = self.answers['4.4']
         answer['answer']['level'] = 5
         target = answer['target']
@@ -101,7 +122,6 @@ class TargetReportTests(unittest.TestCase):
         self.assertEqual(self.build().returncode, 1)
 
     def test_an_updated_descriptor_invalidates_confirmation_under_the_same_framework_id(self):
-        self.results['verification'] = {'checkedBy': 'subagent'}
         target = self.answers['4.4']['target']
         target['level'] = 4
         target['checks'][0]['status'] = 'met'
@@ -138,11 +158,10 @@ class TargetReportTests(unittest.TestCase):
         self.assertNotIn('Target confirmed', page)
         answer['target']['review'] = {'commit': 'abc1234', 'level': 5, 'evidence': 'Checked.',
                                       'checklistId': self.checklist_id('4.4')}
-        self.results['verification'] = {'checkedBy': 'subagent'}
         self.assertEqual(self.build().returncode, 1)
 
     def test_unreadable_and_inapplicable_do_not_earn_points_or_targets(self):
-        self.answers['5.1'].update(answer={'kind': 'unanswered'}, target={
+        self.answers['5.1'].update(evidence='Not checked: No access', answer={'kind': 'unanswered'}, target={
             'level': None, 'checks': [{**self.check, 'status': 'blocked', 'requirement': 'Get branch evidence'}]})
         self.answers['2.4']['answer'] = {'kind': 'not-applicable'}
         del self.answers['2.4']['target']
@@ -173,27 +192,61 @@ class TargetReportTests(unittest.TestCase):
         del answer['target']
         self.assertEqual(self.build().returncode, 1)
 
+    def test_new_audits_require_evidence_and_review_but_allow_pending_self_checks(self):
+        self.results['verification'] = {'checkedBy': 'self', 'secondCheck': {'skipped': 'Unavailable'}}
+        self.assertIn('The scoring agent itself', self.page())
+        del self.results['verification']
+        self.assertEqual(self.build('--require-targets').returncode, 1)
+        self.results['verification'] = self.review
+        for field in ('evidence', 'reason'):
+            self.answers['1.3'][field] = ' '
+            self.assertEqual(self.build('--require-targets').returncode, 1)
+            self.answers['1.3'][field] = 'src/rules.cc'
+
+    def test_second_check_covers_low_scores_and_disputes_or_records_a_reason(self):
+        self.answers['1.2']['answer']['level'] = 2
+        self.review['rejected'] = [{'itemCode': '1.3', 'why': 'A local limit is enforced.'}]
+        self.assertEqual(self.build().returncode, 1)
+        self.review['secondCheck']['questions'].append('1.2')
+        self.assertEqual(self.build().returncode, 1)
+        self.review['secondCheck']['questions'].append('1.3')
+        self.assertIn('5 questions', self.page())
+        self.review['secondCheck'] = {'skipped': ' '}
+        self.assertEqual(self.build().returncode, 1)
+
     def test_strict_audit_rejects_omissions_but_archives_still_render(self):
         for answer in self.answers.values():
             del answer['target']
         self.answers['1.1']['answer']['level'] = 4.0
+        self.assertEqual(self.build().returncode, 1)
+        del self.results['measurementVersion'], self.results['fileSelection']
         self.assertEqual(self.build('--require-targets').returncode, 1)
         self.assertEqual(self.build().returncode, 0)
         self.assertNotIn('Target confirmed', self.report.read_text(encoding='utf-8'))
+
+    def test_new_report_refuses_an_obsolete_measurement_even_if_prior_version_matches(self):
+        self.results['measurementVersion'] = '0.1.11'
+        self.results['comparison'] = {'priorMeasurementVersion': '0.1.11'}
+        built = self.build('--require-targets')
+        self.assertEqual(built.returncode, 1)
+        self.assertIn('measurementVersion', built.stderr)
+        self.assertFalse(self.report.exists())
 
     def test_small_gain_is_visible_only_for_comparable_score_sets(self):
         prior = dict.fromkeys(self.items, 4.0)
         prior['1.1'] = 3
         self.results['frameworkId'] = 'codebase-ai'
         comparison = {'priorCommit': 'abc1233', 'priorLevels': prior, 'priorRepository': 'example/shop',
-                      'priorUnit': 'repository', 'priorFrameworkId': 'codebase-ai', 'descriptorsMatch': True}
+                      'priorUnit': 'repository', 'priorFrameworkId': 'codebase-ai', 'descriptorsMatch': True,
+                      'priorMeasurementVersion': '0.1.12', 'priorFileSelection': 'default'}
         self.results['comparison'] = comparison
         page = self.page()
         self.assertIn('Previous average 3.95 on the same questions', page)
         self.assertIn('4.00', page)
         self.assertIn('abc1233', page)
         for field, value in [('priorCommit', ' '), ('priorRepository', 'example/other'),
-                             ('priorUnit', 'service'), ('priorFrameworkId', 'old'), ('descriptorsMatch', False)]:
+                             ('priorUnit', 'service'), ('priorFrameworkId', 'old'), ('descriptorsMatch', False),
+                             ('priorMeasurementVersion', 'old'), ('priorFileSelection', 'different')]:
             with self.subTest(field=field):
                 self.results['comparison'] = {**comparison, field: value}
                 self.assertIn('No comparable prior score', self.page())

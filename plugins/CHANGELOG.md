@@ -1,5 +1,39 @@
 # Changelog
 
+## scg-codebase-readiness 0.1.12 (2026-12-21)
+
+- Keep all 22 questions. Count C and C++ headers, managed sources and
+  test projects. Show unclassified extensions and project build settings.
+- Check boundary enforcement, local size limits, desktop previews, installer
+  evidence and dependency restores. Keep the audit read-only.
+- Require evidence, review records and linked plans for new reports. Compare
+  only like measurements. Read source files one at a time for sizing.
+
+## scg-finance 0.2.0 (2026-12-21)
+
+- Answer simple calculations directly. Check cash timing, payment status,
+  journals and control totals before recommending action.
+- Find closed months without assuming period IDs. Keep posting locks and
+  reported months separate. Check date differences, signs and rounding.
+- Use one set of posted NetSuite movements for comparisons. Keep missing
+  budgets and unverified results open.
+
+## scg-agent-factory 1.3.0 (2026-12-21)
+
+- Keep the project manager focused on orchestration. Specialists handle
+  delivery, testing, progress pages and cleanup, even on small projects.
+- Separate older combined roles on resume. If dispatch fails, hold the
+  affected task and continue independent work.
+- Move occasional procedures into linked guides. Assess delivery using
+  time to first verified result, returns for rework and human interventions.
+
+## scg-ponytail 0.1.5 (2026-12-21)
+
+- Reuse tests that catch the specific regression. Strengthen weak checks.
+- Check side effects before reusing code, especially when a write times out.
+- Explain material limits and verification gaps without fixed comment or
+  reply templates. Add seven evaluation cases.
+
 ## scg-optimise-ci 0.1.20 (2026-12-20)
 
 - Measure what still costs time and money if tests take zero seconds.

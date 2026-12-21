@@ -21,15 +21,17 @@ from urllib.parse import unquote
 
 # python3 -I leaves the script's own folder off the import path; add only that folder.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from measure_build import FORM, GENERATED, MANAGED, NATIVE, PROJECTS, build_scope  # noqa: E402
 from measure_ci import ci_stats, signals  # noqa: E402
+from report_targets import load_framework  # noqa: E402
 
-SOURCE_EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".cs", ".java", ".go", ".rb", ".php",
+SOURCE_EXT = NATIVE | MANAGED | {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".java", ".go", ".rb", ".php",
               ".swift", ".kt", ".rs", ".dart", ".vue", ".svelte", ".sql", ".css", ".scss"}
-SKIP_DIRS = {"node_modules", "dist", "vendor", "fixtures", "__snapshots__", "coverage", "obj", "target", ".next"}
+SKIP_DIRS = {"node_modules", "dist", "vendor", "third_party", "thirdparty", "third-party", "fixtures", "__snapshots__", "coverage", "obj", "target", ".next"}
 SKIP_FILE = re.compile(r"(\.generated\.|\.gen\.|\.min\.|\.d\.ts$|\.designer\.cs$|-lock\.|\.lock$)", re.I)
 DART_GENERATED_HEADER = re.compile(r"^// GENERATED CODE - DO NOT MODIFY BY HAND\r?\n", re.M)
 TEST_FILE = re.compile(r"(\.test\.|\.spec\.|_test\.|_spec\.|_integration\.|\.integration\.|(^|/)test_[^/]*$|conftest\.py$"
-                       r"|(?:(^|/)tests?|(?-i:Tests?))\.(cs|java|kt)$"
+                       r"|(?:(^|/)tests?|(?-i:Tests?))\.(cs|fs|vb|java|kt)$"
                        r"|(^|/)integration_test/.*\.dart$|(^|/)androidtest/.*\.(java|kt)$"
                        r"|(^|/)(tests?|__tests__|e2e|spec)/|\.tests?/)", re.I)
 SWIFT_TEST_PATH = re.compile(r"(^|/)[^/]*Tests/|Tests?\.swift$|(^|/)tests?\.swift$")
@@ -39,11 +41,11 @@ CATCH_ALL = {"utils", "util", "helpers", "common", "misc", "lib", "shared"}
 ROOT_FILE = re.compile(r"^(\..+|(README|LICEN[CS]E[\w.-]*|COPYING|NOTICE|CHANGELOG|CONTRIBUTING|SECURITY|CODE_OF_CONDUCT|THIRD_PARTY_NOTICES"
                        r"|AGENTS|CLAUDE|GEMINI|CODEOWNERS)(\.\w+)?|Makefile|justfile|Procfile|Gemfile|Rakefile|Jenkinsfile|Dockerfile[\w.-]*"
                        r"|CMakeLists\.txt|requirements[\w.-]*\.txt|pom\.xml|(build|settings)\.gradle(\.kts)?|gradlew(\.bat)?|mvnw(\.cmd)?"
-                       r"|Podfile|Package\.swift|[\w.-]+\.(csproj|fsproj|vbproj|tf|hcl|nix)|NuGet\.config|Directory\.Build\.\w+|Pipfile|Brewfile|Vagrantfile"
+                       r"|Podfile|Package\.swift|[\w.-]+\.(csproj|fsproj|vbproj|vcxproj|wixproj|tf|hcl|nix)|NuGet\.config|Directory\.Build\.\w+|Pipfile|Brewfile|Vagrantfile"
                        r"|config\.ru|phpunit\.xml(\.dist)?|WORKSPACE(\.bazel)?|BUILD(\.bazel)?|go\.work|mix\.exs|build\.sbt"
-                       r"|[\w.-]+\.(json|jsonc|toml|ya?ml|lock|cfg|ini|mod|sum|sln|props|properties)|[\w.-]*config\.[cm]?[jt]s)$", re.I)
+                       r"|[\w.-]+\.(json|jsonc|toml|ya?ml|lock|cfg|ini|mod|sum|slnx?|props|targets|properties)|[\w.-]*config\.[cm]?[jt]s)$", re.I)
 PLAN_FOLDER = re.compile(r"^(plan|planning|roadmaps?|tasks?|todos?|proposals?|rfcs?)$", re.I)
-SCREEN_EXT = {".tsx", ".jsx", ".vue", ".svelte", ".astro", ".css", ".scss", ".sass", ".less", ".html", ".cshtml", ".razor", ".xaml"}
+SCREEN_EXT = {".tsx", ".jsx", ".vue", ".svelte", ".astro", ".css", ".scss", ".sass", ".less", ".html", ".cshtml", ".razor", ".xaml", ".axaml", ".ui", ".qml"}
 THEME_PATH = re.compile(r"(theme|design-?tokens|palette|colou?rs|design-system|tailwind\.config)", re.I)
 # Theme variable declarations (--name:, $name:, @name:) define colours rather than hard-code them.
 VAR_DECL = re.compile(r"(--|[$@])[\w-]+\s*:[^;\n}]*")
@@ -117,6 +119,8 @@ def is_test_file(file):
     if TEST_FILE.search(file):
         return True
     lower = file.lower()
+    if posixpath.splitext(lower)[1] in NATIVE:
+        return bool(re.search(r"(?:Tests?|[-_]tests?|(?:^|/)test-[^/]*)\.[^.]+$", file))
     return (lower.endswith(".swift") and "sources" not in lower.split("/")[:-1]
             and bool(SWIFT_TEST_PATH.search(file)))
 
@@ -130,12 +134,15 @@ def doc_lines(text):
 
 
 def size_stats(root, files):
-    texts = [(read(os.path.join(root, f)), f) for f in files]
-    rows = [(source_lines(t), f) for t, f in texts if t is not None]
+    rows = []
+    for f in files:
+        text = read(os.path.join(root, f))
+        if text is not None:
+            rows.append((source_lines(text), f))
     lines = [n for n, _ in rows]
     count = len(rows)
     over_400 = sum(1 for n in lines if n > 400)
-    return {"files": len(rows), "unreadable_files": len(texts) - len(rows),
+    return {"files": len(rows), "unreadable_files": len(files) - len(rows),
             "total_lines": sum(lines), "average_lines": round(sum(lines) / count, 1) if count else None,
             "up_to_250": sum(1 for n in lines if n <= 250), "from_251_to_400": sum(1 for n in lines if 250 < n <= 400),
             "over_400": over_400, "over_400_percent": round(100 * over_400 / count, 1) if count else None,
@@ -222,9 +229,11 @@ def layout_stats(root, files):
                       "other_plan_folders": [d for d in folders if PLAN_FOLDER.match(d)]}}
 
 
-def ui_stats(root, kept, files):
+def ui_stats(root, kept, files, forms, build_tests):
     """Screens: hard-coded colours outside the theme, and design rules that the entry files route to."""
-    screens = [f for f in kept if os.path.splitext(f)[1].lower() in SCREEN_EXT and not is_test_file(f) and ".stories." not in f]
+    screens = [f for f in kept if os.path.splitext(f)[1].lower() in SCREEN_EXT
+               and f not in build_tests and not is_test_file(f) and ".stories." not in f]
+    screens.extend(forms)
     colours, unreadable = collections.Counter(), 0
     for f in screens:
         text = read(os.path.join(root, f))
@@ -237,7 +246,8 @@ def ui_stats(root, kept, files):
     routed = any(posixpath.normpath(posixpath.join("" if t.startswith("/") else posixpath.dirname(f), t.lstrip("/"))) in design
                  for f, text in entry if text for _, t in link_targets(text))
     # A shared theme often sits outside a --path unit, so it is looked for in the whole repository.
-    theme = [f for f in files if THEME_PATH.search(f) and not is_test_file(f) and not {p.lower() for p in f.split("/")[:-1]} & SKIP_DIRS
+    theme = [f for f in files if THEME_PATH.search(f) and f not in build_tests and not is_test_file(f)
+             and not {p.lower() for p in f.split("/")[:-1]} & SKIP_DIRS
              and os.path.splitext(f)[1].lower() in SCREEN_EXT | {".ts", ".js", ".json"}]
     in_unit = set(kept)
     theme.sort(key=lambda f: f not in in_unit)  # the unit's own theme files first
@@ -328,30 +338,57 @@ def main(argv):
         return 2
     in_scope = [f for f in in_unit if not ({p.lower() for p in f.split("/")[:-1]} & SKIP_DIRS)]
     kept = [f for f in in_scope if not SKIP_FILE.search(f) and not is_generated_dart(root, f)]
+    build_tests, build_files, projects = build_scope(root, files, kept, read)
+    generated, forms, guards = set(), [], []
+    for f in kept:
+        ext = posixpath.splitext(f)[1].lower()
+        if ext in NATIVE | MANAGED:
+            header = read(os.path.join(root, f), limit=2048) or ""
+            if GENERATED.search(header):
+                generated.add(f)
+            elif f in build_tests or is_test_file(f):
+                if re.search(r"^[ \t]*#[ \t]*error\b", header, re.M):
+                    guards.append(f)
+            elif ext in {".cs", ".vb"} and FORM.search(header):
+                forms.append(f)
+    kept = [f for f in kept if f not in generated]
     # Checks count only inside the unit, plus root files and CI or hook folders that serve every unit.
     shared = {f for f in files if "/" not in f or f.startswith((".github/", ".husky/", ".githooks/", ".azure/", ".azuredevops/")) or f == "docs/CODEOWNERS"}
+    signal_files = set(in_scope) | shared
+    if projects:
+        signal_files = {f for f in signal_files if not f.lower().endswith(PROJECTS)
+                        and posixpath.basename(f) not in ("Directory.Build.props", "Directory.Build.targets",
+                                                        "Directory.Packages.props")}
     source = [f for f in kept if os.path.splitext(f)[1].lower() in SOURCE_EXT]
-    tests = [f for f in source if is_test_file(f)]
+    tests = [f for f in source if is_test_file(f) or f in build_tests]
     excluded = set(tests)
     config = [f for f in source if f not in excluded and CONFIG_FILE.search(f)]
     excluded.update(config)
     production = [f for f in source if f not in excluded]
     folders = collections.Counter("/".join(f.split("/")[:4]) if f.count("/") >= 4 else os.path.dirname(f) or "." for f in production)
     remote, state = repo_state(root)
+    framework, _ = load_framework()
     print(json.dumps({
         "repository": state, "unit": unit or "repository", "tracked_files": len(in_unit),
+        "measurementVersion": framework["measurementVersion"],
+        "unclassified_extensions": dict(collections.Counter(
+            posixpath.splitext(f)[1].lower() or "(none)" for f in kept
+            if posixpath.splitext(f)[1].lower() not in SOURCE_EXT | SCREEN_EXT | {".md"}).most_common(40)),
+        "exclusions": {"ignored_directories": len(in_unit) - len(in_scope), "generated_markers": len(generated),
+                       "filename_or_dart_rule": len(in_scope) - len(kept) - len(generated)},
         "excluded_as_generated_or_vendored": len(in_unit) - len(kept), "config_source_files": len(config),
         "production_source": size_stats(root, production),
-        "test_source": {"files": len(tests), "ratio_to_production": round(len(tests) / len(production), 2) if production else None,
+        "test_source": {"files": len(tests), "compiler_guards": guards[:20],
+                        "ratio_to_production": round(len(tests) / len(production), 2) if production else None,
                         "top_folders": dict(collections.Counter(f.split("/")[0] for f in tests).most_common(10))},
         "structure": {"production_files_by_folder": dict(folders.most_common(60)),
                       "catch_all_folder_names": dict(collections.Counter(p for f in production for p in f.split("/")[:-1] if p.lower() in CATCH_ALL))},
         "documents": doc_stats(root, [f for f in kept if f.lower().endswith(".md")], files + live_links(root, files, symlinks), not unit),
         "agent_files": agent_files(root, kept, symlinks),
         "ci": ci_stats(root, files, read),
-        "signals": signals(root, sorted(set(in_scope) | shared), read, git),
+        "signals": signals(root, sorted(signal_files | build_files), read, git, projects),
         "layout": layout_stats(root, files),
-        "ui": ui_stats(root, kept, files),
+        "ui": ui_stats(root, kept, files, forms, build_tests),
         "branches": branch_stats(root, remote, state["shallow_clone"]),
     }, indent=2))
     return 0

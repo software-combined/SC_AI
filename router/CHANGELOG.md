@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 1.7.13
+
+- Ship scg-agent-factory 1.3.0 to separate project coordination from
+  delivery and testing.
+- Ship scg-finance 0.2.0 to distinguish closed and reported months and
+  reconcile posted movements.
+- Ship scg-ponytail 0.1.5 to check regression coverage and avoid duplicate
+  writes after timeouts.
+- Ship scg-codebase-readiness 0.1.12 to assess C++ and .NET projects and
+  require supporting evidence for new reports.
+
 ## 1.7.12
 
 - Ship scg-optimise-ci 0.1.20 to measure CI cost and wait, protect regression

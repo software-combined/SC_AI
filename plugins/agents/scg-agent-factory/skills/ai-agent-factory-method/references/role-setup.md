@@ -23,36 +23,39 @@ another owner's record or make up a chat ID to complete setup.
 
 ## Select only useful roles
 
-Start with a Project manager. It can cover several responsibilities and use
-temporary helpers. Add a persistent owner when an area needs continuing,
-distinct ownership; see [Design the team](../SKILL.md#design-the-team).
-Reuse required independent reviewers without creating a permanent QA owner
-solely for one check.
+Use one orchestration-only Project manager. Follow the [assignment rules](../SKILL.md#assign)
+even on small projects. If older briefs combine management and delivery,
+separate them before dispatch. Keep the manager's identity. Transfer delivery
+through the [handoff rules](operations.md#handoff-and-cleanup).
+
+Read the vision, priorities and existing work. Group any questions that only
+the human can resolve. Record the short plan with the roster and share it
+with the first acknowledgement. Name each area, its one writer and when
+work becomes ready. Use one feature card with dependencies and a named
+specialist for integration when several areas contribute.
 
 | Starting role | Responsibility | Often combined with |
 | --- | --- | --- |
-| [Project manager](roles/project-manager/AGENTS.md) | Priorities, ownership, coordination and the human front door. | Product on small projects. |
-| [Product](roles/product/AGENTS.md) | User problems, scope and acceptance criteria. | Project manager or Research and Analysis. |
+| [Project manager](roles/project-manager/AGENTS.md) | Priorities, assignments, dependencies and human contact. | Always separate. |
+| [Product](roles/product/AGENTS.md) | User problems, scope and acceptance criteria. | Research and Analysis. |
 | [UX/UI](roles/ux-ui/AGENTS.md) | Task flows, interaction, visual design and accessibility. | Product or Content and Documentation. |
 | [Engineering](roles/engineering/AGENTS.md) | Implementation, architecture and technical checks. | Data and Integrations or Release and Operations. |
 | [QA and Verification](roles/qa-verification/AGENTS.md) | Independent evidence and regression checks. | Keep the verifier independent of the work's author. |
 | [Release and Operations](roles/release-operations/AGENTS.md) | Deployment, recovery and operational health. | Engineering. |
 | [Data and Integrations](roles/data-integrations/AGENTS.md) | Workflows, migrations, mappings and reconciliation. | Engineering. |
 | [Research and Analysis](roles/research-analysis/AGENTS.md) | Traceable evidence, analysis and recommendations. | Product. |
-| [Content and Documentation](roles/content-documentation/AGENTS.md) | Documents, content and current project knowledge. | Any owner for its own area. |
+| [Content and Documentation](roles/content-documentation/AGENTS.md) | Documents, content and current project knowledge. | A specialist covering its own area. |
 | [Domain specialist](roles/domain-specialist/AGENTS.md) | Expertise in a field such as Finance, Security, Legal or People. | Rename and adapt to the field. |
 
-Role names describe responsibilities, not required departments. Route a handoff
-to whoever currently owns that responsibility, including a combined owner.
-Custom roles are valid. Architecture normally stays with Engineering;
-coordination stays with the Project manager. Split either only for a concrete
-need. Domain expertise comes from applicable specialist skills, standards and
-evidence; a role label supplies neither expertise nor approval authority.
+Combine compatible specialist duties when the work does not overlap. Split by
+write area if work starts to queue. Never combine a required independent check
+with authorship. Use a temporary verifier for a single check. Domain expertise
+requires the applicable standards and evidence.
 
-For example, a market study can use one manager covering Product and a temporary
-research helper. A continuing integration programme may need a Data owner and
-a Finance specialist. Neither example requires the full library.
-The Factory method's video game example shows a team with several disciplines.
+Mark future roles `planned` with a start condition. Park idle specialists
+with their state and a resume condition. Keep their chats. Ready work in
+either area activates its specialist. Route one-off work in an owned area
+to that specialist, who can use temporary workers.
 
 ## Bind an owner to its work
 
@@ -70,7 +73,7 @@ Role:                 <assigned responsibility or combined roles>
 Role definition:      <stable file or record section>
 Project instructions: <applicable instruction sources and standards>
 Current state:        <canonical outcome record or existing backlog view>
-Team board:           <the one shared board; omit for a manager working alone>
+Team board:           <shared board where one exists>
 ```
 
 Fill ordinary placeholders by hand when adopting a template. Leave out
@@ -84,21 +87,23 @@ assignment, revision, authority and resource claims there once, and link to it
 elsewhere. Read the revision at that source; do not pin another changing copy
 in the brief. One role can follow several outcomes through the existing backlog.
 
-Reuse the real owner chat and give it the brief and selected role text through
-the host's authorised path. Save the returned chat link or ID in the roster
-when one exists. If the host cannot create or resume a persistent owner, report
-the actual limitation and proposed setup. A saved file or temporary helper
-does not prove that a persistent owner was created.
+Save the roster, brief and assignment where the owner can read them before
+starting or resuming its chat. Unsaved edits in a different worktree are
+invisible. Use a separate worktree and branch for each code writer.
+
+Use the host's authorised path. Name chats `{Project}: Project manager`
+and `{Project}: {Role}`. Rename in place, preserving IDs, state and history.
+Verify the saved title and link in the roster. On setup and resume check
+every existing chat. Mark a missing chat `not created`, hold its work and
+report the limitation. Never silently substitute a helper or another owner.
 
 For Codex and Claude Code, give every owner the Factory method's human-contact
 routes in instructions or a startup brief the client loads. Include the question
 route in temporary subagent assignments. Reuse existing chats; do not assume a
 changed skill has updated their saved instructions or active context.
 
-When the team has a second persistent owner, the project manager creates the
-team board described in the Factory method, records its location with the
-roster and adds it to each owner brief. An existing team gains the board when
-its project manager next resumes.
+When the first persistent specialist joins, record the
+[shared board](operations.md#shared-requests) with the roster and in owner briefs.
 
 ## Make recovery discoverable
 
@@ -111,7 +116,7 @@ global instruction links.
 For example, adapt this text in the source the active client loads on resume:
 
 ```text
-When this role starts or resumes, read its binding at <role-record>.
+On start, resume or compaction, read <roster> and the binding at <role-record>.
 Read <factory-method> and follow its human-contact and team-board rules.
 Read the current revision at <current-state-source> before resumed work,
 shared-state writes or subagent dispatch. Follow superseded pointers to the current source.

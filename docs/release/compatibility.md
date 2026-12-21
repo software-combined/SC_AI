@@ -19,7 +19,7 @@ client versions on this page.
 | Client | Version |
 | --- | --- |
 | Codex desktop | Codex desktop `26.1215.41732` (build `45005`, bundled CLI `0.179.0-alpha.5.1`) |
-| Claude Code | Claude Code `2.1.318` |
+| Claude Code | Claude Code `2.1.353` |
 
 `tools/check_acceptance_ledger.py` reads the highest backticked version of each
 client on this page. Keep the `Codex desktop` and `Claude Code` labels beside
@@ -27,9 +27,8 @@ each recorded version.
 
 ## Latest release checks
 
-The Router 1.7.12 candidate passed both OpenRouter checks. The subscription
-checks used the signed-in clients on the same Mac. All four checks requested
-low effort.
+All four checks passed for the Router 1.7.13 skill release. They used the
+same Mac, synthetic prompts and low effort.
 
 | Client and route | Model requested | Result |
 | --- | --- | --- |
@@ -39,23 +38,18 @@ low effort.
 | Claude Code through its subscription | Sonnet | Two turns and one Read. The final marker matched. The client reported `claude-sonnet-5-5`. |
 
 The Codex legs used `tools/probe_codex_runtime.py --effort low`. The
-OpenRouter leg used an isolated custom-provider configuration. The ChatGPT
-leg used `--live-home`. Both OpenRouter legs ran on the same isolated
-candidate listener and used five of the twelve allowed attempts. Both
-reported the requested model. Each Claude Code check used a 0.25 USD
-client limit. The subscription check ran from a terminal.
-
-The bundled Codex CLI captured the dynamic tool, model switch and compaction
-scenarios without a model call. The request field names and input item types
-matched the previous capture. The developer message prefixes also matched.
+OpenRouter leg used an isolated custom provider. The ChatGPT leg used
+`--live-home`. The two OpenRouter checks shared one isolated Router and
+used five model requests and one model-list request within a limit of
+twelve. Each Claude Code check used a 0.25 USD client limit.
 
 The [acceptance ledger](acceptance-ledger.json) records model onboarding
 results and their Router runtime fingerprints.
 
 ## What these checks do not show
 
-- The Codex OpenRouter response reported low effort. The other routes
-  did not verify served effort.
+- The checks verified client selection and tool results. They did not
+  independently verify the effort served on any route.
 - Provider reports name the model but do not attest model weights or
   reasoning compute.
 - These synthetic checks do not prove

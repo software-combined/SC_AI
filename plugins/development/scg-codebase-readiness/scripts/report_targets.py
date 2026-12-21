@@ -25,6 +25,8 @@ def checklist_id(results, answer, item):
     scope = [results["repository"], results.get("unit", "repository"), results.get("frameworkId"),
              results["commit"], item, answer["answer"], answer.get("reason"), answer.get("evidence"),
              answer.get("mapIds"), target["level"], target["checks"]]
+    if "measurementVersion" in results:
+        scope.extend([results["measurementVersion"], results.get("fileSelection")])
     return hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
 
 
@@ -132,6 +134,9 @@ def progress_summary(levels, results, framework_id):
                 and comparison.get("priorUnit") == results.get("unit", "repository")
                 and comparison.get("priorFrameworkId") == results.get("frameworkId") == framework_id
                 and comparison.get("descriptorsMatch") is True
+                and bool(results.get("measurementVersion")) and bool(results.get("fileSelection"))
+                and comparison.get("priorMeasurementVersion") == results["measurementVersion"]
+                and comparison.get("priorFileSelection") == results["fileSelection"]
                 and previous.keys() == current and all(valid_score(n) for n in previous.values())
             )
             if comparable:
