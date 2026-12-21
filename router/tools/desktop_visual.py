@@ -300,8 +300,7 @@ def dialogs(out, helper=None):
     """Run only on a disposable desktop. These processes have no action handlers."""
     from ai_router import key_dialog
     owner = key_dialog.owner()
-    tool = owner.tool()
-    if not tool:
+    if not (tool := owner.tool()):
         raise RuntimeError('Missing native dialog tool')
     question, labels = load('desktop_channel').question('beta')
     commands = {
@@ -317,6 +316,7 @@ def dialogs(out, helper=None):
         commands[name] = owner.notice_argv(question, sys.platform, True, labels, tool)
 
     def grab():
+        background.update()  # Process focus and paint events while the native dialog opens.
         return ImageGrab.grab(xdisplay='' if sys.platform.startswith('linux') else None).convert('RGB')
 
     with ExitStack() as stack:
@@ -369,7 +369,7 @@ def popup_shot(out, name, argv, grab):
                     shot.save(out / ('tray.png' if name == 'tray' else 'dialog-' + name + '.png'))
                     break
             else:
-                raise ValueError('No visible dialog / ' + name)
+                raise ValueError(f'No visible dialog / {name} (last change bounds {box})')
         finally:
             popup.kill()
         if check_open and sum(json.loads(line).get('action') == 'app.overview' for line in popup.stdout) != 2:
