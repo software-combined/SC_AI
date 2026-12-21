@@ -1,17 +1,8 @@
-"""Path scope for the expensive CI checks (Plan 156).
+"""Installer triggers and native test lists for CI (Plan 156).
 
 Usage:
   git diff --name-only BASE HEAD | python tools/ci_scope.py --installer
   python tools/ci_scope.py --installer-tests [SHARD]
-
-`--installer` prints `installer=true|false`, whether a pull request can reach
-the installer, its platform backends or its tests. Only then do the macOS and
-Windows runners run. `--installer-tests` prints the module list those runners
-execute, so the workflows and this file have one owner instead of two copies.
-
-Every file the installer loads or runs outside `packaging/` is listed too, so a
-change to `ai_router/winacl.py` or `tools/disable.py` cannot skip the native
-checks.
 """
 import json
 import os
@@ -387,9 +378,18 @@ def main(argv):
         return 0
     if '--installer' in argv:
         paths = [line.rstrip('\n') for line in sys.stdin if line.rstrip('\n')]
-        print('installer=%s' % ('true' if installer_scope(paths) else 'false'))
+        installer = installer_scope(paths)
+        print('installer=%s' % ('true' if installer else 'false'))
         if '--windows-matrix' in argv:
-            print('windows=' + json.dumps(windows_matrix(paths, os.getenv('VERIFICATION_BASE'))))
+            base = os.getenv('VERIFICATION_BASE')
+            matrix = windows_matrix(paths, base)
+            print('windows=' + json.dumps(matrix))
+            if installer and os.getenv('GITHUB_STEP_SUMMARY') and len(matrix) > 2:
+                try:
+                    from ci_skill_report import report
+                    report(base, paths, matrix)
+                except Exception:  # Advisory reporting must never veto the real matrix.
+                    print('Windows ARM comparison unavailable. Keep the original checks.', file=sys.stderr)
         return 0
     sys.stderr.write(__doc__)
     return 2
