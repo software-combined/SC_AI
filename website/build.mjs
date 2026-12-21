@@ -24,7 +24,8 @@ export async function repoFacts() {
   const external = models.filter((m) => m.provider === 'openrouter' && m.slug);
   const vendors = new Set(external.map((m) => m.vendor).filter((v) => v && v !== 'OpenRouter'));
   const skills = await countSkills(path.join(repo, 'plugins')) + await countSkills(path.join(repo, 'skills'));
-  return { modelCount: external.length, vendorCount: vendors.size, skillCount: skills };
+  const routerVersion = (await readFile(path.join(repo, 'router/packaging/VERSION'), 'utf8')).trim();
+  return { modelCount: external.length, vendorCount: vendors.size, skillCount: skills, routerVersion };
 }
 
 export async function loadSite() {
@@ -50,7 +51,7 @@ export async function buildSite() {
     format: 'esm',
     minify: true,
     target: 'es2022',
-    external: ['*.woff2', '*.png'],
+    external: ['*.woff2', '*.png', '*.svg'],
     legalComments: 'eof',
     logLevel: 'warning',
   });

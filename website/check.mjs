@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildSite } from './build.mjs';
 
-const SECTIONS = ['hero', 'router', 'controls', 'router-app', 'outcomes', 'codebase', 'skills', 'rollout', 'limits'];
+const SECTIONS = ['hero', 'router', 'controls', 'router-app', 'outcomes', 'codebase', 'skills', 'download', 'rollout', 'limits'];
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
 const problems = [];
 

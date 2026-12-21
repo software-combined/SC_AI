@@ -39,6 +39,7 @@ function hero(s) {
     <h1 id="hero-title">${esc(s.title)}</h1>
     <p class="lead">${esc(s.lead)}</p>
     <div class="actions">${action(s.primaryAction, 'primary')}${action(s.secondaryAction, 'ghost')}</div>
+    <ul class="badges">${s.badges.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
     <dl class="facts">${s.facts.map((f) => `
       <div><dt>${esc(f.value)}</dt><dd>${esc(f.label)}</dd></div>`).join('')}
     </dl>
@@ -211,6 +212,27 @@ function rollout(s) {
   </section>`;
 }
 
+function download(s) {
+  return `
+  <section id="download" data-section="download" class="band download" aria-labelledby="download-title">
+    ${sectionHead(s, 'download')}
+    <p class="version reveal">${esc(s.versionLabel)}</p>
+    <div class="grid three">${s.platforms.map((p) => `
+      <article class="card platform tilt reveal">
+        <span class="platform-icon"><img src="assets/${esc(p.icon)}.svg" alt="" width="28" height="28"></span>
+        <h3>${esc(p.name)}</h3>
+        <p>${esc(p.detail)}</p>
+        ${action(p.action, 'primary')}
+      </article>`).join('')}
+    </div>
+    <p class="hint download-note reveal">${esc(s.note)}</p>
+    <h3 class="links-title reveal">${esc(s.linksTitle)}</h3>
+    <ul class="link-grid">${s.links.map((l) => `
+      <li class="reveal"><a class="link-card" href="${esc(l.href)}"><strong>${esc(l.label)}${icon('arrow')}</strong><span>${esc(l.body)}</span></a></li>`).join('')}
+    </ul>
+  </section>`;
+}
+
 function limits(s) {
   const c = s.cta;
   return `
@@ -255,13 +277,16 @@ function shell(site, body, { title, script }) {
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/" aria-label="${esc(m.siteName)}"><img src="assets/logo-dark.png" alt="Software Combined" width="132" height="46"></a>
-    <nav aria-label="Sections">${site.nav.map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join('')}</nav>
+    <nav aria-label="Sections">${site.nav.map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join('')}<a class="button primary small" href="${esc(site.navAction.href)}">${esc(site.navAction.label)}</a></nav>
   </header>
   <main id="main">${body}
   </main>
   <footer class="site-footer">
-    <p>${esc(site.footer.line)}</p>
-    <nav aria-label="Links">${site.footer.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</nav>
+    <div class="footer-brand">
+      <img src="assets/logo-dark.png" alt="Software Combined" width="132" height="46">
+      <p>${esc(site.footer.line)}</p>
+    </div>${site.footer.columns.map((c) => `
+    <nav aria-label="${esc(c.title)}"><h2>${esc(c.title)}</h2>${c.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</nav>`).join('')}
   </footer>
 </body>
 </html>
@@ -279,6 +304,7 @@ export function renderIndex(site) {
   ${outcomes(site.outcomes)}
   ${codebase(site.codebase)}
   ${skills(site.skills)}
+  ${download(site.download)}
   ${rollout(site.rollout)}
   ${limits(site.limits)}`;
   return shell(site, body, { title: site.meta.title, script: true });
@@ -292,7 +318,8 @@ export function renderNotFound(site) {
     <p class="lead">${esc(n.body)}</p>
     <div class="actions">${action(n.action, 'primary')}</div>
   </section>`;
-  // The error page is served at any path, so its assets need absolute URLs.
+  // The error page is served at any path, so its assets and section links
+  // need absolute URLs.
   return shell(site, body, { title: `${n.title} | ${site.meta.siteName}`, script: false })
-    .replaceAll('"assets/', '"/assets/');
+    .replaceAll('"assets/', '"/assets/').replaceAll('href="#', 'href="/#');
 }

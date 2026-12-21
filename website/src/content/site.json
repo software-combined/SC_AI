@@ -6,22 +6,57 @@
     "url": "https://ai.softwarecombined.com/"
   },
   "nav": [
-    { "label": "Router", "href": "#router" },
-    { "label": "Controls", "href": "#controls" },
-    { "label": "Any codebase", "href": "#codebase" },
-    { "label": "Skills", "href": "#skills" },
-    { "label": "Rollout", "href": "#rollout" }
+    {
+      "label": "Router",
+      "href": "#router"
+    },
+    {
+      "label": "Controls",
+      "href": "#controls"
+    },
+    {
+      "label": "Skills",
+      "href": "#skills"
+    },
+    {
+      "label": "Docs",
+      "href": "https://github.com/software-combined/SC_AI/blob/main/docs/README.md"
+    },
+    {
+      "label": "GitHub",
+      "href": "https://github.com/software-combined/SC_AI"
+    }
   ],
   "hero": {
-    "eyebrow": "Software Combined AI",
+    "eyebrow": "Softcom Router and SC_AI skills",
     "title": "Better code, shipped faster, with guardrails built in.",
     "lead": "SC_AI is the AI setup we run across our software businesses. A local router connects your coding assistants to the right models under company controls. A shared library of skills teaches those assistants to review, test, secure and ship work to one standard. It works on a brand new codebase or one that is twenty years old.",
-    "primaryAction": { "label": "See how the Router works", "href": "#router" },
-    "secondaryAction": { "label": "Explore the skills", "href": "#skills" },
+    "primaryAction": {
+      "label": "Download Softcom Router",
+      "href": "#download"
+    },
+    "secondaryAction": {
+      "label": "View on GitHub",
+      "href": "https://github.com/software-combined/SC_AI"
+    },
     "facts": [
-      { "value": "3", "label": "assistants connected: Codex, Claude Code and the Claude desktop app" },
-      { "value": "{modelCount}", "label": "external models from {vendorCount} vendors, beside your subscriptions" },
-      { "value": "{skillCount}", "label": "shared skills, kept current on every computer" }
+      {
+        "value": "3",
+        "label": "assistants connected: Codex, Claude Code and the Claude desktop app"
+      },
+      {
+        "value": "{modelCount}",
+        "label": "external models from {vendorCount} vendors, beside your subscriptions"
+      },
+      {
+        "value": "{skillCount}",
+        "label": "shared skills, kept current on every computer"
+      }
+    ],
+    "badges": [
+      "Version {routerVersion}",
+      "macOS, Windows and Linux",
+      "Open source, Apache 2.0"
     ]
   },
   "outcomes": {
@@ -56,15 +91,41 @@
       "assistantLegend": "Assistant",
       "sourceLegend": "Model source",
       "assistants": [
-        { "id": "codex", "label": "Codex", "family": "openai" },
-        { "id": "claude-code", "label": "Claude Code", "family": "anthropic", "badge": "Preview" },
-        { "id": "claude-desktop", "label": "Claude desktop app", "family": "anthropic" }
+        {
+          "id": "codex",
+          "label": "Codex",
+          "family": "openai"
+        },
+        {
+          "id": "claude-code",
+          "label": "Claude Code",
+          "family": "anthropic",
+          "badge": "Preview"
+        },
+        {
+          "id": "claude-desktop",
+          "label": "Claude desktop app",
+          "family": "anthropic"
+        }
       ],
       "sources": [
-        { "id": "subscription", "label": "Your subscription" },
-        { "id": "named", "label": "A named external model" },
-        { "id": "auto", "label": "Automatic choice" },
-        { "id": "bedrock", "label": "AWS Bedrock", "badge": "Preview" }
+        {
+          "id": "subscription",
+          "label": "Your subscription"
+        },
+        {
+          "id": "named",
+          "label": "A named external model"
+        },
+        {
+          "id": "auto",
+          "label": "Automatic choice"
+        },
+        {
+          "id": "bedrock",
+          "label": "AWS Bedrock",
+          "badge": "Preview"
+        }
       ],
       "rowLabels": {
         "goes": "Goes to",
@@ -119,7 +180,10 @@
     },
     "scene": {
       "caption": "Assistants on your computer talk only to the local Router. The Router sends subscription traffic to its own vendor and external traffic through a separate key.",
-      "zones": { "local": "Your computer", "remote": "Model providers" },
+      "zones": {
+        "local": "Your computer",
+        "remote": "Model providers"
+      },
       "nodes": {
         "codex": "Codex",
         "claude-code": "Claude Code",
@@ -131,8 +195,14 @@
         "bedrock": "AWS Bedrock"
       },
       "legend": [
-        { "tone": "cyan", "label": "Subscription traffic" },
-        { "tone": "yellow", "label": "External model traffic" }
+        {
+          "tone": "cyan",
+          "label": "Subscription traffic"
+        },
+        {
+          "tone": "yellow",
+          "label": "External model traffic"
+        }
       ]
     }
   },
@@ -214,11 +284,27 @@
     "app": {
       "name": "Softcom Router",
       "status": "Router running",
-      "nav": ["Harnesses", "Providers", "Settings", "Support", "About"],
+      "nav": [
+        "Harnesses",
+        "Providers",
+        "Settings",
+        "Support",
+        "About"
+      ],
       "pageTitle": "Harnesses",
       "cards": [
-        { "name": "Codex", "state": "Enabled", "detail": "ChatGPT subscription + external models", "action": "Change connection" },
-        { "name": "Claude", "state": "Enabled", "detail": "Claude subscription", "action": "Change connection" }
+        {
+          "name": "Codex",
+          "state": "Enabled",
+          "detail": "ChatGPT subscription + external models",
+          "action": "Change connection"
+        },
+        {
+          "name": "Claude",
+          "state": "Enabled",
+          "detail": "Claude subscription",
+          "action": "Change connection"
+        }
       ],
       "footerAction": "Check again"
     },
@@ -226,19 +312,52 @@
       "name": "Chat spend",
       "amount": "$1.84",
       "basis": "OpenRouter reported spend",
-      "tabs": ["Models", "Calls", "Agents", "Notes"],
+      "tabs": [
+        "Models",
+        "Calls",
+        "Agents",
+        "Notes"
+      ],
       "heading": "Spend by model",
-      "columns": ["Model", "USD", "Share"],
+      "columns": [
+        "Model",
+        "USD",
+        "Share"
+      ],
       "rows": [
-        { "model": "DeepSeek V4.1 Flash", "usd": "0.92", "share": "50%", "tone": "pink" },
-        { "model": "Gemini 3.8 Flash", "usd": "0.57", "share": "31%", "tone": "cyan" },
-        { "model": "GLM 5.3", "usd": "0.35", "share": "19%", "tone": "yellow" }
+        {
+          "model": "DeepSeek V4.1 Flash",
+          "usd": "0.92",
+          "share": "50%",
+          "tone": "pink"
+        },
+        {
+          "model": "Gemini 3.8 Flash",
+          "usd": "0.57",
+          "share": "31%",
+          "tone": "cyan"
+        },
+        {
+          "model": "GLM 5.3",
+          "usd": "0.35",
+          "share": "19%",
+          "tone": "yellow"
+        }
       ]
     },
     "points": [
-      { "title": "Harnesses", "body": "See which assistants are connected and change a connection with a review step before anything restarts." },
-      { "title": "Chat spend", "body": "Keep the tab open beside a conversation and watch the amount update as the work runs." },
-      { "title": "Support", "body": "Check setup, repair the installation or create a redacted support bundle." }
+      {
+        "title": "Harnesses",
+        "body": "See which assistants are connected and change a connection with a review step before anything restarts."
+      },
+      {
+        "title": "Chat spend",
+        "body": "Keep the tab open beside a conversation and watch the amount update as the work runs."
+      },
+      {
+        "title": "Support",
+        "body": "Check setup, repair the installation or create a redacted support bundle."
+      }
     ]
   },
   "codebase": {
@@ -250,13 +369,21 @@
       {
         "id": "legacy",
         "label": "Legacy",
-        "order": ["assess", "guard", "accelerate"],
+        "order": [
+          "assess",
+          "guard",
+          "accelerate"
+        ],
         "summary": "Start by measuring. The readiness audit scores the codebase and shows what stops AI agents from working safely in it. Fix the biggest gaps, add the review gate, then scale up delegation."
       },
       {
         "id": "greenfield",
         "label": "Greenfield",
-        "order": ["guard", "accelerate", "assess"],
+        "order": [
+          "guard",
+          "accelerate",
+          "assess"
+        ],
         "summary": "Start with the guardrails. Put the review gate and the simplicity rules in place on day one so every commit meets the standard, then let agent teams build at pace. Run the readiness audit once there is something to measure."
       }
     ],
@@ -267,9 +394,18 @@
         "title": "Assess",
         "summary": "Know where you stand, with read-only audits that never change your code.",
         "items": [
-          { "name": "Codebase AI readiness", "body": "Scores a repository on 22 questions in seven dimensions, from structure and documentation to verification and safe delivery." },
-          { "name": "Delivery velocity", "body": "Counts deployments, releases, completed tickets and code changes each week, and rates them against a benchmark you can edit." },
-          { "name": "Security audit", "body": "Checks source control, deployed settings and tracked issues, then says what to fix first in a short report." }
+          {
+            "name": "Codebase AI readiness",
+            "body": "Scores a repository on 22 questions in seven dimensions, from structure and documentation to verification and safe delivery."
+          },
+          {
+            "name": "Delivery velocity",
+            "body": "Counts deployments, releases, completed tickets and code changes each week, and rates them against a benchmark you can edit."
+          },
+          {
+            "name": "Security audit",
+            "body": "Checks source control, deployed settings and tracked issues, then says what to fix first in a short report."
+          }
         ]
       },
       {
@@ -278,9 +414,18 @@
         "title": "Guard",
         "summary": "Make the right way the only way a change gets committed.",
         "items": [
-          { "name": "Pre-commit review", "body": "Simplification, a secret scan, the required checks and four independent reviewers on the exact change being committed." },
-          { "name": "Ponytail", "body": "Steers every coding task to the simplest complete, correct solution, without cutting validation, security or accessibility." },
-          { "name": "Security review", "body": "Checks documented controls against the staged change and the evidence supplied." }
+          {
+            "name": "Pre-commit review",
+            "body": "Simplification, a secret scan, the required checks and four independent reviewers on the exact change being committed."
+          },
+          {
+            "name": "Ponytail",
+            "body": "Steers every coding task to the simplest complete, correct solution, without cutting validation, security or accessibility."
+          },
+          {
+            "name": "Security review",
+            "body": "Checks documented controls against the staged change and the evidence supplied."
+          }
         ]
       },
       {
@@ -289,9 +434,18 @@
         "title": "Accelerate",
         "summary": "Put more capable agents on the work, safely.",
         "items": [
-          { "name": "AI Agent Factory", "body": "One project manager agent coordinates specialists who do the work, with a progress view people can follow." },
-          { "name": "Optimal subagents", "body": "Chooses a suitable model for each task and coordinates delegation, with a second opinion before high-impact fixes." },
-          { "name": "Optimise CI", "body": "Diagnoses slow, failing, flaky or costly pipelines while protecting regression tests and coverage." }
+          {
+            "name": "AI Agent Factory",
+            "body": "One project manager agent coordinates specialists who do the work, with a progress view people can follow."
+          },
+          {
+            "name": "Optimal subagents",
+            "body": "Chooses a suitable model for each task and coordinates delegation, with a second opinion before high-impact fixes."
+          },
+          {
+            "name": "Optimise CI",
+            "body": "Diagnoses slow, failing, flaky or costly pipelines while protecting regression tests and coverage."
+          }
         ]
       }
     ]
@@ -302,39 +456,178 @@
     "lead": "A skill is a set of instructions an assistant loads when the task calls for it. Every skill here works in both Codex and Claude Code, and the Router keeps each one current.",
     "allLabel": "All",
     "domains": [
-      { "id": "development", "label": "Development" },
-      { "id": "agents", "label": "Agents" },
-      { "id": "finance", "label": "Finance" },
-      { "id": "sales", "label": "Sales" },
-      { "id": "operations", "label": "Operations" },
-      { "id": "customer-success", "label": "Customer success" },
-      { "id": "support", "label": "Support" },
-      { "id": "documentation", "label": "Documentation" }
+      {
+        "id": "development",
+        "label": "Development"
+      },
+      {
+        "id": "agents",
+        "label": "Agents"
+      },
+      {
+        "id": "finance",
+        "label": "Finance"
+      },
+      {
+        "id": "sales",
+        "label": "Sales"
+      },
+      {
+        "id": "operations",
+        "label": "Operations"
+      },
+      {
+        "id": "customer-success",
+        "label": "Customer success"
+      },
+      {
+        "id": "support",
+        "label": "Support"
+      },
+      {
+        "id": "documentation",
+        "label": "Documentation"
+      }
     ],
     "items": [
-      { "domain": "development", "plugin": "scg-review", "name": "Pre-commit review", "body": "The gate before every commit: simplification, secret scan, required checks and four review lanes." },
-      { "domain": "development", "plugin": "scg-review", "name": "Code simplifier", "body": "Improves the clarity and consistency of changed code while keeping its behaviour." },
-      { "domain": "development", "plugin": "scg-review", "name": "Security review", "body": "Checks documented controls against the exact staged change." },
-      { "domain": "development", "plugin": "scg-review", "name": "Review setup", "body": "Checks or provisions the Git hooks and secret scanner the review needs." },
-      { "domain": "development", "plugin": "scg-ponytail", "name": "Ponytail", "body": "Chooses the simplest complete, correct solution for any coding task." },
-      { "domain": "development", "plugin": "scg-codebase-readiness", "name": "Codebase AI readiness", "body": "Audits how ready a repository is for AI agents: 22 questions in seven dimensions." },
-      { "domain": "development", "plugin": "scg-delivery-velocity", "name": "Delivery velocity", "body": "Assesses a team's delivery pace and working method from its own records." },
-      { "domain": "development", "plugin": "scg-security-audit", "name": "Security audit", "body": "A read-only audit of source control, infrastructure and tracked issues." },
-      { "domain": "development", "plugin": "scg-optimise-ci", "name": "Optimise CI", "body": "Diagnoses CI failures, cuts cost and waiting, and protects test coverage." },
-      { "domain": "development", "plugin": "scg-n8n", "name": "n8n modular builder", "body": "Builds, diagnoses and releases n8n automation workflows." },
-      { "domain": "development", "plugin": "scg-prototypes", "name": "Publish a prototype", "body": "Publishes a built front-end prototype and returns a link to share." },
-      { "domain": "development", "plugin": "scg-chat-spend", "name": "Chat spend", "body": "Shows the tracked spend for a Codex chat and explains what the amount covers." },
-      { "domain": "development", "plugin": "scg-openrouter", "name": "Manage Router", "body": "Sets up, checks, repairs, updates or removes the Router on request." },
-      { "domain": "agents", "plugin": "scg-agent-factory", "name": "AI Agent Factory Method", "body": "Runs a project with one manager agent and a team of specialists." },
-      { "domain": "agents", "plugin": "scg-subagents", "name": "Optimal subagents", "body": "Picks the right model and coordinates subagents for research, coding and analysis." },
-      { "domain": "agents", "plugin": "scg-subagents", "name": "Router workers", "body": "Runs a bounded task on a lower-cost Router model as an isolated worker." },
-      { "domain": "finance", "plugin": "scg-finance", "name": "Finance analyst", "body": "Analyses figures from accounting systems, reports and spreadsheets, including NetSuite, Xero and Airwallex." },
-      { "domain": "finance", "plugin": "scg-subagents", "name": "Finance delegation", "body": "Hands off journal review, reconciliation summaries and variance analysis with guardrails." },
-      { "domain": "sales", "plugin": "scg-subagents", "name": "Sales delegation", "body": "Hands off lead research, CRM clean-up and outbound drafts with guardrails." },
-      { "domain": "operations", "plugin": "scg-subagents", "name": "Operations delegation", "body": "Hands off process documents, IT and HR drafts and data clean-up with guardrails." },
-      { "domain": "customer-success", "plugin": "scg-subagents", "name": "Customer success delegation", "body": "Hands off health summaries, onboarding documents and renewal-risk analysis with guardrails." },
-      { "domain": "support", "plugin": "scg-subagents", "name": "Support delegation", "body": "Hands off ticket triage, first-response drafts and log extraction with guardrails." },
-      { "domain": "documentation", "plugin": "scg-documentation", "name": "Documentation", "body": "Technical writing and README guidance for readers at any technical level." }
+      {
+        "domain": "development",
+        "plugin": "scg-review",
+        "name": "Pre-commit review",
+        "body": "The gate before every commit: simplification, secret scan, required checks and four review lanes."
+      },
+      {
+        "domain": "development",
+        "plugin": "scg-review",
+        "name": "Code simplifier",
+        "body": "Improves the clarity and consistency of changed code while keeping its behaviour."
+      },
+      {
+        "domain": "development",
+        "plugin": "scg-review",
+        "name": "Security review",
+        "body": "Checks documented controls against the exact staged change."
+      },
+      {
+        "domain": "development",
+        "plugin": "scg-review",
+        "name": "Review setup",
+        "body": "Checks or provisions the Git hooks and secret scanner the review needs."
+      },
+      {
+        "domain": "development",
+        "plugin": "scg-ponytail",
+        "name": "Ponytail",
+        "body": "Chooses the simplest complete, correct solution for any coding task."
+      },
+      {
+        "domain": "development",
+        "plugin": "scg-codebase-readiness",
+        "name": "Codebase AI readiness",
+        "body": "Audits how ready a repository is for AI agents: 22 questions in seven dimensions."
+      },
+      {
+        "domain": "development",
+        "plugin": "scg-delivery-velocity",
+        "name": "Delivery velocity",
+        "body": "Assesses a team's delivery pace and working method from its own records."
+      },
+      {
+        "domain": "development",
+        "plugin": "scg-security-audit",
+        "name": "Security audit",
+        "body": "A read-only audit of source control, infrastructure and tracked issues."
+      },
+      {
+        "domain": "development",
+        "plugin": "scg-optimise-ci",
+        "name": "Optimise CI",
+        "body": "Diagnoses CI failures, cuts cost and waiting, and protects test coverage."
+      },
+      {
+        "domain": "development",
+        "plugin": "scg-n8n",
+        "name": "n8n modular builder",
+        "body": "Builds, diagnoses and releases n8n automation workflows."
+      },
+      {
+        "domain": "development",
+        "plugin": "scg-prototypes",
+        "name": "Publish a prototype",
+        "body": "Publishes a built front-end prototype and returns a link to share."
+      },
+      {
+        "domain": "development",
+        "plugin": "scg-chat-spend",
+        "name": "Chat spend",
+        "body": "Shows the tracked spend for a Codex chat and explains what the amount covers."
+      },
+      {
+        "domain": "development",
+        "plugin": "scg-openrouter",
+        "name": "Manage Router",
+        "body": "Sets up, checks, repairs, updates or removes the Router on request."
+      },
+      {
+        "domain": "agents",
+        "plugin": "scg-agent-factory",
+        "name": "AI Agent Factory Method",
+        "body": "Runs a project with one manager agent and a team of specialists."
+      },
+      {
+        "domain": "agents",
+        "plugin": "scg-subagents",
+        "name": "Optimal subagents",
+        "body": "Picks the right model and coordinates subagents for research, coding and analysis."
+      },
+      {
+        "domain": "agents",
+        "plugin": "scg-subagents",
+        "name": "Router workers",
+        "body": "Runs a bounded task on a lower-cost Router model as an isolated worker."
+      },
+      {
+        "domain": "finance",
+        "plugin": "scg-finance",
+        "name": "Finance analyst",
+        "body": "Analyses figures from accounting systems, reports and spreadsheets, including NetSuite, Xero and Airwallex."
+      },
+      {
+        "domain": "finance",
+        "plugin": "scg-subagents",
+        "name": "Finance delegation",
+        "body": "Hands off journal review, reconciliation summaries and variance analysis with guardrails."
+      },
+      {
+        "domain": "sales",
+        "plugin": "scg-subagents",
+        "name": "Sales delegation",
+        "body": "Hands off lead research, CRM clean-up and outbound drafts with guardrails."
+      },
+      {
+        "domain": "operations",
+        "plugin": "scg-subagents",
+        "name": "Operations delegation",
+        "body": "Hands off process documents, IT and HR drafts and data clean-up with guardrails."
+      },
+      {
+        "domain": "customer-success",
+        "plugin": "scg-subagents",
+        "name": "Customer success delegation",
+        "body": "Hands off health summaries, onboarding documents and renewal-risk analysis with guardrails."
+      },
+      {
+        "domain": "support",
+        "plugin": "scg-subagents",
+        "name": "Support delegation",
+        "body": "Hands off ticket triage, first-response drafts and log extraction with guardrails."
+      },
+      {
+        "domain": "documentation",
+        "plugin": "scg-documentation",
+        "name": "Documentation",
+        "body": "Technical writing and README guidance for readers at any technical level."
+      }
     ]
   },
   "rollout": {
@@ -342,9 +635,77 @@
     "title": "From download to working in three steps",
     "lead": "There is nothing to configure by hand.",
     "steps": [
-      { "title": "Install", "body": "Open the installer for macOS, Windows or Linux. It finds Codex, Claude Code and the Claude desktop app and connects them." },
-      { "title": "Connect", "body": "Sign in with a work account to receive a company key, or enter your own. Restart your assistant and pick a model." },
-      { "title": "Stay current", "body": "The Router updates itself and refreshes every skill in the background. Everyone works from the same version." }
+      {
+        "title": "Install",
+        "body": "Open the installer for macOS, Windows or Linux. It finds Codex, Claude Code and the Claude desktop app and connects them."
+      },
+      {
+        "title": "Connect",
+        "body": "Sign in with a work account to receive a company key, or enter your own. Restart your assistant and pick a model."
+      },
+      {
+        "title": "Stay current",
+        "body": "The Router updates itself and refreshes every skill in the background. Everyone works from the same version."
+      }
+    ]
+  },
+  "download": {
+    "eyebrow": "Download",
+    "title": "Get Softcom Router",
+    "lead": "One installer sets up the Router, connects your assistants and delivers every skill. It is free and open source.",
+    "versionLabel": "Latest stable release: {routerVersion}",
+    "platforms": [
+      {
+        "icon": "apple",
+        "name": "macOS",
+        "detail": "Apple silicon and Intel. Opens as a DMG.",
+        "action": {
+          "label": "Download for macOS",
+          "href": "https://hub.softwarecombined.com/install"
+        }
+      },
+      {
+        "icon": "microsoft",
+        "name": "Windows",
+        "detail": "x64 and ARM64. Runs as a standard installer.",
+        "action": {
+          "label": "Download for Windows",
+          "href": "https://hub.softwarecombined.com/install"
+        }
+      },
+      {
+        "icon": "linux",
+        "name": "Linux",
+        "detail": "x86_64 and aarch64. Ships as an AppImage.",
+        "action": {
+          "label": "Download for Linux",
+          "href": "https://hub.softwarecombined.com/install"
+        }
+      }
+    ],
+    "note": "Download buttons open the official install page, which offers the right package for your computer with checksums and a signature. You need Codex or Claude installed, with your own subscription or model key. Work-account sign-in is for Software Combined staff.",
+    "linksTitle": "More ways in",
+    "links": [
+      {
+        "label": "Source code",
+        "body": "Read, fork or contribute on GitHub.",
+        "href": "https://github.com/software-combined/SC_AI"
+      },
+      {
+        "label": "Release notes",
+        "body": "Every release, with packages and checksums.",
+        "href": "https://github.com/software-combined/SC_AI/releases"
+      },
+      {
+        "label": "Documentation",
+        "body": "Setup, clients, models and operations.",
+        "href": "https://github.com/software-combined/SC_AI/blob/main/docs/README.md"
+      },
+      {
+        "label": "Skills without the Router",
+        "body": "Install the plugins from the Git marketplace.",
+        "href": "https://github.com/software-combined/SC_AI/blob/main/docs/plugins/agent-plugins.md"
+      }
     ]
   },
   "limits": {
@@ -357,24 +718,106 @@
       "Get the information owner's permission before sending company or customer material to an external provider."
     ],
     "cta": {
-      "title": "See it for yourself",
+      "title": "Ready to try it?",
       "body": "The Router, the skills and the checks that maintain them are open source under Apache 2.0.",
-      "primaryAction": { "label": "View the source on GitHub", "href": "https://github.com/software-combined/SC_AI" },
-      "secondaryAction": { "label": "Install Softcom Router", "href": "https://hub.softwarecombined.com/install" },
-      "secondaryNote": "Installation is for Software Combined staff."
+      "primaryAction": {
+        "label": "Download Softcom Router",
+        "href": "#download"
+      },
+      "secondaryAction": {
+        "label": "View the source on GitHub",
+        "href": "https://github.com/software-combined/SC_AI"
+      },
+      "secondaryNote": "Free to use. External models are billed by their provider."
     }
   },
   "footer": {
     "line": "Software Combined builds and maintains SC_AI for its portfolio of software businesses.",
-    "links": [
-      { "label": "softwarecombined.com", "href": "https://softwarecombined.com/" },
-      { "label": "GitHub", "href": "https://github.com/software-combined/SC_AI" },
-      { "label": "Security policy", "href": "https://github.com/software-combined/SC_AI/blob/main/SECURITY.md" }
+    "columns": [
+      {
+        "title": "Product",
+        "links": [
+          {
+            "label": "The Router",
+            "href": "#router"
+          },
+          {
+            "label": "Enterprise controls",
+            "href": "#controls"
+          },
+          {
+            "label": "Skill library",
+            "href": "#skills"
+          },
+          {
+            "label": "Download",
+            "href": "#download"
+          }
+        ]
+      },
+      {
+        "title": "Resources",
+        "links": [
+          {
+            "label": "Documentation",
+            "href": "https://github.com/software-combined/SC_AI/blob/main/docs/README.md"
+          },
+          {
+            "label": "Release notes",
+            "href": "https://github.com/software-combined/SC_AI/releases"
+          },
+          {
+            "label": "Troubleshooting",
+            "href": "https://github.com/software-combined/SC_AI/blob/main/docs/troubleshooting/README.md"
+          },
+          {
+            "label": "Tested setups",
+            "href": "https://github.com/software-combined/SC_AI/blob/main/docs/release/compatibility.md"
+          }
+        ]
+      },
+      {
+        "title": "Open source",
+        "links": [
+          {
+            "label": "GitHub",
+            "href": "https://github.com/software-combined/SC_AI"
+          },
+          {
+            "label": "Contributing",
+            "href": "https://github.com/software-combined/SC_AI/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "label": "Security policy",
+            "href": "https://github.com/software-combined/SC_AI/blob/main/SECURITY.md"
+          },
+          {
+            "label": "Licence",
+            "href": "https://github.com/software-combined/SC_AI/blob/main/LICENSE"
+          }
+        ]
+      },
+      {
+        "title": "Company",
+        "links": [
+          {
+            "label": "softwarecombined.com",
+            "href": "https://softwarecombined.com/"
+          }
+        ]
+      }
     ],
     "notFound": {
       "title": "That page is not here",
       "body": "The link may be old. The home page has everything.",
-      "action": { "label": "Go to the home page", "href": "/" }
+      "action": {
+        "label": "Go to the home page",
+        "href": "/"
+      }
     }
+  },
+  "navAction": {
+    "label": "Download",
+    "href": "#download"
   }
 }

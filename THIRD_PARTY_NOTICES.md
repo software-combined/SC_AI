@@ -64,6 +64,8 @@ The public website under `website/` bundles [three.js](https://github.com/mrdoob
 the build keeps the upstream licence comment in the output. It also ships the
 Space Grotesk and Inter variable fonts under the SIL Open Font License 1.1.
 Their licence texts are in `website/src/assets/fonts/`.
+The platform icons are from Font Awesome Free 6.7.2 (CC BY 4.0); each file
+keeps its attribution comment.
 
 ## Client wire formats
 
