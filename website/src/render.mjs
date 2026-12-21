@@ -226,6 +226,21 @@ function download(s) {
       </article>`).join('')}
     </div>
     <p class="hint download-note reveal">${esc(s.note)}</p>
+    <div class="prompts panel reveal">
+      <h3>${esc(s.prompts.title)}</h3>
+      <p class="hint">${esc(s.prompts.lead)}</p>
+      <fieldset class="segmented"><legend>${esc(s.prompts.legend)}</legend>${s.prompts.items.map((item, i) => `
+        <label><input type="radio" name="prompt" value="${esc(item.id)}"${i === 0 ? ' checked' : ''}><span>${esc(item.label)}</span></label>`).join('')}
+      </fieldset>${s.prompts.items.map((item) => `
+      <div class="prompt" data-prompt="${esc(item.id)}">
+        <div class="prompt-head">
+          <p><strong>${esc(item.label)}.</strong> ${esc(item.summary)}</p>
+          <button type="button" class="button ghost small copy" data-copied="${esc(s.prompts.copiedLabel)}" data-failed="${esc(s.prompts.failedLabel)}" hidden>${esc(s.prompts.copyLabel)}</button>
+        </div>
+        <pre tabindex="0" aria-label="${esc(item.label)}">${esc(item.text.join('\n\n'))}</pre>
+        <p class="copy-status hint" role="status"></p>
+      </div>`).join('')}
+    </div>
     <h3 class="links-title reveal">${esc(s.linksTitle)}</h3>
     <ul class="link-grid">${s.links.map((l) => `
       <li class="reveal"><a class="link-card" href="${esc(l.href)}"><strong>${esc(l.label)}${icon('arrow')}</strong><span>${esc(l.body)}</span></a></li>`).join('')}

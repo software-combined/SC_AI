@@ -45,9 +45,36 @@ import('./scene/scene.js').then(({ createScene }) => {
   onScroll();
 }).catch(() => { /* No WebGL: the labelled diagram stays as a flat layout. */ });
 
+// Install prompts: show one at a time and copy it to the clipboard.
+const prompts = document.querySelectorAll('.prompt');
+function showPrompt(id) {
+  for (const prompt of prompts) prompt.hidden = prompt.dataset.prompt !== id;
+}
+document.querySelector('.prompts .segmented').addEventListener('change', (event) => showPrompt(event.target.value));
+showPrompt(document.querySelector('input[name="prompt"]:checked').value);
+for (const prompt of prompts) {
+  const button = prompt.querySelector('.copy');
+  const text = prompt.querySelector('pre');
+  const status = prompt.querySelector('.copy-status');
+  const label = button.textContent;
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(text.textContent);
+      button.textContent = button.dataset.copied;
+      status.textContent = '';
+      setTimeout(() => { button.textContent = label; }, 2000);
+    } catch {
+      // Clipboard access was refused: select the prompt so Ctrl or Cmd + C works.
+      window.getSelection().selectAllChildren(text);
+      status.textContent = button.dataset.failed;
+    }
+  });
+}
+
 // Legacy or greenfield: reorder the three stages and swap the summary.
 const stages = document.querySelector('.stages');
-document.querySelector('.segmented').addEventListener('change', (event) => {
+document.querySelector('#codebase .segmented').addEventListener('change', (event) => {
   const mode = event.target;
   for (const summary of document.querySelectorAll('.mode-summary')) {
     summary.hidden = summary.dataset.mode !== mode.value;
