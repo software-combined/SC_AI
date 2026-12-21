@@ -27,6 +27,7 @@ with the next release merge, which a maintainer makes.
 | Agent code and its instructions | [`website/agent`](../agent), [`prompt.md`](../agent/prompt.md) |
 | Hosting: bucket, CloudFront, certificate, DNS, publisher role | [`site.yaml`](site.yaml) |
 | Agent: ECS task, image repository, run records, roles | [`agent.yaml`](agent.yaml) |
+| Showing runs in an agents dashboard | [`observer.yaml`](observer.yaml), [`observer/`](../observer) |
 | Checks and publishing | [`website.yml`](../../.github/workflows/website.yml) |
 | Starting the agent | [`website-agent.yml`](../../.github/workflows/website-agent.yml) |
 
@@ -94,6 +95,32 @@ aws cloudformation deploy --stack-name sc-ai-website --region us-east-1 \
 To pause either workflow, set its variable to `false`. To return to manual
 merging, remove the app from the bypass list.
 
+## Show runs in the agents dashboard
+
+The observer is a small read-only service over the run records. A dashboard
+that reads the `sc-agents-observation-v2` format can show each run, its result
+and whether the last run finished. The observer cannot start the agent, and it
+never returns a run's summary or reason. It has no fixed cost beyond its secret.
+
+Deploy it in the account and region of the dashboard's server, after the agent
+stack. `OBSERVER_HOST` is the host name that the dashboard is configured to call.
+
+```sh
+aws cloudformation package --template-file website/infra/observer.yaml \
+  --s3-bucket "$RECORDS_BUCKET" --s3-prefix deploy --output-template-file /tmp/observer.yaml
+aws cloudformation deploy --stack-name sc-ai-website-observer --region ap-southeast-2 \
+  --template-file /tmp/observer.yaml --capabilities CAPABILITY_IAM \
+  --parameter-overrides RecordsBucket="$RECORDS_BUCKET" DomainName="$OBSERVER_HOST" \
+    HostedZoneId="$FEED_HOSTED_ZONE_ID"
+```
+
+AWS generates the access token. Give the `TokenSecretArn` output to the
+dashboard's deployment, never the token itself. Run both commands again after a
+change to `website/observer`.
+
+If the dashboard shows the agent as unavailable, read the function's log group.
+If it shows **On hold** or **System error**, the run failed: see [Recover](#recover).
+
 ## Agent safeguards
 
 - The model can read tracked files, replace text in the listed website files
@@ -121,6 +148,7 @@ Each run writes a private JSON record to the `RecordsBucket` output, at
 | `state` | `running`, `no_change`, `merged`, `needs_review` or `failed` |
 | `startedAt`, `finishedAt` | UTC times. `finishedAt` is absent while running |
 | `commit` | The commit that started the run |
+| `model` | The model the run asked for |
 | `sections` | Website sections reviewed |
 | `summary` | One sentence on the result, or the reason for a failure |
 | `pullRequest` | Link, when `state` is `merged` or `needs_review` |

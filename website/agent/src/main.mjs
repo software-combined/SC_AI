@@ -100,6 +100,7 @@ if (import.meta.main) {
   const save = recorder(new S3Client({}), config.RECORDS_BUCKET, {
     startedAt: new Date().toISOString(),
     commit: config.TO_SHA,
+    model: config.MODEL,
   });
   await save({ state: 'running' });
   const timeout = new Promise((_, reject) => {

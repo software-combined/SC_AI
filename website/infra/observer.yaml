@@ -1,0 +1,165 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  AI website observer: a read-only HTTPS endpoint that lets an agents dashboard
+  show the website agent's runs. It cannot start the agent or change anything.
+
+Parameters:
+  RecordsBucket:
+    Type: String
+    Description: RecordsBucket output of the agent stack.
+  DomainName:
+    Type: String
+    Description: Host name the dashboard calls. It must match the dashboard's configuration.
+  HostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+
+Resources:
+  # AWS generates the token, so nobody needs to see or copy it.
+  Token:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: scg-ai-website/observation-auth
+      Description: Bearer token shared by the AI website observer and the agents dashboard.
+      GenerateSecretString:
+        SecretStringTemplate: '{}'
+        GenerateStringKey: token
+        PasswordLength: 64
+        ExcludePunctuation: true
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: read-records
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub arn:aws:s3:::${RecordsBucket}
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub arn:aws:s3:::${RecordsBucket}/*
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref Token
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Logs.Arn
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RetentionInDays: 90
+
+  Function:
+    Type: AWS::Lambda::Function
+    Metadata:
+      cfn-lint:
+        config:
+          # README.md deploys this template through `aws cloudformation package`.
+          ignore_checks: [W3002]
+    Properties:
+      Description: Serves AI website agent run records to the agents dashboard.
+      Runtime: nodejs24.x
+      Handler: index.handler
+      Code: ../observer
+      Role: !GetAtt Role.Arn
+      MemorySize: 512
+      # The dashboard gives up after five seconds.
+      Timeout: 10
+      LoggingConfig:
+        LogGroup: !Ref Logs
+      Environment:
+        Variables:
+          RECORDS_BUCKET: !Ref RecordsBucket
+          TOKEN_SECRET_ARN: !Ref Token
+
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: ai-website-observer
+      ProtocolType: HTTP
+      DisableExecuteApiEndpoint: true
+
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt Function.Arn
+      PayloadFormatVersion: '2.0'
+
+  Route:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: GET /observations/{proxy+}
+      Target: !Sub integrations/${Integration}
+
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 40
+        ThrottlingRateLimit: 20
+
+  Invoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref Function
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*
+
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Ref DomainName
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: !Ref DomainName
+          HostedZoneId: !Ref HostedZoneId
+
+  Domain:
+    Type: AWS::ApiGatewayV2::DomainName
+    Properties:
+      DomainName: !Ref DomainName
+      DomainNameConfigurations:
+        - CertificateArn: !Ref Certificate
+          EndpointType: REGIONAL
+          SecurityPolicy: TLS_1_2
+
+  Mapping:
+    Type: AWS::ApiGatewayV2::ApiMapping
+    Properties:
+      ApiId: !Ref Api
+      DomainName: !Ref Domain
+      Stage: !Ref Stage
+
+  Dns:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt Domain.RegionalDomainName
+        HostedZoneId: !GetAtt Domain.RegionalHostedZoneId
+
+Outputs:
+  TokenSecretArn:
+    Description: Give this ARN, never the token, to the dashboard's deployment.
+    Value: !Ref Token

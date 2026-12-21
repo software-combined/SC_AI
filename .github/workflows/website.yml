@@ -47,6 +47,9 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm test
+      - name: Test the website observer
+        working-directory: website/observer
+        run: npm test
       - name: Lint infrastructure
         run: |
           python3 -m venv "$RUNNER_TEMP/lint"
