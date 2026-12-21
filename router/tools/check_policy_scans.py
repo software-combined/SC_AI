@@ -97,7 +97,8 @@ def _iter_files(dirs):
                 continue
             # Git metadata is not repository content: a commit subject can
             # carry any word, and reading the object store is wasted work.
-            if '.git' in path.parts:
+            # Installed npm packages are ignored by git and are not ours.
+            if '.git' in path.parts or 'node_modules' in path.parts:
                 continue
             if path.is_file() and not path.is_symlink():
                 yield path
