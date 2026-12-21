@@ -34,10 +34,10 @@ preview server sends that policy.
 
 Each top-level key in `site.json` is one page section, and the built
 `<section>` carries the same name in `id` and `data-section`: `hero`, `router`,
-`controls`, `router-app`, `outcomes`, `codebase`, `skills`, `rollout` and
-`limits`.
+`controls`, `router-app`, `outcomes`, `codebase`, `skills`, `download`,
+`rollout` and `limits`.
 
-Three figures come from the repository at build time, so they cannot go stale.
+Four figures come from the repository at build time, so they cannot go stale.
 Write them in `site.json` as tokens:
 
 | Token | Source |
@@ -45,6 +45,7 @@ Write them in `site.json` as tokens:
 | `{modelCount}` | OpenRouter rows in `router/ai_router/models.json` |
 | `{vendorCount}` | Distinct vendors across those rows |
 | `{skillCount}` | `SKILL.md` files under `plugins/` and `skills/` |
+| `{routerVersion}` | `router/packaging/VERSION` |
 
 ## Rules for the copy
 
