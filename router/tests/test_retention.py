@@ -24,6 +24,7 @@ class RetentionTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, CODEX_HOME=str(self.home), CLAUDE_CONFIG_DIR=str(self.home)))
         self.inventory = delivery._load('retention').inventory
         self.read_jobs = self.inventory.jobs
+        self.read_processes = self.inventory.processes
         self.jobs = self.enterContext(patch.object(self.inventory, 'jobs', return_value=[]))
         self.processes = self.enterContext(patch.object(self.inventory, 'processes', return_value=[]))
         self.backend = Mock()
@@ -109,6 +110,27 @@ class RetentionTests(unittest.TestCase):
         self.assertTrue(self.path('control', '1.0.1').exists())
         self.assertTrue(old.exists())
         self.assertFalse(self.path('control', '1.0.2').exists())
+
+    def test_slow_windows_inventory_must_complete_before_cleanup(self):
+        busy, obsolete = (self.path('releases', v) for v in ('1.0.1', '1.0.2'))
+        shell = delivery._load('windows_shell')
+
+        def inventory(script, *, timeout, **kwargs):
+            if delay > timeout:
+                raise subprocess.TimeoutExpired('powershell', timeout)
+            return SimpleNamespace(stdout=str(busy / 'packaging/install.py'))
+
+        self.processes.side_effect = self.read_processes
+        with patch.object(self.inventory, 'sys', SimpleNamespace(platform='win32')), \
+                patch.object(self.inventory, 'locked', return_value=False), \
+                patch.object(shell, 'run_script', side_effect=inventory):
+            delay = 61
+            self.install()
+            self.assertTrue(busy.exists() and obsolete.exists())
+            delay = 20
+            self.install()
+            self.assertTrue(busy.exists())
+            self.assertFalse(obsolete.exists())
 
     def test_preserve_unrecognised_and_modified_files_in_obsolete_packages(self):
         old = self.path('setup', '1.0.1')

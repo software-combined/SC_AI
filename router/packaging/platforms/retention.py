@@ -64,8 +64,9 @@ $shell = New-Object -ComObject WScript.Shell
 Get-ChildItem ([Environment]::GetFolderPath('Programs')) -Filter 'SCG Router - *.lnk' |
     ForEach-Object { $shell.CreateShortcut($_.FullName).TargetPath }
 """
+        # PowerShell startup alone can exceed 15 seconds on Windows ARM.
         yield shell.run_script(script, capture_output=True, check=True, text=True,
-                               encoding='utf-8', timeout=15).stdout
+                               encoding='utf-8', timeout=60).stdout
     else:
         raise OSError('Unknown process inventory')
 
