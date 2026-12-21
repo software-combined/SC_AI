@@ -1,0 +1,380 @@
+{
+  "meta": {
+    "title": "Software Combined AI: better code, shipped faster, with guardrails built in",
+    "description": "SC_AI is the open AI setup Software Combined runs across its software businesses: a local model router with privacy and cost controls, and a shared library of skills that put guardrails on any codebase.",
+    "siteName": "Software Combined AI",
+    "url": "https://ai.softwarecombined.com/"
+  },
+  "nav": [
+    { "label": "Router", "href": "#router" },
+    { "label": "Controls", "href": "#controls" },
+    { "label": "Any codebase", "href": "#codebase" },
+    { "label": "Skills", "href": "#skills" },
+    { "label": "Rollout", "href": "#rollout" }
+  ],
+  "hero": {
+    "eyebrow": "Software Combined AI",
+    "title": "Better code, shipped faster, with guardrails built in.",
+    "lead": "SC_AI is the AI setup we run across our software businesses. A local router connects your coding assistants to the right models under company controls. A shared library of skills teaches those assistants to review, test, secure and ship work to one standard. It works on a brand new codebase or one that is twenty years old.",
+    "primaryAction": { "label": "See how the Router works", "href": "#router" },
+    "secondaryAction": { "label": "Explore the skills", "href": "#skills" },
+    "facts": [
+      { "value": "3", "label": "assistants connected: Codex, Claude Code and the Claude desktop app" },
+      { "value": "{modelCount}", "label": "external models from {vendorCount} vendors, beside your subscriptions" },
+      { "value": "{skillCount}", "label": "shared skills, kept current on every computer" }
+    ]
+  },
+  "outcomes": {
+    "eyebrow": "Why it matters",
+    "title": "AI that solves real customer problems sooner",
+    "lead": "Most teams juggle separate assistants, API keys, model lists and hand-copied instructions. SC_AI replaces that with one setup that every person and every agent shares.",
+    "items": [
+      {
+        "icon": "shield",
+        "title": "Raise code quality",
+        "body": "Every change passes the same gate before it is committed: a simplification pass, a secret scan, the project's required checks and four independent reviewers."
+      },
+      {
+        "icon": "rocket",
+        "title": "Increase delivery velocity",
+        "body": "Assistants pick a suitable model for each job, hand bounded work to specialist agents and fix slow or flaky pipelines. Delivery pace is measured from the team's own records, week by week."
+      },
+      {
+        "icon": "people",
+        "title": "Help customers faster",
+        "body": "The same assistants work beyond engineering. Skills for support, customer success, sales, finance and operations come with clear limits on what an agent may change."
+      }
+    ]
+  },
+  "router": {
+    "eyebrow": "The Router",
+    "title": "One local gateway for every assistant and every model",
+    "lead": "Softcom Router is a small app that runs on each person's computer. Your assistants connect to it, and it sends each request to the right place: the subscription you already pay for, or an approved external model. Nobody patches an assistant or copies keys around.",
+    "explorer": {
+      "title": "Try a route",
+      "hint": "Choose an assistant and a model source. The diagram shows where the request goes.",
+      "assistantLegend": "Assistant",
+      "sourceLegend": "Model source",
+      "assistants": [
+        { "id": "codex", "label": "Codex", "family": "openai" },
+        { "id": "claude-code", "label": "Claude Code", "family": "anthropic", "badge": "Preview" },
+        { "id": "claude-desktop", "label": "Claude desktop app", "family": "anthropic" }
+      ],
+      "sources": [
+        { "id": "subscription", "label": "Your subscription" },
+        { "id": "named", "label": "A named external model" },
+        { "id": "auto", "label": "Automatic choice" },
+        { "id": "bedrock", "label": "AWS Bedrock", "badge": "Preview" }
+      ],
+      "rowLabels": {
+        "goes": "Goes to",
+        "signin": "Signed in with",
+        "billed": "Billed to",
+        "rule": "The Router makes sure"
+      },
+      "results": [
+        {
+          "source": "subscription",
+          "family": "openai",
+          "provider": "openai",
+          "goes": "OpenAI, directly.",
+          "signin": "Codex's own ChatGPT sign-in. The Router passes it through and never copies or pools it.",
+          "billed": "Your existing ChatGPT subscription.",
+          "rule": "Subscription sign-ins are never sent to a third-party provider."
+        },
+        {
+          "source": "subscription",
+          "family": "anthropic",
+          "provider": "anthropic",
+          "goes": "Anthropic, directly.",
+          "signin": "Claude's own sign-in. The Router passes it through and never copies or pools it.",
+          "billed": "Your existing Claude subscription.",
+          "rule": "Subscription sign-ins are never sent to a third-party provider."
+        },
+        {
+          "source": "named",
+          "provider": "openrouter",
+          "goes": "OpenRouter, then the exact model you picked in your assistant.",
+          "signin": "A separate OpenRouter key, kept in a protected file on your computer.",
+          "billed": "That key, at the model's own rate. Company-issued keys carry a monthly limit.",
+          "rule": "Only models your organisation allows appear in the picker."
+        },
+        {
+          "source": "auto",
+          "provider": "openrouter",
+          "goes": "OpenRouter's Auto Code or Auto Router, which picks the model and reasoning effort for the task.",
+          "signin": "A separate OpenRouter key, kept in a protected file on your computer.",
+          "billed": "That key, at the rate of the model that was chosen.",
+          "rule": "On managed installs, automatic choices stay inside the company-approved pool. An empty pool refuses the request."
+        },
+        {
+          "source": "bedrock",
+          "provider": "bedrock",
+          "goes": "AWS Bedrock, in the single region you set.",
+          "signin": "A separate Bedrock key with its own file. It never overwrites another provider's key.",
+          "billed": "Your AWS account.",
+          "rule": "A request never falls back to another region or provider."
+        }
+      ]
+    },
+    "scene": {
+      "caption": "Assistants on your computer talk only to the local Router. The Router sends subscription traffic to its own vendor and external traffic through a separate key.",
+      "zones": { "local": "Your computer", "remote": "Model providers" },
+      "nodes": {
+        "codex": "Codex",
+        "claude-code": "Claude Code",
+        "claude-desktop": "Claude desktop",
+        "router": "Softcom Router",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic",
+        "openrouter": "OpenRouter",
+        "bedrock": "AWS Bedrock"
+      },
+      "legend": [
+        { "tone": "cyan", "label": "Subscription traffic" },
+        { "tone": "yellow", "label": "External model traffic" }
+      ]
+    }
+  },
+  "controls": {
+    "eyebrow": "Enterprise controls",
+    "title": "Privacy, cost and visibility are part of the route",
+    "lead": "Because every request passes through the Router, the rules live in one place rather than in each person's settings.",
+    "items": [
+      {
+        "icon": "lock",
+        "tone": "cyan",
+        "title": "Private by design",
+        "points": [
+          "The Router accepts connections only from your own computer, and each install has its own access token.",
+          "Logs hold routing details only. Prompts, tool contents and keys stay out of them.",
+          "Subscription sign-ins go only to their own vendor. External models use separate keys.",
+          "Support requests use a redacted export."
+        ]
+      },
+      {
+        "icon": "gauge",
+        "tone": "pink",
+        "title": "Cost controls",
+        "points": [
+          "Company-issued keys are tied to a work account and carry a monthly limit per person.",
+          "A company model policy decides which external models people can choose.",
+          "Each external provider has its own key and its own bill, so costs stay easy to trace.",
+          "When someone leaves, their key is switched off centrally."
+        ]
+      },
+      {
+        "icon": "chart",
+        "tone": "yellow",
+        "title": "Spend analytics",
+        "points": [
+          "Chat spend shows the live dollar total for a conversation while you work.",
+          "Break it down by model, by call and reasoning level, and by subagent.",
+          "Subscription usage is shown separately from paid spend.",
+          "A missing cost is shown as unknown. It is never guessed."
+        ]
+      },
+      {
+        "icon": "plug",
+        "tone": "cyan",
+        "title": "Delivered through MCP",
+        "points": [
+          "Chat spend opens as a tab inside Codex, served over local MCP. MCP, the Model Context Protocol, is the open standard that connects assistants to tools.",
+          "Skills reach code hosts, issue trackers and pipelines through the MCP connectors and tools your team has already approved.",
+          "Plugins arrive and refresh with the Router. Nobody needs a Git account or a manual install."
+        ]
+      },
+      {
+        "icon": "layers",
+        "tone": "pink",
+        "title": "Many models, one picker",
+        "points": [
+          "Use your ChatGPT or Claude subscription beside {modelCount} external models from {vendorCount} vendors.",
+          "Pick a named model when a task needs one, or let OpenRouter choose.",
+          "Image and video generation routes are available in preview."
+        ]
+      },
+      {
+        "icon": "refresh",
+        "tone": "yellow",
+        "title": "Run like a product",
+        "points": [
+          "Native installers for macOS, Windows and Linux, with nothing else to install.",
+          "Automatic update checks, a stable and a beta channel, and rollback when a release goes wrong.",
+          "One-click repair and a setup check when a connection needs attention."
+        ]
+      }
+    ]
+  },
+  "router-app": {
+    "eyebrow": "The desktop app",
+    "title": "Controls anyone can use",
+    "lead": "People who are not technical switch connections, check status and see spend without touching a settings file.",
+    "note": "Illustration with sample data.",
+    "app": {
+      "name": "Softcom Router",
+      "status": "Router running",
+      "nav": ["Harnesses", "Providers", "Settings", "Support", "About"],
+      "pageTitle": "Harnesses",
+      "cards": [
+        { "name": "Codex", "state": "Enabled", "detail": "ChatGPT subscription + external models", "action": "Change connection" },
+        { "name": "Claude", "state": "Enabled", "detail": "Claude subscription", "action": "Change connection" }
+      ],
+      "footerAction": "Check again"
+    },
+    "spend": {
+      "name": "Chat spend",
+      "amount": "$1.84",
+      "basis": "OpenRouter reported spend",
+      "tabs": ["Models", "Calls", "Agents", "Notes"],
+      "heading": "Spend by model",
+      "columns": ["Model", "USD", "Share"],
+      "rows": [
+        { "model": "DeepSeek V4.1 Flash", "usd": "0.92", "share": "50%", "tone": "pink" },
+        { "model": "Gemini 3.8 Flash", "usd": "0.57", "share": "31%", "tone": "cyan" },
+        { "model": "GLM 5.3", "usd": "0.35", "share": "19%", "tone": "yellow" }
+      ]
+    },
+    "points": [
+      { "title": "Harnesses", "body": "See which assistants are connected and change a connection with a review step before anything restarts." },
+      { "title": "Chat spend", "body": "Keep the tab open beside a conversation and watch the amount update as the work runs." },
+      { "title": "Support", "body": "Check setup, repair the installation or create a redacted support bundle." }
+    ]
+  },
+  "codebase": {
+    "eyebrow": "Any codebase",
+    "title": "Guardrails first, then speed",
+    "lead": "The same three moves work on every codebase. Only the starting point changes.",
+    "modeLegend": "Your codebase",
+    "modes": [
+      {
+        "id": "legacy",
+        "label": "Legacy",
+        "order": ["assess", "guard", "accelerate"],
+        "summary": "Start by measuring. The readiness audit scores the codebase and shows what stops AI agents from working safely in it. Fix the biggest gaps, add the review gate, then scale up delegation."
+      },
+      {
+        "id": "greenfield",
+        "label": "Greenfield",
+        "order": ["guard", "accelerate", "assess"],
+        "summary": "Start with the guardrails. Put the review gate and the simplicity rules in place on day one so every commit meets the standard, then let agent teams build at pace. Run the readiness audit once there is something to measure."
+      }
+    ],
+    "stages": [
+      {
+        "id": "assess",
+        "tone": "cyan",
+        "title": "Assess",
+        "summary": "Know where you stand, with read-only audits that never change your code.",
+        "items": [
+          { "name": "Codebase AI readiness", "body": "Scores a repository on 22 questions in seven dimensions, from structure and documentation to verification and safe delivery." },
+          { "name": "Delivery velocity", "body": "Counts deployments, releases, completed tickets and code changes each week, and rates them against a benchmark you can edit." },
+          { "name": "Security audit", "body": "Checks source control, deployed settings and tracked issues, then says what to fix first in a short report." }
+        ]
+      },
+      {
+        "id": "guard",
+        "tone": "pink",
+        "title": "Guard",
+        "summary": "Make the right way the only way a change gets committed.",
+        "items": [
+          { "name": "Pre-commit review", "body": "Simplification, a secret scan, the required checks and four independent reviewers on the exact change being committed." },
+          { "name": "Ponytail", "body": "Steers every coding task to the simplest complete, correct solution, without cutting validation, security or accessibility." },
+          { "name": "Security review", "body": "Checks documented controls against the staged change and the evidence supplied." }
+        ]
+      },
+      {
+        "id": "accelerate",
+        "tone": "yellow",
+        "title": "Accelerate",
+        "summary": "Put more capable agents on the work, safely.",
+        "items": [
+          { "name": "AI Agent Factory", "body": "One project manager agent coordinates specialists who do the work, with a progress view people can follow." },
+          { "name": "Optimal subagents", "body": "Chooses a suitable model for each task and coordinates delegation, with a second opinion before high-impact fixes." },
+          { "name": "Optimise CI", "body": "Diagnoses slow, failing, flaky or costly pipelines while protecting regression tests and coverage." }
+        ]
+      }
+    ]
+  },
+  "skills": {
+    "eyebrow": "The skill library",
+    "title": "Skills that teach assistants how your team works",
+    "lead": "A skill is a set of instructions an assistant loads when the task calls for it. Every skill here works in both Codex and Claude Code, and the Router keeps each one current.",
+    "allLabel": "All",
+    "domains": [
+      { "id": "development", "label": "Development" },
+      { "id": "agents", "label": "Agents" },
+      { "id": "finance", "label": "Finance" },
+      { "id": "sales", "label": "Sales" },
+      { "id": "operations", "label": "Operations" },
+      { "id": "customer-success", "label": "Customer success" },
+      { "id": "support", "label": "Support" },
+      { "id": "documentation", "label": "Documentation" }
+    ],
+    "items": [
+      { "domain": "development", "plugin": "scg-review", "name": "Pre-commit review", "body": "The gate before every commit: simplification, secret scan, required checks and four review lanes." },
+      { "domain": "development", "plugin": "scg-review", "name": "Code simplifier", "body": "Improves the clarity and consistency of changed code while keeping its behaviour." },
+      { "domain": "development", "plugin": "scg-review", "name": "Security review", "body": "Checks documented controls against the exact staged change." },
+      { "domain": "development", "plugin": "scg-review", "name": "Review setup", "body": "Checks or provisions the Git hooks and secret scanner the review needs." },
+      { "domain": "development", "plugin": "scg-ponytail", "name": "Ponytail", "body": "Chooses the simplest complete, correct solution for any coding task." },
+      { "domain": "development", "plugin": "scg-codebase-readiness", "name": "Codebase AI readiness", "body": "Audits how ready a repository is for AI agents: 22 questions in seven dimensions." },
+      { "domain": "development", "plugin": "scg-delivery-velocity", "name": "Delivery velocity", "body": "Assesses a team's delivery pace and working method from its own records." },
+      { "domain": "development", "plugin": "scg-security-audit", "name": "Security audit", "body": "A read-only audit of source control, infrastructure and tracked issues." },
+      { "domain": "development", "plugin": "scg-optimise-ci", "name": "Optimise CI", "body": "Diagnoses CI failures, cuts cost and waiting, and protects test coverage." },
+      { "domain": "development", "plugin": "scg-n8n", "name": "n8n modular builder", "body": "Builds, diagnoses and releases n8n automation workflows." },
+      { "domain": "development", "plugin": "scg-prototypes", "name": "Publish a prototype", "body": "Publishes a built front-end prototype and returns a link to share." },
+      { "domain": "development", "plugin": "scg-chat-spend", "name": "Chat spend", "body": "Shows the tracked spend for a Codex chat and explains what the amount covers." },
+      { "domain": "development", "plugin": "scg-openrouter", "name": "Manage Router", "body": "Sets up, checks, repairs, updates or removes the Router on request." },
+      { "domain": "agents", "plugin": "scg-agent-factory", "name": "AI Agent Factory Method", "body": "Runs a project with one manager agent and a team of specialists." },
+      { "domain": "agents", "plugin": "scg-subagents", "name": "Optimal subagents", "body": "Picks the right model and coordinates subagents for research, coding and analysis." },
+      { "domain": "agents", "plugin": "scg-subagents", "name": "Router workers", "body": "Runs a bounded task on a lower-cost Router model as an isolated worker." },
+      { "domain": "finance", "plugin": "scg-finance", "name": "Finance analyst", "body": "Analyses figures from accounting systems, reports and spreadsheets, including NetSuite, Xero and Airwallex." },
+      { "domain": "finance", "plugin": "scg-subagents", "name": "Finance delegation", "body": "Hands off journal review, reconciliation summaries and variance analysis with guardrails." },
+      { "domain": "sales", "plugin": "scg-subagents", "name": "Sales delegation", "body": "Hands off lead research, CRM clean-up and outbound drafts with guardrails." },
+      { "domain": "operations", "plugin": "scg-subagents", "name": "Operations delegation", "body": "Hands off process documents, IT and HR drafts and data clean-up with guardrails." },
+      { "domain": "customer-success", "plugin": "scg-subagents", "name": "Customer success delegation", "body": "Hands off health summaries, onboarding documents and renewal-risk analysis with guardrails." },
+      { "domain": "support", "plugin": "scg-subagents", "name": "Support delegation", "body": "Hands off ticket triage, first-response drafts and log extraction with guardrails." },
+      { "domain": "documentation", "plugin": "scg-documentation", "name": "Documentation", "body": "Technical writing and README guidance for readers at any technical level." }
+    ]
+  },
+  "rollout": {
+    "eyebrow": "Rollout",
+    "title": "From download to working in three steps",
+    "lead": "There is nothing to configure by hand.",
+    "steps": [
+      { "title": "Install", "body": "Open the installer for macOS, Windows or Linux. It finds Codex, Claude Code and the Claude desktop app and connects them." },
+      { "title": "Connect", "body": "Sign in with a work account to receive a company key, or enter your own. Restart your assistant and pick a model." },
+      { "title": "Stay current", "body": "The Router updates itself and refreshes every skill in the background. Everyone works from the same version." }
+    ]
+  },
+  "limits": {
+    "eyebrow": "Plain facts",
+    "title": "What to know before you start",
+    "items": [
+      "External models are billed to their own key. A personal key has no local spending cap.",
+      "Claude Code support and AWS Bedrock support are in preview.",
+      "A skill never grants permission to change production systems.",
+      "Get the information owner's permission before sending company or customer material to an external provider."
+    ],
+    "cta": {
+      "title": "See it for yourself",
+      "body": "The Router, the skills and the checks that maintain them are open source under Apache 2.0.",
+      "primaryAction": { "label": "View the source on GitHub", "href": "https://github.com/software-combined/SC_AI" },
+      "secondaryAction": { "label": "Install Softcom Router", "href": "https://hub.softwarecombined.com/install" },
+      "secondaryNote": "Installation is for Software Combined staff."
+    }
+  },
+  "footer": {
+    "line": "Software Combined builds and maintains SC_AI for its portfolio of software businesses.",
+    "links": [
+      { "label": "softwarecombined.com", "href": "https://softwarecombined.com/" },
+      { "label": "GitHub", "href": "https://github.com/software-combined/SC_AI" },
+      { "label": "Security policy", "href": "https://github.com/software-combined/SC_AI/blob/main/SECURITY.md" }
+    ],
+    "notFound": {
+      "title": "That page is not here",
+      "body": "The link may be old. The home page has everything.",
+      "action": { "label": "Go to the home page", "href": "/" }
+    }
+  }
+}

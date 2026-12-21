@@ -1,0 +1,20 @@
+{
+  "name": "sc-ai-website",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Public landing page for SC_AI, served at ai.softwarecombined.com",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node check.mjs",
+    "preview": "node build.mjs && node preview.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
