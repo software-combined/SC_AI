@@ -25,7 +25,11 @@ export async function repoFacts() {
   const vendors = new Set(external.map((m) => m.vendor).filter((v) => v && v !== 'OpenRouter'));
   const skills = await countSkills(path.join(repo, 'plugins')) + await countSkills(path.join(repo, 'skills'));
   const routerVersion = (await readFile(path.join(repo, 'router/packaging/VERSION'), 'utf8')).trim();
-  return { modelCount: external.length, vendorCount: vendors.size, skillCount: skills, routerVersion };
+  // Review depends on Ponytail, so Ponytail is always installed first.
+  const marketplace = JSON.parse(await readFile(path.join(repo, '.agents/plugins/marketplace.json'), 'utf8'));
+  const names = marketplace.plugins.map((p) => p.name);
+  const pluginList = ['scg-ponytail', ...names.filter((n) => n !== 'scg-ponytail')].join(', ');
+  return { modelCount: external.length, vendorCount: vendors.size, skillCount: skills, routerVersion, pluginList };
 }
 
 export async function loadSite() {

@@ -279,6 +279,16 @@ legend { font: 600 0.75rem/1.2 var(--body); letter-spacing: 0.08em; text-transfo
 .platform h3 { font-size: 1.5rem; }
 .platform .button { margin-top: 8px; }
 .download-note { max-width: 78ch; margin-top: 24px; }
+.prompts { display: grid; gap: 16px; margin-top: 40px; }
+.prompts .segmented { margin: 4px 0 0; }
+.prompt { display: grid; gap: 12px; }
+.prompt + .prompt { margin-top: 20px; }
+.prompt-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.prompt-head p { color: var(--muted); font-size: 0.975rem; }
+.prompt-head strong { color: var(--ink); }
+.copy { flex: none; cursor: pointer; background: transparent; }
+.prompt pre { margin: 0; padding: 18px 20px; max-height: 300px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: #0c0e17; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font: 400 0.875rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.copy-status:empty { display: none; }
 .links-title { margin: 56px 0 20px; }
 .link-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .link-card { display: grid; gap: 6px; height: 100%; padding: 20px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; transition: border-color 200ms var(--ease), background-color 200ms var(--ease); }

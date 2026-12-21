@@ -37,7 +37,7 @@ Each top-level key in `site.json` is one page section, and the built
 `controls`, `router-app`, `outcomes`, `codebase`, `skills`, `download`,
 `rollout` and `limits`.
 
-Four figures come from the repository at build time, so they cannot go stale.
+Five values come from the repository at build time, so they cannot go stale.
 Write them in `site.json` as tokens:
 
 | Token | Source |
@@ -46,6 +46,7 @@ Write them in `site.json` as tokens:
 | `{vendorCount}` | Distinct vendors across those rows |
 | `{skillCount}` | `SKILL.md` files under `plugins/` and `skills/` |
 | `{routerVersion}` | `router/packaging/VERSION` |
+| `{pluginList}` | Plugin names in `.agents/plugins/marketplace.json` |
 
 ## Rules for the copy
 
@@ -53,6 +54,9 @@ Write them in `site.json` as tokens:
   internal names, amounts, hostnames and anything marked private.
 - State limits plainly. Preview features carry a Preview badge.
 - Use Australian English, short sentences and no em dashes.
+- The install prompts in the `download` section follow
+  `docs/start/agent-install-prompt.md` and the marketplace commands in
+  `docs/plugins/agent-plugins.md`. Keep them in step with those pages.
 - The desktop app picture is a drawn illustration with sample data. Keep its
   labels in step with `docs/start/desktop-menu.md` and
   `docs/clients/thread-spend.md`.
