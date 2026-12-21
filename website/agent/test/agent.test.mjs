@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { BRANCH, githubApi, merge } from '../src/github.mjs';
 import { recorder, run, settings } from '../src/main.mjs';
 import { bedrockClient, buildRequest } from '../src/model.mjs';
-import { affectedSections } from '../src/scope.mjs';
+import { affectedSections, loadMap } from '../src/scope.mjs';
 import { git, Workspace } from '../src/workspace.mjs';
 
 const CONTENT = 'website/src/content/router.json';
@@ -89,6 +89,19 @@ const config = (from, to) => ({
 });
 const wait = async () => {};
 const decide = ['record_decision', { summary: 'Updated the count.', reasons: 'There are five providers.' }];
+
+test('the source map covers every website section with files that exist', () => {
+  const root = join(import.meta.dirname, '../../..');
+  const { sections } = loadMap(root);
+  const pageParts = ['meta', 'nav', 'navAction', 'footer'];
+  const site = JSON.parse(readFileSync(join(root, 'website/src/content/site.json'), 'utf8'));
+  assert.deepEqual(
+    sections.map((section) => section.id).sort(),
+    Object.keys(site).filter((key) => !pageParts.includes(key)).sort(),
+  );
+  const paths = sections.flatMap((section) => [...section.files, ...section.sources]);
+  assert.deepEqual(paths.filter((path) => !existsSync(join(root, path))), []);
+});
 
 test('a source matches its own path and files below it only', () => {
   const match = (file) => affectedSections(MAP, [file]).length;

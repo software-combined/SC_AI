@@ -55,6 +55,16 @@
       "sources": ["plugins", "skills"]
     },
     {
+      "id": "download",
+      "about": "Where to get the router, which platforms it supports, its current version and other ways to use the code and skills.",
+      "files": ["website/src/content/site.json"],
+      "sources": [
+        "router/packaging/download-page/index.html",
+        "docs/release/native-installers.md",
+        "docs/start/setup.md"
+      ]
+    },
+    {
       "id": "rollout",
       "about": "How a team installs the tools and stays up to date.",
       "files": ["website/src/content/site.json"],
