@@ -55,7 +55,11 @@ fn items(rows: &[Row]) -> Vec<MenuItem<RouterMenu>> {
 
 struct RouterMenu { snapshot: Snapshot, icon: String }
 impl ksni::Tray for RouterMenu {
-    const MENU_ON_ACTIVATE: bool = true;
+    fn activate(&mut self, _x: i32, _y: i32) {
+        if self.snapshot.menu.iter().any(|row| row.enabled && row.action.as_deref() == Some("app.overview")) {
+            emit(serde_json::json!({"action": "app.overview"}));
+        }
+    }
     fn id(&self) -> String {
         if std::env::var_os("SCG_ROUTER_PREVIEW").is_some() {
             return "com.softwarecombined.router.preview".into();

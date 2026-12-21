@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Open the app from the Linux tray icon with a click or double-click.
+- Clarify when to restart an open harness to see new models on Linux.
+
 ## 1.7.13
 
 - Ship scg-agent-factory 1.3.0 to separate project coordination from

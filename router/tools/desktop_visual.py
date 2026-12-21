@@ -57,7 +57,7 @@ def capture(window, facts, path, busy=None):
             if str(widget.cget('text')).startswith('●  ') and widget.winfo_height() > 25:
                 raise ValueError('Wrapped status label in ' + path.name)
             if widget.cget('text') in ('Desktop app', 'Codex', 'Claude'):
-                if widget.winfo_height() > 1.8 * root.winfo_fpixels('15p'):
+                if widget.winfo_height() > 1.8 * int(root.tk.call('font', 'metrics', widget['font'], '-linespace')):
                     raise ValueError('Split assistant label in ' + path.name)
     if window.body.winfo_width() != window.canvas.winfo_width():
         raise ValueError('Unexpected horizontal overflow')
@@ -300,8 +300,7 @@ def dialogs(out, helper=None):
     """Run only on a disposable desktop. These processes have no action handlers."""
     from ai_router import key_dialog
     owner = key_dialog.owner()
-    tool = owner.tool()
-    if not tool:
+    if not (tool := owner.tool()):
         raise RuntimeError('Missing native dialog tool')
     question, labels = load('desktop_channel').question('beta')
     commands = {
@@ -312,12 +311,12 @@ def dialogs(out, helper=None):
         'switch': owner.notice_argv('Switch and restart Claude?\n\nCowork tasks stay in their original profile.',
                                     sys.platform, True, ('Switch and restart', 'Cancel'), tool),
     }
-
     for name, action in [('router-restart', 'router.restart'), ('quit', 'menu.quit')]:
         question, labels = load('desktop_service').question(action, ('codex', 'claude-desktop'))
         commands[name] = owner.notice_argv(question, sys.platform, True, labels, tool)
 
     def grab():
+        background.update()  # Process focus and paint events while the native dialog opens.
         return ImageGrab.grab(xdisplay='' if sys.platform.startswith('linux') else None).convert('RGB')
 
     with ExitStack() as stack:
@@ -343,14 +342,14 @@ def dialogs(out, helper=None):
 def popup_shot(out, name, argv, grab):
     time.sleep(.6)
     before = grab()
-    with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+    check_open = name == 'tray' and sys.platform == 'linux'
+    with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE if check_open else subprocess.DEVNULL,
                           creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)) as popup:
         try:
             if name == 'tray':
                 facts = sample()
                 facts['update'].update(latest_known_version='1.7.1', required_action='update')
-                doc = load('desktop_pages').tray(facts)
-                doc['open_menu'] = True
+                doc = dict(load('desktop_pages').tray(facts), open_menu=True)
                 popup.stdin.write((json.dumps(doc) + '\n').encode())
                 popup.stdin.flush()
             for attempt in range(12):
@@ -370,9 +369,11 @@ def popup_shot(out, name, argv, grab):
                     shot.save(out / ('tray.png' if name == 'tray' else 'dialog-' + name + '.png'))
                     break
             else:
-                raise ValueError('No visible dialog / ' + name)
+                raise ValueError(f'No visible dialog / {name} (last change bounds {box})')
         finally:
             popup.kill()
+        if check_open and sum(json.loads(line).get('action') == 'app.overview' for line in popup.stdout) != 2:
+            raise ValueError('Expected one open command for each of the two tray activations')
 
 
 def main():
@@ -394,7 +395,6 @@ def main():
         '<style>body{font:16px system-ui;background:#eee}img{max-width:100%}figure{margin:24px auto;'
         'max-width:980px}figcaption{padding:12px 0;font-weight:bold}</style>'
         f'<h1>Softcom Router · {sys.platform}</h1>{tiles}', encoding='utf-8')
-
 
 if __name__ == '__main__':
     main()
