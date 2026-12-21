@@ -70,6 +70,18 @@ and state tests plus the native PowerShell contracts. Windows x64 and macOS
 retain their full installer suites. Any path outside the allowlist in
 `router/tools/ci_scope.py` restores all five Windows ARM groups.
 
+When all five groups run, the **Change scope** summary records the base and
+candidate commits, the groups selected and a proposal for the same diff.
+The proposal tests whether a skill release could use the existing catalogue
+group. It requires matching Router version edits, a registered skill change
+and only the paths allowed by `router/tools/ci_skill_report.py`. Every
+scheduled job still runs, even if the comparison fails.
+
+For each proposal, compare the actual Windows ARM results and durations in
+that run. Investigate any failure the proposal would have missed. Parallel
+job times measure runner use. Use the last required job to measure wait
+time. A smaller proposed list alone cannot establish time saved.
+
 Development continuous integration (CI) runs fast static checks. Main
 acceptance runs on pull requests into `main`, uses the same selector and
 retains full remote regression outside the narrow plugin documentation path.

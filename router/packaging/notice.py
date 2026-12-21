@@ -315,6 +315,8 @@ def dialog_command(version, platform_name=None, which=None, icon=None,
             return None
         if platform_name == 'darwin':
             return [tool, '-e', _darwin_script(message, icon, restart)]
+        if names and not attachment:
+            message = _text.linux_models(names)
         return _dialog().zenity(tool, 'info', message, '--ok-label=' + OK, shown=icon or '')
     if platform_name == 'win32' and home is not None:
         return _load('notice_windows').command(home)

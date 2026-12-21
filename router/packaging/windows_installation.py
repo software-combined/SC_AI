@@ -253,7 +253,7 @@ def complete(home, prepared, backend):
     _attention(home, False)
     load('atomic_write').remove(home / JOURNAL, expected=before)
     prepared['completed'] = True
-    load('bundle').prune_releases(home, doc['target'], doc['previous'], backend.pinned_release(home))
+    prepared['previous'] = doc['previous']
     if _decode(doc['files']['setup-current']) != _read(home, 'setup-current'):
         load('desktop_menu').start(home, resources, after_update=True)
 

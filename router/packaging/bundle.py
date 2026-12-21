@@ -193,26 +193,11 @@ def write_catalogue(home, release_dir, python, run=None):
         raise SystemExit('catalogue merge failed')
 
 
-def _release_key(name):
-    try:
-        return [int(x) for x in name.split('.')]
-    except ValueError:
-        return None  # operator dirs sort out of version pruning entirely
-
-
-def prune_releases(home, *keep):
-    """Keep current plus two prior verified releases for rollback depth."""
-    if (Path(home) / 'installation-pending.json').exists():
-        return  # Both runtimes remain available until required completion or restoration.
+def prune_releases(home, *keep, native=False, python=None):
     retained = {version for item in keep
                 for version in (item if isinstance(item, (tuple, list, set)) else (item,))}
-    names = [p.name for p in (home / 'releases').glob('*') if p.is_dir()
-             and not p.name.endswith('.partial')]
-    versions = sorted((n for n in names if _release_key(n) is not None),
-                      key=_release_key, reverse=True)
-    for stale in versions[3:]:
-        if stale not in retained:
-            shutil.rmtree(home / 'releases' / stale, ignore_errors=True)
+    loader.load(Path(__file__).with_name('retention.py')).prune(
+        Path(home), retained, native=native, python=python)
 
 
 def do_rollback(args, *, platform_backend, restart_router, wait_version,

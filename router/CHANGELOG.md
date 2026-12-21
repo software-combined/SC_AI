@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 1.7.17
+
+- Allow more time on Windows ARM to check which files are in use before
+  removing obsolete installations. Keep all copies if the check times out.
+
+## 1.7.16
+
+- Automatically remove old Router installations after a successful install.
+  Keep the current version, two previous versions and copies still in use.
+- Save disk space on Linux by keeping bundled Python links during setup.
+- Keep packages with modified Router code, unrecognised files or references
+  from desktop shortcuts and cached plugins.
+- Open the app from the Linux tray icon with a click or double-click.
+- Clarify when to restart an open harness to see new models on Linux.
+
 ## 1.7.13
 
 - Ship scg-agent-factory 1.3.0 to separate project coordination from

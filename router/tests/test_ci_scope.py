@@ -56,6 +56,12 @@ class InstallerScopeTests(unittest.TestCase):
     def test_an_empty_diff_is_not_installer(self):
         self.assertEqual(self.scope(), 'installer=false')
 
+    def test_unknown_shard_fails_without_selecting_any_tests(self):
+        result = run_scope('--installer-tests', 'misspelled')
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('shard', result.stderr)
+        self.assertEqual(result.stdout, '')
+
     def test_one_matching_path_selects_the_scope(self):
         self.assertEqual(
             self.scope('README.md', 'packaging/service.py', 'docs/release/compatibility.md'),
@@ -68,6 +74,12 @@ class InstallerScopeTests(unittest.TestCase):
             if path.startswith('tests/test_') and path.endswith('.py'):
                 with self.subTest(path=path):
                     self.assertIn(path[:-3].replace('/', '.'), listed)
+
+    def test_retention_runs_on_native_windows_including_arm(self):
+        module = scope_module()
+        self.assertEqual(self.scope('tests/test_retention.py'), 'installer=true')
+        for shard in ('all', 'general'):
+            self.assertIn('tests.test_retention', module.installer_tests(windows=True, shard=shard))
 
     def test_native_list_names_real_test_modules(self):
         result = run_scope('--installer-tests')

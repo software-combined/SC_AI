@@ -186,7 +186,7 @@ def linux(resources, out, version, cpu, *, appimagetool, appimagetool_sha256,
         tmp = Path(tmp)
         appdir = tmp / 'SCG-Router.AppDir'
         appdir.mkdir()
-        shutil.copytree(resources, appdir / 'Resources')
+        shutil.copytree(resources, appdir / 'Resources', symlinks=True)
         launcher = appdir / 'AppRun'
         shutil.copyfile(HERE / 'linux-AppRun', launcher)
         launcher.chmod(0o755)

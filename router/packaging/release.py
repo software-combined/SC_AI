@@ -26,6 +26,7 @@ REPO = 'software-combined/SC_AI'
 # dropped from this list still fails the gate.
 PACKAGING_FILES = (
     'packaging/VERSION', 'packaging/install.py', 'packaging/bundle.py', 'packaging/loader.py',
+    'packaging/retention.py', 'packaging/platforms/retention.py',
     'packaging/launchd.py',
     'packaging/router_launch.py', 'packaging/service.py',
     'packaging/feed.py', 'packaging/feed_verify.py',

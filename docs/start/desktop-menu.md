@@ -6,7 +6,8 @@ routing and the menu available. **Quit** closes the window and tray icon.
 Quit leaves the background service in its current state. Open Softcom Router again to restore the controls.
 
 The menu bar on Mac and the tray on Windows and Linux provide shortcuts.
-Left-click the Windows icon to open the app. Right-click for the menu.
+On Windows and Linux, click or double-click the icon to open the app. Right-click
+for the menu. If your Linux desktop always opens the menu, choose **Open Softcom Router**.
 Windows may put this icon in the overflow area. On Windows and Mac the icon
 uses the Router colours while the background service runs. Select **Router running**
 in the app to see the service controls in Settings.

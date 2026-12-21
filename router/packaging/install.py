@@ -438,9 +438,8 @@ def _do_install(args, _fetch=fetch, _run=None, delivery=None):
         # Stage the healthy version's notice even if an attach fails (fresh installs: no-op).
         _client_choice.save_attached(args, home, state, _codex_config, _write_state)
         _svc.notice.record(home, previous, latest['version'], args.clients)
-    # launchd keeps the updater command until the job is reloaded and a
-    # scheduled run defers that reload, so pruning its release breaks it.
-    prune_releases(home, latest['version'], previous, backend.pinned_release(home))
+    if delivery is not None:
+        delivery['previous'] = previous
     if not args.feed:
         # One-shot rule, as for the feed URL: a pinned feed keeps its own
         # serial, so recording it makes the real feed look stale for good.

@@ -13,6 +13,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from tests.test_native_setup import payload, resources
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'packaging' / 'native'))
@@ -32,6 +34,26 @@ class NativePackageTests(unittest.TestCase):
         helper.parent.mkdir()
         helper.write_bytes(b'menu fixture')
         (self.resources / 'installer.json').write_text(json.dumps({'sha256': 'a' * 64}))
+
+    @unittest.skipIf(os.name == 'nt', 'POSIX runtime aliases')
+    def test_relative_runtime_links_survive_relocation_without_copying_python(self):
+        source = resources(self.root / 'download')
+        alias = Path('runtime/python/bin/python')
+        (source / alias).symlink_to('python3.14')
+        kept = payload.retained(source, self.root / 'installed')
+        shutil.rmtree(source)
+        self.assertTrue((kept / alias).is_symlink())
+        self.assertTrue((kept / alias).samefile(kept / alias.with_name('python3.14')))
+
+    @unittest.skipIf(os.name == 'nt', 'POSIX runtime aliases')
+    def test_reject_links_that_would_depend_on_the_original_mount(self):
+        source = resources(self.root / 'download')
+        for target in (source / 'router', '../download/router', '../outside'):
+            link = source / 'alias'
+            link.symlink_to(target)
+            with self.assertRaises(ValueError):
+                payload.retained(source, self.root / 'installed')
+            link.unlink()
 
     def _fake_python(self, path):
         path.parent.mkdir(parents=True)
@@ -224,6 +246,9 @@ class NativePackageTests(unittest.TestCase):
         elf[18:20] = (62).to_bytes(2, 'little')
         runtime = self.root / 'uruntime'
         runtime.write_bytes(bytes(elf) + b'URUNTIME_EXTRACT=3')
+        if os.name != 'nt':
+            self._fake_python(self.resources / 'runtime/python/bin/python3.14')
+            (self.resources / 'runtime/python/bin/python').symlink_to('python3.14')
         calls = []
 
         def fake_build(argv, **kwargs):
@@ -231,6 +256,8 @@ class NativePackageTests(unittest.TestCase):
             self.assertEqual(str(argv[0]), str(tool.resolve()))
             self.assertIn(b'URUNTIME_EXTRACT=2', Path(argv[2]).read_bytes())
             self.assertEqual(kwargs['env']['APPIMAGE_EXTRACT_AND_RUN'], '1')
+            if os.name != 'nt':
+                self.assertTrue((Path(argv[-2]) / 'Resources/runtime/python/bin/python').is_symlink())
             Path(argv[-1]).write_bytes(b'AppImage')
 
         with contextlib.chdir(self.root), mock.patch.object(build.sys, 'platform', 'linux'), \
