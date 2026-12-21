@@ -56,12 +56,15 @@
     },
     {
       "id": "download",
-      "about": "Where to get the router, which platforms it supports, its current version and other ways to use the code and skills.",
+      "about": "Where to get the router, which platforms it supports, its current version, the prompts that ask an assistant to install it, and other ways to use the code and skills.",
       "files": ["website/src/content/site.json"],
       "sources": [
         "router/packaging/download-page/index.html",
         "docs/release/native-installers.md",
-        "docs/start/setup.md"
+        "docs/start/setup.md",
+        "docs/start/agent-install-prompt.md",
+        "docs/plugins/agent-plugins.md",
+        ".agents/plugins/marketplace.json"
       ]
     },
     {

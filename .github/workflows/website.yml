@@ -2,12 +2,13 @@ name: Website
 
 on:
   pull_request:
-    # The build reads these model, skill and version files, so they change the page too.
+    # The build reads these model, skill, plugin and version files, so they change the page too.
     paths: &site
       - 'website/**'
       - '.github/workflows/website*.yml'
       - 'router/ai_router/models.json'
       - 'router/packaging/VERSION'
+      - '.agents/plugins/marketplace.json'
       - 'plugins/**/SKILL.md'
       - 'skills/**/SKILL.md'
   push:
