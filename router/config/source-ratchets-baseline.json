@@ -23,7 +23,6 @@
     "packaging/desktop_linux.py": 2,
     "packaging/desktop_model.py": 2,
     "packaging/install.py": 3,
-    "packaging/install_delivery.py": 1,
     "packaging/native_payload.py": 2,
     "packaging/native_setup.py": 1,
     "packaging/platforms/windows_tasks.py": 1,

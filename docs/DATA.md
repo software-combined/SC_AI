@@ -5,11 +5,16 @@ The files the router keeps in its home directory, and the records it writes ther
 ## Layout of the state directory
 
 `~/.codex/mixed-model-router/` holds `current` (pointer to the live
-release), `releases/` (current plus two priors for rollback depth), `logs/`,
+release), `releases/` (Router versions), `control/` (installer code),
+`setup/` (desktop files and bundled Python), `logs/`,
 `mixed-router-state.json` (port, token and feature flags, mode 600),
 `activation.json` (config receipt), and one owner-only key file per
 external provider (`openrouter.key` by default, mode 600).
-The code may live anywhere; only this directory matters at runtime.
+After a successful install or update, Router keeps the active version and
+two previous versions in each directory. It also keeps older copies used by
+running programs, scheduled jobs or saved integrations. A later install
+rechecks those copies. Cleanup skips pending recovery and leaves your
+settings, keys and logs alone.
 
 ## Codex thread spend
 

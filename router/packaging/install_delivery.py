@@ -242,7 +242,7 @@ def finish(home, run=subprocess.run, native=None, fetch=None, *,
     home = Path(home)
     finished = (backend or _host()).finish_maintenance(home, native, fetch)
     if finished is False:
-        return
+        return False
     if finished:
         maintenance_done, native = True, None
     try:
@@ -264,7 +264,9 @@ def finish(home, run=subprocess.run, native=None, fetch=None, *,
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
         print('SCG setup tools need repair; open Softcom Router to retry.')
     if native:
-        _load('native_resources').deliver(home, native['latest'], native['feed'], fetch)
+        delivered = _load('native_resources').deliver(home, native['latest'], native['feed'], fetch)
+        # Local packages already run from retained resources and have no download map.
+        return delivered or not native['latest'].get('native_resources')
 
 
 def run_install(args, install, *, run, fetch):
@@ -287,10 +289,16 @@ def run_install(args, install, *, run, fetch):
             _record_install(Path(args.home).expanduser(), delivery, rc)
         if not args.dry_run and (rc == 0 or delivery.get('maintenance_done')):
             try:
-                finish(Path(args.home).expanduser(), run=run, native=None if delivery.get('cohort') else delivery or None,
+                home = Path(args.home).expanduser()
+                finished = finish(home, run=run, native=None if delivery.get('cohort') else delivery or None,
                     fetch=fetch, maintenance_done=delivery.get('maintenance_done', False),
                     controller_source=delivery.get('controller_source'),
                     python=delivery.get('python'), backend=delivery.get('backend'))
+                if rc == 0 and delivery.get('installed_version'):
+                    previous = delivery.get('cohort', {}).get('previous') or delivery.get('previous')
+                    pins = delivery['backend'].pinned_release(home)
+                    _load('bundle').prune_releases(home, delivery['installed_version'], previous, pins,
+                        native=finished is not False, python=delivery.get('python'))
             except (Exception, SystemExit):
                 print('SCG setup tools need repair; open Softcom Router to retry.')
             if delivery.get('maintenance_done'):
