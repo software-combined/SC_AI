@@ -56,6 +56,12 @@ class InstallerScopeTests(unittest.TestCase):
     def test_an_empty_diff_is_not_installer(self):
         self.assertEqual(self.scope(), 'installer=false')
 
+    def test_unknown_shard_fails_without_selecting_any_tests(self):
+        result = run_scope('--installer-tests', 'misspelled')
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('shard', result.stderr)
+        self.assertEqual(result.stdout, '')
+
     def test_one_matching_path_selects_the_scope(self):
         self.assertEqual(
             self.scope('README.md', 'packaging/service.py', 'docs/release/compatibility.md'),
