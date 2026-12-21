@@ -1,15 +1,15 @@
 // One run: compare two commits, update the website if they made it wrong, open
-// or extend a pull request, and record the result.
+// a pull request, merge it when its checks pass, and record the result.
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import { BRANCH, installationApi, publish } from './github.mjs';
+import { BRANCH, installationApi, merge, publish } from './github.mjs';
 import { bedrockClient, review } from './model.mjs';
 import { affectedSections, changedFiles, loadMap } from './scope.mjs';
 import { git, Workspace } from './workspace.mjs';
 
-const TIME_LIMIT = 25 * 60 * 1000;
+const TIME_LIMIT = 45 * 60 * 1000;
 
 const SHA = /^[0-9a-f]{40}$/;
 
@@ -42,9 +42,10 @@ export function checkout(remote, base) {
   return { root, baseSha, pendingSha };
 }
 
-export async function run({ config, remote, client, fetcher }) {
+export async function run({ config, remote, client, fetcher, wait }) {
   const { root, baseSha, pendingSha } = checkout(remote, config.BASE_BRANCH);
-  const sections = affectedSections(loadMap(root), changedFiles(config.FROM_SHA, config.TO_SHA, root));
+  const map = loadMap(root);
+  const sections = affectedSections(map, changedFiles(config.FROM_SHA, config.TO_SHA, root));
   if (!sections.length) return { state: 'no_change', summary: 'No website section describes the changed files.' };
 
   const workspace = new Workspace(root, sections.flatMap((section) => section.files));
@@ -75,7 +76,11 @@ export async function run({ config, remote, client, fetcher }) {
     title: `update the AI website for ${config.TO_SHA.slice(0, 7)}`,
     notes: `### [${range}](https://github.com/${config.REPOSITORY}/compare/${config.FROM_SHA}...${config.TO_SHA})\n\n${decision.reasons}`,
   });
-  return { state: 'pull_request', ...result, pullRequest };
+  const allowed = new Set(map.sections.flatMap((section) => section.files));
+  const blocked = await merge({ api, repository: config.REPOSITORY, pullRequest, allowed, wait });
+  return blocked
+    ? { state: 'needs_review', ...result, pullRequest: pullRequest.url, reason: blocked }
+    : { state: 'merged', ...result, pullRequest: pullRequest.url };
 }
 
 export function recorder(s3, bucket, details) {

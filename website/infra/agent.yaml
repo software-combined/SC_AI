@@ -13,7 +13,7 @@ Parameters:
     Type: String
     Description: >-
       GitHub App installed on this repository only, with read and write access
-      to contents and pull requests.
+      to contents and pull requests, and read access to checks.
   GitHubAppKeyArn:
     Type: String
     Description: Secrets Manager secret holding that app's private key (PEM, plain text).

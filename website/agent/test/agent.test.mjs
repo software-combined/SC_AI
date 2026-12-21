@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { BRANCH } from '../src/github.mjs';
+import { BRANCH, githubApi, merge } from '../src/github.mjs';
 import { recorder, run, settings } from '../src/main.mjs';
 import { bedrockClient, buildRequest } from '../src/model.mjs';
 import { affectedSections } from '../src/scope.mjs';
@@ -64,7 +64,11 @@ function modelClient(turns) {
   return { client, requests };
 }
 
-function github(openPullRequest) {
+const passing = ['Test', 'Build and check website'].map((name) => ({
+  name, status: 'completed', conclusion: 'success', app: { slug: 'github-actions' },
+}));
+
+function github(openPullRequest, checks = [passing]) {
   const calls = [];
   const fetcher = async (url, { method, body }) => {
     const path = url.replace('https://api.github.com', '');
@@ -73,7 +77,8 @@ function github(openPullRequest) {
     if (path.endsWith('/access_tokens')) return Response.json({ token: 'test' });
     if (method === 'GET' && path.includes('/git/commits/')) return Response.json({ tree: { sha: 'basetree' } });
     if (method === 'GET' && path.includes('/pulls?')) return Response.json(openPullRequest ? [openPullRequest] : []);
-    return Response.json({ sha: `sha${calls.length}`, html_url: 'https://github.com/o/r/pull/1' });
+    if (path.includes('/check-runs')) return Response.json({ check_runs: checks.length > 1 ? checks.shift() : checks[0] });
+    return Response.json({ number: 1, sha: `sha${calls.length}`, html_url: 'https://github.com/o/r/pull/1' });
   };
   return { calls, fetcher };
 }
@@ -82,6 +87,7 @@ const config = (from, to) => ({
   REPOSITORY: 'o/r', BASE_BRANCH: 'development', FROM_SHA: from, TO_SHA: to, MODEL: 'test-model',
   RECORDS_BUCKET: 'records', GITHUB_APP_ID: '1', GITHUB_APP_KEY: privateKey,
 });
+const wait = async () => {};
 const decide = ['record_decision', { summary: 'Updated the count.', reasons: 'There are five providers.' }];
 
 test('a source matches its own path and files below it only', () => {
@@ -91,7 +97,7 @@ test('a source matches its own path and files below it only', () => {
   assert.equal(match('router/tests/test_providers.py'), 0);
 });
 
-test('a change that makes the website wrong opens a pull request with the edit', async () => {
+test('a change that makes the website wrong is edited and merged once checks pass', async () => {
   const { root, from } = repository();
   const to = commit(root, { 'router/ai_router/providers.py': 'COUNT = 5\n' });
   const { client, requests } = modelClient([
@@ -99,11 +105,11 @@ test('a change that makes the website wrong opens a pull request with the edit',
     ['replace_text', { path: CONTENT, old_text: 'Four', new_text: 'Five' }],
     decide,
   ]);
-  const { calls, fetcher } = github();
-  const result = await run({ config: config(from, to), remote: root, client, fetcher });
+  const { calls, fetcher } = github(null, [[], passing.slice(0, 1), passing]);
+  const result = await run({ config: config(from, to), remote: root, client, fetcher, wait });
 
   assert.deepEqual(result, {
-    state: 'pull_request', sections: ['router'], summary: 'Updated the count.',
+    state: 'merged', sections: ['router'], summary: 'Updated the count.',
     pullRequest: 'https://github.com/o/r/pull/1',
   });
   assert.match(requests[0].url, /test-model/);
@@ -112,7 +118,23 @@ test('a change that makes the website wrong opens a pull request with the edit',
   assert.equal(blobs.length, 1);
   assert.equal(Buffer.from(blobs[0].body.content, 'base64').toString(), '{"title": "Five providers"}\n');
   assert.deepEqual(calls.find(({ path }) => path.endsWith('/git/commits')).body.parents, [to]);
-  assert.equal(calls.at(-1).body.base, 'development');
+  assert.equal(calls.find(({ method, path }) => method === 'POST' && path.endsWith('/pulls')).body.base, 'development');
+  assert.equal(calls.filter(({ path }) => path.includes('/check-runs')).length, 3);
+  const merged = calls.find(({ path }) => path.endsWith('/pulls/1/merge'));
+  const [, checked] = calls.find(({ path }) => path.includes('/check-runs')).path.match(/commits\/(\w+)\//);
+  assert.equal(merged.body.sha, checked);
+});
+
+test('a failed or missing check leaves the pull request for a person', async () => {
+  const failed = [passing[0], { ...passing[1], conclusion: 'failure' }];
+  const otherApp = [passing[0], { ...passing[1], app: { slug: 'someone-else' } }];
+  for (const [checks, reason] of [[failed, /did not pass/], [otherApp, /did not finish/]]) {
+    const { calls, fetcher } = github(null, [checks]);
+    const api = githubApi('test', fetcher);
+    const pullRequest = { number: 1, sha: 'abc', files: [CONTENT] };
+    assert.match(await merge({ api, repository: 'o/r', pullRequest, allowed: new Set([CONTENT]), wait }), reason);
+    assert.ok(!calls.some(({ path }) => path.endsWith('/merge')));
+  }
 });
 
 test('a change that needs no edit never signs in to GitHub', async () => {
@@ -133,13 +155,15 @@ test('waiting edits and a reviewer commit are kept, and the branch is not forced
   const to = commit(root, { 'router/ai_router/providers.py': 'COUNT = 5\n' });
   const { client } = modelClient([['replace_text', { path: CONTENT, old_text: 'Four', new_text: 'Five' }], decide]);
   const { calls, fetcher } = github({ number: 3, body: 'Earlier notes', html_url: 'https://github.com/o/r/pull/3' });
-  await run({ config: config(from, to), remote: root, client, fetcher });
+  const result = await run({ config: config(from, to), remote: root, client, fetcher, wait });
 
   const tree = calls.find(({ path }) => path.endsWith('/git/trees')).body.tree.map(({ path }) => path);
   assert.deepEqual(tree.sort(), ['website/notes.txt', CONTENT].sort());
   assert.deepEqual(calls.find(({ path }) => path.endsWith('/git/commits')).body.parents, [pending, to]);
   assert.equal(calls.find(({ path }) => path.endsWith(BRANCH)).body.force, false);
   assert.match(calls.at(-1).body.body, /^Earlier notes\n\n/);
+  assert.equal(result.state, 'needs_review');
+  assert.match(result.reason, /website\/notes\.txt/);
 });
 
 test('edits without a recorded decision fail and are not published', async () => {

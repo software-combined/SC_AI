@@ -3,10 +3,13 @@
 import { createSign } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { git } from './workspace.mjs';
 
 export const BRANCH = 'website-agent/updates';
 const API = 'https://api.github.com';
+const REQUIRED_CHECKS = ['Test', 'Build and check website'];
+const CHECK_ATTEMPTS = 40;
 
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
@@ -41,7 +44,7 @@ export async function installationApi({ appId, privateKey, repository, fetcher }
   const { id } = await app('GET', `/repos/${repository}/installation`);
   const { token } = await app('POST', `/app/installations/${id}/access_tokens`, {
     repositories: [repository.split('/')[1]],
-    permissions: { contents: 'write', pull_requests: 'write' },
+    permissions: { checks: 'read', contents: 'write', pull_requests: 'write' },
   });
   return githubApi(token, fetcher);
 }
@@ -81,14 +84,46 @@ export async function publish({ api, repository, root, base, baseSha, pendingSha
   const [open] = await api('GET', `${repo}/pulls?state=open&base=${base}&head=${owner}:${BRANCH}`);
   if (open) {
     await api('PATCH', `${repo}/pulls/${open.number}`, { body: `${open.body ?? ''}\n\n${notes}` });
-    return open.html_url;
+    return { number: open.number, url: open.html_url, sha: commit.sha, files };
   }
   const created = await api('POST', `${repo}/pulls`, {
     title: 'docs: update the AI website to match recent changes',
     head: BRANCH,
     base,
     body: `## What changed\n\nThe AI website agent found website content that recent changes made out of date. `
-      + `Check each statement against its source before you merge.\n\n${notes}`,
+      + `It merges this pull request when the checks pass.\n\n${notes}`,
   });
-  return created.html_url;
+  return { number: created.number, url: created.html_url, sha: commit.sha, files };
+}
+
+/**
+ * Merge once the required checks pass on exactly this commit. The app's
+ * branch-protection exemption also skips those checks, so they are enforced
+ * here. Returns the reason when a person has to finish instead.
+ */
+export async function merge({ api, repository, pullRequest, allowed, wait = () => sleep(30_000) }) {
+  const repo = `/repos/${repository}`;
+  const extra = pullRequest.files.filter((file) => !allowed.has(file));
+  if (extra.length) return `The pull request also changes ${extra.join(', ')}.`;
+
+  let waiting = REQUIRED_CHECKS;
+  for (let attempt = 0; waiting.length && attempt < CHECK_ATTEMPTS; attempt += 1) {
+    await wait();
+    const { check_runs: runs } = await api('GET', `${repo}/commits/${pullRequest.sha}/check-runs?per_page=100`);
+    const done = runs.filter((run) => run.app?.slug === 'github-actions' && run.status === 'completed');
+    const failed = done.find((run) => REQUIRED_CHECKS.includes(run.name) && run.conclusion !== 'success');
+    if (failed) return `The check "${failed.name}" did not pass.`;
+    waiting = REQUIRED_CHECKS.filter((name) => !done.some((run) => run.name === name));
+  }
+  if (waiting.length) return `These checks did not finish in time: ${waiting.join(', ')}.`;
+
+  try {
+    // GitHub refuses the merge if anyone has pushed since this commit.
+    await api('PUT', `${repo}/pulls/${pullRequest.number}/merge`, { sha: pullRequest.sha, merge_method: 'merge' });
+  } catch (error) {
+    return error.message;
+  }
+  // The next run starts from development, so a leftover branch is harmless.
+  await api('DELETE', `${repo}/git/refs/heads/${BRANCH}`).catch(() => {});
+  return null;
 }

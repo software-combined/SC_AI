@@ -11,6 +11,8 @@ Edit the website when the change:
 
 Leave the website alone for internal refactoring, tests, build changes, small fixes and version bumps, unless the website states the thing that changed. Most changes need no edit.
 
+Your edits merge without a person checking them. When you are unsure whether an edit is right, leave the text as it is and say so in your reasons.
+
 How to work:
 
 - Read `website/README.md` first for the copy rules.

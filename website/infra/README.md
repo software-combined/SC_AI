@@ -10,12 +10,16 @@ flowchart LR
   B -- yes --> D[Website agent<br/>runs once in ECS]
   D -- still accurate --> E[Record the result]
   D -- out of date --> F[Pull request<br/>to development]
-  F --> G[Release merge to main]
+  F -- checks pass --> I[Agent merges it]
+  F -- checks fail --> J[A maintainer finishes it]
+  I --> G[Release merge to main]
+  J --> G
   G --> H[Build, check and publish]
 ```
 
 The website changes only when `main` changes, so it describes released features.
-Agent edits reach it through the same pull requests and release merge as code.
+Agent edits merge to `development` without a person checking them, then go live
+with the next release merge, which a maintainer makes.
 
 | Part | Where |
 |---|---|
@@ -51,7 +55,7 @@ aws cloudformation deploy --stack-name sc-ai-website --region us-east-1 \
 ## Set up the agent
 
 1. Create a GitHub App owned by the organisation with read and write access to
-   **Contents** and **Pull requests**. Install it on this repository only. The
+   **Contents** and **Pull requests**, and read access to **Checks**. Install it on this repository only. The
    organisation blocks pull requests from GitHub Actions, so the agent needs
    its own identity.
 2. Save the app's private key as plain text in AWS Secrets Manager in
@@ -81,10 +85,14 @@ aws cloudformation deploy --stack-name sc-ai-website --region us-east-1 \
    ```
 
 7. Set the Actions variable `WEBSITE_AGENT_ENABLED` to `true`.
-8. Run the **Website agent** workflow on `development` with an earlier commit
+8. In the **Protect development** ruleset, add the app to the bypass list with
+   **For pull requests only**. Without this, its pull requests wait for a
+   maintainer.
+9. Run the **Website agent** workflow on `development` with an earlier commit
    in **from** to try it.
 
-To pause either workflow, set its variable to `false`.
+To pause either workflow, set its variable to `false`. To return to manual
+merging, remove the app from the bypass list.
 
 ## Agent safeguards
 
@@ -93,9 +101,13 @@ To pause either workflow, set its variable to `false`.
 - Code outside the model signs in to GitHub, and only after the model finishes.
 - Edits are refused if they add secrets, email addresses, possible account ids,
   script markup or links to websites the file does not already link to.
-- The agent never builds or publishes the website. It cannot merge.
-- Each merge is compared once. Waiting edits collect in one pull request, and
-  the agent never overwrites a reviewer's commits on it.
+- The bypass also exempts the app from required checks, so the agent's code
+  enforces them. It merges only its own pull request, only when **Test** and
+  **Build and check website** pass on that exact commit, and only when every
+  changed file is listed in the source map.
+- If any of that fails, the pull request stays open for a maintainer. Later
+  edits collect in it, and the agent never overwrites a reviewer's commits.
+- The agent never builds or publishes the website, and cannot release to `main`.
 
 ## Run records
 
@@ -106,14 +118,15 @@ Each run writes a private JSON record to the `RecordsBucket` output, at
 |---|---|
 | `version` | Record format, currently `1` |
 | `agent` | `ai-website-agent` |
-| `state` | `running`, `no_change`, `pull_request` or `failed` |
+| `state` | `running`, `no_change`, `merged`, `needs_review` or `failed` |
 | `startedAt`, `finishedAt` | UTC times. `finishedAt` is absent while running |
 | `commit` | The commit that started the run |
 | `sections` | Website sections reviewed |
 | `summary` | One sentence on the result, or the reason for a failure |
-| `pullRequest` | Link, when `state` is `pull_request` |
+| `pullRequest` | Link, when `state` is `merged` or `needs_review` |
+| `reason` | Why the agent did not merge, when `state` is `needs_review` |
 
-A record that stays `running` for more than 30 minutes means the task was
+A record that stays `running` for more than 50 minutes means the task was
 stopped from outside. Container logs are in the stack's CloudWatch log group.
 
 ## Recover

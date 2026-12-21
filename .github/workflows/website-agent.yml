@@ -52,7 +52,7 @@ jobs:
       github.ref == 'refs/heads/development' && vars.WEBSITE_AGENT_ENABLED == 'true'
       && (needs.scope.outputs.affected == 'true' || needs.scope.outputs.image == 'true')
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     permissions:
       contents: read
       id-token: write
@@ -96,8 +96,8 @@ jobs:
           task=$(aws ecs run-task --cluster "$ClusterName" --task-definition ai-website-agent --launch-type FARGATE \
             --network-configuration "$network" --overrides "$overrides" --query 'tasks[0].taskArn' --output text)
           [ "$task" != None ] || { echo "ECS did not start the task"; exit 1; }
-          # One wait lasts up to 10 minutes. The agent stops itself after 25.
-          for _ in 1 2 3; do
+          # One wait lasts up to 10 minutes. The agent stops itself after 45.
+          for _ in 1 2 3 4 5; do
             aws ecs wait tasks-stopped --cluster "$ClusterName" --tasks "$task" 2>/dev/null && break
           done
           code=$(aws ecs describe-tasks --cluster "$ClusterName" --tasks "$task" \
