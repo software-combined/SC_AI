@@ -10,6 +10,8 @@
   reconcile posted movements.
 - Ship scg-ponytail 0.1.5 to check regression coverage and avoid duplicate
   writes after timeouts.
+- Ship scg-codebase-readiness 0.1.12 to assess C++ and .NET projects and
+  require supporting evidence for new reports.
 
 ## 1.7.12
 
