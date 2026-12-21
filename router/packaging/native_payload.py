@@ -134,13 +134,24 @@ def retain_directory(staged, destination):
             time.sleep(0.1)
 
 
+def _check_links(root):
+    for entry in root.rglob('*'):
+        if entry.is_symlink():
+            target = entry.readlink()
+            depth = len(entry.parent.relative_to(root).parts)
+            for part in target.parts:
+                depth += -1 if part == '..' else 1
+                if depth < 0:
+                    raise ValueError('The installer contains an unsafe file link.')
+            if target.is_absolute() or root not in entry.resolve().parents:
+                raise ValueError('The installer contains an unsafe file link.')
+
+
 def retained(resources, home, expected_target=None, *, repair=False):
     """Stage and atomically retain one immutable package; returns its path."""
     resources, home = Path(resources).resolve(), Path(home).expanduser()
     doc = metadata(resources, expected_target)
-    for entry in resources.rglob('*'):
-        if entry.is_symlink() and resources not in entry.resolve().parents:
-            raise ValueError('The installer contains an unsafe file link.')
+    _check_links(resources)
     if home.is_symlink() or (home / 'setup').is_symlink():
         raise ValueError('The setup folder is not safe to use.')
     home.mkdir(parents=True, mode=0o700, exist_ok=True)
@@ -168,7 +179,9 @@ def retained(resources, home, expected_target=None, *, repair=False):
         destination = base / (destination.name + '-repair-' + uuid.uuid4().hex[:12])
     with tempfile.TemporaryDirectory(dir=base) as temporary:
         staged = Path(temporary) / 'Resources'
-        shutil.copytree(resources, staged)
+        # Keep the bundled interpreter's aliases. Check containment again after relocation.
+        shutil.copytree(resources, staged, symlinks=True)
+        _check_links(staged.resolve())
         metadata(staged, expected_target)
         retain_directory(staged, destination)
     return destination

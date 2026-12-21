@@ -60,6 +60,9 @@ $ErrorActionPreference = 'Stop'
 Get-CimInstance Win32_Process | ForEach-Object { $_.ExecutablePath; $_.CommandLine }
 Get-ScheduledTask | Where-Object TaskName -like 'CodexMixedModelRouter*' |
     ForEach-Object { $_.Actions.Execute; $_.Actions.Arguments }
+$shell = New-Object -ComObject WScript.Shell
+Get-ChildItem ([Environment]::GetFolderPath('Programs')) -Filter 'SCG Router - *.lnk' |
+    ForEach-Object { $shell.CreateShortcut($_.FullName).TargetPath }
 """
         yield shell.run_script(script, capture_output=True, check=True, text=True,
                                encoding='utf-8', timeout=15).stdout
@@ -77,6 +80,8 @@ def jobs():
         yield optional(config / 'autostart/com.softwarecombined.router.menu.desktop')
         data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
         yield optional(data / 'applications/com.softwarecombined.router.setup.desktop')
+        for shortcut in (data / 'applications').glob('scg-router-*.desktop'):
+            yield optional(shortcut)
     elif sys.platform == 'darwin':
         jobs = loader.load(ROOT / 'launchd.py')
         for label in (jobs.LABEL, jobs.UPDATE_LABEL, jobs.EXPRESS_LABEL, 'com.softwarecombined.router.menu'):
@@ -85,6 +90,8 @@ def jobs():
             command = jobs.loaded_command(subprocess.run, os.getuid(), label)
             if command:
                 yield '\n'.join(command)
+        for name in ('SCG Router', 'Softcom Router', 'Switch Codex', 'Switch Claude', 'Open Claude'):
+            yield optional(Path.home() / 'Applications' / (name + '.app') / 'Contents/MacOS' / name)
 
 
 def _linux_locked(path):
