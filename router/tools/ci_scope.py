@@ -1,6 +1,5 @@
 """Installer triggers and native test lists for CI (Plan 156).
 
-Usage:
   git diff --name-only BASE HEAD | python tools/ci_scope.py --installer
   python tools/ci_scope.py --installer-tests [SHARD]
 """
@@ -39,6 +38,7 @@ INSTALLER_PATHS = (
     'tests/test_winsecurity.py',
     'tests/test_owned_json.py',
     'tests/test_removal_recovery.py',
+    'tests/test_retention.py',
     'tests/test_native_setup.py',
     'tests/test_native_readiness.py',
     'tests/test_native_access.py',
@@ -149,6 +149,7 @@ INSTALLER_TESTS = (
     'tests.test_winsecurity',
     'tests.test_owned_json',
     'tests.test_removal_recovery',
+    'tests.test_retention',
     'tests.test_install',
     'tests.test_install_catalogue',
     'tests.test_install_config',

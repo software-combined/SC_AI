@@ -75,6 +75,12 @@ class InstallerScopeTests(unittest.TestCase):
                 with self.subTest(path=path):
                     self.assertIn(path[:-3].replace('/', '.'), listed)
 
+    def test_retention_runs_on_native_windows_including_arm(self):
+        module = scope_module()
+        self.assertEqual(self.scope('tests/test_retention.py'), 'installer=true')
+        for shard in ('all', 'general'):
+            self.assertIn('tests.test_retention', module.installer_tests(windows=True, shard=shard))
+
     def test_native_list_names_real_test_modules(self):
         result = run_scope('--installer-tests')
         self.assertEqual(result.returncode, 0, result.stderr)

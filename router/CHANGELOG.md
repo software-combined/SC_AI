@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.17
+
+- Allow more time on Windows ARM to check which files are in use before
+  removing obsolete installations. Keep all copies if the check times out.
+
 ## 1.7.16
 
 - Automatically remove old Router installations after a successful install.
