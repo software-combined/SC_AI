@@ -21,7 +21,7 @@ that wait before you choose it.
 | --- | --- | --- |
 | Hosted runners | Volume is low, or nobody can maintain machines | Price for each minute, rounding up |
 | Fresh machine for each job, on demand | Demand has peaks and long idle gaps | Start-up time, limits on machine count |
-| The same on spare capacity (spot) | Checks can start again safely | Interruptions. Allow several machine types and fall back to the normal price |
+| The same on spare capacity (spot) | Only as an extra, beside a way that works without it | The cloud can refuse or take back a machine at any time |
 | Shared pool that scales to zero | Many short jobs that arrive together | Machines that sit idle after each burst |
 | Always on | Steady work, day and night | Idle hours, old state, security |
 
@@ -37,6 +37,35 @@ cloud where the team already has accounts, access rules and people who can fix i
 Azure Pipelines sells places for jobs, not minutes. On 22 December 2026 a place on Microsoft's
 machines cost US$40 a month. A place for your own machine cost US$15 and the machine, and one
 was free. Use the places that the team already pays for first.
+
+## A required check must always run
+
+While a required check waits for a machine, nobody can merge. So plan it on machines at the
+normal price, and compare those prices. Count spare capacity as an extra, never as the base.
+
+- Look for days without any check. An account can stop all work by itself, through a spending
+  limit, a failed payment or a pause. In one organisation the provider refused every job for 25
+  hours. Ask the owner to set the stop well above the busiest month, with a warning long before
+  it. Name who gets that warning.
+- Test the busiest moment. We asked one cloud for 45 machines at once at the normal price. All
+  came, and the slowest needed 51 seconds.
+- A normal start can still fail, though seldom. List a second machine type, and keep the present
+  provider as a reserve. Try that switch before you need it.
+
+## Try ARM machines, and time them
+
+An ARM machine often costs a third less a minute. That says nothing about its speed. We ran the
+same nine jobs on two kinds. On the ARM machines of one hosted service, a minute cost 37% less, but
+the jobs needed 1.4 to 2 times as long. So a run cost the same and took 60% longer. The newest ARM
+machines of a large cloud were faster than our x86 ones, at about half the price of a run.
+
+- Test each part on the processor type that its service uses in production. Keep an x86 run for
+  each x86 service.
+- A lock list with checksums can lack the ARM file of a package. Find all gaps before the first
+  run. In one repository 4 of 32 Python packages lacked it.
+- Compare the memory too. A machine with the same number of processors can have less. Node.js
+  gives a program 4 GB only from about 15 GB of machine memory, and 2 GB below that. A large type
+  check stopped there.
 
 ## Start fast from a pinned image
 
@@ -54,8 +83,9 @@ and downloaded dependencies. Then a job fetches only the code.
 
 ## Keep it safe
 
-Use each machine for one job, then destroy it. Give it one-time registration, no
-long-lived keys and only the network access it needs. Never run untrusted code on a
+Use each machine for one job, then destroy it. For your own code, a clean container for
+each job is enough. Give the machine one-time registration, no long-lived keys and only
+the network access it needs. Never run untrusted code on a
 machine that stays: it can read the next job's secrets or change its result. Keep
 deployment credentials away from check machines.
 
@@ -66,7 +96,8 @@ records. Never treat a failed test that way.
 
 Run the same job from the same commit on each option. Compare time, price for the job
 and price for the same work. A bigger machine helps only if the job uses its CPUs. One of
-double size costs the same only if it needs half the time.
+double size costs the same only if it needs half the time. In one test four of nine jobs became 25%
+to 35% faster on double size, the other five 5% to 17%, and the run cost 60% more.
 
 On a new cloud, first run each present job unchanged on one machine there. That shows missing
 tools, the real speed and the price before you design a new split. In one large repository one

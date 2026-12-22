@@ -1,6 +1,6 @@
 {
   "name": "scg-optimise-ci",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Audit CI in any repository, then cut its wait and cost. Protect coverage, regression tests and release gates.",
   "author": {"name": "Software Combined"},
   "license": "Apache-2.0"
