@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.22
+
+- Ship scg-optimise-ci 0.2.1 to show how much of a test run is only loading code, and to
+  connect GitHub or Azure DevOps to AWS or Azure without stored keys.
+
 ## 1.7.21
 
 - Ship scg-delivery-velocity 0.2.0 to chart ticket flow, bug rates, tests by
