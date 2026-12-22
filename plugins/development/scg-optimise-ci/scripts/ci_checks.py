@@ -13,6 +13,7 @@ references/split.md explains them.
 import argparse
 import collections
 import concurrent.futures
+import contextlib
 import functools
 import hashlib
 import itertools
@@ -20,6 +21,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import statistics
 import subprocess
 import sys
@@ -46,13 +48,15 @@ def state():
 def place(path, folder="."):
     """This path from the top folder, as Git writes it."""
     where, name = os.path.split(os.path.join(folder, path))
-    return os.path.relpath(os.path.join(os.path.realpath(where), name), os.path.realpath(".")).replace(os.sep, "/")
+    with contextlib.suppress(ValueError):  # Windows: this place is on another drive
+        path = os.path.relpath(os.path.join(os.path.realpath(where), name), os.path.realpath("."))
+    return path.replace(os.sep, "/")
 
 
 def seen_from(folder, file):
     """The file as a command in this folder needs it. A name that starts with - must not look like an option."""
-    path = os.path.relpath(os.path.join(os.path.realpath("."), file), os.path.realpath(folder))
-    return os.path.join(".", path) if path.startswith("-") else path
+    path = os.path.relpath(os.path.join(os.path.realpath("."), file), os.path.realpath(folder)).replace(os.sep, "/")
+    return f"./{path}" if path.startswith("-") else path
 
 
 def writes_report(suite):
@@ -173,6 +177,7 @@ def tests_in(reports, checks, folder, files):
 
     @functools.lru_cache(maxsize=None)
     def meant(name):
+        name = name.replace(os.sep, "/")
         path = place(name, folder)
         found = [path] if path in checks.paths else [
             other for other in checks.same_name.get(name.rpartition("/")[2], ()) if f"/{other}".endswith(f"/{name}")]
@@ -207,12 +212,21 @@ def tests_in(reports, checks, folder, files):
     return count
 
 
+def start(checks, suite, command, **more):
+    """Run a command of this suite, in its folder and with the settings."""
+    folder, name = suite.get("in", "."), command[0]
+    if os.name == "nt":  # Windows looks for npx.exe only, not for npx.cmd, and ignores this folder and these settings
+        found = shutil.which(os.path.join(folder, name) if os.path.dirname(name) else name,
+                             path=checks.settings.get("PATH"))
+        command = [os.path.abspath(found) if found else name, *command[1:]]
+    return subprocess.run(command, cwd=folder, env=checks.settings, stdin=subprocess.DEVNULL, **more)
+
+
 def lacks(checks, suite):
     """What this suite needs and this machine does not have, such as Docker or Python 3.12."""
     for what, command in {**checks.config.get("needs", {}), **suite.get("needs", {})}.items():
         try:
-            subprocess.run(command, cwd=suite.get("in", "."), env=checks.settings, stdin=subprocess.DEVNULL,
-                           capture_output=True, check=True)
+            start(checks, suite, command, capture_output=True, check=True)
         except (OSError, subprocess.CalledProcessError):
             return what
     return None
@@ -230,7 +244,7 @@ def execute(checks, suite, files):
         begin = time.monotonic()
         command += [seen_from(folder, file) for file in files if file]
         try:
-            ended = subprocess.run(command, cwd=folder, env=checks.settings, stdin=subprocess.DEVNULL, **several)
+            ended = start(checks, suite, command, **several)
             spent, code = time.monotonic() - begin, ended.returncode
             if several:  # commands that run side by side show their text in one piece
                 sys.stdout.write(f"\nOutput of {title}{ended.stdout.decode(errors='replace')}")

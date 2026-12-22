@@ -16,6 +16,7 @@ import functools
 import itertools
 import json
 import re
+import shutil
 import subprocess
 import urllib.error
 import urllib.parse
@@ -108,7 +109,8 @@ def github_job(run_id, job):
 
 def azure_token():
     """The access that you already have through the Azure CLI, asked for only when a project is not public."""
-    command = ["az", "account", "get-access-token", "--resource", "499b84ac-1321-427f-aa17-267ca6975798"]
+    command = [shutil.which("az") or "az", "account", "get-access-token"]  # on Windows this is az.cmd
+    command += ["--resource", "499b84ac-1321-427f-aa17-267ca6975798"]
     try:
         found = subprocess.run([*command, "--query", "accessToken", "-o", "tsv"], capture_output=True, text=True)
     except FileNotFoundError:

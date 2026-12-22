@@ -232,6 +232,14 @@ class CiAuditTests(unittest.TestCase):
                                ci_audit.seconds(clock(1, 200)) + 0.1234567, places=5)
         self.assertIn('Jobs at once: 2 are enough', ci_audit.report(ci_audit.Audit(data, price=0.01)))
 
+    def test_the_azure_sign_in_comes_from_the_azure_program(self):
+        name, text = ('az.cmd', '@echo made-up\n') if os.name == 'nt' else ('az', '#!/bin/sh\necho made-up\n')
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, name).write_text(text)
+            Path(folder, name).chmod(0o755)
+            with mock.patch.dict(os.environ, {'PATH': folder + os.pathsep + os.environ['PATH']}):
+                self.assertEqual(ci_collect.azure_token(), 'made-up')
+
     def test_an_azure_sign_in_never_goes_to_another_site(self):
         azure, asked = ci_collect.Azure('group/project'), []
         azure.token = 'made-up'

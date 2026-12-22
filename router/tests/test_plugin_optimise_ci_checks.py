@@ -120,6 +120,7 @@ class GateTests(CheckRunnerCase):
         self.assertIn('left out on request: grep', self.tool('gate', '--results', self.results, '--suites', 'unit')[1])
         self.assertIn('no such suite', self.tool('gate', '--results', self.results, '--suites', '')[1])
 
+    @unittest.skipIf(os.name == 'nt', 'Windows allows no such names, and links need special rights')
     def test_an_odd_place_or_name_hides_no_file(self):
         """A folder that is a link, a name that looks like an option, and a name with a new line."""
         Path('up/deep').mkdir(parents=True)
@@ -139,6 +140,22 @@ class GateTests(CheckRunnerCase):
         self.commit({'up/y_test.txt': 'pass=y_test.Case pass=up.y_test.Case'},
                     {**UNIT, 'in': 'up', 'files': 'up/y_test.txt', 'run': run}, tests=[])
         self.assertIn('Tests counted: 2 passed', self.gate(0), 'a runner can name a module from either folder')
+
+    @unittest.skipUnless(os.name == 'nt', 'how Windows writes a place and finds a program')
+    def test_windows_programs_and_places_lead_to_the_same_files(self):
+        """Git writes b/x.txt and a Windows program may write b\\x.txt. The program npx is a file called npx.cmd."""
+        same = [sys.executable, '-c', 'import sys; sys.exit(sys.argv[1] != "b/x_test.txt")']
+        self.commit({'bin/npx.cmd': '@exit /b %1\n', 'own.cmd': '@exit /b 5\n', 'b/own.cmd': '@exit /b 4\n',
+                     'b/x_test.txt': r'pass=b\x_test.txt', 'c/x_test.txt': 'fail=z:x'},
+                    {**UNIT, 'files': 'b/*.txt'}, {**GREP, 'name': 'same', 'run': same, 'needs': {'npx': ['npx', '0']}},
+                    {'name': 'npx', 'in': 'b', 'run': ['npx', '3']}, {'name': 'own', 'in': 'b', 'run': ['./own']},
+                    {**UNIT, 'name': 'drive', 'files': 'c/*'},
+                    set={'PATH': os.path.abspath('bin') + os.pathsep + os.environ['PATH']})
+        text = self.gate(0)
+        self.assertIn('Part 0: 2 of 5 checks passed', text)
+        self.assertIn('npx:: its command ended with 3', text)
+        self.assertIn('own:: its command ended with 4', text, 'the program of this folder, not the one above it')
+        self.assertIn('drive:c/x_test.txt: its command ended with 1', text, 'a name can look like another drive')
 
     def test_pythons_own_unittest_gets_a_report(self):
         start = 'import unittest\nclass Case(unittest.TestCase):\n    def test_a(self): '

@@ -3,8 +3,7 @@
 The bundled `ci_checks.py` runs a repository's checks side by side in equal parts. Then
 it proves that each check ran and passed. It works with any language and any CI
 provider. It needs Python 3.9 or later and Git, and no service or account. It is tested on
-Linux and macOS, but not yet on Windows. Find it in `scripts`, two folders above this
-skill's folder.
+Linux, macOS and Windows. Find it in `scripts`, two folders above this skill's folder.
 
 This one list, one split and one gate is the layer to build on. Everything behind it can
 change later: the test runner, the machines or the CI provider.
