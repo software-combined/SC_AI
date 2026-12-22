@@ -27,7 +27,7 @@ each recorded version.
 
 ## Latest release checks
 
-All four checks passed for the Router 1.7.19 skill release. They used the
+All four checks passed for the Router 1.7.20 skill release. They used the
 same Mac, synthetic prompts and low effort.
 
 | Client and route | Model requested | Result |
@@ -38,13 +38,14 @@ same Mac, synthetic prompts and low effort.
 | Claude Code through its subscription | Sonnet | Two turns and one Read. The final marker matched. The client reported `claude-sonnet-5-5`. |
 
 The Codex legs used `tools/probe_codex_runtime.py --effort low`. The
-OpenRouter leg used an isolated custom provider. The ChatGPT leg used
-`--live-home`. The two OpenRouter checks shared one isolated Router and
-used five model requests within a limit of twelve. Each Claude Code check
-used a 0.25 USD client limit. The first subscription attempt reached that
-limit before its second turn. The repeat passed within the same limit.
+OpenRouter leg used an isolated custom provider. Two runs with the Claude
+probe's lower output limit stopped before any upstream call. One returned
+HTTP 502. The standard bounded Codex probe passed. The ChatGPT leg used
+`--live-home` and passed on the second run. The first failure was not
+classified. The isolated Routers recorded five upstream calls in total.
+Each Claude Code check used a 0.25 USD client limit.
 
-The bundled Codex CLI captured the dynamic tool, model switch and compaction
+The earlier check of this bundled Codex CLI captured the dynamic tool, model switch and compaction
 scenarios without a model call. The request field names, input item types and
 developer message prefixes matched the previous capture.
 
