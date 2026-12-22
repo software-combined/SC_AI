@@ -27,7 +27,7 @@ each recorded version.
 
 ## Latest release checks
 
-All four checks passed for the Router 1.7.18 skill release. They used the
+All four checks passed for the Router 1.7.19 skill release. They used the
 same Mac, synthetic prompts and low effort.
 
 | Client and route | Model requested | Result |
