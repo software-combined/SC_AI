@@ -69,11 +69,18 @@ and price for the same work. A bigger machine helps only if the job uses its CPU
 double size costs the same only if it needs half the time.
 
 Machines with one name differ in speed. We saw the same job need twice the time on another
-one. Compare options on the same machine, or over at least five runs each. Set the time
-limit of a single test so high that only a test that hangs reaches it. The usual five seconds
-failed healthy tests on a slow machine. The same holds for a wait inside a test and for the start
-of a local server. Compare each limit with the slowest good run. More machines also find
-unreliable tests, such as one that measures a page before it is ready.
+one. Compare options on the same machine, or over at least five runs each in the same hours.
+
+The gate waits for the slowest part, so one slow machine sets the wait of the whole run. In one
+large repository, runs with a slow machine took 9 to 13 minutes and the others 6 to 9. So judge a
+machine type by the slowest part of each run, not by the middle one. Smaller parts lose less time
+on a slow machine. In our model it did not help to hand back every machine that starts slowly,
+because many good ones went back too.
+
+Set the time limit of a single test so high that only a test that hangs reaches it. The usual
+five seconds failed healthy tests on a slow machine. The same holds for a wait inside a test and
+for the start of a local server. Compare each limit with the slowest good run. More machines also
+find unreliable tests, such as one that measures a page before it is ready.
 
 In a model, give each option the same runs, start times and split. Divide the work by the
 true length of the sample, or the useful share of a machine comes out too low.
