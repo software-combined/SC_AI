@@ -598,6 +598,18 @@
         "Expect different processor types where the service does not let you choose them, so repeat each job, plan for the slowest, or use virtual machines of one type.",
         "Promise no gain from a synthetic benchmark before the real suites confirm it."
       ]
+    },
+    {
+      "id": 58,
+      "name": "different-results-in-a-runner-trial",
+      "prompt": "Our browser tests run on the present runner and, as a trial, on a new container service. 45 of 53 commits gave the same result on both. Eight did not. Is the new service safe enough to replace the runner?",
+      "expected_output": "Do not decide on the share alone. Read both logs for each of the eight differences and name the cause. Move only when every difference has a harmless cause that is fixed, later runs agree, and real faults fail on both.",
+      "expectations": [
+        "Read both logs for each of the eight differences and sort them into real faults, time limits, unreliable tests, missing tools or data, and steps that only one place runs.",
+        "Treat a fault that only the present runner found as a reason to stop the move until the cause is fixed.",
+        "Fix a missing tool, an unreliable test or a time limit that is too short at its cause, never repeat a failed test until it passes.",
+        "Check that real faults failed on both, and that runs after the fixes agree, before the owner decides."
+      ]
     }
   ]
 }

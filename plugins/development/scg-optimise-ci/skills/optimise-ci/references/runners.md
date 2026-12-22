@@ -73,6 +73,12 @@ tools, the real speed and the price before you design a new split. In one large 
 tool was missing. With it, eight of nine jobs passed, and the ninth only missed a speed limit
 inside one test.
 
+Compare the results too, commit by commit. Read both logs for each difference before you trust
+the new place. In one trial 8 of 53 runs gave another result than the present lane, and none hid a
+fault. Five had reached a fixed time limit. One lacked time zone data, one held a test that
+measured a page too early, and one had stopped at a step that the new place did not run. Fix each
+cause. Move only when later runs agree and a real fault fails on both.
+
 Machines with one name differ in speed. We saw the same job need twice the time on another
 one. Compare options on the same machine, or over at least five runs each in the same hours.
 
