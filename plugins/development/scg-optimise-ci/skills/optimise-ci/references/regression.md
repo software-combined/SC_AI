@@ -1,133 +1,79 @@
-# Preserve coverage and useful tests
+# Keep coverage and useful tests
 
-## Establish the production denominator
+## Set the floor
 
-1. Freeze measurable production units (such as packages or services) before
-   comparing. Enforce at least 90% for each. A pooled pass cannot offset a weak
-   unit. Inventory all shipped executable source, including files the suite never
-   loads. Separate production sources from test and integration drivers. Never
-   credit a driver's own lines to the product. Check discovery, subprocesses, generated code,
-   source maps and exclusion changes against that inventory. Document justified
-   exclusions and review changes with the owner. Never drop hard cases to pass.
-2. Collect original reports for the exact candidate, required jobs, platforms,
-   plan and coverage configuration. Verify successful execution first. Reject
-   missing, stale, empty, malformed or incompatible inputs. Keep incompatible
-   metrics separate. A path or line number alone cannot identify a source version.
-3. Use the tool's native merge for compatible shards. Count each executable
-   production line once by canonical file and line, covered if any valid shard
-   hit it. Include untouched files with zero hits. Never average percentages
-   or double-count overlaps. Check required per-platform and package gates
-   independently before pooling. Compare like scopes before and after.
-4. Require a positive denominator and compare raw counts, for example
-   `100 * covered >= 90 * executable`. Require the ceiling of the applicable
-   floor times the denominator. A rounded 90% may fail. Report
-   whole-source, component, branch, function and changed-line results separately.
-   An affected run or a high changed-line score cannot certify the whole tree.
-   For a proven documentation-only scope with no executable source, record
-   why the metric is inapplicable. Missing instrumentation is an evidence gap.
-5. Inspect the real blocking command and required status. Test a valid pass,
-   a below-floor report, an omitted source or shard and stale evidence through
-   that path. Check that failures reach the final gate. If the repository
-   lacks enforcement, propose or implement the smallest authorised native gate.
-   Reuse complete, trusted equivalent evidence for the final candidate where
-   policy allows. Avoid adding another full run merely to collect it.
+1. List the production units (packages or services) before you compare. Require at least
+   90% of executable production lines in each one, or the stricter local floor. A strong
+   unit cannot hide a weak one. Include files that no test loads. Leave out test and
+   integration drivers. Agree each exclusion with the owner.
+2. Use complete reports for the exact code, jobs, platforms and settings. Reject missing,
+   stale, empty or mismatched reports. Check that the tests passed first.
+3. Merge with the tool's own merge. Count each production line once, covered if any valid
+   part hit it. Never average percentages.
+4. Compare raw counts: `100 × covered ≥ 90 × executable`. A rounded 90% can fail. Keep
+   every stricter gate for branches, functions, platforms or changed lines, and report
+   it separately. A run of selected tests cannot certify the whole source.
+5. Test the blocking check itself with a pass, a result below the floor, a missing file and
+   a stale report. If nothing enforces the floor, propose the smallest check that does.
 
-Below the floor, show the gap at a fixed denominator
-(`ceil(required_fraction * executable) - covered` lines), identify unprotected behaviours
-and add focused regressions. Preserve existing blocks and prevent backsliding
-while repairing the gap. An interim ratchet cannot certify 90%.
+Below the floor, do not accept the change yet. Give the missing lines
+(`ceil(floor × executable) - covered`), stop further loss and test the unprotected
+behaviour. A lower limit for the meantime does not prove the floor. For work without
+executable code, say why the measure does not apply and keep the link, preview, schema or
+policy checks.
 
-## If combining hosted, local or native reports
+## Run the checks the way CI runs them
 
-Keep the default hosted result visible. A combined diagnostic cannot repair
-a mandatory hosted failure. Before pooling, compare the expected groups and
-test identities with actual discovery, executions, skips and receipts. Match
-each group to its declared build digest, test version, platform, source roots,
-control files and collector version. Require compatible source content and
-statement maps. Never infer equivalence from matching filenames or totals.
+A local result proves something only in the same environment. Copy what CI installs: the
+language version, the pinned packages, the services such as a database, the settings and
+the language of the system. Then compare test names, passes and skips with a CI run.
 
-Isolate attempts and publish completion evidence only after every required
-group succeeds. Exercise missing prerequisites, missing or conflicting
-receipts, interrupted and concurrent attempts, stale versions and partial
-discovery through the real command. Reject any incomplete group. Report
-incremental runtime, newly covered production lines and distinct defects per
-group. Even a test with zero extra hits can be the only recovery guard.
+Leave nothing unexplained. A test that fails, cannot load, is skipped or did not run is an
+open question, not a detail. For each one, find the cause, fix it and run it again. If you
+cannot, name it as open and say what it may hide. Common causes are a missing package, a
+service that is not running, a missing setting, a time limit and a part that nobody ran.
+Write down how many skips each suite may have, so that a new one blocks.
 
-## Review test additions as well as removals
+## Combine reports from different places
 
-Replay the defect against existing tests first. Save reproducible exploratory
-failures with inputs and expected outputs. Record the public behaviour,
-plausible defect, strongest existing test and
-new observable assertion. Extend that test or use a small case table when
-only inputs vary. Keep distinct rollback, permissions, boundary, platform
-and integration checks. Avoid private call sequences and line-only assertions.
-Mock only an external boundary and retain its real integration check.
+Show the default hosted result on its own. A combined figure cannot repair a failed hosted
+gate. Before you merge, match each group to its build, platform, test version, source and
+collector, and confirm that line maps agree. Reject a group with missing, conflicting or
+interrupted evidence. Keep a test that adds no lines if it is the only guard for a recovery.
 
-For a fix, demonstrate the regression fails for the expected reason before
-the fix and passes afterwards. If necessary, use an isolated disposable copy
-with one realistic fault. Never inject faults into a shared tree or live service.
-For each change record added and removed cases, fixture and setup time,
-suite duration, retries and runner use per change. Compare the real group
-with and without the additions. Charge shared reporter setup once. Apply
-billing increments before subtracting costs. Multiply the difference by
-monthly runs and add upkeep. Measure added acceptance seconds separately.
-Flag repeated scenarios, rising tail time or compute with no new behaviour. Set a budget from local
-history with owner, reason and review date for exceptions. A valuable guard
-can justify more time. Review cheaper ways to exercise it before pruning.
+## Add a test
 
-## If slow tests dominate
+- First replay the fault against the existing tests. Extend the closest one if you can.
+- Name the behaviour and the fault. Show that the test fails on the fault and passes on the
+  fix. Never plant faults in shared code or a live service.
+- Replace only external services with fakes, and keep one real check of each.
+- Record the added time and monthly cost in the real group. A useful guard can be worth it.
 
-Separate assertions from worker startup, module imports, environment setup,
-application bootstrap and cleanup before choosing a fix. Framework phase totals
-can sum concurrent workers; they are not elapsed time or recoverable savings.
-Profile representative files, then compare the normal complete command.
-Prefer narrower imports or isolation-preserving execution changes when those
-address the bottleneck. Reusing an application or disabling test isolation changes
-shared-state boundaries; verify cleanup and order independence before doing either.
+## Speed up slow tests
 
-Use existing case timings to inspect slow tests, including setup and cleanup.
-Repeated durations near a timeout can reveal retries against an unintended live service.
-Confirm the service interaction is outside what the test is meant to verify before replacing it.
-Keep the fake within the narrowest fixture scope and restore state after each test.
-Where practical, make unexpected live service calls fail immediately.
-Preserve assertions, healthy and failure cases, intentional timeout tests and real integration coverage.
+Separate the test from start-up, imports, data creation and clean-up. Reported phase times
+can add up parallel workers, so compare the whole command. Look for waits near a timeout: a
+test may be calling a live service by accident. Make unexpected live calls fail at once.
+Keep the checks, failure cases, planned timeouts and real integration tests.
 
-Trace fixture consumers. Defer costly synthetic setup to first use when
-non-consumers need none of it. Share only proven immutable inputs under
-matching prerequisites. Give each test its own mutable copy. Check every
-caller, including non-consumers, missing prerequisites and concurrent use.
-Keep authentic setup failures and compare the same test identities and outputs.
-Register cleanup before the first step that can fail, so a failed seed leaks no process or file.
-Engine settings tuned for long production work can slow short test workloads.
-Change them only in test configuration, and compare the same cases before and after.
+## Remove a test
 
-## If pruning tests
+Read the production code first. Name the behaviour each test protects and the strongest test
+for it. Remove only duplicates, tests that repeat the code, and unused data. Apply all
+removals together and replay every protected fault: two duplicates can each justify removing
+the other. Never remove the only guard, or a test because it fails. The code owner approves
+each removal.
 
-Removing a test that gives no independent evidence can save more than making it faster.
-Review removals as a coverage change in a narrow pull request.
+## Handle an unreliable test
 
-- Read the production code before its tests. Name the behaviour each test protects
-  and a realistic defect that would make it fail.
-- Find the strongest test that owns each behaviour. Remove only duplicate coverage,
-  assertions that restate the implementation, obsolete cases and unused fixtures or mocks.
-  Keep platform, integration and failure-path tests that protect distinct behaviour.
-- Apply proposed removals together in isolation. Replay every protected defect
-  against the retained tests. Two duplicates can otherwise justify removing each other.
-- Never delete the only guard for a behaviour, or delete a test to make a failure disappear.
-  Repair a valuable flaky test as "If tests are flaky" describes.
-- Each removal needs the code owner's approval. Report removed cases, the tests that still
-  own each behaviour, and coverage before and after. Fewer lines alone do not prove an improvement.
+A test that fails and then passes on the same inputs has failed. Keep both results, the
+inputs and the environment. Find the cause: shared state, order, time, unpinned inputs, a
+live service, or a fixed waiting limit on a busy machine. To test for the last one, run the
+test alone and compare its time with the limit. Then wait for the event itself, not for a
+number of seconds. Do not hide a fault with a longer limit or automatic repeats. Set the
+test aside only with the owner's approval, a named person and an end date, and report the gap.
 
-## If tests are flaky
-
-An assertion that fails and then passes on unchanged inputs is flaky and remains a failure.
-A retry can gather diagnostics. Preserve both attempts and resolve the cause before acceptance.
-Separate infrastructure loss, such as a lost runner or provider outage, from test failure using provider evidence.
-Make each failure report name the test, the failed assertion and a command that reproduces it on the same candidate and environment.
-Record both outcomes, the inputs and the environment. Report the flaky test to its owner.
-Keep independent product defects visible with a reproducer, affected result
-and owner action. A faster passing subset cannot clear them.
-Fix the cause, such as shared state, order dependence, timing, unpinned inputs or a live service.
-Do not raise timeouts or add automatic retries to hide it.
-Quarantine a test only with the owner's approval, a named owner and an exit condition.
-Report the quarantined behaviour as a coverage gap until another check covers it.
+Separate this from lost infrastructure, which needs evidence from the provider. Without it,
+a time limit that nobody can explain stays an open failure. Repeat an action on an outside
+system only if the provider prevents duplicates or you can prove that the first one had no
+effect.
