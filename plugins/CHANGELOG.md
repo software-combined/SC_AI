@@ -1,5 +1,12 @@
 # Changelog
 
+## scg-optimise-ci 0.2.7 (2026-12-23)
+
+- Plan required checks on machines at the normal price. Spare capacity is only an extra. New steps
+  for AWS machines of one type at the normal price.
+- Time ARM machines before you choose them, and look for missing ARM checksums and less memory.
+- Look for days on which the provider refused every job, such as a pause of the account.
+
 ## scg-optimise-ci 0.2.6 (2026-12-23)
 
 - Compare the results of a new place with the present lane commit by commit, and read both logs

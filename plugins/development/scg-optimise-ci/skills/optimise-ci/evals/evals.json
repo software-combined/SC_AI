@@ -610,6 +610,20 @@
         "Fix a missing tool, an unreliable test or a time limit that is too short at its cause, never repeat a failed test until it passes.",
         "Check that real faults failed on both, and that runs after the fixes agree, before the owner decides."
       ]
+    },
+    {
+      "id": 59,
+      "name": "required-checks-on-spare-machines",
+      "prompt": "Our required checks cost too much. A trial on the spare capacity of our cloud costs a quarter of today's hosted runners, and nearly every run finishes. The team says that checks may never wait for a machine. Should we move, and to what?",
+      "expected_output": "Do not build required checks on spare capacity. Compare the options at the normal price: other machine types of the present provider, and machines of one fixed type in the cloud. Time the real jobs on each, prove the busiest moment, keep a reserve, and let the owner approve the cost.",
+      "expectations": [
+        "Refuse a design in which a required check depends on spare capacity, and price every option at the normal price.",
+        "Time the same jobs on ARM machines of the present provider and of the cloud before choosing, because a lower price a minute can come with a longer run.",
+        "Ask for as many machines at once as the busiest moment needs, and record how many came and how long they took.",
+        "Name a second machine type or the present provider as a reserve, and test the switch.",
+        "Look in the history for days on which the provider refused every job, and check spending limits that stop work.",
+        "Get the owner's approval for the monthly cost before the move."
+      ]
     }
   ]
 }

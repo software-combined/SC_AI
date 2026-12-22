@@ -82,7 +82,10 @@ Change a line that a check reads, change the target, and cancel a run.
 - Use every processor. Many Python suites run in one process. `pytest-xdist` runs several, and
   the coverage results of all of them still count together.
 - Keep the temporary files of database tests in memory. The disk of a container can be very
-  slow for programs that force each write.
+  slow for programs that force each write. The sign is a long suite with idle processors. On a
+  Linux machine, `TMPDIR=/dev/shm` for that suite can be enough. A container often has only 64 MB
+  there, so give it a larger memory disk first. One Python suite fell from 227 to 57 seconds and
+  took 0.8 GB of the job's memory for it.
 - Create expensive test data only when a test first uses it. Share data that never
   changes. Give each test its own copy of data that does, and clean up on failure.
 - Fetch less. A blobless clone keeps history for comparison; a shallow one may not.
