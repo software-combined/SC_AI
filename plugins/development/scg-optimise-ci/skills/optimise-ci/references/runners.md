@@ -49,8 +49,8 @@ normal price, and compare those prices. Count spare capacity as an extra, never 
   it. Name who gets that warning.
 - Test the busiest moment. We asked one cloud for 45 machines at once at the normal price. All
   came, and the slowest needed 51 seconds.
-- A normal start can still fail, though seldom. List a second machine type, and keep the present
-  provider as a reserve. Try that switch before you need it.
+- A normal start can still fail, though seldom, or reach the limit of the account. Ask again for
+  some minutes, and keep the present provider as a reserve. Try that switch before you need it.
 
 ## Try ARM machines, and time them
 
@@ -104,11 +104,13 @@ tools, the real speed and the price before you design a new split. In one large 
 tool was missing. With it, eight of nine jobs passed, and the ninth only missed a speed limit
 inside one test.
 
-Compare the results too, commit by commit. Read both logs for each difference before you trust
-the new place. In one trial 8 of 53 runs gave another result than the present lane, and none hid a
-fault. Five had reached a fixed time limit. One lacked time zone data, one held a test that
-measured a page too early, and one had stopped at a step that the new place did not run. Fix each
-cause. Move only when later runs agree and a real fault fails on both.
+Compare the results too, commit by commit. Repeat earlier pull requests on the new place, also
+the ones that failed. Count the tests, because a green result with fewer tests proves nothing.
+Read both logs for each difference before you trust the new place. We repeated 24 pull requests of
+nine jobs. Every real fault failed on both sides. In 11 jobs the result differed, and each had
+reached a fixed time limit: five times one heavy test on ARM, six times a slow machine of the old
+provider. An earlier trial also found missing time zone data, a test that measured a page too
+early, and a step that the new place did not run. Fix each cause. Move only when later runs agree.
 
 Machines with one name differ in speed. We saw the same job need twice the time on another
 one. Compare options on the same machine, or over at least five runs each in the same hours.
