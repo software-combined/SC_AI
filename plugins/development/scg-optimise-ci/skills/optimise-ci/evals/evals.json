@@ -624,6 +624,21 @@
         "Look in the history for days on which the provider refused every job, and check spending limits that stop work.",
         "Get the owner's approval for the monthly cost before the move."
       ]
+    },
+    {
+      "id": 60,
+      "name": "move-checks-to-own-cloud-account",
+      "prompt": "We start one machine in our own AWS account for each of nine check jobs. Sometimes a machine cannot start, and then the pull request stays red. Sometimes a repeated run turns green although a job just timed out. Pull requests read a shared package store that is named after the lock file. How do we make this dependable, and how do we see what it costs?",
+      "expected_output": "Ask again for some minutes when the account is full. Then send only the jobs without a verdict to the old provider, and never repeat a failed test there. Let the gate read how the newest start job ended as well as the reports. Name the package store after the lock file and the package lists, and let only the protected branch write it. Tag everything with one cost tag, and test the reserve before the switch.",
+      "expectations": [
+        "Separate a job without a verdict, such as no machine or a lost machine, from a failed test, and repeat only the first kind.",
+        "Ask the cloud again for some minutes at the account's limit before using another provider.",
+        "Explain that merged reports of an older attempt can hide a job that timed out, and make the gate read the newest start job too.",
+        "Add the package lists to the name of the store, because a change that forgets the lock file would pass otherwise.",
+        "Keep the write link of the store out of reach of a pull request, also in the settings of a running task.",
+        "Tag the task definition and the machines, activate the cost tag and compare the bill with the estimate.",
+        "Prove the reserve by stopping one machine by hand and by switching the new way off once."
+      ]
     }
   ]
 }

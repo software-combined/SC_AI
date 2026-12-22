@@ -1,5 +1,14 @@
 # Changelog
 
+## scg-optimise-ci 0.2.8 (2026-12-23)
+
+- When a cloud account is full, ask again for some minutes. Then use the old provider as the reserve,
+  only for parts without a verdict.
+- Put the lists of packages in the name of a package store, and keep its write link away from
+  pull requests.
+- Tag everything, so that the bill shows the price of the checks.
+- Report a part without work from the start job. Read how the newest start job ended.
+
 ## scg-optimise-ci 0.2.7 (2026-12-23)
 
 - Plan required checks on machines at the normal price. Spare capacity is only an extra. New steps
