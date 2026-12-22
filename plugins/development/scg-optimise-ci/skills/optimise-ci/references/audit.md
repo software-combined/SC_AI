@@ -70,6 +70,7 @@ the report cannot see such a change: look at the history of the pipeline files y
 | How much of a job is not its longest step? | Set-up, downloads, uploads and clean-up. It is paid again by every extra job. |
 | Why do runs fail? | Cheap rules (text, format, generated files) that fail after the expensive jobs have started. |
 | How many failures pass when repeated? | Unreliable tests. They often cause the slowest waits. Fix them before you split jobs. |
+| Did the tests become slower? | The seconds for each test, by date, from passing runs on one machine type. If they rise, [find the change](regression.md#find-the-change-that-made-tests-slower) before you buy machines. |
 | How uneven is demand? | A long idle share makes an always-on machine expensive. Apply the price test in [runners](runners.md). |
 
 ## 4. Look inside the slow jobs

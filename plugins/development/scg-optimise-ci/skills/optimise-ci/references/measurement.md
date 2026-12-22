@@ -49,6 +49,9 @@ equivalent runs to remove or jobs to join. Compare exact values: 98.9% is not 99
   repeat runs to get a better number.
 - Use the same commit, tests, lock files, machine type and cache state. Alternate the two
   versions. List every difference that remains.
+- Tests can grow within days. Before you use old runs, check that they ran the same tests and that
+  each test took as long then. We nearly moved a job back to a small machine because its old
+  runs came from before its tests had grown.
 - Run both versions in the same hours. Machine speed can change during the day, so other hours
   can show a false gain or hide a real one. If you have only old runs, compare those in which a
   fixed step, such as the installation, took the same time. That shows the gain at equal speed,

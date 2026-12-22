@@ -1,5 +1,10 @@
 # Changelog
 
+## scg-optimise-ci 0.2.4 (2026-12-23)
+
+- Find the changes that made tests slower before you buy a larger machine, which would hide them.
+- Compare machine sizes on equal work only, because tests can grow within days.
+
 ## scg-optimise-ci 0.2.3 (2026-12-23)
 
 - Compare before and after in the same hours. Machine speed can change during the day, and a
