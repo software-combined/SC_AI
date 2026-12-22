@@ -1,6 +1,6 @@
 {
   "name": "scg-security-audit",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Find security problems in code and live systems with read-only access. Always get a short report of what to fix first and what could not be checked.",
   "author": {"name": "Software Combined"},
   "license": "Apache-2.0"
