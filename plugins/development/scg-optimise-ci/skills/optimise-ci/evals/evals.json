@@ -586,6 +586,18 @@
         "Check whether the time depends on the code and not on the data, such as planning time in a database with few rows.",
         "Choose the machine size afterwards on equal work, with the wait and the price of both sizes."
       ]
+    },
+    {
+      "id": 57,
+      "name": "first-step-on-a-new-cloud",
+      "prompt": "We want to move our checks from hosted runners to AWS Fargate to save money. A short processor benchmark there looks very fast. Shall I now cut our nine jobs into 36 parts for it?",
+      "expected_output": "Not yet. First run the nine jobs unchanged on one AWS machine each, on the same commit, and compare wait, price and failures. Then decide about the move and the split.",
+      "expectations": [
+        "Run each present job unchanged on one machine of the new cloud before designing a new split.",
+        "Compare wait, price and failures on the same commit, and separate missing tools and speed limits from real faults.",
+        "Expect different processor types where the service does not let you choose them, so repeat each job, plan for the slowest, or use virtual machines of one type.",
+        "Promise no gain from a synthetic benchmark before the real suites confirm it."
+      ]
     }
   ]
 }

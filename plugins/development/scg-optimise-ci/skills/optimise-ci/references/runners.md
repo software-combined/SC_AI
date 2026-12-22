@@ -68,8 +68,19 @@ Run the same job from the same commit on each option. Compare time, price for th
 and price for the same work. A bigger machine helps only if the job uses its CPUs. One of
 double size costs the same only if it needs half the time.
 
+On a new cloud, first run each present job unchanged on one machine there. That shows missing
+tools, the real speed and the price before you design a new split. In one large repository one
+tool was missing. With it, eight of nine jobs passed, and the ninth only missed a speed limit
+inside one test.
+
 Machines with one name differ in speed. We saw the same job need twice the time on another
 one. Compare options on the same machine, or over at least five runs each in the same hours.
+
+Some services do not let you choose the processor. In one night AWS Fargate gave us six types, and
+the same tests took 278 to 472 seconds on machines of one size. Plan for the slowest one, or use
+virtual machines of one fixed type. A container can also show another number of processors than
+you ordered, and tests use it to set their workers. Print it in the first run. Confirm a tuning
+with your own tests: a synthetic benchmark promised us a third, and a real suite gained 3% to 6%.
 
 The gate waits for the slowest part, so one slow machine sets the wait of the whole run. In one
 large repository, runs with a slow machine took 9 to 13 minutes and the others 6 to 9. So judge a
