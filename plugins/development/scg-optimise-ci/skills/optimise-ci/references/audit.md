@@ -79,9 +79,13 @@ down the start and end of each command. Look for:
 
 - the same build, type check, installation or browser download done twice, in one
   job or across jobs;
-- loading instead of testing: time one test file alone, then with others in one
-  process. If most of the time is loading code, sharing the load beats more
-  machines;
+- loading instead of testing. The bundled `ci_loading.py` measures it for any
+  runner that writes a JUnit report. Put your own command behind it:
+  `python3 -I <plugin-root>/scripts/ci_loading.py npx vitest run --reporter=junit --outputFile={report}`.
+  If most of the work is not testing, [fix that](fixes.md#2-remove-repeated-work)
+  before you split the tests or buy machines;
+- one processor that does the work of four. The same script shows it: the processor
+  time is then no higher than the time on the clock;
 - commands that wait for each other but share nothing;
 - slow uploads, retries and clean-up after the last test;
 - the longest single check that cannot be split. It sets the shortest possible wait.

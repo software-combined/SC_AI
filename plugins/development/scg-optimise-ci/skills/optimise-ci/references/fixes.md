@@ -15,7 +15,7 @@ Each part removes one kind of waste. Start with the largest row of the audit.
 - Stop a run at its first failure if people fix one fault at a time.
 - Put cheap rules (text, format, generated files) in a small job of their own, before
   the expensive jobs. Keep rules about the title or description in a separate small
-  workflow, so that an edit to the text never cancels or restarts the tests.
+  workflow, so that an [edit to the text](#when-only-the-text-changes) never restarts the tests.
 - Group local edits before a push. Count how often agents run the full set.
 - A schedule needs an owner, a named revision and a failure report someone reads. An
   old pass never proves a newer commit.
@@ -27,6 +27,26 @@ the fault and make the slowest waits longer.
 On some providers a skipped job counts as a pass. Never let an edit, a filter or a
 condition create a skipped required check on a commit that failed or never ran.
 
+### When only the text changes
+
+GitHub sends the event `edited` for a new title, a new description and a new target branch.
+If no check reads the text, skip the jobs of an edit that keeps the target branch: run them
+if `github.event.action != 'edited' || github.event.changes.base.ref.from != ''`. Give such an
+edit its own concurrency group, or it stops the checks that are busy. Step 3 counts there too.
+If a check does read some lines, such as a review record, build this:
+
+1. A workflow of its own for `edited`, with one small job. It compares the old text with the
+   new one and answers one question: must the checks run again? These jobs wait for each other
+   and never cancel each other. If the job breaks, the checks run.
+2. Only a yes starts the checks. Name their concurrency group after the number of the change
+   and the commit. A new start then stops the old one, but never a later push.
+3. The job with the required name exists only when the checks ran. In every other case it has
+   another name, because its skip would count as a pass. GitHub shows the raw formula as the
+   name of a job that never started, so a rule that reads job names must know that text.
+4. Test it on a real change before you trust it: an edit without such a line, a changed line,
+   a changed line and then a push, and a run that you cancel. Look each time at what the merge
+   button allows.
+
 ## 2. Remove repeated work
 
 - Build once in a run and share the result. Keep the final build with its real target
@@ -35,6 +55,13 @@ condition create a skipped required check on a commit that failed or never ran.
 - Share loading. If start-up is most of a test's time, run many test files in one
   process. Keep apart only the files that change shared state. Prove it: same tests,
   same results, in more than one order.
+- Load less where files must stay apart. Join a large shared package into one file before
+  the tests start, as Vitest does with `deps.optimizer`. Turn that on in CI only, because its
+  store does not notice a changed source. Leave out packages whose classes the tests compare.
+- Use every processor. Many Python suites run in one process. `pytest-xdist` runs several, and
+  the coverage results of all of them still count together.
+- Keep the temporary files of database tests in memory. The disk of a container can be very
+  slow for programs that force each write.
 - Create expensive test data only when a test first uses it. Share data that never
   changes. Give each test its own copy of data that does, and clean up on failure.
 - Fetch less. A blobless clone keeps history for comparison; a shallow one may not.
@@ -55,6 +82,8 @@ splits by measured time, if its gate does the same.
 
 - Compare the wait and the machine time for several numbers of parts. Often about 90
   seconds of checks for each part is the best balance. A small project needs no split.
+- First move work from the longest job to a short one, and look for the same check in two
+  jobs. That costs nothing. Then find every rule and list that names the old place.
 - The longest check that cannot be split sets the shortest wait. Split or speed up that
   one first.
 - Let each machine work out its own part from the commit. A planning job adds its own
