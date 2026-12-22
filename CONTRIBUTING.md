@@ -61,6 +61,8 @@ still needs review. Use sample data only.
   merging. `main` receives release merges from `development`.
 - Cyril (`SC-Cyril`) and Brent (`BrentJMaxwell`) are the release maintainers.
   Only they merge pull requests, create tags, and run or rerun releases.
+  The one exception is the [website agent](website/infra/README.md), which
+  merges its own website edits into `development` when their checks pass.
   Other contributors can open issues and pull requests; repository triage
   access also allows issue and pull-request management.
 - Commit subjects use `<type>: <short summary>` with type `feat`, `fix`,

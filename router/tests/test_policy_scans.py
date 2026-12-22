@@ -173,6 +173,12 @@ class PolicyScanTests(unittest.TestCase):
             'commit: refactor ' + 'request' + '_cap guard\n')
         self.assertTrue(getattr(_load(root), CAP_CHECK)())
 
+    def test_installed_npm_packages_are_ignored(self):
+        root = self._tree()
+        (root / 'site' / 'node_modules' / 'sdk').mkdir(parents=True)
+        (root / 'site' / 'node_modules' / 'sdk' / 'example.js').write_bytes(ACCOUNT_PROBE)
+        self.assertTrue(_load(root).check_publication_identifiers())
+
     def test_yaml_workflow_with_its_own_pin_is_caught(self):
         root = self._tree()
         (root / '.github' / 'workflows' / 'extra.yaml').write_text(

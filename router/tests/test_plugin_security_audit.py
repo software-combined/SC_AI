@@ -28,8 +28,8 @@ def columns(text):
 
 def coverage(text):
     """Area -> result from the tables under What we checked."""
-    section = text.split('## What we checked')[1].split('\n## ')[0]
-    rows = re.findall(r'^\| ([^|]+?) \| ([^|]+?) \| [^|]*\|$', section, re.MULTILINE)
+    section = text.split('### Step 1, application code')[1].split('\n## ')[0]
+    rows = re.findall(r'^\| ([^|]+?) \| ([^|]+?) \| [^|]*\| [^|]*\|$', section, re.MULTILINE)
     return {area: result for area, result in rows if area not in ('Area', '---')}
 
 
@@ -39,15 +39,17 @@ class SecurityAuditTests(unittest.TestCase):
         self.report = self.folder / 'report.md'
         self.output = self.folder / 'report.html'
 
-    def build(self):
-        return subprocess.run([sys.executable, '-I', str(PLUGIN / 'scripts/build_report.py'), str(self.report)],
-                              cwd=self.folder, capture_output=True, text=True, timeout=10)
+    def build(self, *options):
+        script = PLUGIN / 'scripts/build_report.py'
+        return subprocess.run([sys.executable, '-I', str(script), *options, str(self.report)], cwd=self.folder,
+                              capture_output=True, text=True, timeout=10)
 
     def page(self, text):
         self.report.write_text(text, encoding='utf-8')
         result = self.build()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(Path(result.stdout.strip()), self.output)
+        self.note = result.stderr
         return self.output.read_text(encoding='utf-8')
 
     def test_marketplace_delivers_the_same_review_to_both_clients(self):
@@ -96,6 +98,76 @@ class SecurityAuditTests(unittest.TestCase):
         self.assertIn('Second result', page)
         self.assertNotIn('First result', page)
 
+    def handover(self, report, code, status):
+        self.report.write_text(report, encoding='utf-8')
+        result = self.build('--final')
+        self.assertEqual(result.returncode, code, result.stderr)
+        self.assertIn(status, result.stderr)
+        page = self.output.read_text(encoding='utf-8')
+        self.assertIn(f'<strong>{status}</strong>', page)
+        self.assertIn('Backups are deleted after 7 days', page)
+        self.assertEqual(self.report.read_text(encoding='utf-8'), report)
+        return page
+
+    def test_findings_only_review_cannot_finish_a_sample(self):
+        example = EXAMPLE.read_text(encoding='utf-8')
+        report = re.sub(r'(?m)^\| ([^|]+) \| (?:Checked|Not checked|Not applicable|Partly checked) \| .+$',
+                        r'| \1 | Partly checked | One sample read. | To do |', example)
+        report = re.sub(r'(?m)^- \*\*Coverage review.+\n', '', report)
+        page = self.handover(report, 1, 'Draft')
+        for total in (8, 9):
+            self.assertIn(f'0 of {total} areas fully checked', page)
+        self.assertNotIn('>Done</span>', page)
+        self.assertIn('<strong>Draft</strong>', self.page(report))
+
+    def test_exhausted_access_is_partial_even_if_zero_areas_are_complete(self):
+        example = EXAMPLE.read_text(encoding='utf-8')
+        self.handover(example, 3, 'Partial audit')
+        blocked = re.sub(r'(?m)^\| ([^|]+) \| (?:Checked|Not checked|Not applicable|Partly checked) \| .+$',
+                         r'| \1 | Partly checked | Read summary only. | Blocked · Read denied · Owner to verify. |',
+                         example).replace('2 | 2 | 0 | Release', '2 | 0 | 2 | Release')
+        blocked = blocked.replace('1 | 1 | 0 | Service', '1 | 0 | 1 | Service')
+        blocked = blocked.replace('code:** Checked', 'code:** Partly checked · 0 of 8 areas fully checked')
+        page = self.handover(blocked.replace('6 of 9', '0 of 9'), 3, 'Partial audit')
+        self.assertIn('0 of 9 areas fully checked', page)
+        self.assertNotIn('>Done</span>', page)
+
+    def test_only_an_explicit_limit_can_exclude_a_step(self):
+        example = EXAMPLE.read_text(encoding='utf-8')
+        limited = re.sub(r'(?m)^\| 2 \| (?:Production account|Security tracker) .+\n', '', example)
+        start, rest = limited.split('### Step 2, deployed systems')
+        rest = re.sub(r'(?m)^\| ([^|]+) \| (?:Checked|Not checked|Partly checked) \| .+$',
+                      r'| \1 | Outside scope | User requested code only. | None |', rest)
+        limited = start.replace('Partly checked · 6 of 9 areas fully checked', 'Outside scope')
+        report = limited + '### Step 2, deployed systems' + rest
+        self.handover(report, 1, 'Draft')
+        self.handover(report.replace('— Full', '— Limited · Code only'), 0, 'Limited review')
+
+    def test_complete_audit_can_have_findings_but_no_unfinished_work(self):
+        report = re.sub(r'(?m)\| (?:Not checked|Partly checked) \| .+ \| Blocked · .+$',
+                        '| Checked | Inspected the full record. | None |', EXAMPLE.read_text(encoding='utf-8'))
+        report = report.replace('1 | 0 | 1 | Hosting', '1 | 1 | 0 | Hosting')
+        report = report.replace('Partly checked · 6 of 9 areas fully checked', 'Checked')
+        self.handover(report, 0, 'Full audit')
+        row = next(line for line in report.splitlines() if line.startswith('| Admin access |'))
+        cases = [
+            (row, ''), (row, row + '\n' + row), ('1 | 1 | 0 | Hosting', '2 | 1 | 0 | Hosting'),
+            ('| Checked |', '| Probably |'), ('| None |', '| To do |'), ('**Fact check:** Done', '**Fact check:** No'),
+            ('**Coverage review** — Done ·', '**Coverage review** —'), ('— Full', '— Limited · '),
+            ('| Checked |', '| Not applicable |'), ('| Checked |', '| Outside scope |'),
+            ('Release list', '{{Missing source}}'), ('| Checked |', '| Not checked |'),
+            ('code:** Checked', 'code:** Not checked'), ('### Scope inventory', '### Missing'),
+        ]
+        for before, after in cases:
+            with self.subTest(before=before, after=after):
+                self.handover(report.replace(before, after), 1, 'Draft')
+
+    def test_a_single_unfinished_area_prevents_handover(self):
+        example = EXAMPLE.read_text(encoding='utf-8')
+        for work in ('To do', 'None', 'Blocked · Access denied', 'Blocked ·  · Ask owner'):
+            with self.subTest(work=work):
+                self.handover(re.sub(r'Blocked · Restore .+ \|', work + ' |', example), 1, 'Draft')
+
     def test_only_a_missing_report_is_an_error(self):
         self.assertNotEqual(self.build().returncode, 0)
         self.assertFalse(self.output.exists())
@@ -118,6 +190,43 @@ class SecurityAuditTests(unittest.TestCase):
         self.assertIn('<td data-label="Area"><div>Backups</div></td>', page)
         self.assertNotIn('---', page)
 
+    def test_each_step_result_comes_from_its_own_table(self):
+        def table(*results):
+            return '| Area | Result |\n| --- | --- |\n' + ''.join(f'| Any | {result} |\n' for result in results)
+        count = 'Partly checked · {} of {} areas fully checked'.format
+        # Name: the typed result, what is under its heading, the result on the page. The first six are typed wrong.
+        steps = {
+            'Wrong count': (count(1, 8), table('Partly checked', 'Not checked', 'Not applicable'), count(0, 2)),
+            'Wrong count, more words': (count(2, 2) + ' (live excluded)', table('Checked', 'Not checked'),
+                                        count(1, 2) + ' (live excluded)'),
+            'Open area hidden': ('Checked', table('Checked', 'Partly checked'), count(1, 2)),
+            'All checked': ('Partly checked', table('Checked', '**Checked** · code', 'Not applicable'), 'Checked'),
+            'None checked': ('Checked · 3 of 5 apps', table('Not checked', 'Not checked'),
+                             'Not checked · 3 of 5 apps'),
+            'Two apps': (count(1, 1), table('Checked') + '#### Second app\n' + table('Not checked'), count(1, 2)),
+            'No count, more words': ('**Partly checked** · no backups', table('Checked', 'Not checked'),
+                                     '**Partly checked** · 1 of 2 areas fully checked · no backups'),
+            'Right count': ('Partly checked · 1 of 2 areas fully\n  checked (live excluded)',
+                            table('Checked', 'Not checked'), count(1, 2) + ' (live excluded)'),
+            'Unclear table': (count(1, 2), table('Checked', 'Looks fine', 'Not checked'), count(1, 2)),
+            'No table': (count(1, 2), 'We ran out of time.\n', count(1, 2)),
+            'No count': ('Partly checked', table('Checked', 'Not checked'), count(1, 2)),
+        }
+        summary = ''.join(f'- **{name}:** {typed}\n' for name, (typed, _, _) in steps.items())
+        history = ('- 3 of 8 areas need a login.\n\n'
+                   f'| Step | Last audit |\n| --- | --- |\n| Wrong count | {count(1, 8)} |\n')
+        details = ''.join(f'\n### {name}\n\n{text}' for name, (_, text, _) in steps.items())
+        page = self.page(summary + history + details)
+        shown = dict(re.findall(r'<th scope="row">(.+?)</th><td>(.+?)</td>', page))
+        expected = {name: result.replace('**', '').replace(' · ', ' ', 1) for name, (_, _, result) in steps.items()}
+        self.assertEqual({name: re.sub('<[^>]+>', '', text) for name, text in shown.items()}, expected)
+        self.assertIn('Partly checked</span> 1 of 8 areas fully checked</div></td></tr></tbody></table>', page)
+        self.assertIn('<li>3 of 8 areas need a login.</li>', page)
+        wrong = list(steps)[:6]
+        self.assertEqual(self.note.splitlines()[1:], [f'- **{name}:** {steps[name][2]}' for name in wrong])
+        self.page(EXAMPLE.read_text(encoding='utf-8'))
+        self.assertEqual(self.note, '')
+
     def test_ratings_and_details_become_labels_and_tables(self):
         page = self.page('| Critical | High | Medium | Low |\n| --- | --- | --- | --- |\n| 0 | 2 | 1 | 1 |\n\n'
                          '**High** · Confirmed · since May\n\n'
@@ -130,7 +239,7 @@ class SecurityAuditTests(unittest.TestCase):
         words = set(re.findall(r'^\| ([^|]+) \| [^|]+ \|$', guide, re.MULTILINE)) - {'Rating', 'Result', '---'}
         page = self.page('\n\n'.join(words))
         self.assertEqual({word for word in words if f'>{word}</span>' in page}, words)
-        self.assertEqual(len(words), 8)
+        self.assertEqual(len(words), 9)
 
     @unittest.skipUnless(os.name == 'posix', 'the command is for a POSIX shell')
     def test_the_settings_command_shows_names_and_never_values(self):

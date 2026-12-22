@@ -1,0 +1,105 @@
+name: Website agent
+
+on:
+  push:
+    branches: [development]
+  workflow_dispatch:
+    inputs:
+      from:
+        description: Compare from this commit (full id)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  # Every merge is reviewed, in order.
+  group: website-agent
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  scope:
+    name: Find affected website sections
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      affected: ${{ steps.scope.outputs.affected }}
+      image: ${{ steps.scope.outputs.image }}
+      from: ${{ steps.scope.outputs.from }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - id: scope
+        env:
+          FROM: ${{ inputs.from || github.event.before }}
+        run: |
+          set -euo pipefail
+          from=$(git rev-parse --verify --end-of-options "$FROM^{commit}")
+          echo "from=$from" >> "$GITHUB_OUTPUT"
+          node website/agent/src/scope.mjs "$from" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+
+  run:
+    name: Review the website
+    needs: scope
+    # Off until the agent stack exists (website/infra/README.md).
+    if: >-
+      github.ref == 'refs/heads/development' && vars.WEBSITE_AGENT_ENABLED == 'true'
+      && (needs.scope.outputs.affected == 'true' || needs.scope.outputs.image == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: sc-ai-website-agent
+      FROM_SHA: ${{ needs.scope.outputs.from }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@cbe3b392738ccf3f987d68400dafcf4b0624a56c
+        with:
+          role-to-assume: ${{ secrets.WEBSITE_AGENT_ROLE }}
+          aws-region: ap-southeast-2
+          mask-aws-account-id: true
+      - name: Read the stack
+        run: |
+          set -euo pipefail
+          aws cloudformation describe-stacks --stack-name "$STACK" --query 'Stacks[0].Outputs' --output json > "$RUNNER_TEMP/outputs.json"
+          for name in ClusterName ImageRepository SecurityGroupId SubnetIds; do
+            value=$(jq -er --arg name "$name" '.[] | select(.OutputKey == $name).OutputValue' "$RUNNER_TEMP/outputs.json")
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+      - name: Update the image
+        if: needs.scope.outputs.image == 'true'
+        run: |
+          set -euo pipefail
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${ImageRepository%%/*}"
+          docker build --tag "$ImageRepository:current" website/agent
+          docker push --quiet "$ImageRepository:current"
+      - name: Run the agent
+        if: needs.scope.outputs.affected == 'true'
+        # This log is public. Results go to the pull request and the run record.
+        run: |
+          set -euo pipefail
+          network=$(jq -cn --arg subnets "$SubnetIds" --arg group "$SecurityGroupId" \
+            '{awsvpcConfiguration: {subnets: ($subnets | split(",")), securityGroups: [$group], assignPublicIp: "ENABLED"}}')
+          overrides=$(jq -cn --arg from "$FROM_SHA" --arg to "$GITHUB_SHA" \
+            '{containerOverrides: [{name: "agent", environment: [{name: "FROM_SHA", value: $from}, {name: "TO_SHA", value: $to}]}]}')
+          task=$(aws ecs run-task --cluster "$ClusterName" --task-definition ai-website-agent --launch-type FARGATE \
+            --network-configuration "$network" --overrides "$overrides" --query 'tasks[0].taskArn' --output text)
+          [ "$task" != None ] || { echo "ECS did not start the task"; exit 1; }
+          # One wait lasts up to 10 minutes. The agent stops itself after 45.
+          for _ in 1 2 3 4 5; do
+            aws ecs wait tasks-stopped --cluster "$ClusterName" --tasks "$task" 2>/dev/null && break
+          done
+          code=$(aws ecs describe-tasks --cluster "$ClusterName" --tasks "$task" \
+            --query 'tasks[0].containers[0].exitCode' --output text)
+          [ "$code" = 0 ] || { echo "the agent did not finish successfully (exit code $code); see its run record"; exit 1; }

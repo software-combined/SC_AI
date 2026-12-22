@@ -47,39 +47,91 @@ say what would confirm it. Include likely issues.
   “Owner to confirm”.
 - **Evidence.** Give the file, line and version, or the setting and the date you
   saw it. Leave out secret values, personal details and account numbers.
-- **What we checked.** Give every area one of the results below. Say what you
-  saw. Start with the worst issue, such as “High · Issue 1.” For a gap, say what
-  you tried, what is missing and who can help.
+- **Requested scope.** Start with `Full`. Use `Limited · <the person's instruction>`
+  only for a limit they set, including a sample or a recheck of named issues.
+  Show what that leaves out. A missing permission never narrows the request.
+
+## Account for the work
+
+Keep the template headings, columns, areas and labels. Use one row per area.
+In the private working list, match each target to its applicable areas,
+evidence references, results and remaining work. Reconcile that list against
+the source registers and the request. Include new targets as they appear.
+
+In **Scope inventory**, group targets once per step. Identify the group and
+dated source. Include applications, repositories and versions for Step 1.
+Account for environments, accounts, services and ticket sources for Step 2.
+Count a target as **Reviewed** only when all its applicable checks are done.
+Count it once as **Blocked** if only unavailable checks remain. Never count
+it in both columns. Leave accessible work outstanding until you finish it.
+Before handover, Reviewed plus Blocked must equal In scope in every row.
+Omit inventory rows for a wholly excluded step. Never invent totals. If the
+inventory itself is unknown, describe the missing source and return a draft.
+
+In **Details**, identify the evidence and its reach. Give the issue number
+where relevant. For each gap, say which targets remain, what you tried and
+what you learned. Explain exclusions with evidence or the person's instruction.
 
 | Result | Meaning |
 | --- | --- |
-| Checked | You read the code or live settings that control this area. In a large product, search all of it and read the parts that matter. A policy, ticket, setup file or sign-in is not enough. |
-| Partly checked | You read some of it, or only the plan for it. |
-| Not checked | You could not read it, or did not get to it. |
-| Not applicable | The product does not have it. |
+| Checked | You examined the controlling code or settings for every applicable target in scope. A sign-in, policy or sample alone cannot establish full coverage. |
+| Partly checked | You saw only some of the evidence or only the plan. |
+| Not checked | You saw none of the necessary evidence. |
+| Not applicable | Evidence shows the feature or system is absent. |
+| Outside scope | The person explicitly excluded this area. |
 
-A step is Checked only when all its areas are Checked or Not applicable.
-Otherwise add the count: “Partly checked · 6 of 9 areas fully checked”. Do not
-count areas that are not applicable. Keep all the headings, areas, table columns
-and labels. The rest can change to suit the audit.
+Use **Remaining work** as follows.
 
-## Check the facts
+- `To do` means accessible work remains. Finish it, including after a worker
+  stops early. Effort, elapsed time and representative examples are never blockers.
+- `Blocked · <specific reason> · <owner and next check>` applies only after
+  permitted alternatives run out. Respect safety limits and owner restrictions.
+  Use this for each remaining Partly checked or Not checked area.
+- `None` applies to Checked, Not applicable and Outside scope.
 
-The fact checker uses the [checklist](checks.md) and the same read-only access.
-It replies with corrections.
+Count only Checked areas in the numerator. Exclude Not applicable and Outside
+scope from the denominator. A finding can remain open in a fully checked area.
+
+## Check the facts and coverage
+
+The independent reviewer uses the [checklist](checks.md) and the same read-only
+limits. Return corrections and two separate decisions.
 
 1. Open the evidence for every issue. Try to prove the issue wrong. Look for a
    control that already stops it. Check the numbers, rating and owner.
-2. Open the code or settings behind every “Checked”. Use the checklist to look
-   for serious problems that the report missed. Start with customer data, admin
-   actions and anything open to the internet. Check that every gap says the
-   right thing.
+2. Check the evidence behind every “Checked”. Independently compare the request
+   and source registers with the working list, inventory, exclusions and totals.
+   Match each applicable row to its worker's return or the lead's documented
+   fallback. Return any missing evidence to the lead.
+   Challenge each partial, unchecked or excluded area. Look for omitted targets,
+   unused authorised sources and samples presented as full coverage. If a step
+   has zero fully checked areas, explain why each gap is unavoidable or send
+   the accessible work back to the lead.
 3. Read only the top part. Say what is wrong, what to do first and who does it.
    If that is hard, say what to cut.
 4. List long sentences, unexplained terms and repeated points. Suggest simpler
    words. Point out any secret, personal detail or account number.
 
-Then correct the report. Remove what is wrong. Change what is not proven to
-“Likely”. If you still disagree, say so in the issue. Mark the fact check “Done”
-only when the checker saw the evidence behind every issue and every “Checked”.
-Otherwise write “Partly checked · ” and the part it did not see.
+Correct errors and explain any remaining uncertainty. Mark **Fact check**
+`Done` only after the reviewer verifies the evidence for all findings and
+Checked areas. Mark **Coverage review** `Done · <what the reviewer reconciled>`
+only after the reviewer accounts for every target, exclusion and blocker.
+Otherwise use `Not done` and describe what remains. Reopen both decisions
+when evidence, scope or conclusions change.
+
+## Hand over the report
+
+Run the report script with `--final` after the reviews and after any correction.
+The script checks the declarations. Only the reviewer can verify their truth.
+
+- Exit 1 means **Draft**. Correct the stated problem, finish accessible work
+  and run the check again. Never treat a saved page as proof of completion.
+- Exit 3 means **Partial audit**. Return the findings with the verified
+  blockers, owners and next checks. Keep the full request open.
+- Exit 0 means **Full audit** or **Limited review**. Use the exact status
+  shown. A limited review covers only the person's narrower request.
+- If the script cannot run or save the page, return the Markdown as **Draft**.
+
+Use the same status in the reply, report summary and any export. If asked to
+send the report when complete, a draft or partial result does not qualify.
+Follow the privacy and handover instructions in the skill.

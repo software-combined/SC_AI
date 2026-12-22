@@ -45,4 +45,5 @@ Windows, macOS and Linux before release. Report missing evidence explicitly.
 | A release, version or changelog | [Releasing](docs/release/releasing.md) |
 | A Codex or Claude Code upgrade | [Compatibility](docs/release/compatibility.md#compatibility-rule) |
 | A plugin or skill under `plugins/` | [Agent plugins](docs/plugins/agent-plugins.md) |
+| The public AI website, its agent or its publishing | [AI website operations](website/infra/README.md) |
 | Anything else | [Documentation index](docs/README.md), [Glossary](docs/GLOSSARY.md) |

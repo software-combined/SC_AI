@@ -1,0 +1,253 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  AI website agent: a Fargate task that GitHub Actions starts after a merge to
+  development. Nothing runs, and nothing is charged for compute, between runs.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  SubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Public subnets. The task needs outbound HTTPS and accepts no inbound traffic.
+  GitHubAppId:
+    Type: String
+    Description: >-
+      GitHub App installed on this repository only, with read and write access
+      to contents and pull requests, and read access to checks.
+  GitHubAppKeyArn:
+    Type: String
+    Description: Secrets Manager secret holding that app's private key (PEM, plain text).
+    AllowedPattern: '^arn:aws[A-Za-z-]*:secretsmanager:[a-z0-9-]+:\d{12}:secret:.+$'
+  Model:
+    Type: String
+    Default: global.anthropic.claude-opus-5-6
+    Description: >-
+      Amazon Bedrock inference profile. Claude Opus 5.6 needs 30-day data
+      retention turned on for the account. Use
+      global.anthropic.claude-opus-5-5 if it is off.
+  Repository:
+    Type: String
+    Default: software-combined/SC_AI
+  ImmutableSubjectPrefix:
+    Type: String
+    Description: >-
+      Repository IDs GitHub emits in an immutable OIDC subject
+      (owner@id/repo@id), accepted beside the classic form.
+
+Resources:
+  Images:
+    Type: AWS::ECR::Repository
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: >-
+          {"rules":[{"rulePriority":1,"selection":{"tagStatus":"untagged",
+          "countType":"imageCountMoreThan","countNumber":5},"action":{"type":"expire"}}]}
+
+  Records:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-old-runs
+            Status: Enabled
+            Prefix: runs/
+            ExpirationInDays: 365
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RetentionInDays: 90
+
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      CapacityProviders: [FARGATE]
+
+  SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: AI website agent, outbound HTTPS only
+      VpcId: !Ref VpcId
+      SecurityGroupEgress:
+        - Description: GitHub, Amazon Bedrock and AWS APIs
+          IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+
+  # Starts the container: pulls the image, reads the key and writes logs.
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: start-task
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: '*'
+              - Effect: Allow
+                Action: [ecr:BatchCheckLayerAvailability, ecr:BatchGetImage, ecr:GetDownloadUrlForLayer]
+                Resource: !GetAtt Images.Arn
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Logs.Arn
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref GitHubAppKeyArn
+
+  # What the running agent can do: call Claude and write its run records.
+  TaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: run-agent
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+                Resource:
+                  - arn:aws:bedrock:*::foundation-model/anthropic.claude-*
+                  - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*.anthropic.claude-*
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub ${Records.Arn}/*
+
+  Task:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: ai-website-agent
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '512'
+      Memory: '1024'
+      RuntimePlatform:
+        CpuArchitecture: X86_64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt TaskRole.Arn
+      ContainerDefinitions:
+        - Name: agent
+          Image: !Sub ${Images.RepositoryUri}:current
+          Essential: true
+          Environment:
+            - {Name: REPOSITORY, Value: !Ref Repository}
+            - {Name: BASE_BRANCH, Value: development}
+            - {Name: MODEL, Value: !Ref Model}
+            - {Name: RECORDS_BUCKET, Value: !Ref Records}
+            - {Name: GITHUB_APP_ID, Value: !Ref GitHubAppId}
+          Secrets:
+            - {Name: GITHUB_APP_KEY, ValueFrom: !Ref GitHubAppKeyArn}
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref Logs
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: run
+
+  # GitHub Actions on development: update the image, start a run, read its exit code.
+  StarterRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Builds and starts the AI website agent from the development branch only.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${Repository}:ref:refs/heads/development
+                  - !Sub repo:${ImmutableSubjectPrefix}:ref:refs/heads/development
+      Policies:
+        - PolicyName: start-agent
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:BatchGetImage
+                  - ecr:CompleteLayerUpload
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:InitiateLayerUpload
+                  - ecr:PutImage
+                  - ecr:UploadLayerPart
+                Resource: !GetAtt Images.Arn
+              - Effect: Allow
+                Action: ecs:RunTask
+                Resource: !Sub arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:task-definition/ai-website-agent:*
+                Condition:
+                  ArnEquals:
+                    ecs:cluster: !GetAtt Cluster.Arn
+              - Effect: Allow
+                Action: ecs:DescribeTasks
+                Resource: '*'
+                Condition:
+                  ArnEquals:
+                    ecs:cluster: !GetAtt Cluster.Arn
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource: [!GetAtt ExecutionRole.Arn, !GetAtt TaskRole.Arn]
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: ecs-tasks.amazonaws.com
+              - Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Sub arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${AWS::StackName}/*
+
+Outputs:
+  ClusterName:
+    Value: !Ref Cluster
+  ImageRepository:
+    Value: !GetAtt Images.RepositoryUri
+  RecordsBucket:
+    Description: Run records. latest.json is the current state.
+    Value: !Ref Records
+  SecurityGroupId:
+    Value: !Ref SecurityGroup
+  StarterRoleArn:
+    Description: Value of the WEBSITE_AGENT_ROLE GitHub Actions secret.
+    Value: !GetAtt StarterRole.Arn
+  SubnetIds:
+    Value: !Join [',', !Ref SubnetIds]

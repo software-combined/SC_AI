@@ -1,0 +1,109 @@
+name: Website
+
+on:
+  pull_request:
+    # The build reads these model, skill, plugin and version files, so they change the page too.
+    paths: &site
+      - 'website/**'
+      - '.github/workflows/website*.yml'
+      - 'router/ai_router/models.json'
+      - 'router/packaging/VERSION'
+      - '.agents/plugins/marketplace.json'
+      - 'plugins/**/SKILL.md'
+      - 'skills/**/SKILL.md'
+  push:
+    branches: [main]
+    paths: *site
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  # Let a publication finish. A newer pull-request commit replaces the check.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Build and check website
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/**/package-lock.json
+      - name: Build and validate
+        working-directory: website
+        run: |
+          npm ci
+          npm run check
+          echo "$GITHUB_SHA" > dist/build.txt
+      - name: Test the website agent
+        working-directory: website/agent
+        run: |
+          npm ci --ignore-scripts
+          npm test
+      - name: Test the website observer
+        working-directory: website/observer
+        run: npm test
+      - name: Lint infrastructure
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lint"
+          "$RUNNER_TEMP/lint/bin/pip" install --quiet --disable-pip-version-check cfn-lint==1.56.3
+          "$RUNNER_TEMP/lint/bin/cfn-lint" website/infra/*.yaml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: website
+          path: website/dist
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish to ai.softwarecombined.com
+    needs: check
+    # Off until the hosting stack exists (website/infra/README.md).
+    if: github.ref == 'refs/heads/main' && vars.WEBSITE_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: sc-ai-website
+    steps:
+      # This job holds AWS credentials, so it runs no repository or npm code.
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: website
+          path: dist
+      - uses: aws-actions/configure-aws-credentials@cbe3b392738ccf3f987d68400dafcf4b0624a56c
+        with:
+          role-to-assume: ${{ secrets.WEBSITE_ROLE }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+      - name: Upload and refresh
+        run: |
+          set -euo pipefail
+          output() {
+            aws cloudformation describe-stacks --stack-name "$STACK" \
+              --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text
+          }
+          bucket=$(output BucketName); echo "::add-mask::$bucket"
+          distribution=$(output DistributionId); echo "::add-mask::$distribution"
+          # New assets first, so no visitor gets a page that names a missing file.
+          aws s3 sync dist "s3://$bucket" --exclude '*.html' --cache-control 'public,max-age=300' --only-show-errors
+          aws s3 sync dist "s3://$bucket" --delete --cache-control 'public,max-age=300' --only-show-errors
+          invalidation=$(aws cloudfront create-invalidation --distribution-id "$distribution" \
+            --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$distribution" --id "$invalidation"
+      - name: Confirm the live website is this build
+        run: |
+          live=$(curl --fail --silent --show-error --retry 5 --retry-all-errors https://ai.softwarecombined.com/build.txt)
+          [ "$live" = "$(cat dist/build.txt)" ] || { echo "the live website serves another build: $live"; exit 1; }
+          curl --fail --silent --show-error --output /dev/null https://ai.softwarecombined.com/

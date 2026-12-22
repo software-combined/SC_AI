@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.7.20
+
+- Ship scg-security-audit 0.4.0 to finish accessible work, review coverage
+  independently and keep unfinished reports in draft.
+
+## 1.7.19
+
+- Ship scg-security-audit 0.3.1 to count the checked areas from the report's
+  own tables, so the summary always matches them.
+
 ## 1.7.18
 
 - Ship scg-security-audit 0.3.0 to always hand back a report, flag what it

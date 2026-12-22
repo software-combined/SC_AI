@@ -4,7 +4,9 @@ SC_AI groups the local Router and reusable agent plugins in one repository.
 `router/` owns runtime, installation, build, tests, and infrastructure.
 `plugins/` owns the marketplace packages; `skills/manage-router` and the root
 plugin manifests retain the separate `scg-openrouter` setup identity.
-Shared guides live in `docs/`. Plugins define task instructions; provider
+Shared guides live in `docs/`. `website/` owns the public landing page and
+its Node build; see [its guide](../website/README.md). It ships separately
+from Router and plugin releases. Plugins define task instructions; provider
 adapters and transport stay in Router. Plugins have their own release versions.
 Place new modules within the boundaries below, and update this map when
 responsibilities change.

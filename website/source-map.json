@@ -1,0 +1,83 @@
+{
+  "sections": [
+    {
+      "id": "hero",
+      "about": "The opening statement of what the AI offering is and who it helps.",
+      "files": ["website/src/content/site.json"],
+      "sources": ["README.md"]
+    },
+    {
+      "id": "outcomes",
+      "about": "The benefits: better code quality, faster delivery and real customer problems solved sooner.",
+      "files": ["website/src/content/site.json"],
+      "sources": ["README.md", "plugins/README.md"]
+    },
+    {
+      "id": "router",
+      "about": "What the router does and which models and providers it connects.",
+      "files": ["website/src/content/site.json"],
+      "sources": ["README.md", "router/README.md", "router/ai_router/models.json", "router/ai_router/provider_defs.py"]
+    },
+    {
+      "id": "controls",
+      "about": "The router's privacy, cost and usage controls.",
+      "files": ["website/src/content/site.json"],
+      "sources": [
+        "README.md",
+        "docs/legal/publication.md",
+        "docs/operations/keys-and-access.md",
+        "docs/clients/thread-spend.md",
+        "router/ai_router/models.json"
+      ]
+    },
+    {
+      "id": "router-app",
+      "about": "A drawn copy of the router desktop app and the Chat spend panel. Its wording is in site.json, its drawing in render.mjs and styles.css.",
+      "files": ["website/src/content/site.json", "website/src/render.mjs", "website/src/styles.css"],
+      "sources": [
+        "docs/start/desktop-menu.md",
+        "docs/DESIGN.md",
+        "docs/UI-UX.md",
+        "router/ai_router/thread_spend_ui",
+        "plugins/development/scg-chat-spend"
+      ]
+    },
+    {
+      "id": "codebase",
+      "about": "How the plugins set up guardrails and speed up work in new and legacy codebases.",
+      "files": ["website/src/content/site.json"],
+      "sources": ["plugins"]
+    },
+    {
+      "id": "skills",
+      "about": "The individual skills and what each one is for.",
+      "files": ["website/src/content/site.json"],
+      "sources": ["plugins", "skills"]
+    },
+    {
+      "id": "download",
+      "about": "Where to get the router, which platforms it supports, its current version, the prompts that ask an assistant to install it, and other ways to use the code and skills.",
+      "files": ["website/src/content/site.json"],
+      "sources": [
+        "router/packaging/download-page/index.html",
+        "docs/release/native-installers.md",
+        "docs/start/setup.md",
+        "docs/start/agent-install-prompt.md",
+        "docs/plugins/agent-plugins.md",
+        ".agents/plugins/marketplace.json"
+      ]
+    },
+    {
+      "id": "rollout",
+      "about": "How a team installs the tools and stays up to date.",
+      "files": ["website/src/content/site.json"],
+      "sources": ["docs/start/setup.md", "docs/operations/updates.md", "docs/plugins/agent-plugins.md"]
+    },
+    {
+      "id": "limits",
+      "about": "What the tools do not do, and which client versions they support.",
+      "files": ["website/src/content/site.json"],
+      "sources": ["README.md", "docs/release/compatibility.md"]
+    }
+  ]
+}
