@@ -1,5 +1,14 @@
 # Changelog
 
+## scg-optimise-ci 0.2.1 (2026-12-22)
+
+- Measure how much of a test command is testing. A new script shows loading code and
+  set-up beside it, for any runner that writes a JUnit report.
+- Connect GitHub or Azure DevOps to AWS or Azure step by step, without stored keys.
+- Stop text edits from restarting the checks, without a skipped check that counts as a pass.
+- Add lessons from faster checks in four repositories: move work before you add machines, use
+  every processor, and expect machines with one name to differ in speed.
+
 ## scg-delivery-velocity 0.2.0 (2026-12-22)
 
 - Trace new tickets, completed work, closures, delays and bug shares over time.

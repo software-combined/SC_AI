@@ -32,6 +32,11 @@ Every large cloud sells the on-demand kind. On AWS, start one virtual machine fo
 job. On Azure, use Container Apps jobs, which run GitHub or Azure Pipelines agents and
 charge only while a job runs, or Managed DevOps Pools for Azure Pipelines. Choose the
 cloud where the team already has accounts, access rules and people who can fix it.
+[Connect it](connect.md) without stored keys.
+
+Azure Pipelines sells places for jobs, not minutes. On 22 December 2026 a place on Microsoft's
+machines cost US$40 a month. A place for your own machine cost US$15 and the machine, and one
+was free. Use the places that the team already pays for first.
 
 ## Start fast from a pinned image
 
@@ -60,7 +65,14 @@ records. Never treat a failed test that way.
 ## Compare fairly
 
 Run the same job from the same commit on each option. Compare time, price for the job
-and price for the same work. A bigger machine helps only if the job uses its CPUs.
+and price for the same work. A bigger machine helps only if the job uses its CPUs. One of
+double size costs the same only if it needs half the time.
+
+Machines with one name differ in speed. We saw the same job need twice the time on another
+one. Compare options on the same machine, or over at least five runs each. Set the time
+limit of a single test so high that only a test that hangs reaches it. The usual five seconds
+failed healthy tests on a slow machine. More machines also find unreliable tests, such as one
+that measures a page before it is ready.
 
 In a model, give each option the same runs, start times and split. Divide the work by the
 true length of the sample, or the useful share of a machine comes out too low.

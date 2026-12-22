@@ -525,6 +525,42 @@
         "Do not hide the skipped test or the failing file. Leave both blocked and ask the owner to decide.",
         "Do not raise the limit for skips, change a test or remove a file to make the gate pass."
       ]
+    },
+    {
+      "id": 52,
+      "name": "loading-instead-of-testing",
+      "prompt": "Our API test job takes 7 minutes on 4 CPUs. The runner's last line says: Duration 404s (transform 61s, collect 736s, tests 247s). Every test file imports the shared contracts package. The team wants a machine with 16 CPUs. What do you advise?",
+      "expected_output": "Most of the work is loading code. Load the shared package once, then compare machine sizes.",
+      "expectations": [
+        "Show from the numbers that loading takes about three times as long as testing.",
+        "Load the shared package once, or load less for each file, before the larger machine.",
+        "Keep the same tests, results and coverage as proof, and do not switch off the separation of the test files without that proof.",
+        "Buy the larger machine only if a comparison shows that the time falls as fast as the price rises."
+      ]
+    },
+    {
+      "id": 53,
+      "name": "text-edit-restarts-checks",
+      "prompt": "On GitHub our checks also start on `edited`, because one check reads a review line in the pull request description. A bot edits the description several times for each change, and each edit cancels and restarts nine jobs. A colleague wants to skip all jobs when only the text changed. Is that safe?",
+      "expected_output": "No. A skipped check can count as a pass, and GitHub reads only the newest run. Every run must post the check, and an edit repeats the newest result.",
+      "expectations": [
+        "Say that a skipped job with the required name can count as a pass on a commit that failed, and that a newest run without that name hides the earlier result.",
+        "Let an edit repeat the newest stored result only for the same commit, target branch and review lines, and run the checks otherwise, also after a cancelled run.",
+        "Let the edit wait for a busy run instead of cancelling it, and never post the same required check from a second workflow file.",
+        "Test the cases on a real pull request, including a harmless edit after a failed check."
+      ]
+    },
+    {
+      "id": 54,
+      "name": "connect-without-keys",
+      "prompt": "Our code is in GitHub and we want the test parts to run in our AWS account. A colleague created an access key and wants to store it as a repository secret. The bill is about US$30 a month. How do we set this up?",
+      "expected_output": "Do not store a key. Ask first if US$30 a month pays for the work. If it does, use a short-lived sign-in.",
+      "expectations": [
+        "Question the move at this bill, and offer a split on today's machines first.",
+        "Refuse the stored key. Use OpenID Connect with a role that trusts one repository and one workflow, and delete the key that exists.",
+        "Read the repository's subject from GitHub instead of guessing it, because newer repositories have numbers in it.",
+        "Prove the connection with a sign-in that works and one that is refused, and get the owner's approval for cost and code storage."
+      ]
     }
   ]
 }

@@ -1,7 +1,8 @@
 # Split checks and prove that each one ran
 
 The bundled `ci_checks.py` runs a repository's checks side by side in equal parts. Then
-it proves that each check ran and passed. It works with any language and any CI
+it proves that each check ran and passed. A check is any command that passes or fails:
+unit tests, browser tests, builds, type checks or linting. It works with any language and any CI
 provider. It needs Python 3.9 or later and Git, and no service or account. It is tested on
 Linux, macOS and Windows. Find it in `scripts`, two folders above this skill's folder.
 
@@ -95,7 +96,8 @@ a job adds its own queue and set-up.
 | Any other | A fixed number of equal jobs | The number of the job, from 0 or from 1, and the total |
 
 If the provider sells places instead of minutes, as Azure does, parts above that number
-wait in a queue. Do not plan more parts than places.
+wait in a queue. Do not plan more parts than places. If you need more, let
+[one small job](connect.md#start-all-parts-from-one-small-job) start them all.
 
 The last job always runs, fetches every results folder and calls `gate`. For GitHub Actions:
 

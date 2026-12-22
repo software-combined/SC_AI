@@ -30,6 +30,8 @@ Follow the [audit guide](references/audit.md). Its script turns run history into
 a ranked list with the monthly cost and the waiting time of each fix. Show that
 list before you change anything.
 
+- Measure how much of the longest job is testing. Often most of it loads the same code
+  again for each file, and more machines only repeat that. The guide has a script for it.
 - Compare the tests that exist with those that CI starts. CI can be fast because it
   leaves tests out. Show the owner that gap first.
 - Stop early if the typical wait is under five minutes and all fixes together
@@ -52,7 +54,7 @@ Use a step only where the audit shows that it pays. After each step, audit again
 | Stop runs nobody needs, and stop a run at its first failure | Cost | [Fixes](references/fixes.md) |
 | Remove repeated builds, downloads and loading | Both | [Fixes](references/fixes.md) |
 | Split long jobs by measured time, and prove each check | Wait | [Split](references/split.md) |
-| Choose machines by demand, on a prebuilt pinned image | Cost | [Runners](references/runners.md) |
+| Choose machines by demand, on a prebuilt pinned image | Cost | [Runners](references/runners.md), [connect a cloud account](references/connect.md) |
 | Optional: reuse passes, first beside the full run | Cost | [Reuse](references/reuse.md) |
 
 Most repositories should stop before the last row. If the repository chooses only the

@@ -14,8 +14,7 @@ Each part removes one kind of waste. Start with the largest row of the audit.
   Remove the cause. Do not build a store of passes to hide it.
 - Stop a run at its first failure if people fix one fault at a time.
 - Put cheap rules (text, format, generated files) in a small job of their own, before
-  the expensive jobs. Keep rules about the title or description in a separate small
-  workflow, so that an edit to the text never cancels or restarts the tests.
+  the expensive jobs. An [edit to the text](#when-only-the-text-changes) must not restart the tests.
 - Group local edits before a push. Count how often agents run the full set.
 - A schedule needs an owner, a named revision and a failure report someone reads. An
   old pass never proves a newer commit.
@@ -27,6 +26,37 @@ the fault and make the slowest waits longer.
 On some providers a skipped job counts as a pass. Never let an edit, a filter or a
 condition create a skipped required check on a commit that failed or never ran.
 
+### When only the text changes
+
+GitHub sends the event `edited` for a new title, a new description and a new target branch.
+It counts a required check only from the newest run of each workflow file for a commit. Two
+common answers therefore fail:
+
+- Skip the jobs of an edit in the same file. A skipped job with the required name counts as a
+  pass, even after a failure. If the newest run does not post that name, the merge waits for ever.
+- Post the same check from a second file. A harmless edit hides the second file's failure,
+  and the old pass of the first file counts again.
+
+First ask whether the tool that edits the text can stop. Then choose:
+
+1. One protected target branch, a workflow that runs only for that branch (`branches:`), and no
+   check that reads the text: do not listen to `edited`. A change that moves to this branch has
+   no result yet, so it waits for a push or a reopen.
+2. Otherwise post the check in every run of the same file. An edit waits for the busy run:
+   `cancel-in-progress: ${{ github.event.action != 'edited' }}`. When the tests ran, the last job
+   stores what they tested: change number, commit, target branch, the lines a check reads, and
+   the result. It does so after a pass, a failure and a cancel, and only the newest record counts.
+   An edit with the same values repeats that pass or failure. If a value differs, the run was
+   cancelled or nothing is stored, the tests run. A repeated failure names the failed run and the
+   way to test again: a push, or close and reopen.
+
+Compare the present state, not the last edit: a newer waiting edit replaces an older one. Do not
+keep the record in a cache, because a stored key is never overwritten.
+
+Test it on a real change and look at the merge button each time. Edit the text after a pass,
+after a failure, after a pass that a reopened run turned into a failure, and while the checks
+are busy. Change a line that a check reads, change the target, and cancel a run.
+
 ## 2. Remove repeated work
 
 - Build once in a run and share the result. Keep the final build with its real target
@@ -35,6 +65,13 @@ condition create a skipped required check on a commit that failed or never ran.
 - Share loading. If start-up is most of a test's time, run many test files in one
   process. Keep apart only the files that change shared state. Prove it: same tests,
   same results, in more than one order.
+- Load less where files must stay apart. Join a large shared package into one file before
+  the tests start, as Vitest does with `deps.optimizer`. Turn that on in CI only, because its
+  store does not notice a changed source. Leave out packages whose classes the tests compare.
+- Use every processor. Many Python suites run in one process. `pytest-xdist` runs several, and
+  the coverage results of all of them still count together.
+- Keep the temporary files of database tests in memory. The disk of a container can be very
+  slow for programs that force each write.
 - Create expensive test data only when a test first uses it. Share data that never
   changes. Give each test its own copy of data that does, and clean up on failure.
 - Fetch less. A blobless clone keeps history for comparison; a shallow one may not.
@@ -55,6 +92,8 @@ splits by measured time, if its gate does the same.
 
 - Compare the wait and the machine time for several numbers of parts. Often about 90
   seconds of checks for each part is the best balance. A small project needs no split.
+- First move work from the longest job to a short one, and look for the same check in two
+  jobs. That costs nothing. Then find every rule and list that names the old place.
 - The longest check that cannot be split sets the shortest wait. Split or speed up that
   one first.
 - Let each machine work out its own part from the commit. A planning job adds its own
