@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.7.23
+
+- Ship scg-optimise-ci 0.2.8 to run the checks on your own AWS machines at the normal
+  price, with a tested reserve and a cost tag, to compare CI runs fairly, and to find
+  the change that made tests slower.
+
 ## 1.7.22
 
 - Ship scg-optimise-ci 0.2.1 to show how much of a test run is only loading code, and to
