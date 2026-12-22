@@ -1,5 +1,25 @@
 # Changelog
 
+## scg-delivery-velocity 0.2.0 (2026-12-22)
+
+- Trace new tickets, completed work, closures, delays and bug shares over time.
+- Compare automated tests by product and review stage. Separate builds from
+  confirmed production deployments and release days.
+- Start with a team report. Include dated charts, printable tables and CSV files.
+
+## scg-optimise-ci 0.2.0 (2026-12-22)
+
+- Start with an audit. A new read-only script ranks fixes by monthly cost and
+  waiting time from the run history of any provider.
+- Collect that history from GitHub Actions or Azure Pipelines with one command.
+- Fix in a set order: stop needless runs, remove repeated work, split long jobs,
+  then choose machines by demand. Reuse of passes is an optional last step.
+- Add a check runner for any language and provider. It splits tests into equal
+  parts, and its gate refuses skipped, missing, failed or outdated results. It
+  also names the test files that nothing starts.
+- Count a saving only if its model first matches later runs. Test an owner's
+  target instead of assuming 99%. Remove old benchmark records.
+
 ## scg-security-audit 0.4.0 (2026-12-22)
 
 - Assign one worker to each applicable area across all its targets. Queue

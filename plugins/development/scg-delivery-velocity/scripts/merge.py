@@ -26,6 +26,7 @@ from collections import Counter
 sys.dont_write_bytecode = True  # leave no cache folder in the installed plugin
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from code_stats import zone  # noqa: E402
+from audit import Audit  # noqa: E402
 
 WEEK = datetime.timedelta(days=7)
 TYPES = ("bug", "feature", "task", "other")
@@ -50,7 +51,7 @@ def read(path, needed=False):
 
 
 def median(values):
-    return round(statistics.median(values), 1) if values else None
+    return round(statistics.median(values), 1) if values and None not in values else None
 
 
 def percent(part, whole):
@@ -202,10 +203,12 @@ def code_total(people):
 
 
 def hours(record, window):
+    if record.get("openedAt") is None:
+        return None
     opened, merged = window.local(record["openedAt"], "pull request"), window.local(record["mergedAt"], "pull request")
     if merged < opened:
         fail(f"pull request {record['id']} was merged before it was opened. Check its dates.")
-    return (merged - opened).total_seconds() / 3600
+    return (merged.timestamp() - opened.timestamp()) / 3600
 
 
 def lead_times(pulls, live, window, products=()):
@@ -215,7 +218,7 @@ def lead_times(pulls, live, window, products=()):
     shipped = sorted((window.local(r["finishedAt"], "delivery record"), r.get("product")) for r in live)
     several = len({product for _at, product in shipped} | set(products)) > 1
     for pull in pulls:
-        if several and not pull.get("product"):
+        if (several and not pull.get("product")) or not (pull.get("firstCommitAt") or pull.get("openedAt")):
             unmatched += 1
             continue
         merged = window.local(pull["mergedAt"], "pull request")
@@ -224,7 +227,7 @@ def lead_times(pulls, live, window, products=()):
         if not after:
             waiting += 1
             continue
-        weeks.setdefault(window.place(after[0].date()), []).append((after[0] - start).total_seconds() / 86400)
+        weeks.setdefault(window.place(after[0].date()), []).append((after[0].timestamp() - start.timestamp()) / 86400)
     return weeks, waiting, unmatched
 
 
@@ -338,6 +341,31 @@ def merge(folder):
             if not isinstance(gap, dict) or gap.get("why") not in (*NOT_READ, "absent"):
                 fail(f"{name}.json: each gap needs \"why\": \"unreadable\", \"limit\" or \"absent\". Found: {gap!r}")
     delivery, work, code = lanes.values()
+    try:
+        if delivery and "period" in results:
+            verified = (delivery.get("production") or {}).get("confidence") == "Verified"
+            for record in delivery.get("records", []):
+                if (not record.get("environment") or not record.get("product") or type(record.get("production")) is not bool
+                        or record.get("outcome") != "success"
+                        or not (record.get("version") or record.get("commit"))
+                        or record["production"] and not verified):
+                    fail("Check deployment evidence. Move unsuccessful or unverified runs to builds or gaps.")
+            if not verified and "records" in delivery:
+                delivery["gaps"] = [*(delivery.get("gaps") or []),
+                                    {"why": "unreadable", "what": "Confirmation of the production environment"}]
+        audit = Audit(results, window, lanes, unique, unreadable, lambda live: release_events(live, window))
+        results["audit"] = audit.result()
+        if "period" in results:
+            for name, field in (("work", "doneAt"), ("code", "mergedAt"), ("delivery", "finishedAt")):
+                if "records" in (lanes[name] or {}):
+                    lanes[name]["records"] = [r for r in lanes[name].get("records", [])
+                                              if window.local(r[field], name) < audit.end]
+    except (TypeError, KeyError, ValueError, AttributeError) as error:
+        fail(f"Check the audit records and dates. {error}")
+    # A file can contain tests or history without a complete list of primary events.
+    # Preserve its gap evidence, but do not give the legacy metrics an empty list.
+    if "period" in results:
+        delivery, work, code = (lane if "records" in (lane or {}) else None for lane in lanes.values())
     starts = {name: coverage_start(lane, name) for name, lane in lanes.items()}
     facts = {"missingLanes": [name for name, lane in lanes.items() if lane is None],
              "notCoveredBefore": {name: start for name, start in starts.items() if start},
@@ -384,6 +412,9 @@ def merge(folder):
         add("code", pulls, lambda records: (dict.fromkeys if pulls_unread else dict)(
             {"prCycleHours": median([hours(r, window) for r in records])}))
         facts["code"] = code_facts(code, inside(pulls), large, window)
+        missing = sum(r.get("openedAt") is None for r in inside(pulls))
+        if missing:
+            facts["notAvailable"].setdefault("code", []).append({"what": f"Opening times for {missing} requests"})
         if pulls_unread:
             facts["code"].update(dict.fromkeys(("pullRequests", "medianHoursOpen", "withoutOtherApproval",
                                                 "withoutOtherApprovalSharePercent",

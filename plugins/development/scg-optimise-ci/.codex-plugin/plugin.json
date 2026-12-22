@@ -1,17 +1,17 @@
 {
   "name": "scg-optimise-ci",
-  "version": "0.1.20",
-  "description": "Diagnose slow, failing or blocked CI, billing, repeated work and test growth. Protect coverage, regression tests and release gates.",
+  "version": "0.2.0",
+  "description": "Audit CI in any repository, then cut its wait and cost. Protect coverage, regression tests and release gates.",
   "author": {"name": "Software Combined"},
   "skills": "./skills/",
   "interface": {
     "displayName": "SCG CI Optimisation",
     "shortDescription": "Reduce CI cost and wait while preserving coverage.",
-    "longDescription": "Measure failed and repeated work, billing and decision times. Protect 90% or stronger production line coverage, regression tests and release gates. Leave verified local instructions for coding agents.",
+    "longDescription": "Rank fixes by monthly cost and waiting time. Stop needless runs, remove repeated work, split tests across machines, prove that each one ran and choose machines by demand. Protect 90% or stronger production line coverage, regression tests and release gates.",
     "developerName": "Software Combined",
     "category": "Productivity",
     "capabilities": [],
-    "defaultPrompt": "Use the optimise-ci skill to diagnose CI failures, reduce cost and wait, and protect coverage and release checks."
+    "defaultPrompt": "Use the optimise-ci skill to audit this repository's CI and rank fixes by cost and wait, without weakening its checks."
   },
   "repository": "https://github.com/software-combined/SC_AI"
 }
