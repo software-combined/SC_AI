@@ -57,6 +57,16 @@ font subsets. Both retain the SIL Open Font License 1.1. The copyright notices
 and full licences ship with [Inter](packaging/assets/inter-OFL.txt) and
 [Space Grotesk](packaging/assets/space-grotesk-OFL.txt).
 
+## Website
+
+The public website under `website/` bundles [three.js](https://github.com/mrdoob/three.js)
+0.188.0 (MIT, Copyright © 2010-2026 three.js authors) into its built script;
+the build keeps the upstream licence comment in the output. It also ships the
+Space Grotesk and Inter variable fonts under the SIL Open Font License 1.1.
+Their licence texts are in `website/src/assets/fonts/`.
+The platform icons are from Font Awesome Free 6.7.2 (CC BY 4.0); each file
+keeps its attribution comment.
+
 ## Client wire formats
 
 The router speaks the wire formats of Codex, Claude Code and OpenRouter.
