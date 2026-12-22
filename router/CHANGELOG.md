@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.7.21
+
+- Ship scg-delivery-velocity 0.2.0 to chart ticket flow, bug rates, tests by
+  product and confirmed production deployments in a dated team report.
 - Ship scg-optimise-ci 0.2.0 to audit the CI of any repository, rank its fixes by
   cost and waiting time, and split its tests across machines with proof that each
   one ran.
