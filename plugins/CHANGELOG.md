@@ -1,5 +1,11 @@
 # Changelog
 
+## scg-optimise-ci 0.2.5 (2026-12-23)
+
+- Try each present job unchanged on a new cloud before you design a new split for it.
+- Plan for mixed processors where a service does not let you choose them, and confirm a
+  synthetic benchmark with your own tests.
+
 ## scg-optimise-ci 0.2.4 (2026-12-23)
 
 - Find the changes that made tests slower before you buy a larger machine, which would hide them.
