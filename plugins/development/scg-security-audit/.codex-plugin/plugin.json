@@ -1,13 +1,13 @@
 {
   "name": "scg-security-audit",
-  "version": "0.2.1",
-  "description": "Review source control, infrastructure and tracked issues with read-only access. Show what to fix first.",
+  "version": "0.3.1",
+  "description": "Find security problems in code and live systems with read-only access. Always get a short report of what to fix first and what could not be checked.",
   "author": {"name": "Software Combined"},
   "skills": "./skills/",
   "interface": {
     "displayName": "SCG Security Audit",
-    "shortDescription": "Find out what to fix first in a security audit.",
-    "longDescription": "Check a company's source control, infrastructure and issue tracker with existing read access. Get a private action plan with owners, evidence and coverage gaps.",
+    "shortDescription": "Find security problems and what to fix first.",
+    "longDescription": "Check a company's code and live systems with the read-only access you already have. Always get a private report of what is wrong, what to fix first, who should fix it and what could not be checked.",
     "developerName": "Software Combined",
     "category": "Productivity",
     "capabilities": [],

@@ -18,7 +18,7 @@ client versions on this page.
 
 | Client | Version |
 | --- | --- |
-| Codex desktop | Codex desktop `26.1215.41732` (build `45005`, bundled CLI `0.179.0-alpha.5.1`) |
+| Codex desktop | Codex desktop `26.1215.61830` (build `46709`, bundled CLI `0.179.0`) |
 | Claude Code | Claude Code `2.1.353` |
 
 `tools/check_acceptance_ledger.py` reads the highest backticked version of each
@@ -27,7 +27,7 @@ each recorded version.
 
 ## Latest release checks
 
-All four checks passed for the Router 1.7.13 skill release. They used the
+All four checks passed for the Router 1.7.19 skill release. They used the
 same Mac, synthetic prompts and low effort.
 
 | Client and route | Model requested | Result |
@@ -40,8 +40,13 @@ same Mac, synthetic prompts and low effort.
 The Codex legs used `tools/probe_codex_runtime.py --effort low`. The
 OpenRouter leg used an isolated custom provider. The ChatGPT leg used
 `--live-home`. The two OpenRouter checks shared one isolated Router and
-used five model requests and one model-list request within a limit of
-twelve. Each Claude Code check used a 0.25 USD client limit.
+used five model requests within a limit of twelve. Each Claude Code check
+used a 0.25 USD client limit. The first subscription attempt reached that
+limit before its second turn. The repeat passed within the same limit.
+
+The bundled Codex CLI captured the dynamic tool, model switch and compaction
+scenarios without a model call. The request field names, input item types and
+developer message prefixes matched the previous capture.
 
 The [acceptance ledger](acceptance-ledger.json) records model onboarding
 results and their Router runtime fingerprints.

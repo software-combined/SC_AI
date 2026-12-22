@@ -36,26 +36,18 @@ codex plugin add scg-security-audit@scg-agent-plugins
 
 Ask **“Run the cyber security audit for {company}”** or **“Run a security audit on this project.”** The
 [security audit](../../plugins/development/scg-security-audit/skills/security-audit/SKILL.md)
-checks available plugins, connectors, command-line tools and signed-in
-Chrome or Edge sessions. It confirms unclear scope, uses existing approved
-access and continues when a platform is unavailable. It compares relevant
-tickets with the code and deployed settings for that company. It never
-changes tickets or systems. Say “code only” or “infrastructure only” to
-narrow the review.
-Every security audit includes Step 1 (application code) and Step 2 (deployed
-systems). If either step is incomplete, the lead gives a progress update,
-identifies the missing evidence and keeps the audit open. A limited review
-requires an explicit request. When authorised,
-the lead assigns specialists to distinct areas, checks their results against
-the records and reconciles the tickets.
-It follows the project's actual source, build and hosting platforms,
-including mixed cloud and self-hosted deployments.
-The [required report template](../../plugins/development/scg-security-audit/skills/security-audit/assets/report-template.md)
-puts the business impact, biggest gap and up to three actions with owners
-first. A fresh reviewer checks each claim and planned check against the
-evidence. They check ASD-STE100 writing principles
-and whether a manager can understand the opening in 30 seconds. The
-report stays in draft until all three checks pass.
+looks for problems in the application code (Step 1) and the deployed systems
+(Step 2). It uses any read-only access the session already has, such as
+command-line tools, connectors, a signed-in browser, computer use or supplied
+files. A lead gives each step to a subagent, and a fresh subagent checks the
+facts. It never changes code, settings or tickets. Say “code only” or “systems
+only” to narrow the audit.
+The audit always hands back a report. A problem, such as a failed backup, is a
+finding. Anything it could not check is a gap, listed with the person who can
+help. Neither holds the report back. The
+[report template](../../plugins/development/scg-security-audit/skills/security-audit/assets/report-template.md)
+puts the main result, the first fixes and the biggest gap at the top. It also
+shows whether the facts were independently checked.
 The separate pre-commit security lane checks a staged change.
 
 SCG Review uses the single `scg-ponytail:ponytail` skill for its simplifier

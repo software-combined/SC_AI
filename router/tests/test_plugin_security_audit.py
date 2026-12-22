@@ -1,5 +1,6 @@
-"""Exercise the delivered security audit from outside the reviewed project."""
+"""The security audit always produces a report and reaches both clients intact."""
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -11,58 +12,44 @@ from tests.test_agent_skills import release, skills
 
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN = ROOT / 'plugins/development/scg-security-audit'
-TEMPLATE = PLUGIN / 'skills/security-audit/assets/report-template.md'
-SCOPE = ('Scope | Code and systems\n'
-         'Check | C1 | Orders | How long does the application ask to retain backups?\n'
-         'Check | S1 | Database | How long does production keep backups?\n'
-         'Check | S2 | Database | Did the last restore test meet the recovery target?\n')
-RESULTS = ('Result | C1 | Code | 74bc105 retention.py:14 | The application requests 30 days.\n'
-           'Result | S1 | Settings | 2026-12-16 B7 | Production keeps seven days against the required 30.\n'
-           'Result | S2 | Settings | 2026-12-16 E1 | The restore test met its target.\n')
+SKILL = PLUGIN / 'skills/security-audit'
+TEMPLATE = SKILL / 'assets/report-template.md'
+EXAMPLE = SKILL / 'assets/report-example.md'
 
 
-def sample_report():
-    values = {
-        'Company or service': 'Orders', 'Date': '16 December 2026',
-        'Main result': 'Backups expire too soon',
-        'Business impact': 'An error found after seven days could affect recovery.',
-        'Code assessment': 'Complete', 'Systems assessment': 'Complete',
-        'Largest remaining uncertainty': 'We do not know which older copies remain available.',
-        'Owner role': 'Platform lead', 'First action': 'Apply the 30-day rule.',
-        'Findings and closure checks': 'F1 · Check the live rule after release. <script>example</script>',
-        'Source status': 'Checked', 'Source evidence': 'The application requests 30 days.',
-        'Infrastructure status': 'Checked', 'Infrastructure evidence': 'Seven days live. Restore passed (E1).',
-        'Tracker status': 'Checked', 'Tracker evidence': 'The team closed the backup ticket.',
-    }
-    return re.sub(r'{{(.*?)}}', lambda match: values[match[1]], TEMPLATE.read_text(encoding='utf-8'))
+def headings(text):
+    return re.findall(r'^## (.+)$', text, re.MULTILINE)
+
+
+def columns(text):
+    """The header cells of every table, in order."""
+    return [re.split(r' *\| *', row) for row in re.findall(r'^\| *(.+?) *\|\n\| ---', text, re.MULTILINE)]
+
+
+def coverage(text):
+    """Area -> result from the tables under What we checked."""
+    section = text.split('## What we checked')[1].split('\n## ')[0]
+    rows = re.findall(r'^\| ([^|]+?) \| ([^|]+?) \| [^|]*\|$', section, re.MULTILINE)
+    return {area: result for area, result in rows if area not in ('Area', '---')}
 
 
 class SecurityAuditTests(unittest.TestCase):
     def setUp(self):
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.script = PLUGIN / 'scripts/build_report.py'
-        (self.folder / 'scope.md').write_text(SCOPE, encoding='utf-8')
-        (self.folder / 'evidence.md').write_text(RESULTS + 'E1: private restore evidence', encoding='utf-8')
         self.report = self.folder / 'report.md'
-        self.report.write_text(sample_report(), encoding='utf-8')
-        self.review = self.folder / 'independent.md'
+        self.output = self.folder / 'report.html'
 
-    def run_helper(self, *args):
-        return subprocess.run([sys.executable, '-I', str(self.script), str(self.folder), *args],
+    def build(self):
+        return subprocess.run([sys.executable, '-I', str(PLUGIN / 'scripts/build_report.py'), str(self.report)],
                               cwd=self.folder, capture_output=True, text=True, timeout=10)
 
-    def check_review(self, digest, reply):
-        self.review.write_text(reply, encoding='utf-8')
-        return self.run_helper('--check', digest, '--review', str(self.review))
-
-    def review_reply(self, digest):
-        return (f'Report {digest}\n'
-                'Evidence — Pass — The live rule differs from the closed ticket.\n'
-                'ASD-STE100 — Pass — The instructions are short and use direct verbs.\n'
-                'Cognitive load — Pass — The platform lead must extend backups. Only production was checked.\n'
-                'Verified | C1 | Revision 74bc105 requests 30 days.\n'
-                'Verified | S1 | B7 confirms seven days. Policy requires 30.\n'
-                'Verified | S2 | E1 confirms the restore met the target.\n')
+    def page(self, text):
+        self.report.write_text(text, encoding='utf-8')
+        result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(Path(result.stdout.strip()), self.output)
+        self.note = result.stderr
+        return self.output.read_text(encoding='utf-8')
 
     def test_marketplace_delivers_the_same_review_to_both_clients(self):
         entries = json.loads((ROOT / '.agents/plugins/marketplace.json').read_text(encoding='utf-8'))
@@ -89,125 +76,134 @@ class SecurityAuditTests(unittest.TestCase):
                 self.assertIn(original.relative_to(ROOT).as_posix(), bundled)
                 self.assertEqual(file.read_bytes(), original.read_bytes())
 
-    def test_report_preserves_gaps_escapes_text_and_detects_changes(self):
-        built = self.run_helper()
-        self.assertEqual(built.returncode, 0, built.stderr)
-        digest = built.stdout.strip()
-        self.assertRegex(digest, r'^[0-9a-f]{64}$')
-        page = (self.folder / 'report.html').read_text(encoding='utf-8')
-        self.assertIn('Restore passed (E1)', page)
+    def test_every_audit_outcome_produces_a_report(self):
+        template = TEMPLATE.read_text(encoding='utf-8')
+        example = EXAMPLE.read_text(encoding='utf-8')
+        outcomes = {
+            'stopped before any check': (template, 'Step 2 not started'),
+            'every read refused': (template.replace('not started', 'refused'), 'Step 1 refused'),
+            'failed backups and no restore record': (
+                '### 1. 33 of 33 backup jobs failed\nNobody could show a test restore.', '33 of 33 backup jobs failed'),
+            'no fact check': (example.replace('**Fact check:** Done', '**Fact check:** Not done'), '>Not done</span>'),
+            'own layout': ('We could open the code only. Any customer can read any order.', 'the code only'),
+        }
+        for name, (text, expected) in outcomes.items():
+            with self.subTest(name):
+                self.assertIn(expected, self.page(text))
+
+    def test_an_updated_report_replaces_the_old_page(self):
+        self.assertIn('First result', self.page('First result'))
+        page = self.page('Second result')
+        self.assertIn('Second result', page)
+        self.assertNotIn('First result', page)
+
+    def test_only_a_missing_report_is_an_error(self):
+        self.assertNotEqual(self.build().returncode, 0)
+        self.assertFalse(self.output.exists())
+
+    def test_report_text_never_becomes_active_content(self):
+        page = self.page('# <script>alert(1)</script>\n- `<img src=x>` [open](https://example.invalid)\n'
+                         '| **<b>Area</b>** | " onclick="x |\n| --- | --- |\n| <i>x</i> | y |\n')
+        for tag in ('<script', '<img', '<a ', '<b>', '<i>', '" onclick'):
+            self.assertNotIn(tag, page)
         self.assertIn('&lt;script&gt;', page)
-        self.assertNotIn('<script>', page)
-        self.assertNotIn('private restore evidence', page)
-        review = self.review_reply(digest)
-        self.assertEqual(self.check_review(digest, review).returncode, 0)
-        for name in ('scope.md', 'evidence.md', 'report.md', 'report.html'):
-            with self.subTest(name=name):
-                path = self.folder / name
-                original = path.read_bytes()
-                path.write_bytes(original + b' change')
-                self.assertNotEqual(self.check_review(digest, review).returncode, 0)
-                path.write_bytes(original)
+        self.assertIn("default-src 'none'", page)
 
-    def test_missing_or_overloaded_sections_never_create_a_reading_copy(self):
-        report = sample_report()
-        action = '- Platform lead — Apply the 30-day rule.'
-        for invalid in ('Inadequate.', TEMPLATE.read_text(encoding='utf-8'),
-                        report.replace('Main gap — ', ''), report.replace('Platform lead', ''),
-                        report.replace(action, ''), report.replace(action, '\n'.join([action] * 4)),
-                        report.replace('An error', 'Repeated words. ' * 50),
-                        report.replace('## Findings and checks', '## Other'),
-                        report.replace('F1 · Check the live rule after release. <script>example</script>', ''),
-                        report.replace('## Evidence and limits', ''),
-                        report.split('- Issue tracking')[0], report.replace('Checked', 'Safe')):
-            with self.subTest(invalid=invalid):
-                (self.folder / 'report.html').unlink(missing_ok=True)
-                self.report.write_text(invalid, encoding='utf-8')
-                self.assertNotEqual(self.run_helper().returncode, 0)
-                self.assertFalse((self.folder / 'report.html').exists())
+    def test_layout_keeps_lists_tables_and_wrapped_lines(self):
+        page = self.page('Wrapped\nparagraph\n\n1. **Lead:** first\n   step\n\n2. second\n\n'
+                         '| Area | Result |\n| --- | --- |\n| Backups | Checked |\n')
+        self.assertIn('<p>Wrapped paragraph</p>', page)
+        self.assertEqual(page.count('<ol>'), 1)
+        self.assertIn('<li><strong>Lead:</strong> first step</li>', page)
+        self.assertIn('<th data-label="Area">Area</th><th data-label="Result">Result</th>', page)
+        self.assertIn('<td data-label="Area"><div>Backups</div></td>', page)
+        self.assertNotIn('---', page)
 
-    def test_no_finding_does_not_require_an_invented_action(self):
-        (self.folder / 'scope.md').write_text(
-            'Scope | Code only\nCheck | C1 | Orders | Does the code apply the rule?', encoding='utf-8')
-        (self.folder / 'evidence.md').write_text(
-            'Result | C1 | Code | rev1 orders.py:14 | The implementation matches the retention rule.',
-            encoding='utf-8')
-        self.report.write_text(
-            '# Orders · Draft\n## No issues in the reviewed code\nThe code applies the policy.\n'
-            'Step 1 (application code) — Complete · Step 2 (deployed systems) — Not requested\n'
-            'Main gap — None within this source-only review.\n### What to do first\nNo action proposed.\n'
-            '## Findings and checks\nNo confirmed findings in the reviewed files.\n'
-            '## Evidence and limits\n- Source control · Checked — We checked the rule in rev1 orders.py:14.\n'
-            '- Infrastructure · Not checked — Outside scope.\n- Issue tracking · Not applicable — No tracker.\n',
-            encoding='utf-8')
-        self.assertEqual(self.run_helper().returncode, 0)
+    def test_each_step_result_comes_from_its_own_table(self):
+        def table(*results):
+            return '| Area | Result |\n| --- | --- |\n' + ''.join(f'| Any | {result} |\n' for result in results)
+        count = 'Partly checked · {} of {} areas fully checked'.format
+        # Name: the typed result, what is under its heading, the result on the page. The first six are typed wrong.
+        steps = {
+            'Wrong count': (count(1, 8), table('Partly checked', 'Not checked', 'Not applicable'), count(0, 2)),
+            'Wrong count, more words': (count(2, 2) + ' (live excluded)', table('Checked', 'Not checked'),
+                                        count(1, 2) + ' (live excluded)'),
+            'Open area hidden': ('Checked', table('Checked', 'Partly checked'), count(1, 2)),
+            'All checked': ('Partly checked', table('Checked', '**Checked** · code', 'Not applicable'), 'Checked'),
+            'None checked': ('Checked · 3 of 5 apps', table('Not checked', 'Not checked'),
+                             'Not checked · 3 of 5 apps'),
+            'Two apps': (count(1, 1), table('Checked') + '#### Second app\n' + table('Not checked'), count(1, 2)),
+            'No count, more words': ('**Partly checked** · no backups', table('Checked', 'Not checked'),
+                                     '**Partly checked** · 1 of 2 areas fully checked · no backups'),
+            'Right count': ('Partly checked · 1 of 2 areas fully\n  checked (live excluded)',
+                            table('Checked', 'Not checked'), count(1, 2) + ' (live excluded)'),
+            'Unclear table': (count(1, 2), table('Checked', 'Looks fine', 'Not checked'), count(1, 2)),
+            'No table': (count(1, 2), 'We ran out of time.\n', count(1, 2)),
+            'No count': ('Partly checked', table('Checked', 'Not checked'), count(1, 2)),
+        }
+        summary = ''.join(f'- **{name}:** {typed}\n' for name, (typed, _, _) in steps.items())
+        history = ('- 3 of 8 areas need a login.\n\n'
+                   f'| Step | Last audit |\n| --- | --- |\n| Wrong count | {count(1, 8)} |\n')
+        details = ''.join(f'\n### {name}\n\n{text}' for name, (_, text, _) in steps.items())
+        page = self.page(summary + history + details)
+        shown = dict(re.findall(r'<th scope="row">(.+?)</th><td>(.+?)</td>', page))
+        expected = {name: result.replace('**', '').replace(' · ', ' ', 1) for name, (_, _, result) in steps.items()}
+        self.assertEqual({name: re.sub('<[^>]+>', '', text) for name, text in shown.items()}, expected)
+        self.assertIn('Partly checked</span> 1 of 8 areas fully checked</div></td></tr></tbody></table>', page)
+        self.assertIn('<li>3 of 8 areas need a login.</li>', page)
+        wrong = list(steps)[:6]
+        self.assertEqual(self.note.splitlines()[1:], [f'- **{name}:** {steps[name][2]}' for name in wrong])
+        self.page(EXAMPLE.read_text(encoding='utf-8'))
+        self.assertEqual(self.note, '')
 
-    def test_preparation_and_missing_work_cannot_pass_as_assessment(self):
-        for evidence in ('Access confirmed. Release approved. Ticket closed.',
-                         RESULTS.replace('Settings', 'Release'),
-                         RESULTS.replace('Settings', 'Blocked'),
-                         RESULTS.replace('2026-12-16 B7', 'Access confirmed'),
-                         RESULTS.replace('74bc105 retention.py:14', 'Release approved'),
-                         RESULTS.split('Result | S2')[0], RESULTS + RESULTS,
-                         RESULTS.replace('S2', 'S3')):
-            with self.subTest(evidence=evidence):
-                (self.folder / 'evidence.md').write_text(evidence, encoding='utf-8')
-                self.assertNotEqual(self.run_helper().returncode, 0)
-                self.assertFalse((self.folder / 'report.html').exists())
+    def test_ratings_and_details_become_labels_and_tables(self):
+        page = self.page('| Critical | High | Medium | Low |\n| --- | --- | --- | --- |\n| 0 | 2 | 1 | 1 |\n\n'
+                         '**High** · Confirmed · since May\n\n'
+                         '- **Problem:** Backups fail\n- **Fix** \u2014 Repair them\n')
+        self.assertIn('<table class=counts>', page)
+        self.assertIn('<span class="tag high">High</span> <span class="tag confirmed">Confirmed</span> since May', page)
+        self.assertIn('<tr><th scope="row">Problem</th><td>Backups fail</td></tr>'
+                      '<tr><th scope="row">Fix</th><td>Repair them</td></tr>', page)
+        guide = (SKILL / 'references/report.md').read_text(encoding='utf-8')
+        words = set(re.findall(r'^\| ([^|]+) \| [^|]+ \|$', guide, re.MULTILINE)) - {'Rating', 'Result', '---'}
+        page = self.page('\n\n'.join(words))
+        self.assertEqual({word for word in words if f'>{word}</span>' in page}, words)
+        self.assertEqual(len(words), 8)
 
-    def test_audit_requires_both_steps_even_if_the_other_step_is_complete(self):
-        for key in ('C1', 'S1', 'S2'):
-            with self.subTest(check=key):
-                evidence = re.sub(rf'Result \| {key} .*', f'Result | {key} | Blocked | E2 | Missing record.', RESULTS)
-                (self.folder / 'evidence.md').write_text(evidence, encoding='utf-8')
-                self.assertNotEqual(self.run_helper().returncode, 0)
-                self.assertFalse((self.folder / 'report.html').exists())
+    @unittest.skipUnless(os.name == 'posix', 'the command is for a POSIX shell')
+    def test_the_settings_command_shows_names_and_never_values(self):
+        checks = (SKILL / 'references/checks.md').read_text(encoding='utf-8')
+        command = re.search(r'^sed .+ <file>$', checks, re.MULTILINE)[0].replace('<file>', 'settings')
+        (self.folder / 'settings').write_text(
+            'API_KEY=hidden\nexport TOKEN=hidden\n  "name": "hidden",\n"hidden:x"\n- hidden\nhidden==\n'
+            "define('KEY', 'hidden:x');\nrun --password hidden --host=db\n<key>hidden:x</key>\n", encoding='utf-8')
+        result = subprocess.run(['sh', '-c', command], cwd=self.folder, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.stdout.split(), ['API_KEY', 'TOKEN', '"name"'], result.stderr)
 
-    def test_systems_only_does_not_claim_a_full_audit(self):
-        scope = 'Scope | Systems only\nCheck | S1 | Database | How long does the rule keep backups?'
-        (self.folder / 'scope.md').write_text(scope, encoding='utf-8')
-        (self.folder / 'evidence.md').write_text(RESULTS.splitlines()[1], encoding='utf-8')
-        self.assertNotEqual(self.run_helper().returncode, 0)
-        report = sample_report().replace('Step 1 (application code) — Complete',
-                                         'Step 1 (application code) — Not requested')
-        self.report.write_text(report, encoding='utf-8')
-        self.assertEqual(self.run_helper().returncode, 0)
+    def test_every_area_in_the_checklist_starts_as_not_checked(self):
+        checks = (SKILL / 'references/checks.md').read_text(encoding='utf-8')
+        areas = []
+        for table in re.findall(r'\| Area \| Problems to look for \|\n\| --- \| --- \|\n((?:\|.+\n)+)', checks):
+            areas += re.findall(r'^\| ([^|]+?) \|', table, re.MULTILINE)
+        areas.append('Security tickets')
+        self.assertIn('## Security tickets', checks)
+        self.assertGreater(len(areas), 10)
+        rows = coverage(TEMPLATE.read_text(encoding='utf-8'))
+        self.assertEqual(list(rows.items()), [(area, 'Not checked') for area in areas])
 
-    def test_shipped_example_keeps_the_actions_ahead_of_the_evidence(self):
-        self.report.write_bytes(TEMPLATE.with_name('report-example.md').read_bytes())
-        self.assertEqual(self.run_helper().returncode, 0)
-        page = (self.folder / 'report.html').read_text(encoding='utf-8')
-        self.assertLess(page.index('Platform lead'), page.index('ORD-42'))
-        self.assertIn('Main gap —', page)
+    def test_the_example_follows_the_template(self):
+        template, example = (path.read_text(encoding='utf-8') for path in (TEMPLATE, EXAMPLE))
+        self.assertEqual(headings(example), headings(template))
+        self.assertEqual(columns(example), columns(template))
+        self.assertEqual(list(coverage(example)), list(coverage(template)))
+        self.assertNotIn('{{', example)
 
-    def test_final_check_requires_all_three_reasoned_verdicts_on_this_report(self):
-        digest = self.run_helper().stdout.strip()
-        reply = self.review_reply(digest)
-        self.assertNotEqual(self.run_helper('--check', digest).returncode, 0)
-        for invalid in (reply.replace(digest, '0' * 64), reply.split('Cognitive load')[0],
-                        reply.replace('ASD-STE100 — Pass', 'ASD-STE100 — Revise'),
-                        reply.replace('Evidence — Pass', 'Evidence — Blocked'),
-                        reply.replace('The platform lead', '{{owner}}'),
-                        reply.split('The platform lead')[0], reply + 'Unresolved objection.'):
-            with self.subTest(invalid=invalid):
-                self.assertNotEqual(self.check_review(digest, invalid).returncode, 0)
-        self.assertEqual(self.check_review(digest, reply).returncode, 0)
+    def test_every_fixed_column_width_matches_a_template_column(self):
+        style = (PLUGIN / 'scripts/build_report.py').read_text(encoding='utf-8')
+        fixed = set(re.findall(r'\[data-label="([^"]+)"\]', style))
+        self.assertIn('Rating', fixed)
+        self.assertLessEqual(fixed, set(sum(columns(TEMPLATE.read_text(encoding='utf-8')), [])))
 
-    def test_fact_checker_must_cover_each_result_including_failed_controls(self):
-        digest = self.run_helper().stdout.strip()
-        reply = self.review_reply(digest)
-        for invalid in (reply.split('Verified')[0], reply.split('Verified | S2')[0],
-                        reply.replace('C1', 'S1'), reply.replace('S1', 'S3'),
-                        reply.replace('E1 confirms the restore met the target.', '')):
-            self.assertNotEqual(self.check_review(digest, invalid).returncode, 0)
 
-    def test_missing_inputs_and_existing_reports_are_preserved(self):
-        evidence = self.folder / 'evidence.md'
-        evidence.unlink()
-        self.assertNotEqual(self.run_helper().returncode, 0)
-        output = self.folder / 'report.html'
-        self.assertFalse(output.exists())
-        evidence.write_bytes(b'new evidence')
-        output.write_bytes(b'prior report')
-        self.assertNotEqual(self.run_helper().returncode, 0)
-        self.assertEqual(output.read_bytes(), b'prior report')
+if __name__ == '__main__':
+    unittest.main()
