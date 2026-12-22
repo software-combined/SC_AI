@@ -1,5 +1,10 @@
 # Changelog
 
+## scg-optimise-ci 0.2.6 (2026-12-23)
+
+- Compare the results of a new place with the present lane commit by commit, and read both logs
+  for each difference.
+
 ## scg-optimise-ci 0.2.5 (2026-12-23)
 
 - Try each present job unchanged on a new cloud before you design a new split for it.
