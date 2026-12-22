@@ -1,5 +1,12 @@
 # Changelog
 
+## scg-delivery-velocity 0.2.0 (2026-12-22)
+
+- Trace new tickets, completed work, closures, delays and bug shares over time.
+- Compare automated tests by product and review stage. Separate builds from
+  confirmed production deployments and release days.
+- Start with a team report. Include dated charts, printable tables and CSV files.
+
 ## scg-optimise-ci 0.2.0 (2026-12-22)
 
 - Start with an audit. A new read-only script ranks fixes by monthly cost and

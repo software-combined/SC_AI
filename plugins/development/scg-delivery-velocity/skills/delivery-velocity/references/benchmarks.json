@@ -188,7 +188,7 @@
     },
     {
       "id": "release-concentration",
-      "name": "Who starts the releases",
+      "name": "Release responsibility",
       "good": "Releases start automatically, or three or more people started a release in the window.",
       "average": "Two people started all the releases in the window.",
       "bad": "One person started all the releases in the window. The team depends on that person.",

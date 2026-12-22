@@ -1,5 +1,7 @@
 # Delivery lane: deployments and releases
 
+Apply the [extended checks](extended-audit.md) on every run. They add fields to the examples below. Use the exact period and keep only sanitised evidence.
+
 This lane lists every deployment from the start of the window to now. It works out which environment is production, and it gathers the evidence for four method signals. It is read-only and follows [Access](access.md). Read the note for the detected platform in the `platforms` folder before you query.
 
 The lane returns records. It does not count them: `merge.py` does that, so no number depends on arithmetic done by hand.
@@ -12,7 +14,7 @@ The lane returns records. It does not count them: `merge.py` does that, so no nu
    - The platform marks it (an environment tier or type of production), or the user says so: `Verified`.
    - The names agree: an environment, stage or pipeline is named `prod`, `production`, `live` or `release`. Or the deploying branch is the default or release branch, or the stage needs an approval. Each of these is `Inferred`.
    - Nothing points to production: say so. Do not pick one.
-   Write the rule in one sentence that a person can check, for example "Successful runs of the pipeline named Release from the main branch".
+   Confirm the environment and version before counting. Exclude inferred targets until verified. Explain the rule in one sentence.
 4. **Look-alikes.** Leave out runs that match the production rule by name but ship nothing. Examples are a job that creates a release branch, bumps a version number or publishes documents. List what you left out in `leftOut`.
 5. **The products.** A product is one thing that customers get, such as one app or one service. List every product in scope in `products`, by name.
    - Include a product that had no deployment to production in the window. Find these from the full list of pipelines, repositories or apps, not only from the runs you found.
@@ -49,7 +51,7 @@ Write only this JSON to `delivery.json`. No bands, no prose.
   "products": ["app", "reporting service", "mobile app"],
   "failuresChecked": true,
   "coveredFrom": null,
-  "records": [ { "id": "run 4821", "url": "https://example.invalid/runs/4821", "finishedAt": "2026-11-26T15:02:00+11:00", "environment": "production", "production": true, "product": "app", "trigger": "manual", "by": "Alex Example", "version": "v2.4.0", "commit": "abc1234", "failed": false } ],
+  "records": [ { "id": "run 4821", "outcome": "success", "url": "https://example.invalid/runs/4821", "finishedAt": "2026-11-26T15:02:00+11:00", "environment": "production", "production": true, "product": "app", "trigger": "manual", "by": "Alex Example", "version": "v2.4.0", "commit": "abc1234", "failed": false } ],
   "leftOut": [ { "what": "12 runs of the job 'create release branch'", "why": "They ship nothing." } ],
   "signals": {
     "prValidation": { "runs": 40, "failed": 9, "blocksMerge": true, "evidence": "raw/pr-runs.json; branch rule on main requires the check named build" },
@@ -59,7 +61,7 @@ Write only this JSON to `delivery.json`. No bands, no prose.
 }
 ```
 
-- A non-production record needs only `id`, `url`, `finishedAt`, `environment` and `production: false`.
+- Each deployment needs id, url, finishedAt, environment, production flag, product, outcome and version or commit. Keep only confirmed successes.
 - Set `"release": false` on a production record that put the same version into production again.
 - `merge.py` counts the production runs by trigger and names who ran the first run of each release day. It also works out the failure share of the pull request checks. It writes them to `facts.delivery`.
 - A signal you could not read is `null`, with an entry in `gaps`.

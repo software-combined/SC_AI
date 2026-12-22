@@ -1,5 +1,7 @@
 # Work-tracking lane: completed tickets
 
+Apply the [extended checks](extended-audit.md) on every run. They add fields to the examples below. Use the exact period and keep only sanitised evidence.
+
 This lane lists every ticket whose development the team finished, from the start of the window to now. For each one it records who did the work and what kind of work it was. It also gathers the evidence for five method signals. It is read-only and follows [Access](access.md). Read the note for the detected platform in the `platforms` folder before you query.
 
 The lane returns records. It does not count them: `merge.py` does that, so no number depends on arithmetic done by hand.

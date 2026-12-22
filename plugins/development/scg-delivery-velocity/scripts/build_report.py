@@ -27,12 +27,16 @@ import sys
 import unicodedata
 from collections import Counter
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from trends import export, review  # noqa: E402
+
 # This script sits in <plugin-root>/scripts; the skill folder holds the benchmark and the style.
 SKILL = pathlib.Path(__file__).resolve().parent.parent / "skills" / "delivery-velocity"
 # The fields an agent writes as prose, plus the names: the only text an anonymised report is checked for.
 RETIRED = {"independent-review"}  # signals removed from the shipped benchmark; older owner copies still list them
 PROSE = ("team", "scope", "summary", "overall", "people", "production", "sources", "actions", "signals",
-         "topChanges", "peopleTop", "notChecked", "verification")
+         "topChanges", "peopleTop", "notChecked", "verification", "audit")
 LETTERS = re.compile(r"[^\W\d_]+")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 TAG = {"good": "Good", "average": "Average", "bad": "Bad", "none": "No benchmark set", "not-measured": "Not checked"}
@@ -87,12 +91,12 @@ def load(path, benchmark, need_summary):
     except (OSError, ValueError) as error:
         fail(f"cannot read {path}: {error}")
     for field in ("team", "generatedAt", "timeZone", "people", "weeks") + (("summary",) if need_summary else ()):
-        if not results.get(field):
+        if not results.get(field) and not (field == "people" and results.get("teamOnly") and results.get(field) == []):
             fail(f"results.json needs '{field}'.")
     verdict = results.get("overall")
-    if need_summary and not (isinstance(verdict, dict) and verdict.get("band") in ("good", "average", "bad")
+    if need_summary and not (isinstance(verdict, dict) and verdict.get("band") in ("good", "average", "bad", "not-measured")
                              and verdict.get("line")):
-        fail("results.json needs 'overall': a 'band' of good, average or bad, and one sentence in 'line' that says why. "
+        fail("results.json needs 'overall': a 'band' of good, average, bad or not-measured, and a reason in 'line'. "
              "Decide it from the cards that most affect customers and risk, not from a count of cards.")
     try:
         if instant(results["generatedAt"]).tzinfo is None:
@@ -103,7 +107,7 @@ def load(path, benchmark, need_summary):
         names = [person["name"] for person in results["people"]]
         if len(set(names)) != len(names):
             fail("each person needs a different 'name'.")
-        if need_summary and not all(person.get("context") for person in results["people"]):
+        if need_summary and not results.get("teamOnly") and not all(person.get("context") for person in results["people"]):
             fail("each person needs a 'context' line that helps a reader judge their numbers.")
         for week in results["weeks"]:
             if datetime.date.fromisoformat(week["weekStart"]).weekday() != 0:
@@ -148,6 +152,11 @@ def load(path, benchmark, need_summary):
         if max(map(weeks.count, weeks), default=0) > 3 if by_week else len(weeks) > 3:
             fail(f"peopleTop holds at most 3 changes for {entry.get('person')} over the window. With "
                  "'topChangesByWeek': true it holds at most 3 for each week.")
+    if results.get("teamOnly"):
+        results["names"] = "anonymised"
+        results["peopleTop"] = []
+        for item in results.get("topChanges", []):
+            item.pop("people", None)
     if results.get("names") != "anonymised":
         return results
     summary = pathlib.Path(path).with_name("summary.md")
@@ -245,7 +254,7 @@ def team_only(part, count):
     """A per-person rate over the people on the team: work under '(others)' or '(unassigned)' is left out."""
     def pick(week, people):
         mine = get(week, part, "byPerson")
-        return None if mine is None else sum(count(v) for name, v in mine.items() if not name.startswith("(")) / people
+        return None if mine is None or not people else sum(count(v) for name, v in mine.items() if not name.startswith("(")) / people
     return pick
 
 
@@ -287,7 +296,8 @@ def rate(results, benchmark):
         if rule["id"] not in METRICS:
             fail(f"the benchmark names an unknown metric '{rule['id']}'.")
         pick, join = METRICS[rule["id"]]
-        weekly = [pick(week, len(results["people"])) for week in results["weeks"]]
+        size = 0 if results.get("teamOnly") and not results.get("rosterVerified") else len(results["people"])
+        weekly = [pick(week, size) for week in results["weeks"]]
         values = [v for v in weekly if v is not None]
         value = join(values) if values else None
         # The last calendar weeks of the window, not the last weeks that have data: a week with no value stays out.
@@ -514,7 +524,8 @@ def metric_card(item, rule, source, previous, facts):
         weeks = f'{item["weeks"]} week' + ("" if item["weeks"] == 1 else "s")
         period = f'Whole window: {weeks} with data.'
         if item["basis"] == "product":
-            how = (f'This is the middle rate of {item["products"]} products. The evidence shows each product.'
+            how = (f'We rank {item["products"]} product rates and use the middle one. '
+                   'For an even number, we use the lower middle rate. See the deployment table for team totals.'
                    if item["products"] > 1 else "This is the rate of the one product that was checked.")
             period = f'Middle product, whole window: {weeks}.'
         elif item["basis"] == "sum":
@@ -523,7 +534,8 @@ def metric_card(item, rule, source, previous, facts):
             period += f' Last {RECENT} weeks: {num(item["recent"], item["unit"])}.'
         value = (num(item["value"], item["unit"]), period)
     line = " ".join(filter(None, [e(rule.get("meaning", "")), how, BAND_LINE[item["band"]]]))
-    return card(rule["name"], item["band"], value, line, e(limits(rule)), evidence)
+    title = rule["name"] + (" per product" if item["basis"] == "product" and item.get("products", 0) > 1 else "")
+    return card(title, item["band"], value, line, e(limits(rule)), evidence)
 
 
 def signal_card(rule, signal, facts):
@@ -632,7 +644,7 @@ def not_checked(results):
 
 def checked(verification, sources):
     """The fact check from results.json: who checked, what held, and each change or rejected suggestion."""
-    items = "".join(f'<li>{e(s.get("lane", ""))}: {e(s.get("platform", ""))}, read through {e(s.get("route", ""))}. '
+    items = "".join(f'<li>{e(s.get("lane", ""))}: {link(s.get("url"), s.get("platform", ""))}, read through {e(s.get("route", ""))}. '
                     f'{e(s.get("scope", ""))}</li>' for s in sources)
     read = f'<p>The data came from these sources.</p><ul class="notes">{items}</ul>' if items else ""
     if not isinstance(verification, dict):
@@ -680,9 +692,12 @@ def render(results, benchmark, rated, runs):
     notes = not_checked(results)
     first = datetime.date.fromisoformat(results["weeks"][0]["weekStart"])
     last = datetime.date.fromisoformat(results["weeks"][-1]["weekStart"]) + datetime.timedelta(days=6)
-    window = f'Window: {when(first.isoformat())} to {when(last.isoformat())} ({len(results["weeks"])} weeks)'
+    window = f'Full weeks from {when(first.isoformat())} to {when(last.isoformat())} ({len(results["weeks"])} weeks)'
     shown = "Names hidden" if results.get("names") == "anonymised" else "Names shown"
     style = (SKILL / "assets" / "report.css").read_text(encoding="utf-8")
+    people = '' if results.get("teamOnly") else (
+        '<section><div class="dim-head"><h2>People</h2></div><p class="dim-summary">These numbers show activity. '
+        'They do not show the value of a person’s work.</p>' + people_table(results) + '</section>')
     return f"""<!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delivery: {e(results["team"])}</title><style>{style}</style>
@@ -691,11 +706,11 @@ def render(results, benchmark, rated, runs):
 <header><div class="mast"><span>Software Combined</span><button type="button" onclick="var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">Light or dark</button></div>
 <h1>Delivery: {e(results["team"])}</h1><p class="lead">{e(results["summary"])}</p><p><strong>Overall: {TAG[whole]}.</strong> {e(results["overall"]["line"])}</p>
 <p class="context"><span>{e(window)}</span><span>Time zone: {e(results["timeZone"])}</span>{f'<span>{e(results["scope"])}</span>' if results.get("scope") else ''}<span>Report made: {e(eastern(results["generatedAt"]))}</span><span>{shown}</span></p></header>
-<main id="results"><div class="tiles">{tiles}</div>
+<main id="results">{review(results.get("audit"))}<div class="tiles">{tiles}</div>
 {f'<div class="panel actions-panel"><h3>Top actions</h3><ol class="actions">{actions}</ol></div>' if actions else ''}
 {groups}
 <section><div class="dim-head"><h2>Week by week</h2></div><p class="dim-summary">A deployment puts a version into one environment. A release is one product that reaches production on one day.</p>{weekly_table(results, runs)}</section>
-<section><div class="dim-head"><h2>People</h2></div><p class="dim-summary">These numbers show activity. They do not show the value of a person's work.</p>{people_table(results)}</section>
+{people}
 {f'<section><div class="dim-head"><h2>Top 10 changes</h2></div><div class="panel"><ol class="actions">{top}</ol></div></section>' if top else ''}
 {f'<section><div class="dim-head"><h2>{each}</h2></div><div class="cards">{per_person}</div></section>' if per_person else ''}
 {benchmark_table(benchmark)}
@@ -742,7 +757,11 @@ def main():
                    "earlierRuns": earlier}, sys.stdout, indent=1)
         print()
         return 0
-    pathlib.Path(args.report).write_text(render(results, benchmark, rated, runs), encoding="utf-8")
+    path = pathlib.Path(args.report)
+    page = render(results, benchmark, rated, runs)
+    if results.get("audit"):
+        export(path, results["audit"])
+    path.write_text(page, encoding="utf-8")
     print("Wrote " + args.report)
     return 0
 
