@@ -58,10 +58,9 @@ say what would confirm it. Include likely issues.
 | Not checked | You could not read it, or did not get to it. |
 | Not applicable | The product does not have it. |
 
-A step is Checked only when all its areas are Checked or Not applicable.
-Otherwise add the count: “Partly checked · 6 of 9 areas fully checked”. Do not
-count areas that are not applicable. Keep all the headings, areas, table columns
-and labels. The rest can change to suit the audit.
+A step is Checked only when all its areas are Checked or Not applicable. The page
+adds how many areas were fully checked. Keep all the headings, areas, table
+columns and labels. The rest can change to suit the audit.
 
 ## Check the facts
 

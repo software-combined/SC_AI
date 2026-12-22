@@ -1,7 +1,7 @@
 """Turn report.md into a private report.html that is easy to read.
 
-It only changes the format. It never judges the content, so an unfinished or
-partial report always produces a page.
+It changes the format and counts the checked areas. It never judges the
+findings, so an unfinished or partial report always produces a page.
 """
 import argparse
 import html
@@ -64,7 +64,8 @@ td .tag + .tag { display: block; width: fit-content; margin-top: .25rem; }
 @media print { html { font-size: 80%; } body { border: 0; } main { max-width: none; padding: 0; } tr { break-inside: avoid; } }
 """
 RATINGS = ['Critical', 'High', 'Medium', 'Low']
-LABELS = {*RATINGS, 'Confirmed', 'Likely', 'Checked', 'Partly checked', 'Not checked', 'Not applicable', 'Done', 'Not done'}
+RESULTS = ['Checked', 'Partly checked', 'Not checked', 'Not applicable']
+LABELS = {*RATINGS, *RESULTS, 'Confirmed', 'Likely', 'Done', 'Not done'}
 KINDS = {
     'heading': re.compile(r'(#{1,4}) +(.+)'),
     'table': re.compile(r'\|.*'),
@@ -104,10 +105,36 @@ def blocks(report):
     return found[1:]
 
 
+def split_rows(lines):
+    """Split table lines into rows of cells. Leave out the line under the header."""
+    rows = [[cell.strip().replace('\\|', '|') for cell in re.split(r'(?<!\\)\|', line.strip('|'))] for line in lines]
+    return [row for row in rows if not all(re.fullmatch(r':?-+:?', cell) for cell in row)] or [[]]
+
+
+def recount(report):
+    """Take each step's result from the tables under its heading, because a typed count can be wrong."""
+    for section in re.split(r'(?m)^ *#{1,3} +', report)[1:]:
+        name, _, text = section.partition('\n')
+        tables = [split_rows(lines) for kind, lines in blocks(text) if kind == 'table']
+        results = [dict(zip(head, row)).get('Result', '') for head, *body in tables if 'Result' in head for row in body]
+        labels = [result.split(' · ')[0].strip('* ') for result in results]
+        areas = [label for label in labels if label != 'Not applicable']
+        if not areas or set(areas) - set(RESULTS):
+            continue  # Without a clear table, the typed result stays.
+        label = areas[0] if set(areas) in ({'Checked'}, {'Not checked'}) else 'Partly checked'
+        count = f'{areas.count("Checked")} of {len(areas)}'
+        # In the summary line, change only the label and the numbers. Add a missing count.
+        line = rf'(?m)^([^\w|\n]*{re.escape(name.strip())}[^\w|\n]* \**)(?:{"|".join(RESULTS)})(\**)'
+        report, found = re.subn(line + r'([^\w\n]+)\d+ of \d+(?=\s+areas)', rf'\g<1>{label}\2\g<3>{count}', report)
+        if not found:
+            added = f' · {count} areas fully checked' if label == 'Partly checked' else ''
+            report = re.sub(line, rf'\g<1>{label}\2{added}', report)
+    return report
+
+
 def table(lines):
     """The first row is the header. Each cell carries its heading for small screens."""
-    rows = [[cell.strip().replace('\\|', '|') for cell in re.split(r'(?<!\\)\|', line.strip('|'))] for line in lines]
-    head, *body = [row for row in rows if not all(re.fullmatch(r':?-+:?', cell) for cell in row)] or [[]]
+    head, *body = split_rows(lines)
     parts = [f'<table{" class=counts" if head == RATINGS else ""}><thead><tr>',
              *(f'<th data-label="{html.escape(cell)}">{inline(cell)}</th>' for cell in head), '</tr></thead><tbody>']
     for row in body:
@@ -146,13 +173,19 @@ def main():
     path = parser.parse_args().report
     try:
         report = path.read_text(encoding='utf-8-sig', errors='replace')
+        counted = recount(report)
         page = path.with_suffix('.html')
-        page.write_text(render(report), encoding='utf-8')
+        page.write_text(render(counted), encoding='utf-8')
     except OSError as error:
         parser.error(f'Cannot read the report or save the page: {error}')
     unfilled = report.count('{{')
     if unfilled:
         print(f'Note: {unfilled} template fields are still empty.', file=sys.stderr)
+    # A line without a count is not wrong. The page adds the count.
+    wrong = [new for old, new in zip(report.splitlines(), counted.splitlines())
+             if old not in (new, re.sub(r' · \d+ of \d+ areas fully checked', '', new))]
+    if wrong:
+        print('Note: the page shows these results from their tables. Correct report.md too:', *wrong, sep='\n', file=sys.stderr)
     print(page)
 
 

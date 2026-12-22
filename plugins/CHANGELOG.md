@@ -1,5 +1,11 @@
 # Changelog
 
+## scg-security-audit 0.3.1 (2026-12-22)
+
+- Count the checked areas of each step from its own table. The summary on the
+  page no longer repeats a wrong count from `report.md`. The auditor gets a note
+  to correct it.
+
 ## scg-security-audit 0.3.0 (2026-12-22)
 
 - Always hand back a report. A problem is a finding. Anything that could not be

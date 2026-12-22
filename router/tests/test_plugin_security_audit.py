@@ -48,6 +48,7 @@ class SecurityAuditTests(unittest.TestCase):
         result = self.build()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(Path(result.stdout.strip()), self.output)
+        self.note = result.stderr
         return self.output.read_text(encoding='utf-8')
 
     def test_marketplace_delivers_the_same_review_to_both_clients(self):
@@ -117,6 +118,43 @@ class SecurityAuditTests(unittest.TestCase):
         self.assertIn('<th data-label="Area">Area</th><th data-label="Result">Result</th>', page)
         self.assertIn('<td data-label="Area"><div>Backups</div></td>', page)
         self.assertNotIn('---', page)
+
+    def test_each_step_result_comes_from_its_own_table(self):
+        def table(*results):
+            return '| Area | Result |\n| --- | --- |\n' + ''.join(f'| Any | {result} |\n' for result in results)
+        count = 'Partly checked · {} of {} areas fully checked'.format
+        # Name: the typed result, what is under its heading, the result on the page. The first six are typed wrong.
+        steps = {
+            'Wrong count': (count(1, 8), table('Partly checked', 'Not checked', 'Not applicable'), count(0, 2)),
+            'Wrong count, more words': (count(2, 2) + ' (live excluded)', table('Checked', 'Not checked'),
+                                        count(1, 2) + ' (live excluded)'),
+            'Open area hidden': ('Checked', table('Checked', 'Partly checked'), count(1, 2)),
+            'All checked': ('Partly checked', table('Checked', '**Checked** · code', 'Not applicable'), 'Checked'),
+            'None checked': ('Checked · 3 of 5 apps', table('Not checked', 'Not checked'),
+                             'Not checked · 3 of 5 apps'),
+            'Two apps': (count(1, 1), table('Checked') + '#### Second app\n' + table('Not checked'), count(1, 2)),
+            'No count, more words': ('**Partly checked** · no backups', table('Checked', 'Not checked'),
+                                     '**Partly checked** · 1 of 2 areas fully checked · no backups'),
+            'Right count': ('Partly checked · 1 of 2 areas fully\n  checked (live excluded)',
+                            table('Checked', 'Not checked'), count(1, 2) + ' (live excluded)'),
+            'Unclear table': (count(1, 2), table('Checked', 'Looks fine', 'Not checked'), count(1, 2)),
+            'No table': (count(1, 2), 'We ran out of time.\n', count(1, 2)),
+            'No count': ('Partly checked', table('Checked', 'Not checked'), count(1, 2)),
+        }
+        summary = ''.join(f'- **{name}:** {typed}\n' for name, (typed, _, _) in steps.items())
+        history = ('- 3 of 8 areas need a login.\n\n'
+                   f'| Step | Last audit |\n| --- | --- |\n| Wrong count | {count(1, 8)} |\n')
+        details = ''.join(f'\n### {name}\n\n{text}' for name, (_, text, _) in steps.items())
+        page = self.page(summary + history + details)
+        shown = dict(re.findall(r'<th scope="row">(.+?)</th><td>(.+?)</td>', page))
+        expected = {name: result.replace('**', '').replace(' · ', ' ', 1) for name, (_, _, result) in steps.items()}
+        self.assertEqual({name: re.sub('<[^>]+>', '', text) for name, text in shown.items()}, expected)
+        self.assertIn('Partly checked</span> 1 of 8 areas fully checked</div></td></tr></tbody></table>', page)
+        self.assertIn('<li>3 of 8 areas need a login.</li>', page)
+        wrong = list(steps)[:6]
+        self.assertEqual(self.note.splitlines()[1:], [f'- **{name}:** {steps[name][2]}' for name in wrong])
+        self.page(EXAMPLE.read_text(encoding='utf-8'))
+        self.assertEqual(self.note, '')
 
     def test_ratings_and_details_become_labels_and_tables(self):
         page = self.page('| Critical | High | Medium | Low |\n| --- | --- | --- | --- |\n| 0 | 2 | 1 | 1 |\n\n'
