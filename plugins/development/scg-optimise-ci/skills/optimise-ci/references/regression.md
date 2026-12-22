@@ -56,6 +56,24 @@ can add up parallel workers, so compare the whole command. Look for waits near a
 test may be calling a live service by accident. Make unexpected live calls fail at once.
 Keep the checks, failure cases, planned timeouts and real integration tests.
 
+## Find the change that made tests slower
+
+A larger machine hides such a change, and you then pay for it in every run. So if the seconds
+for each test rise, find the cause first:
+
+1. Compare a JUnit report from a fast day with one from today, by test name. That separates new
+   tests from old tests that became slower. If you have no reports, run both versions on one
+   quiet machine. Put the old code in a scratch folder, for example with `git archive`.
+2. Pick two or three steps that most of the slower tests repeat, such as loading test data. Time
+   only these steps, and halve the range of merges until one merge explains a jump.
+3. Run the whole suite just before and just after that merge, to see how much of the growth it
+   explains. Several merges can each add a part, so search on if a large part is left.
+4. Look for time that depends on the code and not on the data. With a few test rows, a database
+   can spend most of its time on planning a query. In PostgreSQL, `EXPLAIN ANALYZE` shows
+   planning time and running time.
+
+Give the owner of that code the merges, the steps and both times. Then choose the machine.
+
 ## Remove a test
 
 Read the production code first. Name the behaviour each test protects and the strongest test

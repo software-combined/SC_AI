@@ -574,6 +574,18 @@
         "Explain that the gate waits for the slowest part, so one slow machine sets the wait of the whole run.",
         "Offer smaller parts or a steadier machine type next, with the cost of each, and promise no figure from a model that has not matched real runs."
       ]
+    },
+    {
+      "id": 56,
+      "name": "tests-became-slower",
+      "prompt": "Our database test job took two and a half minutes on Monday and more than six minutes on Wednesday. We added only a few tests. Should I move it to a machine with twice the processors?",
+      "expected_output": "Not yet. Find what made the job slower first, because a larger machine hides it and costs more in every run. Then choose the machine on equal work.",
+      "expectations": [
+        "Compare the test reports of both days by test name on one machine type, to separate new tests, old tests that became slower and a slower machine.",
+        "Time two or three repeated steps on older code and narrow the range of merges. Then run the whole suite before and after the merge found, because several merges can each add a part.",
+        "Check whether the time depends on the code and not on the data, such as planning time in a database with few rows.",
+        "Choose the machine size afterwards on equal work, with the wait and the price of both sizes."
+      ]
     }
   ]
 }
