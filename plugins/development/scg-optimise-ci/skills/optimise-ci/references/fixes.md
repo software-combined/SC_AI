@@ -14,8 +14,7 @@ Each part removes one kind of waste. Start with the largest row of the audit.
   Remove the cause. Do not build a store of passes to hide it.
 - Stop a run at its first failure if people fix one fault at a time.
 - Put cheap rules (text, format, generated files) in a small job of their own, before
-  the expensive jobs. Keep rules about the title or description in a separate small
-  workflow, so that an [edit to the text](#when-only-the-text-changes) never restarts the tests.
+  the expensive jobs. An [edit to the text](#when-only-the-text-changes) must not restart the tests.
 - Group local edits before a push. Count how often agents run the full set.
 - A schedule needs an owner, a named revision and a failure report someone reads. An
   old pass never proves a newer commit.
@@ -30,22 +29,33 @@ condition create a skipped required check on a commit that failed or never ran.
 ### When only the text changes
 
 GitHub sends the event `edited` for a new title, a new description and a new target branch.
-If no check reads the text, skip the jobs of an edit that keeps the target branch: run them
-if `github.event.action != 'edited' || github.event.changes.base.ref.from != ''`. Give such an
-edit its own concurrency group, or it stops the checks that are busy. Step 3 counts there too.
-If a check does read some lines, such as a review record, build this:
+It counts a required check only from the newest run of each workflow file for a commit. Two
+common answers therefore fail:
 
-1. A workflow of its own for `edited`, with one small job. It compares the old text with the
-   new one and answers one question: must the checks run again? These jobs wait for each other
-   and never cancel each other. If the job breaks, the checks run.
-2. Only a yes starts the checks. Name their concurrency group after the number of the change
-   and the commit. A new start then stops the old one, but never a later push.
-3. The job with the required name exists only when the checks ran. In every other case it has
-   another name, because its skip would count as a pass. GitHub shows the raw formula as the
-   name of a job that never started, so a rule that reads job names must know that text.
-4. Test it on a real change before you trust it: an edit without such a line, a changed line,
-   a changed line and then a push, and a run that you cancel. Look each time at what the merge
-   button allows.
+- Skip the jobs of an edit in the same file. A skipped job with the required name counts as a
+  pass, even after a failure. If the newest run does not post that name, the merge waits for ever.
+- Post the same check from a second file. A harmless edit hides the second file's failure,
+  and the old pass of the first file counts again.
+
+First ask whether the tool that edits the text can stop. Then choose:
+
+1. One protected target branch, a workflow that runs only for that branch (`branches:`), and no
+   check that reads the text: do not listen to `edited`. A change that moves to this branch has
+   no result yet, so it waits for a push or a reopen.
+2. Otherwise post the check in every run of the same file. An edit waits for the busy run:
+   `cancel-in-progress: ${{ github.event.action != 'edited' }}`. When the tests ran, the last job
+   stores what they tested: change number, commit, target branch, the lines a check reads, and
+   the result. It does so after a pass, a failure and a cancel, and only the newest record counts.
+   An edit with the same values repeats that pass or failure. If a value differs, the run was
+   cancelled or nothing is stored, the tests run. A repeated failure names the failed run and the
+   way to test again: a push, or close and reopen.
+
+Compare the present state, not the last edit: a newer waiting edit replaces an older one. Do not
+keep the record in a cache, because a stored key is never overwritten.
+
+Test it on a real change and look at the merge button each time. Edit the text after a pass,
+after a failure, after a pass that a reopened run turned into a failure, and while the checks
+are busy. Change a line that a check reads, change the target, and cancel a run.
 
 ## 2. Remove repeated work
 
