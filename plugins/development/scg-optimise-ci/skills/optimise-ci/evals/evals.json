@@ -547,6 +547,7 @@
         "Say that a skipped job with the required name can count as a pass on a commit that failed, and that a newest run without that name hides the earlier result.",
         "Let an edit repeat the newest stored result only for the same commit, target branch and review lines, and run the checks otherwise, also after a cancelled run.",
         "Let the edit wait for a busy run instead of cancelling it, and never post the same required check from a second workflow file.",
+        "Say that GitHub drops a run that still waits when a newer run arrives, so an edit that took the place of a full run must run the checks itself.",
         "Test the cases on a real pull request, including a harmless edit after a failed check."
       ]
     },

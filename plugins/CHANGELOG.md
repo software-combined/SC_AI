@@ -1,5 +1,11 @@
 # Changelog
 
+## scg-optimise-ci 0.2.2 (2026-12-23)
+
+- Keep a text edit from hiding a full run. GitHub drops a run that still waits when a newer
+  one arrives, so an edit that took its place now runs the tests itself.
+- Set waits inside tests and server starts by the slowest good run, not by a normal one.
+
 ## scg-optimise-ci 0.2.1 (2026-12-22)
 
 - Measure how much of a test command is testing. A new script shows loading code and

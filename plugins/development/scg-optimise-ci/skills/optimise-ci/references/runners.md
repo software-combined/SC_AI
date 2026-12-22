@@ -71,8 +71,9 @@ double size costs the same only if it needs half the time.
 Machines with one name differ in speed. We saw the same job need twice the time on another
 one. Compare options on the same machine, or over at least five runs each. Set the time
 limit of a single test so high that only a test that hangs reaches it. The usual five seconds
-failed healthy tests on a slow machine. More machines also find unreliable tests, such as one
-that measures a page before it is ready.
+failed healthy tests on a slow machine. The same holds for a wait inside a test and for the start
+of a local server. Compare each limit with the slowest good run. More machines also find
+unreliable tests, such as one that measures a page before it is ready.
 
 In a model, give each option the same runs, start times and split. Divide the work by the
 true length of the sample, or the useful share of a machine comes out too low.

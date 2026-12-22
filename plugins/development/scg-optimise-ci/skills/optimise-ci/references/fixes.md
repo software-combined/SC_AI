@@ -50,12 +50,23 @@ First ask whether the tool that edits the text can stop. Then choose:
    cancelled or nothing is stored, the tests run. A repeated failure names the failed run and the
    way to test again: a push, or close and reopen.
 
+An edit can also remove a full run. By default GitHub keeps one waiting run in a group and drops
+it when a newer run arrives, even with `cancel-in-progress: false`. (`queue: max` keeps more, but
+GitHub refuses it together with `cancel-in-progress: true`.) For example, you close and reopen a
+change, and a bot edits the text a second later. The run for the edit takes the place of the new
+full run. If it repeats the old result, the reopen tested nothing. So mark the runs of an edit in
+their name:
+`run-name: "${{ github.event.action == 'edited' && format('Edit: {0}', github.event.pull_request.title) || '' }}"`.
+List the runs of this workflow for the commit. Repeat a result only if every run after the one
+that stored it has the mark. Otherwise the tests run.
+
 Compare the present state, not the last edit: a newer waiting edit replaces an older one. Do not
 keep the record in a cache, because a stored key is never overwritten.
 
 Test it on a real change and look at the merge button each time. Edit the text after a pass,
 after a failure, after a pass that a reopened run turned into a failure, and while the checks
-are busy. Change a line that a check reads, change the target, and cancel a run.
+are busy. Close and reopen the change twice in a few seconds, then edit the text at once.
+Change a line that a check reads, change the target, and cancel a run.
 
 ## 2. Remove repeated work
 
