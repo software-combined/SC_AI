@@ -1,5 +1,17 @@
 # Changelog
 
+## scg-security-audit 0.4.0 (2026-12-22)
+
+- Assign one worker to each applicable area across all its targets. Queue
+  the work in groups of up to three and keep a single report.
+- Finish all accessible checks. Record what the person requested, the targets
+  in each step and the evidence for any checks that remain blocked.
+- Have a fresh reviewer check coverage separately from findings. Revisit
+  missing work and review corrections before handover.
+- Always save a report. Label it Draft, Partial audit, Limited review or Full
+  audit. Use `--final` to check whether it meets the request. Earlier reports
+  open as drafts until the new coverage records are supplied.
+
 ## scg-security-audit 0.3.1 (2026-12-22)
 
 - Count the checked areas of each step from its own table. The summary on the

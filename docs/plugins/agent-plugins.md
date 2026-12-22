@@ -39,12 +39,16 @@ Ask **“Run the cyber security audit for {company}”** or **“Run a security 
 looks for problems in the application code (Step 1) and the deployed systems
 (Step 2). It uses any read-only access the session already has, such as
 command-line tools, connectors, a signed-in browser, computer use or supplied
-files. A lead gives each step to a subagent, and a fresh subagent checks the
-facts. It never changes code, settings or tickets. Say “code only” or “systems
-only” to narrow the audit.
-The audit always hands back a report. A problem, such as a failed backup, is a
-finding. Anything it could not check is a gap, listed with the person who can
-help. Neither holds the report back. The
+files. The lead assigns one subagent per applicable area across both steps.
+Up to three work at once. The lead finishes all accessible work. A fresh
+reviewer checks findings and coverage separately against the original request
+and scope inventory. The audit never changes code, settings or tickets.
+Only the person requesting the audit can limit it to a sample or a single step.
+
+The audit always hands back a report. Open findings can remain in a full audit.
+Unfinished work or missing reviews keep the report in draft. Verified access
+limits make it a partial audit. A limited review covers an explicitly narrower
+request. The script checks these conditions with `--final`. The
 [report template](../../plugins/development/scg-security-audit/skills/security-audit/assets/report-template.md)
 puts the main result, the first fixes and the biggest gap at the top. It also
 shows whether the facts were independently checked.
