@@ -1,6 +1,6 @@
 # Security audit: Example Bookings (fictional)
 
-17 December 2026 · Private · Done by AI agents
+17 December 2026 · Private · Reviewed by AI agents
 
 ## In short
 
@@ -11,9 +11,11 @@ Someone who finds an old password reset email could take over a customer's accou
 | Act today | Fix within days | Plan the fix | Fix when convenient |
 | 0 | 2 | 1 | 1 |
 
+- **Requested scope** — Full
 - **Step 1, application code:** Checked
 - **Step 2, deployed systems:** Partly checked · 6 of 9 areas fully checked
 - **Fact check:** Done
+- **Coverage review** — Done · The reviewer matched both inventories and checked all three access limits.
 - **Biggest gap:** We could not see who can release new code. The engineering lead can give read access.
 
 ## Fix these first
@@ -57,32 +59,40 @@ Someone who finds an old password reset email could take over a customer's accou
 
 ## What we checked
 
+### Scope inventory
+
+| Step | Targets | In scope | Reviewed | Blocked | Source |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Booking site and service | 2 | 2 | 0 | Release list, 17 December |
+| 2 | Production account | 1 | 0 | 1 | Hosting register, 17 December |
+| 2 | Security tracker | 1 | 1 | 0 | Service register, 17 December |
+
 ### Step 1, application code
 
-| Area | Result | Details |
-| --- | --- | --- |
-| Customer data separation | Checked | Every booking query filters by customer. |
-| Admin actions | Checked | The server checks the role on all 12 admin actions. |
-| Sign-in and sessions | Checked | High · Issue 1. Passwords are stored safely. |
-| Untrusted input | Checked | User input never becomes part of a database query, command, page or file path. |
-| Files and uploads | Not applicable | The product does not accept files. |
-| Secrets and private data | Checked | Low · Issue 4. No secrets in the current code or its history. |
-| Integrations | Checked | The payment service signs its messages and the code checks them. |
-| Libraries and build | Checked | No open library alerts. The build uses fixed versions. |
+| Area | Result | Details | Remaining work |
+| --- | --- | --- | --- |
+| Customer data separation | Checked | Every booking query filters by customer. | None |
+| Admin actions | Checked | The server checks the role on all 12 admin actions. | None |
+| Sign-in and sessions | Checked | High · Issue 1. Passwords are stored safely. | None |
+| Untrusted input | Checked | User input never becomes part of a database query, command, page or file path. | None |
+| Files and uploads | Not applicable | The product does not accept files. | None |
+| Secrets and private data | Checked | Low · Issue 4. No secrets in the current code or its history. | None |
+| Integrations | Checked | The payment service signs its messages and the code checks them. | None |
+| Libraries and build | Checked | No open library alerts. The build uses fixed versions. | None |
 
 ### Step 2, deployed systems
 
-| Area | Result | Details |
-| --- | --- | --- |
-| Admin access | Checked | Medium · Issue 3. Every admin uses a second sign-in step. |
-| Network exposure | Checked | Only the website is open to the internet. |
-| Data storage | Checked | All storage is private and encrypted. |
-| Backups and recovery | Partly checked | High · Issue 2. Nobody could show us a recent test restore. The platform lead can run one. |
-| Logging and alerts | Checked | Activity logs are on. Alerts reach the on-call team. |
-| Updates and support | Checked | All systems are in support and up to date. |
-| Stored keys and passwords | Not checked | Our access does not cover the key store. The platform lead can list who can read it. |
-| Release controls | Not checked | We could not open the build system. The engineering lead can give read access. |
-| Security tickets | Checked | 5 closed tickets. 4 fixes are live. The fix for issue 2 is not. |
+| Area | Result | Details | Remaining work |
+| --- | --- | --- | --- |
+| Admin access | Checked | Medium · Issue 3. Every admin uses a second sign-in step. | None |
+| Network exposure | Checked | Only the website is open to the internet. | None |
+| Data storage | Checked | All storage is private and encrypted. | None |
+| Backups and recovery | Partly checked | High · Issue 2. Read retention settings. Neither the console nor the register showed a restore test. | Blocked · Restore records unavailable · Platform lead to supply the latest result. |
+| Logging and alerts | Checked | Activity logs are on. Alerts reach the on-call team. | None |
+| Updates and support | Checked | All systems are in support and up to date. | None |
+| Stored keys and passwords | Not checked | The key store and the access report both refused our reads. | Blocked · Access denied · Platform lead to provide the access review. |
+| Release controls | Not checked | Tried the build system and checked available release records. | Blocked · Build records unavailable · Engineering lead to supply approvals. |
+| Security tickets | Checked | 5 closed tickets. 4 fixes are live. The fix for issue 2 is not. | None |
 
 ## About this audit
 

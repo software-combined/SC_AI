@@ -1,6 +1,6 @@
 # Security audit: {{Company or product}}
 
-{{Date}} · Private · Done by AI agents
+{{Date}} · Private · Reviewed by AI agents
 
 ## In short
 
@@ -11,9 +11,11 @@
 | Act today | Fix within days | Plan the fix | Fix when convenient |
 | {{Number}} | {{Number}} | {{Number}} | {{Number}} |
 
+- **Requested scope** — Full
 - **Step 1, application code:** Not checked
 - **Step 2, deployed systems:** Not checked
 - **Fact check:** Not done
+- **Coverage review** — Not done
 - **Biggest gap:** {{What we could not check and who can help}}
 
 ## Fix these first
@@ -43,32 +45,39 @@
 
 ## What we checked
 
+### Scope inventory
+
+| Step | Targets | In scope | Reviewed | Blocked | Source |
+| --- | --- | --- | --- | --- | --- |
+| 1 | {{Applications and repositories}} | {{Total}} | {{Reviewed}} | {{Blocked}} | {{Source and date}} |
+| 2 | {{Accounts, environments and other systems}} | {{Total}} | {{Reviewed}} | {{Blocked}} | {{Source and date}} |
+
 ### Step 1, application code
 
-| Area | Result | Details |
-| --- | --- | --- |
-| Customer data separation | Not checked | Step 1 not started |
-| Admin actions | Not checked | Step 1 not started |
-| Sign-in and sessions | Not checked | Step 1 not started |
-| Untrusted input | Not checked | Step 1 not started |
-| Files and uploads | Not checked | Step 1 not started |
-| Secrets and private data | Not checked | Step 1 not started |
-| Integrations | Not checked | Step 1 not started |
-| Libraries and build | Not checked | Step 1 not started |
+| Area | Result | Details | Remaining work |
+| --- | --- | --- | --- |
+| Customer data separation | Not checked | Step 1 not started | To do |
+| Admin actions | Not checked | Step 1 not started | To do |
+| Sign-in and sessions | Not checked | Step 1 not started | To do |
+| Untrusted input | Not checked | Step 1 not started | To do |
+| Files and uploads | Not checked | Step 1 not started | To do |
+| Secrets and private data | Not checked | Step 1 not started | To do |
+| Integrations | Not checked | Step 1 not started | To do |
+| Libraries and build | Not checked | Step 1 not started | To do |
 
 ### Step 2, deployed systems
 
-| Area | Result | Details |
-| --- | --- | --- |
-| Admin access | Not checked | Step 2 not started |
-| Network exposure | Not checked | Step 2 not started |
-| Data storage | Not checked | Step 2 not started |
-| Backups and recovery | Not checked | Step 2 not started |
-| Logging and alerts | Not checked | Step 2 not started |
-| Updates and support | Not checked | Step 2 not started |
-| Stored keys and passwords | Not checked | Step 2 not started |
-| Release controls | Not checked | Step 2 not started |
-| Security tickets | Not checked | Tracker not opened |
+| Area | Result | Details | Remaining work |
+| --- | --- | --- | --- |
+| Admin access | Not checked | Step 2 not started | To do |
+| Network exposure | Not checked | Step 2 not started | To do |
+| Data storage | Not checked | Step 2 not started | To do |
+| Backups and recovery | Not checked | Step 2 not started | To do |
+| Logging and alerts | Not checked | Step 2 not started | To do |
+| Updates and support | Not checked | Step 2 not started | To do |
+| Stored keys and passwords | Not checked | Step 2 not started | To do |
+| Release controls | Not checked | Step 2 not started | To do |
+| Security tickets | Not checked | Tracker not opened | To do |
 
 ## About this audit
 

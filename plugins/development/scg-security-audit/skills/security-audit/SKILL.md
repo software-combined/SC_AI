@@ -20,10 +20,10 @@ a short report that a manager can act on.
   what the audit is looking for. Report them and keep going.
 - **Something you cannot check is a gap.** Report what you did see, what is
   missing and who can help. Keep going.
-- **One full pass, then report.** You are finished when you have tried every
-  area, even if some stay “Not checked”. Once you start, do not stop to ask a
-  question, give an update or wait for access or people. If you have to stop
-  early, hand back the report as it stands.
+- **Finish the accessible work.** Cover the full request unless the person
+  explicitly asks for less. A sample, a time limit you set or a first pass
+  through the checklist never completes an audit. If interrupted, return a
+  **Draft** with the outstanding work. Resume from that list.
 
 ## Run the audit
 
@@ -42,28 +42,40 @@ and you write the report. A request for this audit is a request to use them.
 2. **Find what you can read.** Look for the company's code, cloud accounts,
    servers, business systems and issue tracker. Use any access this session
    already has: command line, connector, signed-in browser, computer use or files
-   people sent. If one way fails, try the next. If none works, record a gap.
-3. **Split the work.** Run both steps in [what to check](references/checks.md)
-   at the same time. Give Step 1 (application code) and Step 2 (deployed systems
-   and security tickets) to separate subagents. Add one per application or cloud
-   account if there are several. Give each one the full path of that file and a
-   copy of “Stay safe” below. Ask for what it saw in each area, every problem
-   with its evidence, and anything it could not check.
-4. **Combine the results.** Open the evidence behind each serious problem
-   yourself. Merge repeats. Go back to anything you could open but did not read.
-   Follow [how to write the report](references/report.md).
-5. **Check the facts.** Give the report and the original request to a fresh
-   subagent that did none of the work. Point it to the fact-check section of
-   that guide and give it a copy of “Stay safe” below. Correct what it finds.
-   One round is enough.
-6. **Hand it over.** Run `python3 -I` (`py -3 -I` on Windows) with the
-   [report script](../../scripts/build_report.py) and the path to `report.md`.
-   It makes `report.html`, which is easier to read. If that fails, use
-   `report.md`. Give the person the file, the main result, the first fixes and
-   the biggest gap.
+   people sent. Follow “Stay safe” throughout. Build the scope inventory in
+   [the report guide](references/report.md) from dated sources. Reconcile the
+   list with the request. Record each target and the areas that apply to it.
+   If one permitted source fails, try the others. Respect an owner's refusal.
+3. **Assign one subagent per applicable area.** Use the [checklist](references/checks.md)
+   and the template rows. Step 1 has eight areas. Step 2 has nine, including
+   security tickets. Give each worker one area, all its targets, the checklist
+   path and “Stay safe”. Run up to three workers at once within client limits.
+   Queue the rest. Share permitted evidence so workers need not repeat a read.
+   Ask each for one short return listing evidence, findings and gaps by target.
+   Track the owner and return against each row in your private working list.
+4. **Finish both steps.** Compare the returns with the inventory and checklist.
+   Add any missed targets. Continue or reassign every accessible check until
+   none remain. Open the evidence behind each serious problem yourself. Merge
+   repeats. If a step has zero fully checked areas, revisit every gap in it.
+   Record the actual limit on each blocked check. Never raise a result just
+   to improve the count.
+5. **Check the facts and coverage separately.** Give a fresh subagent the
+   request, source inventory, working list, report, [review instructions](references/report.md#check-the-facts-and-coverage)
+   and “Stay safe”. It must have done none of the audit. Resolve corrections.
+   Return to step 4 for missed work. Have the reviewer recheck affected
+   conclusions and totals after changes.
+6. **Check the handover.** Run `python3 -I` (`py -3 -I` on Windows) with the
+   [report script](../../scripts/build_report.py), `--final` and the path to
+   `report.md`. Read the result even when it writes `report.html`. Follow the
+   [handover rules](references/report.md#hand-over-the-report). Give the person
+   the status, report, main result, first fixes and biggest gap. Only **Full
+   audit** completes a full request.
 
-If you have no subagents, or one fails, do that part yourself. Only the fact
-check needs a fresh subagent. Without one, leave it as “Not done”.
+If a worker fails or delegation is unavailable, cover that area yourself.
+Record the fallback and keep the same evidence standard. A busy slot only
+delays an assignment. One fresh reviewer checks both facts and coverage.
+Without one, finish all accessible work, mark both reviews “Not done” and
+return a **Draft**.
 
 ## Use good judgement
 
