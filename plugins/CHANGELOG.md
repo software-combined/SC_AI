@@ -1,5 +1,11 @@
 # Changelog
 
+## scg-optimise-ci 0.2.3 (2026-12-23)
+
+- Compare before and after in the same hours. Machine speed can change during the day, and a
+  model from one fast run promised a gain that later runs did not show.
+- Judge machines by the slowest part of a run, because the gate waits for it.
+
 ## scg-optimise-ci 0.2.2 (2026-12-23)
 
 - Keep a text edit from hiding a full run. GitHub drops a run that still waits when a newer

@@ -562,6 +562,18 @@
         "Read the repository's subject from GitHub instead of guessing it, because newer repositories have numbers in it.",
         "Prove the connection with a sign-in that works and one that is refused, and get the owner's approval for cost and code storage."
       ]
+    },
+    {
+      "id": 55,
+      "name": "one-fast-run-after-a-split",
+      "prompt": "We split our checks into nine equal parts. A full run took 12 minutes yesterday morning. The first run after the change took 6 minutes in the evening. Can I tell the team that our checks are now twice as fast? What would make them faster still?",
+      "expected_output": "Not yet. One run on each side, in different hours, does not show the size of the gain. Compare several runs in the same hours. Then work on the slowest part, because the gate waits for it.",
+      "expectations": [
+        "Say that one run on each side is not enough, because machines with one name differ in speed, and the speed can change during the day.",
+        "Compare several full runs of both versions in the same hours. Runs with equally fast machines show only the gain at equal speed, so report the middle and the slowest of all runs too.",
+        "Explain that the gate waits for the slowest part, so one slow machine sets the wait of the whole run.",
+        "Offer smaller parts or a steadier machine type next, with the cost of each, and promise no figure from a model that has not matched real runs."
+      ]
     }
   ]
 }
