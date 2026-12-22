@@ -14,7 +14,7 @@ subscription, never the production one.
 | Code in | Machines in | Shortest way | Tested by us |
 | --- | --- | --- | --- |
 | GitHub | AWS | [CodeBuild runner](#github-jobs-on-aws-machines): only `runs-on` changes | No |
-| GitHub | AWS, spare capacity | [Sign in](#github-signs-in-to-aws), then [start all parts](#start-all-parts-from-one-small-job) | Yes |
+| GitHub | AWS, own containers | [Sign in](#github-signs-in-to-aws), then [start all parts](#start-all-parts-from-one-small-job) | Yes |
 | GitHub | Azure | [Sign in](#github-signs-in-to-azure), then start all parts | No |
 | Azure DevOps | Azure | [Managed pool](#azure-devops-jobs-on-azure-machines): only `pool` changes | No |
 | Azure DevOps | AWS | [Sign in](#azure-devops-signs-in-to-aws), then start all parts | No |
@@ -67,7 +67,8 @@ looks different, trust the guide.
    To start containers, these are enough: `ecs:RunTask` for one task definition in one
    cluster, `iam:PassRole` for the execution role of that task, and reading and writing in
    one folder of a bucket. To see how the containers end and to stop them, add
-   `ecs:DescribeTasks` and `ecs:StopTask` in that cluster.
+   `ecs:DescribeTasks` and `ecs:StopTask` in that cluster. To tag them at the start, add
+   `ecs:TagResource`, only with the condition `ecs:CreateAction` = `RunTask`.
 
 5. Sign in from the workflow. The job needs both permissions:
 
@@ -168,9 +169,10 @@ One small job starts a container for each part, waits, and calls the gate. Azure
 needs one parallel job for any number of parts, instead of one for each.
 
 1. Start the containers first. They need 20 to 60 seconds, and the job packs the code meanwhile.
-   On AWS, use `aws ecs run-task` with the capacity provider `FARGATE_SPOT`. On Azure, use
-   `az containerapp job start`, once for each part. Give each start its part number (on
-   Azure in the file for `--yaml`).
+   On AWS, use `aws ecs run-task` with [machines at the normal price](#aws-machines-at-the-normal-price).
+   Spare capacity (`FARGATE_SPOT`) is cheaper, but a required check must not depend on it. On
+   Azure, use `az containerapp job start`, once for each part. Give each start its part number
+   (on Azure in the file for `--yaml`).
 2. Pack the commit with its Git data, but without the sign-in that a checkout can leave in
    `.git/config` (`persist-credentials: false`). Store it in a private bucket.
 3. Give each container two links that expire: one to fetch the code, one to store its results.
@@ -181,16 +183,78 @@ needs one parallel job for any number of parts, instead of one for each.
 
 What our own use taught us:
 
-- If the cloud takes a machine back, start it once more at the normal price. Repeat only a
-  lost machine, never a failed test.
+- Keep the old provider as the reserve. Send it only the parts without a verdict: no machine, a
+  lost machine or a failed set-up. A failed test is a verdict, and so is a part that reached its
+  time limit. Nothing repeats those. The gate asks for one passing result of each part and does
+  not care where it ran.
+- Prove the reserve before the switch. Stop one machine by hand, then turn the new way off.
 - Set three limits: minutes for each container, containers for each month, and a budget alert.
-- Look at the account's limit first. On AWS: `aws service-quotas get-service-quota
-  --service-code fargate --quota-code L-36FBB829` shows the processors that may run at once.
-- Store installed packages once for each lock file. Only a trusted run of the protected branch
-  writes such a store, because every later run trusts it. Give a pull request the right to read
-  it, but not to write it. With a new lock file, it installs the packages for itself alone.
+- Look at the account's limit first. On AWS, `aws service-quotas get-service-quota
+  --service-code ec2 --quota-code L-1216C47A` shows how many processors may run at once at the
+  normal price. For spare capacity, use `fargate` and `L-36FBB829`.
+- Store installed packages once for each set of lock files. Put the lists of packages, such as
+  `package.json`, in its name too. Otherwise a change that forgets the lock file passes, because
+  nothing installs from it any more.
+- Only a trusted run of the protected branch writes this store, because every later run trusts it.
+  A pull request may read it. With other packages, it installs them for itself alone.
+- A task shows its settings, and so its links, to everybody who may describe it. Give the trusted
+  run its own folder and its own tag, and let each role see only the tasks with its tag.
+- Give each part a name that no other step uses. Our step that stores packages had the name of a
+  part, and that part did nothing. Only the missing result showed it.
+- If your planner can prove that a part has no work, let the small job report that. No machine
+  then starts only to find it out. One changed line of a guide needed one machine instead of nine.
+- A repeated run often keeps the results of the first attempt. Then the gate must also read how
+  the newest start job ended. Otherwise a part that now fails without a result hides behind its
+  older pass.
 - If the planner needs installed packages, let it fail without them. Ours silently chose
   every check, and only the higher cost showed it.
+
+### AWS machines at the normal price
+
+ECS Managed Instances starts a machine for a container and stops it afterwards. You choose the
+type, so the processor does not change by chance. You pay the normal price and a fee of about 12%.
+
+1. Create a role for the machine and an instance profile with the same name. The name starts with
+   `ecsInstanceRole`, because the AWS policy of the second role expects that. It trusts
+   `ec2.amazonaws.com` and has `AmazonECSInstanceRolePolicyForManagedInstances`.
+2. Create a role for ECS. It trusts `ecs.amazonaws.com` and has
+   `AmazonECSInfrastructureRolePolicyForManagedInstances`.
+3. Create one provider for each machine size. Save this as `provider.json`. The type `m9g` is
+   ARM, so it needs an ARM image. For an x86 image, name an x86 type:
+
+   ```json
+   {"infrastructureRoleArn": "ROLE FROM STEP 2",
+    "infrastructureOptimization": {"scaleInAfter": 0},
+    "propagateTags": "CAPACITY_PROVIDER",
+    "instanceLaunchTemplate": {
+      "ec2InstanceProfileArn": "PROFILE FROM STEP 1",
+      "capacityOptionType": "ON_DEMAND",
+      "storageConfiguration": {"storageSizeGiB": 40},
+      "networkConfiguration": {"subnets": ["SUBNET IN ZONE A", "SUBNET IN ZONE B"], "securityGroups": ["GROUP WITHOUT INBOUND RULES"]},
+      "instanceRequirements": {"vCpuCount": {"min": 4, "max": 4}, "memoryMiB": {"min": 14000},
+        "allowedInstanceTypes": ["m9g.xlarge"]}}}
+   ```
+
+   ```sh
+   aws ecs create-capacity-provider --name ci-4cpu --cluster ci \
+     --managed-instances-provider file://provider.json --tags key=Project,value=ci
+   ```
+
+4. Register the task definition with `--requires-compatibilities MANAGED_INSTANCES`. Start a part
+   with `--capacity-provider-strategy capacityProvider=ci-4cpu,weight=1`.
+5. Let the bill show the price of the checks. The provider of step 3 passes its tag to its
+   machines. Give the task definition the same tag, and add `--propagate-tags TASK_DEFINITION` to
+   each start. The owner of the bill activates the tag once, under **Cost allocation tags**. The
+   cost shows about a day later.
+
+At the account's limit, AWS stops a task within seconds. Its reason holds `Unable to launch
+instance(s)`. Ask again every 20 seconds, for some minutes, because other parts end all the time.
+If a part still has no machine then, stop its task before the reserve starts that part. Five runs
+of ours used the whole limit. A sixth run asked again and was as fast as the others.
+
+A machine can take a second container before it stops. Each container starts from the clean image,
+so that is fine for your own code. Never run code from outside the team there.
+`aws ec2 describe-instances` shows these machines only with `--include-managed-resources`.
 
 ## Prove the connection
 

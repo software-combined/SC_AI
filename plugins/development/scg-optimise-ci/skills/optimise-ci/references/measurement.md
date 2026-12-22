@@ -49,6 +49,14 @@ equivalent runs to remove or jobs to join. Compare exact values: 98.9% is not 99
   repeat runs to get a better number.
 - Use the same commit, tests, lock files, machine type and cache state. Alternate the two
   versions. List every difference that remains.
+- Tests can grow within days. Before you use old runs, check that they ran the same tests and that
+  each test took as long then. We nearly moved a job back to a small machine because its old
+  runs came from before its tests had grown.
+- Run both versions in the same hours. Machine speed can change during the day, so other hours
+  can show a false gain or hide a real one. If you have only old runs, compare those in which a
+  fixed step, such as the installation, took the same time. That shows the gain at equal speed,
+  not the real wait, because more machines also bring more slow ones. So report the middle and
+  the slowest of all runs too.
 - Compare test names, results and skips, not only counts. A missing result is not a skip.
 - Report waiting time and machine time separately. More parallel jobs can cut one and
   raise the other.
@@ -56,6 +64,8 @@ equivalent runs to remove or jobs to join. Compare exact values: 98.9% is not 99
   with a few seconds of extra set-up.
 - One good pair is an observation, not a typical saving. A local gain is not a CI gain. A
   model is not proof that the hosted path works: confirm it there.
+- Build a model on several runs, and check first that it gives back their real waits. One that we
+  built on a single fast run promised 6.5 minutes. The middle of six real runs was 9.9.
 
 ## Keep the effort in proportion
 

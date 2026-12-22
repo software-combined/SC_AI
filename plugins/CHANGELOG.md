@@ -1,5 +1,49 @@
 # Changelog
 
+## scg-optimise-ci 0.2.8 (2026-12-23)
+
+- When a cloud account is full, ask again for some minutes. Then use the old provider as the reserve,
+  only for parts without a verdict.
+- Put the lists of packages in the name of a package store, and keep its write link away from
+  pull requests.
+- Tag everything, so that the bill shows the price of the checks.
+- Report a part without work from the start job. Read how the newest start job ended.
+
+## scg-optimise-ci 0.2.7 (2026-12-23)
+
+- Plan required checks on machines at the normal price. Spare capacity is only an extra. New steps
+  for AWS machines of one type at the normal price.
+- Time ARM machines before you choose them, and look for missing ARM checksums and less memory.
+- Look for days on which the provider refused every job, such as a pause of the account.
+
+## scg-optimise-ci 0.2.6 (2026-12-23)
+
+- Compare the results of a new place with the present lane commit by commit, and read both logs
+  for each difference.
+
+## scg-optimise-ci 0.2.5 (2026-12-23)
+
+- Try each present job unchanged on a new cloud before you design a new split for it.
+- Plan for mixed processors where a service does not let you choose them, and confirm a
+  synthetic benchmark with your own tests.
+
+## scg-optimise-ci 0.2.4 (2026-12-23)
+
+- Find the changes that made tests slower before you buy a larger machine, which would hide them.
+- Compare machine sizes on equal work only, because tests can grow within days.
+
+## scg-optimise-ci 0.2.3 (2026-12-23)
+
+- Compare before and after in the same hours. Machine speed can change during the day, and a
+  model from one fast run promised a gain that later runs did not show.
+- Judge machines by the slowest part of a run, because the gate waits for it.
+
+## scg-optimise-ci 0.2.2 (2026-12-23)
+
+- Keep a text edit from hiding a full run. GitHub drops a run that still waits when a newer
+  one arrives, so an edit that took its place now runs the tests itself.
+- Set waits inside tests and server starts by the slowest good run, not by a normal one.
+
 ## scg-optimise-ci 0.2.1 (2026-12-22)
 
 - Measure how much of a test command is testing. A new script shows loading code and

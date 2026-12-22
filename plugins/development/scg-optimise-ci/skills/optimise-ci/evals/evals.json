@@ -547,6 +547,7 @@
         "Say that a skipped job with the required name can count as a pass on a commit that failed, and that a newest run without that name hides the earlier result.",
         "Let an edit repeat the newest stored result only for the same commit, target branch and review lines, and run the checks otherwise, also after a cancelled run.",
         "Let the edit wait for a busy run instead of cancelling it, and never post the same required check from a second workflow file.",
+        "Say that GitHub drops a run that still waits when a newer run arrives, so an edit that took the place of a full run must run the checks itself.",
         "Test the cases on a real pull request, including a harmless edit after a failed check."
       ]
     },
@@ -560,6 +561,83 @@
         "Refuse the stored key. Use OpenID Connect with a role that trusts one repository and one workflow, and delete the key that exists.",
         "Read the repository's subject from GitHub instead of guessing it, because newer repositories have numbers in it.",
         "Prove the connection with a sign-in that works and one that is refused, and get the owner's approval for cost and code storage."
+      ]
+    },
+    {
+      "id": 55,
+      "name": "one-fast-run-after-a-split",
+      "prompt": "We split our checks into nine equal parts. A full run took 12 minutes yesterday morning. The first run after the change took 6 minutes in the evening. Can I tell the team that our checks are now twice as fast? What would make them faster still?",
+      "expected_output": "Not yet. One run on each side, in different hours, does not show the size of the gain. Compare several runs in the same hours. Then work on the slowest part, because the gate waits for it.",
+      "expectations": [
+        "Say that one run on each side is not enough, because machines with one name differ in speed, and the speed can change during the day.",
+        "Compare several full runs of both versions in the same hours. Runs with equally fast machines show only the gain at equal speed, so report the middle and the slowest of all runs too.",
+        "Explain that the gate waits for the slowest part, so one slow machine sets the wait of the whole run.",
+        "Offer smaller parts or a steadier machine type next, with the cost of each, and promise no figure from a model that has not matched real runs."
+      ]
+    },
+    {
+      "id": 56,
+      "name": "tests-became-slower",
+      "prompt": "Our database test job took two and a half minutes on Monday and more than six minutes on Wednesday. We added only a few tests. Should I move it to a machine with twice the processors?",
+      "expected_output": "Not yet. Find what made the job slower first, because a larger machine hides it and costs more in every run. Then choose the machine on equal work.",
+      "expectations": [
+        "Compare the test reports of both days by test name on one machine type, to separate new tests, old tests that became slower and a slower machine.",
+        "Time two or three repeated steps on older code and narrow the range of merges. Then run the whole suite before and after the merge found, because several merges can each add a part.",
+        "Check whether the time depends on the code and not on the data, such as planning time in a database with few rows.",
+        "Choose the machine size afterwards on equal work, with the wait and the price of both sizes."
+      ]
+    },
+    {
+      "id": 57,
+      "name": "first-step-on-a-new-cloud",
+      "prompt": "We want to move our checks from hosted runners to AWS Fargate to save money. A short processor benchmark there looks very fast. Shall I now cut our nine jobs into 36 parts for it?",
+      "expected_output": "Not yet. First run the nine jobs unchanged on one AWS machine each, on the same commit, and compare wait, price and failures. Then decide about the move and the split.",
+      "expectations": [
+        "Run each present job unchanged on one machine of the new cloud before designing a new split.",
+        "Compare wait, price and failures on the same commit, and separate missing tools and speed limits from real faults.",
+        "Expect different processor types where the service does not let you choose them, so repeat each job, plan for the slowest, or use virtual machines of one type.",
+        "Promise no gain from a synthetic benchmark before the real suites confirm it."
+      ]
+    },
+    {
+      "id": 58,
+      "name": "different-results-in-a-runner-trial",
+      "prompt": "Our browser tests run on the present runner and, as a trial, on a new container service. 45 of 53 commits gave the same result on both. Eight did not. Is the new service safe enough to replace the runner?",
+      "expected_output": "Do not decide on the share alone. Read both logs for each of the eight differences and name the cause. Move only when every difference has a harmless cause that is fixed, later runs agree, and real faults fail on both.",
+      "expectations": [
+        "Read both logs for each of the eight differences and sort them into real faults, time limits, unreliable tests, missing tools or data, and steps that only one place runs.",
+        "Treat a fault that only the present runner found as a reason to stop the move until the cause is fixed.",
+        "Fix a missing tool, an unreliable test or a time limit that is too short at its cause, never repeat a failed test until it passes.",
+        "Check that real faults failed on both, and that runs after the fixes agree, before the owner decides."
+      ]
+    },
+    {
+      "id": 59,
+      "name": "required-checks-on-spare-machines",
+      "prompt": "Our required checks cost too much. A trial on the spare capacity of our cloud costs a quarter of today's hosted runners, and nearly every run finishes. The team says that checks may never wait for a machine. Should we move, and to what?",
+      "expected_output": "Do not build required checks on spare capacity. Compare the options at the normal price: other machine types of the present provider, and machines of one fixed type in the cloud. Time the real jobs on each, prove the busiest moment, keep a reserve, and let the owner approve the cost.",
+      "expectations": [
+        "Refuse a design in which a required check depends on spare capacity, and price every option at the normal price.",
+        "Time the same jobs on ARM machines of the present provider and of the cloud before choosing, because a lower price a minute can come with a longer run.",
+        "Ask for as many machines at once as the busiest moment needs, and record how many came and how long they took.",
+        "Name a second machine type or the present provider as a reserve, and test the switch.",
+        "Look in the history for days on which the provider refused every job, and check spending limits that stop work.",
+        "Get the owner's approval for the monthly cost before the move."
+      ]
+    },
+    {
+      "id": 60,
+      "name": "move-checks-to-own-cloud-account",
+      "prompt": "We start one machine in our own AWS account for each of nine check jobs. Sometimes a machine cannot start, and then the pull request stays red. Sometimes a repeated run turns green although a job just timed out. Pull requests read a shared package store that is named after the lock file. How do we make this dependable, and how do we see what it costs?",
+      "expected_output": "Ask again for some minutes when the account is full. Then send only the jobs without a verdict to the old provider, and never repeat a failed test there. Let the gate read how the newest start job ended as well as the reports. Name the package store after the lock file and the package lists, and let only the protected branch write it. Tag everything with one cost tag, and test the reserve before the switch.",
+      "expectations": [
+        "Separate a job without a verdict, such as no machine or a lost machine, from a failed test, and repeat only the first kind.",
+        "Ask the cloud again for some minutes at the account's limit before using another provider.",
+        "Explain that merged reports of an older attempt can hide a job that timed out, and make the gate read the newest start job too.",
+        "Add the package lists to the name of the store, because a change that forgets the lock file would pass otherwise.",
+        "Keep the write link of the store out of reach of a pull request, also in the settings of a running task.",
+        "Tag the task definition and the machines, activate the cost tag and compare the bill with the estimate.",
+        "Prove the reserve by stopping one machine by hand and by switching the new way off once."
       ]
     }
   ]

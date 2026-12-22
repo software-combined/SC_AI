@@ -50,12 +50,23 @@ First ask whether the tool that edits the text can stop. Then choose:
    cancelled or nothing is stored, the tests run. A repeated failure names the failed run and the
    way to test again: a push, or close and reopen.
 
+An edit can also remove a full run. By default GitHub keeps one waiting run in a group and drops
+it when a newer run arrives, even with `cancel-in-progress: false`. (`queue: max` keeps more, but
+GitHub refuses it together with `cancel-in-progress: true`.) For example, you close and reopen a
+change, and a bot edits the text a second later. The run for the edit takes the place of the new
+full run. If it repeats the old result, the reopen tested nothing. So mark the runs of an edit in
+their name:
+`run-name: "${{ github.event.action == 'edited' && format('Edit: {0}', github.event.pull_request.title) || '' }}"`.
+List the runs of this workflow for the commit. Repeat a result only if every run after the one
+that stored it has the mark. Otherwise the tests run.
+
 Compare the present state, not the last edit: a newer waiting edit replaces an older one. Do not
 keep the record in a cache, because a stored key is never overwritten.
 
 Test it on a real change and look at the merge button each time. Edit the text after a pass,
 after a failure, after a pass that a reopened run turned into a failure, and while the checks
-are busy. Change a line that a check reads, change the target, and cancel a run.
+are busy. Close and reopen the change twice in a few seconds, then edit the text at once.
+Change a line that a check reads, change the target, and cancel a run.
 
 ## 2. Remove repeated work
 
@@ -71,7 +82,10 @@ are busy. Change a line that a check reads, change the target, and cancel a run.
 - Use every processor. Many Python suites run in one process. `pytest-xdist` runs several, and
   the coverage results of all of them still count together.
 - Keep the temporary files of database tests in memory. The disk of a container can be very
-  slow for programs that force each write.
+  slow for programs that force each write. The sign is a long suite with idle processors. On a
+  Linux machine, `TMPDIR=/dev/shm` for that suite can be enough. A container often has only 64 MB
+  there, so give it a larger memory disk first. One Python suite fell from 227 to 57 seconds and
+  took 0.8 GB of the job's memory for it.
 - Create expensive test data only when a test first uses it. Share data that never
   changes. Give each test its own copy of data that does, and clean up on failure.
 - Fetch less. A blobless clone keeps history for comparison; a shallow one may not.
