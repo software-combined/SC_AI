@@ -1,4 +1,4 @@
 interface:
   display_name: "Delivery velocity"
   short_description: "Assess a team's delivery pace and working method"
-  default_prompt: "Use $delivery-velocity to assess how <team> in <organisation and project> delivers: count deployments, releases, tickets and code changes, rate them against the benchmark and build the report."
+  default_prompt: "Use $delivery-velocity to audit delivery and quality for <team>. Chart tickets, bug shares, delays, tests by product, reviews and confirmed production deployments. Verify the evidence and produce a plain English report."

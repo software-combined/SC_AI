@@ -1,5 +1,7 @@
 # Code lane: commits, pull requests and lines of code
 
+Apply the [extended checks](extended-audit.md) on every run. They add fields to the examples below. Use the exact period and keep only sanitised evidence.
+
 This lane measures the lines the team added and removed each week. It joins each person's author names into one identity, and it lists the merged pull requests. It is read-only and follows [Access](access.md). Read the note for the detected code host in the `platforms` folder before you query.
 
 The lane returns records and the files that `code_stats.py` writes. It does not add them up: `merge.py` does that.
