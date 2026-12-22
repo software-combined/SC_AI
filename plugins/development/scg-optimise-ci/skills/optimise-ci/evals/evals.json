@@ -184,7 +184,7 @@
     {
       "id": 19,
       "name": "cost-and-tail",
-      "prompt": "In matched periods 50 distinct changes land each time. Baseline spend was $5000. Trial spend was $30 on immediate checks, $15 on shifted runs and $10 in monitoring. All costs are complete. The median accepted wait goes from 800 to 8 seconds, p95 from 1500 to 18. All quality gates pass. Did we achieve 99%?",
+      "prompt": "In matched periods 50 distinct changes land each time. Baseline spend was $5000. Trial spend was $30 on immediate checks, $15 on shifted runs and $10 in monitoring. All costs are complete. The median accepted wait goes from 800 to 8 seconds, p95 from 1500 to 18. All quality gates pass. The owner set a target of 99% less cost and wait. Did we achieve it?",
       "expected_output": "Only the median qualifies.",
       "expectations": [
         "Report $100 to $1.10 per accepted change, a 98.9% saving including displaced work.",
@@ -194,7 +194,7 @@
     {
       "id": 20,
       "name": "device-floor",
-      "prompt": "A required physical device check takes at least 25 seconds on every accepted candidate. A simulator is faster. Baseline median is 900 seconds and each accepted change costs $3 including a mandatory $0.05 fee. Is the 99% goal possible?",
+      "prompt": "A required physical device check takes at least 25 seconds on every accepted candidate. A simulator is faster. Baseline median is 900 seconds and each accepted change costs $3 including a mandatory $0.05 fee. The owner wants 99% less cost and median wait. Is that possible?",
       "expected_output": "Report impossibility under current constraints.",
       "expectations": [
         "Compare the 9-second and $0.03 budgets with both unavoidable floors.",
@@ -224,7 +224,7 @@
     {
       "id": 23,
       "name": "matched-gain",
-      "prompt": "Both representative windows have 500 distinct accepted changes. All-in cost falls from $40000 to $360. Median and p95 submission-to-required-decision go from 600 and 1200 seconds to 6 and 9 seconds. Every production unit exceeds 90% and retains its higher baseline. All required checks and regressions pass. What may we claim?",
+      "prompt": "Both representative windows have 500 distinct accepted changes. All-in cost falls from $40000 to $360. Median and p95 submission-to-required-decision go from 600 and 1200 seconds to 6 and 9 seconds. Every production unit exceeds 90% and retains its higher baseline. All required checks and regressions pass. The owner's target was 99% less cost and wait. What may we claim?",
       "expected_output": "Report a matched 99% goal success only for these windows.",
       "expectations": [
         "Report $80 to $0.72 per change, down 99.1%.",
@@ -234,7 +234,7 @@
     {
       "id": 24,
       "name": "zero-test-floor",
-      "prompt": "A build service bills by started minute per job. A matched baseline costs 90 units per accepted change with median and p95 waits of 900 and 1800 seconds. Each candidate must still queue for 5 seconds, run a 4-second planner, set up one worker for 9 seconds and run a 4-second reporting gate, in series on three separately billed jobs. Can faster tests alone achieve the 99% goals? What would you investigate next?",
+      "prompt": "A build service bills by started minute per job. A matched baseline costs 90 units per accepted change with median and p95 waits of 900 and 1800 seconds. Each candidate must still queue for 5 seconds, run a 4-second planner, set up one worker for 9 seconds and run a 4-second reporting gate, in series on three separately billed jobs. The owner wants 99% less cost and wait. Can faster tests alone achieve that? What would you investigate next?",
       "expected_output": "Rule out the target for the fixed design.",
       "expectations": [
         "Compare the zero-test floor of 22 seconds and three units with budgets of 9 seconds, 18 seconds and 0.9 units.",
@@ -329,6 +329,201 @@
       "expectations": [
         "Compare marginal runtime, unique production hits and defects, preserving the separate stricter floor.",
         "Require combined fault replay and owner approval before deleting any genuine duplicates."
+      ]
+    },
+    {
+      "id": 34,
+      "name": "audit-provider",
+      "prompt": "A repository uses a CI provider that the audit script cannot read. Its API lists pipelines, jobs, start and end times and authors. The owner asks where the money goes. What do you collect, how do you check it and what do you hand over first?",
+      "expected_output": "Export the history to the neutral shape, check it against the invoice and hand over a ranked list before any change.",
+      "expectations": [
+        "Map pipelines and jobs, with every attempt, to the runs and jobs the script reads. Run the offline report.",
+        "Compare the cost with the invoice for the same dates and explain a gap above 5%.",
+        "Rank fixes by monthly cost and waiting time with evidence. Change nothing yet."
+      ]
+    },
+    {
+      "id": 35,
+      "name": "late-runs",
+      "prompt": "In one month a bot started runs worth 25% of runner cost by editing change descriptions. Runs that began after their change had closed are worth 13%. How much is proven waste, and what do you fix?",
+      "expected_output": "Only the 13% is proven waste.",
+      "expectations": [
+        "Judge a run by its start against the closing time, not by who started it.",
+        "Stop runs after closing, whether merged or not, without creating a skipped required check on an open change."
+      ]
+    },
+    {
+      "id": 36,
+      "name": "missed-input",
+      "prompt": "A team reuses passes with a fingerprint made from each test's imports. Fifteen SQL files change, the fingerprint stays the same, and the test that reads the SQL folder now fails. What went wrong, and what must change before reuse returns?",
+      "expected_output": "Turn reuse off: the fingerprint missed an input and would have hidden a real failure.",
+      "expectations": [
+        "Treat it as a hidden failure, not as an unreliable test.",
+        "Name what an import list misses: listed folders, files looked for and not found, and files that child processes read.",
+        "Run the check with only its declared files present. Prove that removing a needed file makes it fail."
+      ]
+    },
+    {
+      "id": 37,
+      "name": "receipt-trust",
+      "prompt": "A workflow stores a pass under the newest commit of a change when a job ends. A push can arrive while the job runs. Contributors can edit the workflow in their own change. Which stored passes can the gate accept?",
+      "expected_output": "Accept only a pass tied to the code that was tested and written by a trusted run.",
+      "expectations": [
+        "Key the pass to the tested code and inputs, not to the newest commit.",
+        "Reject passes from a run whose workflow or recorder the contributor changed.",
+        "Check the final combined code at merge and require evidence for every planned check."
+      ]
+    },
+    {
+      "id": 38,
+      "name": "slice-price",
+      "prompt": "One 4-CPU job has 40 seconds of set-up and 560 seconds of tests that can be split. A CPU-minute costs 0.002. Compare one job with five equal parts, first when billing rounds each job up to a minute, then when it bills by the second with a 60-second minimum. Machines start at once.",
+      "expected_output": "Five parts cut the wait to about a quarter. Rounding decides how much more they cost.",
+      "expectations": [
+        "Report 600 seconds and 0.080 for one job, and 152 seconds for five parts.",
+        "Report 0.120 with rounding and about 0.101 by the second.",
+        "Check that every test runs exactly once. Add start-up time and the closing job before choosing."
+      ]
+    },
+    {
+      "id": 39,
+      "name": "always-on",
+      "prompt": "Checks use 10 CPUs on average and need 50 at busy times. On-demand machines cost 0.0020 for each CPU-minute. An always-on machine costs 0.0009 for each CPU-minute. Someone proposes one always-on machine with 50 CPUs. Use a 30-day month. What do you advise?",
+      "expected_output": "Do not buy the 50-CPU machine for cost reasons.",
+      "expectations": [
+        "Report about 1,944 a month against 864. The useful share is 20%, below the 45% price ratio.",
+        "Say that about 22 CPUs or fewer could cost less but would queue work, so the wait needs a model.",
+        "Include start-up time, minimum charges, interruptions and upkeep."
+      ]
+    },
+    {
+      "id": 40,
+      "name": "model-check",
+      "prompt": "Your model puts current spend at 745 a month. Run records at list rates give 525. The model says a redesign saves 40%. What do you report?",
+      "expected_output": "Report no saving yet: the model fails its own check.",
+      "expectations": [
+        "The model is 42% too high, above the 5% limit. Correct it before using any prediction.",
+        "Look for one slow job applied to every job and for cancelled runs counted in full."
+      ]
+    },
+    {
+      "id": 41,
+      "name": "reuse-coverage",
+      "prompt": "Reuse skips 60 of 100 test files. The 40 that ran cover 55% of production lines. The floor is 90%. When can the gate pass?",
+      "expected_output": "Only when valid stored results and new results together reach the floor over the whole source.",
+      "expectations": [
+        "Merge the lines stored with each valid pass and the new lines. Count each production line once.",
+        "Block if a skipped check has no stored lines or if a file it covered has changed.",
+        "Keep files that no test loads in the total."
+      ]
+    },
+    {
+      "id": 42,
+      "name": "cheap-rule",
+      "prompt": "A required check failed 66 times in two weeks because the change description lacked a note. The rule sits in a job that starts beside eight others and reaches the rule after five minutes. What do you change?",
+      "expected_output": "Move the rule to a small job of its own that answers first.",
+      "expectations": [
+        "Run the text rule before the expensive jobs. An edit to the description repeats only that job.",
+        "Do not let the edit create a skipped required result for code that failed or never ran."
+      ]
+    },
+    {
+      "id": 43,
+      "name": "shared-loading",
+      "prompt": "A suite of 290 test files takes 82 seconds. Loading code is 97% of worker time. One shared process takes 16 seconds with the same 2,226 results. In a second package, 3 of 101 files fail when they share a process. What do you do?",
+      "expected_output": "Share loading in the first package. In the second, share it for all but the three files.",
+      "expectations": [
+        "Prefer shared loading to more machines here.",
+        "Keep the three files isolated. Compare test names, results and skips in more than one order.",
+        "Measure the change in the whole job, not only in the suite."
+      ]
+    },
+    {
+      "id": 44,
+      "name": "paid-places",
+      "prompt": "A team uses Azure Pipelines and pays for 10 parallel jobs each month, not for minutes. Runs use 4 jobs at once for 95% of the busy time and 12 at the peak. Someone proposes work that cuts machine minutes by 30%. Does it cut the bill?",
+      "expected_output": "Judge the bill by the jobs at once, not by minutes.",
+      "expectations": [
+        "Say that fewer minutes do not cut this bill by themselves. The number of paid parallel jobs does.",
+        "Compare the 10 paid jobs with the 4 that cover 95% of the busy time, and state the wait that fewer jobs would cause at the peak.",
+        "Check the current contract and price before a change. Change nothing without approval."
+      ]
+    },
+    {
+      "id": 45,
+      "name": "unexplained-skip",
+      "prompt": "A local run of a changed test file reports 2 passed and 21 skipped. CI reports 23 passed for the same file. The developer says the change is safe to merge because nothing failed locally. What do you do?",
+      "expected_output": "Treat the 21 skips as open until their cause is fixed.",
+      "expectations": [
+        "Do not accept the local run as proof. Find why 21 tests were skipped, such as a missing service, package or setting.",
+        "Recreate CI's environment and run the file again until the names, passes and skips match CI.",
+        "Report any test that still cannot run as open, with what it may hide."
+      ]
+    },
+    {
+      "id": 46,
+      "name": "green-but-skipped",
+      "prompt": "A new final gate prints 'all 10 checks proven'. The tests need a database that the machine did not have. The reports show 15 tests passed and 78 skipped, and every command ended with exit code 0. Can the change merge? What do you change in the gate?",
+      "expected_output": "No. Skipped tests prove nothing, and the gate must look inside the reports.",
+      "expectations": [
+        "Do not merge. Start the missing service and run the 78 tests again.",
+        "Require at least one passed test for each file, and set the number of skips that each suite may have.",
+        "Test the gate with a skipped, a missing and a failed report whose command ends with success."
+      ]
+    },
+    {
+      "id": 47,
+      "name": "same-commit",
+      "prompt": "In one week 500 runs start. 260 of them repeat a commit that already had a run, and a bot that edits the change description starts 170 of those. Someone proposes a store that reuses earlier passes. What do you recommend?",
+      "expected_output": "Stop the repeated runs at their cause before you build a store.",
+      "expectations": [
+        "Stop edits to the description from starting the tests, for example with a small separate workflow for text rules.",
+        "Do not create a skipped required check on a commit that failed or never ran.",
+        "Judge reuse only after the split and the change of machines."
+      ]
+    },
+    {
+      "id": 48,
+      "name": "compute-the-answer",
+      "prompt": "The owner wants a tool that computes whether the tests would pass, so that CI never has to run them. They mention TLA+. What is possible, and what do you build?",
+      "expected_output": "Changed code must still run. Compute the split and the proof, and use TLA+ for the design of a process.",
+      "expectations": [
+        "Say that no tool can compute the result of changed code in general, and that TLA+ checks a design and not the code.",
+        "Name what can be computed: who runs what, whether every check is proven, fixed rules such as types, and whether exactly the same code already passed.",
+        "Build a list of checks, an equal split and a gate that demands proof. Treat reuse as optional and last."
+      ]
+    },
+    {
+      "id": 49,
+      "name": "split-on-azure",
+      "prompt": "A repository on Azure Pipelines has one job with 40 seconds of set-up and 14 minutes of Python and TypeScript tests in 900 files. The longest file takes 80 seconds. How do you make it faster without missing a test?",
+      "expected_output": "Split it into about ten equal parts with a gate that proves every file.",
+      "expectations": [
+        "Use the bundled check runner with about ten parts. Expect a wait of about three minutes with the gate, instead of almost 15.",
+        "Start the parts with the parallel strategy and pass the job's position and total. Do not add a planning job.",
+        "Run the gate even after a failure, make it the required check, and compare the number of tests with the old run.",
+        "Check how many parallel jobs the organisation pays for."
+      ]
+    },
+    {
+      "id": 50,
+      "name": "already-fixed",
+      "prompt": "An audit of four weeks says that runs after closing waste 14% of the cost. The CI files got a rule against this a week ago. Since then the waste is 1%. What do you report?",
+      "expected_output": "The fix is already live, so it is not a saving to propose.",
+      "expectations": [
+        "Run the audit again from the date of the change and rank fixes by the later part.",
+        "Report the remaining 1% and any case that the rule still misses."
+      ]
+    },
+    {
+      "id": 51,
+      "name": "too-small-to-split",
+      "prompt": "A project has 41 checks that take 8 seconds together. A hosted machine needs 20 seconds before its first check. The owner has read that five parts are faster. One test is skipped because a service address is not set, and one test file has never been in the CI command and fails. What do you do?",
+      "expected_output": "Keep one part, use the gate, and give the two problems to the owner.",
+      "expectations": [
+        "Show that one part takes about 28 seconds, and that five parts and a gate take about 43 seconds and far more machine time.",
+        "Do not hide the skipped test or the failing file. Leave both blocked and ask the owner to decide.",
+        "Do not raise the limit for skips, change a test or remove a file to make the gate pass."
       ]
     }
   ]

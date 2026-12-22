@@ -1,4 +1,4 @@
 interface:
   display_name: "Optimise CI"
-  short_description: "Diagnose CI failures, costs, waits and test growth"
-  default_prompt: "Use $optimise-ci to reduce CI cost and wait, protect regression tests and coverage, and verify local agent instructions."
+  short_description: "Audit CI, then cut its wait and cost safely"
+  default_prompt: "Use $optimise-ci to audit this repository's CI, rank fixes by cost and wait, and protect its tests, coverage and release gates."

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Ship scg-optimise-ci 0.2.0 to audit the CI of any repository, rank its fixes by
+  cost and waiting time, and split its tests across machines with proof that each
+  one ran.
+
 ## 1.7.19
 
 - Ship scg-security-audit 0.3.1 to count the checked areas from the report's
