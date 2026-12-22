@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.18
+
+- Ship scg-security-audit 0.3.0 to always hand back a report, flag what it
+  could not check and show the results in clear tables.
+
 ## 1.7.17
 
 - Allow more time on Windows ARM to check which files are in use before

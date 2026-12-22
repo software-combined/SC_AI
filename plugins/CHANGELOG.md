@@ -1,5 +1,18 @@
 # Changelog
 
+## scg-security-audit 0.3.0 (2026-12-22)
+
+- Always hand back a report. A problem is a finding. Anything that could not be
+  checked is a gap, listed with who can help. Neither holds the report back.
+- Replace seven rule files with one checklist of common problems in code and
+  live systems. Use any read-only access the session already has.
+- Keep one lead, a subagent for each step and a fresh fact checker. Show in the
+  report when the facts were not checked. The report script no longer refuses.
+- Give the report a clean page with issue counts, tables and red, amber and
+  green labels. It also reads well on a phone, on paper and in dark mode.
+- Rate each issue by who could cause the harm, so that two audits agree. Say
+  that AI agents did the audit and what it cannot prove.
+
 ## scg-codebase-readiness 0.1.12 (2026-12-21)
 
 - Keep all 22 questions. Count C and C++ headers, managed sources and
