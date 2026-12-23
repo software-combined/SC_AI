@@ -7,6 +7,17 @@ import tomllib
 from pathlib import Path
 
 
+def _matches(source, cached):
+    if not cached.is_file():
+        return False
+    left, right = source.read_bytes(), cached.read_bytes()
+    if left == right:
+        return True
+    # Windows checkouts and release archives can differ only in text line endings.
+    return (source.suffix in {'.json', '.py', '.html', '.mjs', '.md'}
+            and left.replace(b'\r\n', b'\n') == right.replace(b'\r\n', b'\n'))
+
+
 def pending(root, names, marketplace):
     """Use only explicit Codex choices for our already registered local source."""
     root = Path(root)
@@ -29,15 +40,34 @@ def pending(root, names, marketplace):
             if not re.fullmatch(r'\d+(?:\.\d+){2,3}', version):
                 return None
             cache = home / 'plugins/cache' / marketplace / name / version
-            # The Chat spend binding can change even with the same plugin version.
-            if not cache.is_dir() or any(
-                    not (cache / path.relative_to(source)).is_file()
-                    or (cache / path.relative_to(source)).read_bytes() != path.read_bytes()
-                    for path in source.rglob('*') if path.is_file()):
+            differences = []
+            for path in source.rglob('*'):
+                if not path.is_file():
+                    continue
+                relative = path.relative_to(source)
+                cached = cache / relative
+                if not _matches(path, cached):
+                    differences.append(relative)
+            if (marketplace == 'scg-agent-plugins' and name == 'scg-chat-spend'
+                    and differences == [Path('codex-mcp.json')]):
+                import chat_spend_binding
+                if chat_spend_binding.refresh_cached(source, cache):
+                    continue
+            if differences:
                 changed.append(name)
         return changed
     except (OSError, ValueError, TypeError, KeyError):
         return None  # Unknown layout or choices: ask the client before making changes.
+
+
+def fallback_names(client, root, names, marketplace, installed, off):
+    """A new sibling can force discovery after Chat Spend was already rebound."""
+    active = [name for name in names if name not in off]
+    chat = 'scg-chat-spend'
+    if (client == 'codex' and marketplace == 'scg-agent-plugins' and chat in active
+            and f'{chat}@{marketplace}' in installed and pending(root, [chat], marketplace) == []):
+        active.remove(chat)
+    return active
 
 
 def bounded(run):

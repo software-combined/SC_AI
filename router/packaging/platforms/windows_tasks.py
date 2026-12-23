@@ -1,4 +1,5 @@
 """Task Scheduler's structured API and mutation-time ownership gate. Python 3.9+."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 import ntpath
 import re
@@ -332,16 +333,15 @@ def rebind(call, home, executable, names, sid):
     return bool(changed)
 
 def snapshot_cohort(self, home):
-    result = {}
-    for scope, legacy in (('current', False), ('legacy', True)):
-        result[scope] = {}
-        for name in NAMES:
-            present = self._task_state(name, home, legacy=legacy)
-            row = self._task_state(name, home, 'snapshot', legacy=legacy) if present else None
-            result[scope][name] = None if row is None else dict(
-                xml=row['xml'], enabled=row['enabled'], pending=row['pending'],
-                executable=row['executable'], active=row['state'] in (2, 4) or bool(row['instances']))
-    return result
+    def snapshot(name, legacy):
+        present = self._task_state(name, home, legacy=legacy)
+        row = self._task_state(name, home, 'snapshot', legacy=legacy) if present else None
+        return None if row is None else dict(
+            xml=row['xml'], enabled=row['enabled'], pending=row['pending'],
+            executable=row['executable'], active=row['state'] in (2, 4) or bool(row['instances']))
+    with ThreadPoolExecutor(max_workers=len(NAMES)) as pool:
+        return {scope: dict(zip(NAMES, pool.map(snapshot, NAMES, [legacy] * len(NAMES))))
+                for scope, legacy in (('current', False), ('legacy', True))}
 
 
 def _cohort_rows(doc):
