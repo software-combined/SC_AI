@@ -69,7 +69,7 @@ If it runs nowhere, tell the owner, and take it out of `tests` too.
 ## 2. Run the parts
 
 Copy the script into the repository, for example to `tools`. The script, the settings and
-the workflow decide what counts as a pass, so the owner must approve each change to them.
+the workflow decide what counts as a pass, so review each change to them with care.
 **Commit the script and the settings first**: only committed files can prove anything.
 
 ```sh
@@ -223,8 +223,8 @@ each one for the right reason. A fault that is not committed proves nothing, bec
 gate refuses it anyway.
 
 When you switch, give the gate the name of the check that the branch rules already require.
-A change to the required checks or the branch rules needs the owner's approval. Let the old
-command, such as `npm test`, call the tool, so that only one list remains.
+Tell the user before you change the required checks or the branch rules. Let the old command,
+such as `npm test`, call the tool, so that only one list remains.
 
 ## 5. What it cannot know
 

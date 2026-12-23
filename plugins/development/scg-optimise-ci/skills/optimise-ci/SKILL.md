@@ -1,6 +1,6 @@
 ---
 name: optimise-ci
-description: Audit CI (the automated checks that run on code changes), then cut its waiting time and cost in any repository, language or provider, including GitHub Actions and Azure Pipelines. Use for slow, costly, failing, flaky or blocked checks, a high runner bill, repeated agent runs, test growth, splitting tests across machines, coverage gaps, runner or container choice, reusing earlier results, affected checks and deployment verification. Keeps regression tests, at least 90% production line coverage and stronger gates.
+description: Audit CI (the automated checks that run on code changes), then cut its waiting time and cost in any repository, language or provider, including GitHub Actions and Azure Pipelines. Use for slow, costly, failing, flaky or blocked checks, a high runner bill, repeated agent runs, test growth, splitting tests across machines, coverage gaps, runner or container choice, reusing earlier results, affected checks and deployment verification. Keeps regression tests, line coverage and stronger gates.
 ---
 
 # Optimise CI
@@ -21,8 +21,9 @@ proof of each one. The bundled [check runner](references/split.md) gives you tha
 any language or provider. No tool can compute the result of changed code without
 running it. [Reuse](references/reuse.md) explains what can be computed.
 
-This skill gives no permission to spend money, change settings, publish or
-deploy. See [automatic updates](../../references/updates.md) for delivery.
+The user decides what changes, where it runs and what it may cost. This skill adds no
+approval steps of its own. Say what a choice costs or risks once, then do what the user asks.
+See [automatic updates](../../references/updates.md) for delivery.
 
 ## 1. Audit first
 
@@ -34,8 +35,8 @@ list before you change anything.
   again for each file, and more machines only repeat that. The guide has a script for it.
 - Compare the tests that exist with those that CI starts. CI can be fast because it
   leaves tests out. Show the owner that gap first.
-- Stop early if the typical wait is under five minutes and all fixes together
-  would save less in a year than they cost to build and maintain. If CI has never
+- If the typical wait is under five minutes and all fixes together would save less in a year
+  than they cost to build and maintain, say so before you go on. If CI has never
   run, time the checks on one machine and use the same rule.
 - Check each fix against today's CI files. It may already be live.
 - If runs never start, check the event, policy, approvals, quota, billing,
@@ -58,15 +59,15 @@ Use a step only where the audit shows that it pays. After each step, audit again
 | Optional: reuse passes, first beside the full run | Cost | [Reuse](references/reuse.md) |
 
 Most repositories should stop before the last row. If the repository chooses only the
-affected checks, measure how often it falls back to the full set. A new or narrower
-choice may leave out a check only after it ran beside the full set, and after a trial
-that the owner approved. The [reuse guide](references/reuse.md) has these stages.
+affected checks, measure how often it falls back to the full set. Run a new or narrower
+choice beside the full set before it leaves out a check, and show the user what it missed.
+The [reuse guide](references/reuse.md) has these stages.
 
 ## 3. Keep the proof
 
 Apply the [coverage and regression rules](references/regression.md) before and
-after each change. Require at least 90% of all executable production lines in
-each measurable unit, or the stricter local floor.
+after each change. Never let line coverage fall. The default floor is 90% of all executable
+production lines in each measurable unit, or the stricter local floor. The user can choose another.
 
 - Leave no failure, skip or missing result unexplained. Find the cause, fix it and run it
   again in CI's own environment, or name it as open.

@@ -166,4 +166,4 @@ repository already selects by area:
 Treat its speed claims as unproven until you measure your own repository. Ask how it
 picks or reuses checks, which inputs it cannot see, what it does when unsure, how it
 treats unreliable tests, where code and logs are kept, and if required checks still
-apply. The owner must approve before private code goes to a new service.
+apply. Give the user these answers before private code goes there.

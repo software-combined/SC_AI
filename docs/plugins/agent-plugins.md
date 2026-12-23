@@ -109,6 +109,10 @@ verification gates.
   `.claude-plugin` manifests at the same version, keep skill content
   client-agnostic, and read system state through whichever MCP or connector
   tools the active client exposes.
+- A skill leaves choices to the person who uses it. Add a limit, an approval step
+  or a required set-up only when the owner asked for it, or when serious harm is
+  likely without it, such as lost data or a leaked secret. Otherwise state the
+  cost or risk once, and let the user decide.
 - Shipped plugins carry no updater of their own. Keep the retained
   `scripts/updater.py` and `scheduling.py` byte-identical across the plugins
   (tests pin it); the release bundle withholds them. Link every skill to its

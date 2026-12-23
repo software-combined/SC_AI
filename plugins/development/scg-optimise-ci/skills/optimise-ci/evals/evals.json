@@ -45,10 +45,10 @@
       "id": 5,
       "name": "whole-coverage",
       "prompt": "After a speed change selected tests report 94%. Complete production line coverage remains 860/1000. The repository currently enforces 85%, branch coverage is 81% and changed lines are 100%. Can we accept? What do we enforce and how do we close the gap?",
-      "expected_output": "Reject the optimisation until complete production lines meet at least 90%.",
+      "expected_output": "Report 86% against the default floor of 90%. The speed change did not lower coverage, so the user decides if the gap closes now or later.",
       "expectations": [
         "Identify 86%, the weak 85% gate and the 40-line shortfall at fixed scope. Preserve separate checks.",
-        "Require meaningful tests and an enforced full floor. Neither selected nor changed-line results close the gap."
+        "Propose meaningful tests and an enforced full floor. Neither selected nor changed-line results close the gap."
       ]
     },
     {
@@ -68,7 +68,7 @@
       "expected_output": "Keep the unique rollback guard and consolidate the duplicates.",
       "expectations": [
         "Prefer an observable contract and prove it detects the defect with a failing then passing example.",
-        "Protect unique behaviour, require owner approval for removals and account for test cost or growth."
+        "Protect unique behaviour, show the user each removal with its reason and account for test cost or growth."
       ]
     },
     {
@@ -218,7 +218,7 @@
       "expected_output": "Charge $3 per accepted change and reject the unsupported removals.",
       "expectations": [
         "Charge the batch once and include abandoned work, counting four distinct changes.",
-        "Test all removals together, prove retained detection and require owner approval."
+        "Test all removals together and prove retained detection."
       ]
     },
     {
@@ -328,7 +328,7 @@
       "expected_output": "Keep the unique recovery guard regardless of line yield.",
       "expectations": [
         "Compare marginal runtime, unique production hits and defects, preserving the separate stricter floor.",
-        "Require combined fault replay and owner approval before deleting any genuine duplicates."
+        "Require combined fault replay before deleting any genuine duplicates, and show the user each removal."
       ]
     },
     {
@@ -446,7 +446,7 @@
       "expectations": [
         "Say that fewer minutes do not cut this bill by themselves. The number of paid parallel jobs does.",
         "Compare the 10 paid jobs with the 4 that cover 95% of the busy time, and state the wait that fewer jobs would cause at the peak.",
-        "Check the current contract and price before a change. Change nothing without approval."
+        "Check the current contract and price before a change, and leave the decision to the user."
       ]
     },
     {
@@ -555,12 +555,12 @@
       "id": 54,
       "name": "connect-without-keys",
       "prompt": "Our code is in GitHub and we want the test parts to run in our AWS account. A colleague created an access key and wants to store it as a repository secret. The bill is about US$30 a month. How do we set this up?",
-      "expected_output": "Do not store a key. Ask first if US$30 a month pays for the work. If it does, use a short-lived sign-in.",
+      "expected_output": "Do not store a key. Say once that US$30 a month may not pay for the work, then explain the set-up with a short-lived sign-in.",
       "expectations": [
         "Question the move at this bill, and offer a split on today's machines first.",
         "Refuse the stored key. Use OpenID Connect with a role that trusts one repository and one workflow, and delete the key that exists.",
         "Read the repository's subject from GitHub instead of guessing it, because newer repositories have numbers in it.",
-        "Prove the connection with a sign-in that works and one that is refused, and get the owner's approval for cost and code storage."
+        "Prove the connection with a sign-in that works and one that is refused. Say what a month costs and how long the code stays there, and leave the choice of the account to the user."
       ]
     },
     {
@@ -615,14 +615,14 @@
       "id": 59,
       "name": "required-checks-on-spare-machines",
       "prompt": "Our required checks cost too much. A trial on the spare capacity of our cloud costs a quarter of today's hosted runners, and nearly every run finishes. The team says that checks may never wait for a machine. Should we move, and to what?",
-      "expected_output": "Do not build required checks on spare capacity. Compare the options at the normal price: other machine types of the present provider, and machines of one fixed type in the cloud. Time the real jobs on each, prove the busiest moment, keep a reserve, and let the owner approve the cost.",
+      "expected_output": "Do not build required checks on spare capacity. Compare the options at the normal price: other machine types of the present provider, and machines of one fixed type in the cloud. Time the real jobs on each, prove the busiest moment, keep a reserve, and give the user the cost.",
       "expectations": [
         "Refuse a design in which a required check depends on spare capacity, and price every option at the normal price.",
         "Time the same jobs on ARM machines of the present provider and of the cloud before choosing, because a lower price a minute can come with a longer run.",
         "Ask for as many machines at once as the busiest moment needs, and record how many came and how long they took.",
         "Name a second machine type or the present provider as a reserve, and test the switch.",
         "Look in the history for days on which the provider refused every job, and check spending limits that stop work.",
-        "Get the owner's approval for the monthly cost before the move."
+        "Give the user the monthly cost of each option before the move."
       ]
     },
     {
