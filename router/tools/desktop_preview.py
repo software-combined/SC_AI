@@ -68,6 +68,16 @@ class Preview:
             return load('desktop_providers').apply(home, resources, action)
         elif action == 'startup.toggle':
             facts['autostart'] = not facts['autostart']
+        elif action.endswith(('.disconnect', '.connect')):
+            name, verb = action.split('.')
+            owner = load('desktop_connections')
+            removing = verb == 'disconnect'
+            prompt, labels = owner.question([owner.GROUPS[name][-1]], removing)
+            if not dialog.confirm_result(prompt, labels=labels):
+                return dict(outcome='cancelled')
+            facts['clients'] = [row for row in facts['clients'] if row['id'] != name]
+            if not removing:
+                facts['clients'].append(client(name))
         elif action == 'setup.add':
             if not dialog.confirm_result('Set up all detected harnesses?\n\nThis preview uses sample data.',
                                          labels=('Set up', 'Cancel')):

@@ -52,7 +52,7 @@ def tray(facts, busy=None, checked_update=None):
         status = 'Preview · ' + status
     rows = [item('Softcom Router — ' + status, enabled=False), item('Open Softcom Router', 'app.overview')]
     if facts.get('key_status') in ('needed', 'attention'):
-        rows.append(item('Manage providers…', 'app.access'))
+        rows.append(item('Manage providers', 'app.access'))
     _, available, _, _ = update_state(facts, checked_update)
     if available:
         rows.append(item('Update to version ' + available, 'updates.install', enabled=not busy))
@@ -89,7 +89,7 @@ def harnesses(ui, facts):
         elif not desktop:
             status, detail = 'Not detected', 'If ' + label + ' is already installed, choose Check again.'
         elif not client:
-            status, detail = 'Not enabled', 'The desktop app is installed but has no Router connection.'
+            status, detail = 'Not connected', 'Connect to use Softcom Router with ' + label + '.'
         elif not current:
             status, detail = 'Needs attention', 'Check the saved connection in Support.'
         else:
@@ -97,9 +97,9 @@ def harnesses(ui, facts):
         panel = ui.panel()
         heading = ui.group(panel, gap=0)
         badge = panel if ui.narrow else ui.group_right(heading)
-        ui.text(heading, label, 15, bold=True)
+        ui.harness_title(heading, name, label)
         ui.text(badge, '●  ' + status, 10, bold=True, wrap=False,
-                color=ui.good if status == 'Enabled' else ui.accent if status == 'Not enabled' else ui.muted)
+                color=ui.good if status == 'Enabled' else ui.accent if status == 'Not connected' else ui.muted)
         ui.text(panel, detail, muted=True)
         if name == 'claude' and (cli or facts.get('terminal')):
             terminal = ('Not detected' if not cli else 'Enabled · Choose models with /model'
@@ -110,14 +110,16 @@ def harnesses(ui, facts):
             ui.text(panel, 'Codex CLI  ·  ' + state, 10, muted=True)
         if paused(facts):
             continue
-        if desktop and current:
-            controls = ui.group(panel, gap=3)
-            if len(choices) > 1:
-                ui.button(controls, 'Change connection', 'app.' + name, primary=True)
-            ui.button(controls, 'Open ' + label, name + '.open')
         terminal_enabled = client if name == 'codex' else facts.get('terminal')
+        if client or terminal_enabled:
+            controls = ui.group(panel, gap=3)
+            if desktop and current:
+                ui.button(controls, 'Open ' + label, name + '.open', primary=True)
+                if len(choices) > 1:
+                    ui.button(controls, 'Change connection', 'app.' + name)
+            ui.button(controls, 'Remove connection', name + '.disconnect')
         if (desktop and not client) or (cli and not terminal_enabled):
-            ui.button(ui.group(panel, gap=3), 'Set up…', 'setup.add')
+            ui.button(ui.group(panel, gap=3), 'Connect ' + label, name + '.connect', primary=True)
 
 
 def providers(ui, facts, adding):
@@ -131,7 +133,7 @@ def providers(ui, facts, adding):
                     if p['regional'] else 'Use Microsoft work sign-in or enter your OpenRouter API key.'
                     if p['action'] == 'setup.key'
                     else 'Use your own key with organisation approval.')
-            ui.row(p['label'], note, 'Set up…', p['action'])
+            ui.row(p['label'], note, 'Set up', p['action'])
         if not available:
             ui.text(ui.body, 'No more providers available.')
         ui.button(ui.group(ui.body), 'Back to providers', 'app.access')
@@ -144,7 +146,7 @@ def providers(ui, facts, adding):
     for p in saved:
         ok = p['state'] == 'saved'
         ui.row(p['label'], '•••• •••• ••••    Key saved' if ok else 'Key needs attention',
-               'Manage key…' if p['action'] == 'setup.key' else 'Check setup',
+               'Manage key' if p['action'] == 'setup.key' else 'Check setup',
                p['action'] if p['action'] == 'setup.key' else 'setup.status')
     if available:
         ui.button(ui.group(ui.body), '+  Add provider', 'app.add', True)
@@ -177,7 +179,7 @@ def about(ui, facts, checked):
         ui.row('Version ' + available + ' available', 'Your current version is ' + version + '.',
                'Update', 'updates.install', True)
     elif running and running not in ('Unknown', version) and version != 'Unknown':
-        ui.row('Restart to finish updating', 'Start version ' + version + '.', 'Restart…', 'router.restart')
+        ui.row('Restart to finish updating', 'Start version ' + version + '.', 'Restart', 'router.restart')
     elif latest != 'Unknown' and load('desktop_model')._version(latest) < load('desktop_model')._version(version):
         ui.text(ui.body, 'Your installed version is newer. It will stay installed until the next update.', muted=True)
     elif latest == version and version != 'Unknown':
@@ -198,27 +200,27 @@ def render(ui, facts, page, checked):
         if state == 'running':
             panel = ui.panel()
             buttons = ui.group_right(panel) if not ui.narrow else ui.group(panel)
-            ui.button(buttons, 'Restart…', 'router.restart')
-            ui.button(buttons, 'Stop…', 'router.stop')
+            ui.button(buttons, 'Restart', 'router.restart')
+            ui.button(buttons, 'Stop', 'router.stop')
             ui.text(panel, 'Background service', 12, bold=True)
-            ui.text(panel, 'Installed and running. Routing continues when you quit the app.', 10, muted=True)
+            ui.text(panel, 'Routing continues when you quit the app.', 10, muted=True)
         elif state in ('stopped', 'interrupted', 'offline'):
             detail = {'stopped': 'Stopped  ·  Automatic updates paused.', 'offline': 'Not running.',
                       'interrupted': 'Status uncertain. Start to restore routing and updates.'}
             ui.row('Background service', detail[state], 'Start', 'router.start', True)
         else:
             ui.row('Background service', 'Status unknown. Check setup in Support.', 'Support', 'app.support')
+        ui.toggle('Animate honeycomb', ui.animate, 'motion.toggle')
         ui.toggle('Show the menu at sign-in', facts.get('autostart', False), 'startup.toggle')
-        ui.text(ui.body, 'The tray or menu bar icon opens the desktop app. Quitting closes both and leaves '
-                'the service as it is.', 10, muted=True)
+        ui.text(ui.body, 'Open the app from the menu bar or system tray.', 10, muted=True)
         ui.row('Remove Softcom Router', 'Restore harness settings. Saved keys stay on this computer.',
-               'Remove…', 'setup.remove')
+               'Remove', 'setup.remove')
     elif page == 'Support':
         ui.row('Check setup', 'Review your installation and harnesses.', 'Check setup', 'setup.status')
         ui.row('Repair', 'Restore harness connections and the service. This may update Router.',
                'Repair', 'setup.resume')
         ui.row('Troubleshooting', 'Open the support guide.', 'Open guide', 'help.guide')
-        ui.row('Support bundle', 'Save redacted diagnostics and open their folder.', 'Create bundle…', 'help.support')
+        ui.row('Support bundle', 'Save redacted diagnostics and open their folder.', 'Create bundle', 'help.support')
     else:
         client = next((c for c in facts['clients'] if c['id'] == page), None)
         if client and facts.get('detected', {}).get(page) and len(options(client)) > 1:

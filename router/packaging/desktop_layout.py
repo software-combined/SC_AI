@@ -22,7 +22,7 @@ def sidebar(ui, facts):
     else:
         for page in pages.PAGES:
             active = page == current
-            button = ttk.Button(rail, text=page, command=lambda p=page: ui.navigate(p), cursor='hand2',
+            button = ttk.Button(rail, text=page, command=lambda p=page: ui.navigate(p),
                                 padding=(38, 6, 12, 6), style='Selected.TButton' if active else 'Nav.TButton')
             button.pack(fill='x', pady=3)
             ui.nav_buttons[page] = button
@@ -42,10 +42,10 @@ def sidebar(ui, facts):
         tk.Frame(ui.shell, bg=ui.border, width=1).pack(side='left', fill='y')
     heading = tk.Frame(ui.shell, bg=ui.bg, padx=14 if ui.narrow else 24)
     heading.pack(fill='x', pady=(12 if ui.narrow else 18, 6))
-    ui.status = ttk.Button(heading, cursor='hand2', command=lambda: ui.navigate('Settings'))
-    ui.status.pack(side='bottom' if ui.narrow else 'right', anchor='w' if ui.narrow else 'center')
+    ui.status = ttk.Button(heading if ui.narrow else rail, command=lambda: ui.navigate('Settings'))
+    ui.status.pack(side='bottom', anchor='w', pady=5)
     ui.title = ui.text(heading, '', 19, bold=True)
-    ui.scan = ttk.Button(heading, text='Check again', cursor='hand2', style='BaseOuter.TButton',
+    ui.scan = ttk.Button(heading, text='Check again', style='BaseOuter.TButton',
                          command=lambda: ui.visit('harnesses.detect'))
     ui.viewport = tk.Frame(ui.shell, bg=ui.bg)
     ui.viewport.pack(fill='both', expand=True)
@@ -90,7 +90,8 @@ def prepare(ui, facts, busy, feedback):
     canvas.pack(fill='both', expand=True)
     ui.bar = ttk.Scrollbar(ui.content, command=canvas.yview)
     canvas.configure(yscrollcommand=ui.bar.set)
-    ui.body = tk.Frame(canvas, bg=ui.bg, padx=14 if ui.narrow else 24, pady=4)
+    ui.body = tk.Canvas(canvas, bg=ui.bg, height=1, width=1, highlightthickness=0)
+    load('desktop_mesh').paint(ui, canvas, ui.body)
     win = canvas.create_window(0, 0, anchor='nw', window=ui.body)
     def fit(event):
         if ui.canvas != canvas:
@@ -109,11 +110,11 @@ def prepare(ui, facts, busy, feedback):
     title = {'codex': 'Codex connection', 'claude': 'Claude connection', 'add': 'Add provider'}.get(ui.page, ui.page)
     status = busy or facts['status']
     ok = status == 'Running'
-    ui.status.configure(text='●  ' + ('Router running  ›' if ok else status),
+    ui.status.configure(text='●  ' + ('Router running  ›' if ok else status.rstrip('…')),
                         style='GoodOuter.TButton' if ok else 'AttentionOuter.TButton')
     ui.title.configure(text=title)
     if ui.page == 'Harnesses':
-        ui.scan.configure(text='Checking…' if busy == 'Checking harnesses…' else 'Check again')
+        ui.scan.configure(text='Checking' if busy == 'Checking harnesses…' else 'Check again')
         ui.scan.pack(before=ui.title, side='right', padx=12)
         ui.scan.state(['disabled' if busy else '!disabled'])
         ui.actions['harnesses.detect'] = ui.scan

@@ -112,11 +112,24 @@ def exercise(out, dark):
             raise ValueError('Action started during a switch')
         facts['detected']['claude'] = True
         shot('not-enabled')
-        if 'setup.add' not in ui.actions or 'claude.open' in ui.actions:
+        if 'claude.connect' not in ui.actions or 'claude.open' in ui.actions:
             raise ValueError('Incorrect disabled harness controls')
         facts['clients'].append(client('claude'))
         facts['checked_harnesses'] = '12:34:56'
         shot('two-harnesses')
+        for name in ('codex', 'claude'):
+            action = name + '.disconnect'
+            ui.actions[action].invoke()
+            if sent[-1] != action:
+                raise ValueError('Wrong harness targeted for removal')
+        shot('removing', 'Removing connection')
+        if not ui.actions['codex.disconnect'].instate(['disabled']):
+            raise ValueError('Removal available during a pending action')
+        facts['clients'].pop(0)
+        shot('disconnected')
+        if 'codex.disconnect' in ui.actions or 'claude.disconnect' not in ui.actions:
+            raise ValueError('Unexpected controls after removal')
+        facts['clients'].insert(0, client('codex'))
         facts['update'].update(required_action='update', latest_known_version='1.7.1')
         rail = ui.nav_buttons['Harnesses']
         for page in load('desktop_pages').PAGES[1:]:
@@ -130,6 +143,11 @@ def exercise(out, dark):
             if page == 'Support' and 'help.support' not in ui.actions:
                 raise ValueError('Missing support bundle action')
             if page == 'Settings':
+                ui.actions['motion.toggle'].invoke()
+                shot('paused-honeycomb')
+                if ui.animate or not ui.body.find_withtag('mesh'):
+                    raise ValueError('Paused mesh is not visible')
+                ui.actions['motion.toggle'].invoke()
                 ui.actions['router.stop'].invoke()
                 facts.update(status='Service stopped', service_state='stopped')
                 shot('stopped')
@@ -239,6 +257,10 @@ def exercise(out, dark):
 
 def examples():
     from ai_router import key_dialog, provider_defs
+    connections = load('desktop_connections')
+    for name, group in connections.GROUPS.items():
+        yield 'disconnect-' + name, *connections.question(group, True), {}
+        yield 'connect-' + name, *connections.question(group, False), {}
     for name, action in [('stop', 'router.stop'), ('restart', 'router.restart'), ('quit', 'menu.quit')]:
         yield name, *load('desktop_service').question(action, ['codex', 'claude-desktop']), {}
     yield 'work-hold', work_account.recovery_message(work_account.WORK_KEY_HOLD, True), ('Enter API key', 'Later'), {}
