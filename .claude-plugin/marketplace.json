@@ -1,0 +1,57 @@
+{
+  "name": "scg-agent-plugins",
+  "description": "Software Combined plugins for Claude Code and Codex",
+  "owner": {
+    "name": "Software Combined"
+  },
+  "plugins": [
+    {
+      "name": "scg-review",
+      "source": "./plugins/development/scg-review"
+    },
+    {
+      "name": "scg-agent-factory",
+      "source": "./plugins/agents/scg-agent-factory"
+    },
+    {
+      "name": "scg-subagents",
+      "source": "./plugins/agents/scg-subagents"
+    },
+    {
+      "name": "scg-prototypes",
+      "source": "./plugins/development/scg-prototypes"
+    },
+    {
+      "name": "scg-finance",
+      "source": "./plugins/finance/scg-finance"
+    },
+    {
+      "name": "scg-documentation",
+      "source": "./plugins/documentation/scg-documentation"
+    },
+    {
+      "name": "scg-ponytail",
+      "source": "./plugins/development/scg-ponytail"
+    },
+    {
+      "name": "scg-n8n",
+      "source": "./plugins/development/scg-n8n"
+    },
+    {
+      "name": "scg-optimise-ci",
+      "source": "./plugins/development/scg-optimise-ci"
+    },
+    {
+      "name": "scg-codebase-readiness",
+      "source": "./plugins/development/scg-codebase-readiness"
+    },
+    {
+      "name": "scg-security-audit",
+      "source": "./plugins/development/scg-security-audit"
+    },
+    {
+      "name": "scg-delivery-velocity",
+      "source": "./plugins/development/scg-delivery-velocity"
+    }
+  ]
+}

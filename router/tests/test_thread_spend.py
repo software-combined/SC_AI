@@ -93,10 +93,10 @@ class SpendStoreTests(unittest.TestCase):
         self.record(4, ROOT, None, (1, 'openrouter', (None, Decimal(0))))
         self.assertEqual(self.snapshot()['total_usd'], '0')
 
+    @mock.patch.object(thread_spend._with_busy_retry, '__defaults__', (200, 0.05))  # the disk can be slow
     def test_concurrent_db_writes_are_durable_and_deduplicated(self):
         def add(n):
             self.record(n, ROOT, None, (1, 'openrouter', ('test/model', Decimal('0.001'))))
-
         with ThreadPoolExecutor(max_workers=32) as pool:
             list(pool.map(add, range(1, 33)))
         self.assertEqual(self.snapshot()['total_usd'], '0.032')

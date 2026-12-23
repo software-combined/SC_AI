@@ -1,0 +1,233 @@
+# Machines for CI on AWS. Each one starts for one part of a run and stops after it, at the normal price.
+# aws cloudformation deploy --stack-name ci --template-file aws.yaml --capabilities CAPABILITY_NAMED_IAM \
+#   --parameter-overrides Subject=... Workflow=... Vpc=... Subnets=...,...
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Subject:
+    Type: String
+    Description: How GitHub names your pull requests, such as repo:ORG/REPO:pull_request
+  Workflow:
+    Type: String
+    Description: The only workflow that may use the machines, such as ORG/REPO/.github/workflows/ci-cloud.yml@refs/pull/*/merge
+  Vpc: { Type: AWS::EC2::VPC::Id }
+  Subnets:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Subnets that give each machine a public address, in two or three zones in case one is full
+  MachineType:
+    Type: String
+    Default: m9g.xlarge
+    Description: One fixed type, so that the speed does not change by chance
+  Architecture: { Type: String, Default: ARM64, AllowedValues: [ARM64, X86_64] }
+  Processors: { Type: Number, Default: 4 }
+  Memory:
+    Type: Number
+    Default: 14000
+    Description: MiB for the tests. Leave about 2000 of the machine free
+  ImageTag:
+    Type: String
+    Default: "1"
+    Description: Raise it when you build a new image
+  Project:
+    Type: String
+    Default: ci
+    Description: The value of the tag Project, which shows the cost of the machines on the bill
+
+Resources:
+  Store: # the code and the results of each run, for one week
+    Type: AWS::S3::Bucket
+    Properties:
+      LifecycleConfiguration: { Rules: [{ Status: Enabled, ExpirationInDays: 7 }] }
+      PublicAccessBlockConfiguration:
+        { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+  StorePolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Store
+      PolicyDocument:
+        Statement:
+          - Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource: [!GetAtt Store.Arn, !Sub "${Store.Arn}/*"]
+            Condition: { Bool: { "aws:SecureTransport": "false" } }
+  Images:
+    Type: AWS::ECR::Repository
+    Properties:
+      EmptyOnDelete: true
+      LifecyclePolicy:
+        LifecyclePolicyText: '{"rules":[{"rulePriority":1,"selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":5},"action":{"type":"expire"}}]}'
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties: { RetentionInDays: 14 }
+  Cluster: { Type: AWS::ECS::Cluster }
+
+  MachineRole: # AWS expects a name that starts with ecsInstanceRole
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "ecsInstanceRole-${AWS::StackName}"
+      AssumeRolePolicyDocument:
+        Statement: [{ Effect: Allow, Action: sts:AssumeRole, Principal: { Service: ec2.amazonaws.com } }]
+      Policies: # the tests can use this role too. The policy of AWS reaches every cluster of the account
+        - PolicyName: join-cluster
+          PolicyDocument:
+            Statement:
+              - { Effect: Allow, Action: ecs:DiscoverPollEndpoint, Resource: "*" }
+              - Effect: Allow
+                Action: [ecs:RegisterContainerInstance, ecs:SubmitAttachmentStateChanges, ecs:SubmitTaskStateChange]
+                Resource: !GetAtt Cluster.Arn
+              - Effect: Allow
+                Action: [ecs:Poll, ecs:StartTelemetrySession, ecs:PutSystemLogEvents]
+                Resource: !Sub "arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:container-instance/${Cluster}/*"
+  MachineProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: { InstanceProfileName: !Ref MachineRole, Roles: [!Ref MachineRole] }
+  StarterRole: # lets ECS start and stop the machines
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement: [{ Effect: Allow, Action: sts:AssumeRole, Principal: { Service: ecs.amazonaws.com } }]
+      ManagedPolicyArns: [!Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonECSInfrastructureRolePolicyForManagedInstances"]
+  NoInbound:
+    Type: AWS::EC2::SecurityGroup
+    Properties: { GroupDescription: CI machines. Nothing can connect to them, VpcId: !Ref Vpc }
+  Machines:
+    Type: AWS::ECS::CapacityProvider
+    Properties:
+      ClusterName: !Ref Cluster
+      ManagedInstancesProvider:
+        InfrastructureRoleArn: !GetAtt StarterRole.Arn
+        InfrastructureOptimization: { ScaleInAfter: 0 } # stop at once
+        PropagateTags: CAPACITY_PROVIDER # each machine gets the tag below
+        InstanceLaunchTemplate:
+          CapacityOptionType: ON_DEMAND # a required check must always find a machine
+          Ec2InstanceProfileArn: !GetAtt MachineProfile.Arn
+          StorageConfiguration: { StorageSizeGiB: 40 }
+          NetworkConfiguration: { Subnets: !Ref Subnets, SecurityGroups: [!GetAtt NoInbound.GroupId] }
+          InstanceRequirements:
+            VCpuCount: { Min: !Ref Processors, Max: !Ref Processors }
+            MemoryMiB: { Min: !Ref Memory }
+            AllowedInstanceTypes: [!Ref MachineType]
+      Tags: [{ Key: Project, Value: !Ref Project }]
+  PartRole: # fetches the image and writes the log. The policy of AWS allows that for every image and log of the account
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement: [{ Effect: Allow, Action: sts:AssumeRole, Principal: { Service: ecs-tasks.amazonaws.com } }]
+      Policies:
+        - PolicyName: image-and-log
+          PolicyDocument:
+            Statement:
+              - { Effect: Allow, Action: ecr:GetAuthorizationToken, Resource: "*" }
+              - Effect: Allow
+                Action: [ecr:BatchCheckLayerAvailability, ecr:BatchGetImage, ecr:GetDownloadUrlForLayer]
+                Resource: !GetAtt Images.Arn
+              - { Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !GetAtt Logs.Arn }
+  Part:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      RequiresCompatibilities: [MANAGED_INSTANCES]
+      NetworkMode: host
+      Cpu: !Sub "${Processors} vCPU"
+      Memory: !Ref Memory
+      RuntimePlatform: { CpuArchitecture: !Ref Architecture, OperatingSystemFamily: LINUX }
+      ExecutionRoleArn: !GetAtt PartRole.Arn
+      ContainerDefinitions:
+        - Name: part
+          Image: !Sub "${Images.RepositoryUri}:${ImageTag}"
+          LinuxParameters: { InitProcessEnabled: true }
+          LogConfiguration:
+            LogDriver: awslogs
+            Options: { awslogs-group: !Ref Logs, awslogs-region: !Ref "AWS::Region", awslogs-stream-prefix: part }
+      Tags: [{ Key: Project, Value: !Ref Project }]
+
+  GitHub: # signs in with a token that lasts minutes. The account needs GitHub's identity provider once
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${AWS::StackName}-github"
+      AssumeRolePolicyDocument:
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRoleWithWebIdentity
+            Principal:
+              Federated: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Ref Subject
+              StringLike: { "token.actions.githubusercontent.com:job_workflow_ref": !Ref Workflow }
+      Policies:
+        - PolicyName: run-parts
+          PolicyDocument:
+            Statement:
+              - { Effect: Allow, Action: cloudformation:DescribeStacks, Resource: !Ref "AWS::StackId" }
+              - { Effect: Allow, Action: s3:ListBucket, Resource: !GetAtt Store.Arn } # a missing result is then a clear answer
+              - { Effect: Allow, Action: [s3:GetObject, s3:PutObject], Resource: !Sub "${Store.Arn}/run-*" }
+              - Effect: Allow
+                Action: ecs:RunTask
+                Resource: !Ref Part
+                Condition: { ArnEquals: { "ecs:cluster": !GetAtt Cluster.Arn } }
+              - Effect: Allow
+                Action: ecs:ListTasks
+                Resource: "*"
+                Condition: { ArnEquals: { "ecs:cluster": !GetAtt Cluster.Arn } }
+              - Effect: Allow
+                Action: [ecs:DescribeTasks, ecs:StopTask]
+                Resource: !Sub "arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task/${Cluster}/*"
+              - Effect: Allow
+                Action: ecs:TagResource
+                Resource: !Sub "arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task/${Cluster}/*"
+                Condition: { StringEquals: { "ecs:CreateAction": RunTask } }
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt PartRole.Arn
+                Condition: { StringEquals: { "iam:PassedToService": ecs-tasks.amazonaws.com } }
+
+  BuilderRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement: [{ Effect: Allow, Action: sts:AssumeRole, Principal: { Service: codebuild.amazonaws.com } }]
+      Policies:
+        - PolicyName: build-image
+          PolicyDocument:
+            Statement:
+              - { Effect: Allow, Action: [s3:GetObject, s3:GetObjectVersion], Resource: !Sub "${Store.Arn}/image.zip" }
+              - { Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !Sub "${Logs.Arn}" }
+              - { Effect: Allow, Action: ecr:GetAuthorizationToken, Resource: "*" }
+              - Effect: Allow
+                Action: [ecr:BatchCheckLayerAvailability, ecr:BatchGetImage, ecr:CompleteLayerUpload,
+                  ecr:GetDownloadUrlForLayer, ecr:InitiateLayerUpload, ecr:PutImage, ecr:UploadLayerPart]
+                Resource: !GetAtt Images.Arn
+  Builder: # builds the image from image.zip in the store, so nobody needs Docker
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: !Sub "${AWS::StackName}-image"
+      ServiceRole: !GetAtt BuilderRole.Arn
+      Artifacts: { Type: NO_ARTIFACTS }
+      LogsConfig: { CloudWatchLogs: { Status: ENABLED, GroupName: !Ref Logs } }
+      Environment:
+        Type: !If [Arm, ARM_CONTAINER, LINUX_CONTAINER]
+        Image: !If [Arm, "aws/codebuild/amazonlinux-aarch64-standard:3.0", "aws/codebuild/amazonlinux-x86_64-standard:5.0"]
+        ComputeType: BUILD_GENERAL1_SMALL
+        PrivilegedMode: true
+      Source:
+        Type: S3
+        Location: !Sub "${Store}/image.zip"
+        BuildSpec: !Sub |
+          version: 0.2
+          phases:
+            build:
+              commands:
+                - aws ecr get-login-password | docker login --username AWS --password-stdin ${Images.RepositoryUri}
+                - docker build --tag ${Images.RepositoryUri}:${ImageTag} .
+                - docker push ${Images.RepositoryUri}:${ImageTag}
+
+Conditions:
+  Arm: !Equals [!Ref Architecture, ARM64]
+
+Outputs: # ci_cloud.py reads these names
+  Store: { Value: !Ref Store }
+  Cluster: { Value: !Ref Cluster }
+  Task: { Value: !Ref Part }
+  Machines: { Value: !Ref Machines }
+  Role: { Value: !GetAtt GitHub.Arn }

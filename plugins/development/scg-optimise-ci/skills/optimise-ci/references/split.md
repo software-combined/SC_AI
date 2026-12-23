@@ -97,7 +97,7 @@ a job adds its own queue and set-up.
 
 If the provider sells places instead of minutes, as Azure does, parts above that number
 wait in a queue. Do not plan more parts than places. If you need more, let
-[one small job](connect.md#start-all-parts-from-one-small-job) start them all.
+[one small job](connect.md) start them all on your own machines.
 
 The last job always runs, fetches every results folder and calls `gate`. For GitHub Actions:
 

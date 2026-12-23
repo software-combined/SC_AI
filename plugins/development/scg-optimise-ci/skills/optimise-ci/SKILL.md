@@ -54,7 +54,7 @@ Use a step only where the audit shows that it pays. After each step, audit again
 | Stop runs nobody needs, and stop a run at its first failure | Cost | [Fixes](references/fixes.md) |
 | Remove repeated builds, downloads and loading | Both | [Fixes](references/fixes.md) |
 | Split long jobs by measured time, and prove each check | Wait | [Split](references/split.md) |
-| Choose machines by demand, on a prebuilt pinned image | Cost | [Runners](references/runners.md), [connect a cloud account](references/connect.md) |
+| Choose machines by demand, on a prebuilt pinned image | Cost | [Runners](references/runners.md), [use your own AWS or Azure](references/connect.md) |
 | Optional: reuse passes, first beside the full run | Cost | [Reuse](references/reuse.md) |
 
 Most repositories should stop before the last row. If the repository chooses only the
