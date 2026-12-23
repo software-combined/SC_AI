@@ -1,5 +1,11 @@
 # Changelog
 
+## scg-optimise-ci 0.3.1 (2026-12-23)
+
+- Before you trust the price of your own AWS machines, count what they write into the change log of
+  the account (AWS Config). It can cost more than the machines, and it carries no cost tag. The guide
+  shows how to count it, how to lower it, and what that costs in safety.
+
 ## scg-optimise-ci 0.3.0 (2026-12-23)
 
 - Run the checks on your own machines in AWS or Azure in eight steps. One small script starts the

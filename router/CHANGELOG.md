@@ -8,6 +8,11 @@
   task snapshots in parallel. Refresh the Chat Spend runtime path without
   reinstalling an unchanged plugin while its server is running.
 
+## 1.7.25
+
+- Ship scg-optimise-ci 0.3.1, which warns about the price of the AWS change log before you run the
+  checks on your own machines.
+
 ## 1.7.24
 
 - Ship scg-optimise-ci 0.3.0 to run the checks on your own machines in AWS or Azure with
