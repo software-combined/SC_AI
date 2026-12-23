@@ -112,6 +112,7 @@ def _installer(home, flags, run):
     def launch():
         return run([sys.executable, str(command), '--home', str(home)] + list(flags),
                    capture_output=True, text=True, timeout=900,
+                   env={k: v for k, v in os.environ.items() if k != 'ROUTER_UPDATE_ORIGIN'},
                    **({'creationflags': subprocess.CREATE_NO_WINDOW} if os.name == 'nt' else {}))
     if '--update' in flags:
         return load('install_delivery').run_logged(home, 'menu', 'update', launch)

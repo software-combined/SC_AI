@@ -298,9 +298,7 @@ class InstallLifecycleTests(unittest.TestCase):
                 install_mod.do_update(
                     args, _read_feed=denied, _sleep=sleeps.append)
             self.assertEqual(len(attempts), 1, 'HTTP errors must not retry')
-            # Only the opening jitter sleep runs; no backoff sleep on fail-fast path.
-            self.assertEqual(len(sleeps), 1, sleeps)
-            self.assertLessEqual(sleeps[0], 120)
+            self.assertEqual(sleeps, [], 'manual update should start immediately')
 
     def test_update_reraises_after_retry_exhaustion(self):
         # Persistent outage: exactly 4 attempts, backoff [30, 60, 120], then raise.
@@ -321,8 +319,7 @@ class InstallLifecycleTests(unittest.TestCase):
                 install_mod.do_update(
                     args, _fetch=boom, _read_feed=down, _sleep=sleeps.append)
             self.assertEqual(len(attempts), 4, 'must exhaust all attempts')
-            self.assertLessEqual(sleeps[0], 120, 'opening jitter sleep')
-            self.assertEqual(sleeps[1:], [30, 60, 120], 'bounded backoff schedule')
+            self.assertEqual(sleeps, [30, 60, 120], 'bounded backoff schedule')
             self.assertFalse((home / 'update-etag').exists(), 'no etag write on failure')
 
     def test_update_retries_transient_feed_failure(self):

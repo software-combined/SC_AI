@@ -562,7 +562,7 @@ def build_parser():
     parser.add_argument('--check-update', action='store_true',
                         help='Read-only: print the installed and available versions.')
     parser.add_argument('--update', action='store_true',
-                        help='Apply an available update (the scheduled action).')
+                        help='Apply an available update now.')
     parser.add_argument('--express-only', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--rollback', action='store_true',
                         help='List installed releases; with --to, restore one.')

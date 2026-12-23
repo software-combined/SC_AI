@@ -15,6 +15,10 @@ the channel. The first switch preserves the previous serial in
 own serial. The switch leaves the installed version in place. A custom
 `feed` file disables switching.
 
+Manual updates from the desktop or `install.py --update` start immediately.
+Scheduled checks spread requests across up to two minutes (ten seconds for
+express checks). Network failures still use the usual retry delays.
+
 Checks run every 4 hours (macOS
 `StartInterval` 14400, systemd `OnUnitInactiveSec=4h`, Windows `PT4H`);
 Linux also runs a first check 5 minutes after the timer activates, and
