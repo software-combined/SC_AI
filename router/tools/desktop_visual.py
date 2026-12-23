@@ -80,6 +80,10 @@ def exercise(out, dark):
         ui.root.update()
         window_size = (ui.root.winfo_width(), ui.root.winfo_height())
         shot('harnesses')
+        initial = ui.body.coords('mesh')
+        shot('moving-honeycomb')
+        if not initial or initial == ui.body.coords('mesh'):
+            raise ValueError('Honeycomb did not move')
         if sys.platform == 'linux' and ui.root.winfo_screenwidth() >= 1056 and ui.root.winfo_screenheight() >= 666:
             title_size = int(ui.root.tk.splitlist(ui.title.cget('font'))[1])
             if window_size != (1024, 570) or title_size != -31:
