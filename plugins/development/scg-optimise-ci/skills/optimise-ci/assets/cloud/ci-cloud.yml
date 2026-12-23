@@ -1,0 +1,75 @@
+# The checks of a pull request on your own machines, with GitHub's machines as the reserve.
+# Before the first run, deploy aws.yaml or azure.bicep and build the image. references/connect.md shows each step.
+name: CI cloud
+on: pull_request
+permissions:
+  contents: read
+concurrency:
+  group: ci-cloud-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+env:
+  CLOUD: aws # or azure
+  PARTS: 4 # the same number as in "part" below
+jobs:
+  cloud:
+    if: vars.CI_CLOUD != 'off' # this repository variable sends every part to the reserve
+    runs-on: ubuntu-slim
+    timeout-minutes: 15 # ubuntu-slim allows no more. If a part needs longer, use ubuntu-latest and more minutes
+    permissions:
+      contents: read
+      id-token: write # signs in to the cloud without a stored key
+    outputs:
+      missing: ${{ steps.run.outputs.missing }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # the code goes to the store, the sign-in must not
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.CI_ROLE }} # a repository variable, so that no account number is in the code
+          aws-region: ap-southeast-2
+      # For Azure, use this instead.
+      # - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+      #   with:
+      #     client-id: ${{ vars.CI_CLIENT_ID }}
+      #     tenant-id: ${{ vars.CI_TENANT_ID }}
+      #     subscription-id: ${{ vars.CI_SUBSCRIPTION_ID }}
+      - id: run
+        run: python3 tools/ci_cloud.py run --cloud "$CLOUD" --name ci --parts "$PARTS" --minutes 10 --results "$RUNNER_TEMP/results"
+      - if: cancelled()
+        run: python3 tools/ci_cloud.py stop --cloud "$CLOUD" --name ci
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: results-cloud-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/results
+  reserve:
+    needs: cloud
+    if: ${{ !cancelled() && needs.cloud.outputs.missing != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.cloud.outputs.missing || '[1,2,3,4]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Set up here the same tools as in the image.
+      - run: python3 tools/ci_checks.py run --part ${{ matrix.part }} --of "$PARTS" --results "$RUNNER_TEMP/results"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: results-reserve-${{ matrix.part }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/results
+  gate: # make this one the required check
+    needs: [cloud, reserve]
+    if: always()
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: results-*
+          path: ${{ runner.temp }}/results
+      - run: python3 tools/ci_checks.py gate --results "$RUNNER_TEMP/results"

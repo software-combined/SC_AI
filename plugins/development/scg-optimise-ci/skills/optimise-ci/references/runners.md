@@ -29,10 +29,9 @@ Rank by total monthly cost and by wait: machines, storage, network, licences, se
 fees and upkeep. Ask who fixes it when it stops at night.
 
 Every large cloud sells the on-demand kind. On AWS, start one virtual machine for each
-job. On Azure, use Container Apps jobs, which run GitHub or Azure Pipelines agents and
-charge only while a job runs, or Managed DevOps Pools for Azure Pipelines. Choose the
-cloud where the team already has accounts, access rules and people who can fix it.
-[Connect it](connect.md) without stored keys.
+job. On Azure, use Container Instances, which charge only while a container runs, or Managed
+DevOps Pools for Azure Pipelines. Choose the cloud where the team already has accounts, access rules and people who can fix it.
+[Connect it](connect.md) without stored keys: the guide has ready files for both.
 
 Azure Pipelines sells places for jobs, not minutes. On 22 December 2026 a place on Microsoft's
 machines cost US$40 a month. A place for your own machine cost US$15 and the machine, and one

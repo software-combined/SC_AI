@@ -194,6 +194,14 @@ class PluginTest(unittest.TestCase):
     def test_every_marketplace_plugin_ships_matching_dual_manifests(self):
         marketplace = json.loads(
             (ROOT.parent / '.agents/plugins/marketplace.json').read_text(encoding="utf-8"))
+        # Claude Code reads only its own list, so both must offer the same plugins.
+        claude_list = json.loads(
+            (ROOT.parent / '.claude-plugin/marketplace.json').read_text(encoding="utf-8"))
+        self.assertTrue(claude_list.pop('description'))
+        self.assertEqual(claude_list, {
+            'name': marketplace['name'], 'owner': {'name': 'Software Combined'},
+            'plugins': [{'name': entry['name'], 'source': entry['source']['path']}
+                        for entry in marketplace['plugins']]})
         for entry in marketplace['plugins']:
             plugin = ROOT.parent / entry['source']['path']
             with self.subTest(plugin=entry['name']):
