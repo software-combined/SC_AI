@@ -3,6 +3,8 @@ from native_payload import load
 
 
 def activity(action):
+    if action.endswith(('.disconnect', '.connect')):
+        return 'Removing connection' if action.endswith('.disconnect') else 'Connecting'
     if action.endswith('.open'):
         return 'Opening…'
     if action.startswith(('codex.', 'claude.')):

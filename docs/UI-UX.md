@@ -47,8 +47,8 @@ set of `hsl()` colours inline. The sign-in and download pages use another set,
 held as CSS variables. A new page reuses the variables from the page nearest
 to it. Do not add a third palette.
 
-The desktop and setup windows share the Softcom Hub palette, typography,
-rounded cards, 44-pixel actions and cyan focus indicators. The sidebar uses
+The desktop and setup windows share the website palette, typography,
+rounded cards, 44-pixel actions and contrasting focus indicators. The sidebar uses
 an opaque tint. The operating system draws window frames, permission prompts,
 licence screens and tray menus. Setup follows the saved appearance or uses the
 system theme on first run.

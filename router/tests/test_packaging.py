@@ -22,6 +22,7 @@ EXPLICIT_FILES = (
     'packaging/platforms/windows_tasks.py',
     'packaging/client_executable.py', 'packaging/setup_completion.py',
     'packaging/assets/router-icon.png',
+    'packaging/assets/openai.png', 'packaging/assets/anthropic.png',
     'packaging/assets/signin.html',
     'packaging/assets/inter-400.woff2', 'packaging/assets/inter-OFL.txt',
     'packaging/assets/space-grotesk-400.woff2', 'packaging/assets/space-grotesk-OFL.txt',

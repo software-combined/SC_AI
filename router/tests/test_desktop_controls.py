@@ -143,7 +143,7 @@ class DesktopControlsTests(unittest.TestCase):
         labels = dict(options)
         self.assertEqual((labels['codex.openrouter'], labels['claude.openrouter'], labels['claude.open']),
                          ('Codex: switch to OpenRouter', 'Claude: switch to OpenRouter', 'Open Claude'))
-        self.assertEqual(labels['router.restart'], 'Restart Router to use version 1.3.5.190…')
+        self.assertEqual(labels['router.restart'], 'Restart Router to use version 1.3.5.190')
         self.assertEqual(labels['startup.toggle'], 'Turn off start at sign-in')
         for action in ('setup.add', 'setup.remove', 'updates.install', 'help.support'):
             self.assertIn(action, labels)
@@ -152,8 +152,8 @@ class DesktopControlsTests(unittest.TestCase):
         self.assertEqual(model.chooser(model.menu(facts, busy='Switching…')['menu'])[1], [])
         rows = {row['label']: [child['label'] for child in row['children']] for row in model.menu(facts)['menu']}
         self.assertEqual(rows['Codex — ChatGPT + OpenRouter'],
-                         ['ChatGPT + OpenRouter', 'OpenRouter…', 'Open Codex'])
-        self.assertEqual(rows['Updates'][-1], 'Check for updates…')
+                         ['ChatGPT + OpenRouter', 'OpenRouter', 'Open Codex'])
+        self.assertEqual(rows['Updates'][-1], 'Check for updates')
 
     def test_menu_ignores_repeated_clicks_and_leaves_service_running(self):
         menu = module('desktop_menu')

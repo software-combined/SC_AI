@@ -21,11 +21,12 @@ After a successful restart, Router brings Harnesses forward. Wait for
 **Router running** before sending a new request.
 Opening **Harnesses** checks for installed apps again, including the Windows
 Store and standalone versions of Claude. Choose **Check again** to repeat the
-scan while the page is open. Select **Set up…** to connect a newly detected app.
+scan while the page is open. Choose **Connect Codex** or **Connect Claude** to connect a detected app.
+To pause the moving background, turn off **Settings → Animate honeycomb**.
 
 ## Stop or start routing
 
-In **Settings → Background service**, choose **Stop…** to review the impact.
+In **Settings → Background service**, choose **Stop** to review the impact.
 Wait for active tasks to finish, then choose **Stop service**. **Cancel** leaves everything unchanged.
 
 Codex, Claude and Claude Code stay open. Requests through Router can fail mid-task
@@ -46,15 +47,25 @@ Router also checks the ChatGPT launcher and verifies the installed Codex package
 Router checks the system Claude Desktop package separately from Claude Code.
 **Not detected** means Router could not find a supported installation.
 **Couldn’t verify** means Router could not confirm the desktop app's identity.
-**Not enabled** means Router found the app without an active connection.
-Choose **Set up…** to review setup for all detected harnesses.
+**Not connected** means Router found the app without an active connection.
+Choose **Connect Codex** or **Connect Claude** to review the affected apps.
 If a saved connection needs attention, choose **Support → Check setup**.
+
+## Remove a connection
+
+Finish active tasks and quit the affected apps first. If Codex is switched to
+external routing, switch back to the subscription connection before removal.
+Choose **Harnesses → Remove connection** on the relevant card. Review the app
+names before confirming. Claude desktop and Claude Code share one card.
+Router keeps the other harness, the service and your saved keys. Reopen the
+affected apps to reload their settings. If removal stops partway through,
+check setup in Support, then retry removal before updating.
 
 ## Change a connection
 
 1. On Harnesses choose **Change connection** beside Codex or Claude.
 2. Choose a connection. Review the effect on your projects and billing.
-3. Choose **Review change…**. Finish active tasks before restarting.
+3. Choose **Review change**. Finish active tasks before restarting.
 4. Choose **Switch and restart** or **Cancel**. If asked to close an assistant yourself, follow the prompt.
 
 Codex has three connection options.
@@ -110,7 +121,7 @@ The Mac Switch Codex and Switch Claude shortcuts remain recovery entry points.
 ## Optional Refuseless access
 
 Skip this for normal setup. With your organisation's approval, choose
-**Providers → Add provider → Refuseless → Set up…** and enter your own key in the
+**Providers → Add provider → Refuseless → Set up** and enter your own key in the
 masked window. Never paste it into a chat. There is no server address,
 region, model list or additional sign-in to configure. The window checks
 the key and keeps it separately on this computer. Cancel leaves access

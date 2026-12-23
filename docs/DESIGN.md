@@ -2,7 +2,7 @@
 
 ## Desktop design system
 
-Use the Softcom Hub visual language for the app, installer, sign-in choices,
+Use the Software Combined website colours for the app, installer, sign-in choices,
 provider key entry and confirmations. The shared components in `router/packaging/`
 implement this design locally. Router runs without a connection to Hub.
 
@@ -15,23 +15,26 @@ Normal text needs at least 4.5 to 1 contrast. Focus indicators need at least
 
 | Role | Light | Dark | Use |
 |---|---|---|---|
-| `bg` | `#f7fafd` | `#0c0e17` | Window canvas |
-| `rail` | `#f7f6fd` | `#151829` | Navigation background |
-| `surface` | `#ffffff` | `#171926` | Cards, dialogs and fields |
-| `ink` | `#181a2a` | `#f7f7f8` | Headings and body text |
-| `muted` | `#4f5469` | `#abb2c4` | Secondary text and icons |
-| `border` | `#d4dae7` | `#30364f` | Cards and dividers |
-| `input` | `#aab4cb` | `#69769b` | Field and button outlines |
-| `primary` | `#ff1f78` | `#ff1f78` | Main action and progress |
-| `on_primary` | `#0c0c0d` | `#0c0c0d` | Text on the main action |
-| `hover` | `#ff3887` | `#ff3887` | Main action hover |
-| `selected` | `#ffe5f0` | `#682747` | Current page and selected option |
-| `accent` | `#b11051` | `#ffb2d1` | Selected text and attention states |
-| `tint` | `#ffbed8` | `#87335a` | Selected outline |
-| `ring` | `#0082e6` | `#42adff` | Keyboard focus |
-| `secondary` | `#e5f4ff` | `#1c2d40` | Navigation hover and progress track |
-| `good` | `#097150` | `#35c08d` | Positive status text |
-| `positive` | `#ddf7ed` | `#12312e` | Positive status background |
+| `bg` | `#f8f5ec` | `#000000` | Window canvas |
+| `rail` | `#fffdf7` | `#101010` | Navigation background |
+| `surface` | `#ffffff` | `#1c1c1c` | Cards, dialogs and fields |
+| `ink` | `#141414` | `#f4f1ea` | Headings and body text |
+| `muted` | `#5e5b55` | `#cfcac0` | Secondary text and icons |
+| `border` | `#d4cfc2` | `#3a3936` | Cards and dividers |
+| `input` | `#918b80` | `#736f67` | Field and button outlines |
+| `primary` | `#ffe97a` | `#ffe97a` | Main action and progress |
+| `on_primary` | `#141414` | `#141414` | Text on the main action |
+| `hover` | `#fff1a8` | `#fff1a8` | Main action hover |
+| `selected` | `#fff1a8` | `#302b19` | Current page and selected option |
+| `accent` | `#705100` | `#ffe97a` | Selected text and attention states |
+| `tint` | `#e7d46a` | `#60552a` | Selected outline |
+| `ring` | `#775400` | `#ffe97a` | Keyboard focus |
+| `secondary` | `#f4f1ea` | `#292824` | Navigation hover and progress track |
+| `good` | `#226543` | `#9edbb6` | Positive status text |
+| `positive` | `#e2f3e9` | `#143328` | Positive status background |
+| `danger` | `#a12622` | `#ffa89e` | Remove connection |
+| `mesh` | `#e4dece` | `#292824` | Decorative honeycomb |
+| `track` | `#287b55` | `#30835c` | Enabled switch |
 
 ### Layout and controls
 
@@ -46,7 +49,7 @@ Normal text needs at least 4.5 to 1 contrast. Focus indicators need at least
 - Use opaque cards, fine borders and rounded corners. Start with 16 pixels of
   card padding, 20 pixels inside dialogs and 8 pixels between actions.
   Aim for 44-pixel controls. Let longer labels wrap above their actions.
-- Use a single pink primary action per decision. Keep related radio choices
+- Use a single pale yellow primary action per decision. Keep related radio choices
   together. Use themed radio buttons and switches so the macOS system
   appearance cannot obscure text in the opposite app theme. Use a switch
   for a persistent on or off preference.

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.7.28
+
+- Connect or remove one harness from the desktop app. Keep the other harness and saved keys.
+- Use the system pointer, plain action labels, new light and dark colours, app icons
+  and a honeycomb background. Pause the animation in Settings.
+
 - Package Python 3.14.11 for all six installer targets. The setup scripts
   still reuse a working, compatible Python on an existing installation.
 - Start manual updates immediately. Avoid repeated setup copies and read Windows

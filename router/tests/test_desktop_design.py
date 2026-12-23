@@ -19,6 +19,12 @@ def luminance(value):
 
 
 class DesignTests(unittest.TestCase):
+    def test_desktop_keeps_system_pointer_and_plain_action_labels(self):
+        for name in ('layout', 'window', 'theme', 'prompt', 'pages'):
+            source = (PACKAGING / f'desktop_{name}.py').read_text(encoding='utf-8')
+            self.assertNotIn('hand2', source, name)
+            self.assertNotRegex(source, r'(Restart|Stop|Remove|Review change|Set up|Manage key|Create bundle)…')
+
     def test_mac_dock_gets_large_artwork_while_sidebar_stays_small(self):
         tk = Mock()
         with patch.dict(sys.modules, tkinter=tk):
@@ -58,7 +64,8 @@ class DesignTests(unittest.TestCase):
             self.assertEqual({row[0]: row[1 + dark] for row in roles}, palette)
             for text, surface, minimum in [('ink', 'surface', 4.5), ('muted', 'bg', 4.5), ('muted', 'surface', 4.5),
                                            ('on_primary', 'primary', 4.5), ('accent', 'selected', 4.5),
-                                           ('good', 'positive', 4.5), ('ring', 'surface', 3)]:
+                                           ('good', 'positive', 4.5), ('ring', 'surface', 3),
+                                           ('danger', 'surface', 4.5), ('danger', 'secondary', 4.5)]:
                 low, high = sorted(luminance(palette[name]) for name in (text, surface))
                 self.assertGreaterEqual((high + .05) / (low + .05), minimum, (dark, text, surface))
 
