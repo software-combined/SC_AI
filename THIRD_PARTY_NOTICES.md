@@ -92,9 +92,9 @@ These runtimes and their bundled components keep their upstream licences;
 the router's Apache-2.0 licence does not relicense them. `packaging/runtime.lock`
 records each archive and its interpreter licence path. Preserve all upstream
 licence files when mirroring or installing those archives. The candidate
-verifies all five exact archives and includes additional native notices in
-[RUNTIME-NOTICES.txt](packaging/RUNTIME-NOTICES.txt), with component licences,
-source locations and hashes in [the native inventory](packaging/runtime-components.json).
+verifies all six exact archives and includes additional native notices in
+`packaging/RUNTIME-NOTICES.txt`, with component licences, source locations
+and hashes in `packaging/runtime-components.json` inside the Router bundle.
 See [runtime licences](docs/legal/runtime-licenses.md) for the Linux source-companion
 requirement and the Windows Visual C++ runtime basis.
 The application bundle does not contain runtime binaries.

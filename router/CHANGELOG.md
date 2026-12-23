@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Package Python 3.14.11 for all six installer targets. The setup scripts
+  still reuse a working, compatible Python on an existing installation.
 - Start manual updates immediately. Avoid repeated setup copies and read Windows
   task snapshots in parallel. Refresh the Chat Spend runtime path without
   reinstalling an unchanged plugin while its server is running.

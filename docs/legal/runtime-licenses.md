@@ -1,48 +1,42 @@
 # Bootstrap runtime licences
 
-On 14 October 2026, five exact install-only CPython 3.14.7 archives in
-`packaging/runtime.lock` were downloaded from their pinned upstream URLs.
-Their byte counts and SHA-256 hashes matched. Each contained the required
-interpreter and licence member. Every regular install-only file was also
-compared with the corresponding full upstream archive; all bytes matched.
+On 23 December 2026, all six install-only CPython 3.14.11 archives in
+[`runtime.lock`](../../router/packaging/runtime.lock) matched the sizes and
+SHA-256 hashes from [build 20261215](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215).
+Each contained the required interpreter and licence. All 15,441 regular
+files matched the corresponding files in the six verified full archives.
 
 | Platform | Install-only archive bytes | Regular files matched |
 |---|---:|---:|
-| macOS arm64 | 26,671,536 | 1,689 |
-| macOS x86_64 | 26,723,319 | 1,686 |
-| Linux x86_64 | 123,986,414 | 3,521 |
-| Linux arm64 | 95,970,257 | 3,521 |
-| Windows x86_64 | 49,587,410 | 2,132 |
-| Windows arm64 | 46,380,638 | 2,132 |
+| macOS arm64 | 24,283,713 | 1,788 |
+| macOS x86_64 | 24,174,851 | 1,785 |
+| Linux x86_64 | 68,364,258 | 3,619 |
+| Linux arm64 | 53,047,687 | 3,619 |
+| Windows x86_64 | 51,811,021 | 2,315 |
+| Windows arm64 | 48,947,341 | 2,315 |
 
-On 25 November 2026, the Windows ARM64 install-only and full archives were
-verified against their pinned SHA-256 hashes. Every regular install-only file
-matched its counterpart in the full archive; both `python.exe` and `pythonw.exe`
-have ARM64 PE machine type. Full-build metadata identifies the native
-components and their licence paths. The recorded full-archive notice texts match
-the retained notice sections after line-ending normalization; the absent
-Zstandard notice is covered by the existing pinned-source record. This is a
-technical inventory, not a new legal approval.
+Both Windows interpreters (`python.exe` and `pythonw.exe`) have the expected
+machine type for their target. These are archive checks, not installation
+tests or a new approval to distribute the binaries.
 
 [The install-only inventory](../../router/packaging/runtime-notices.json) records the
-42 licence and notice files retained by each original archive and 43 for Windows
-ARM64. These files mainly cover Python and pip's bundled libraries. They do not include the native dependency
-notice directory from the full build. Preserve all original notices.
+43 licence and notice files per macOS and Linux archive and 44 per Windows
+archive. They mainly cover Python and pip's bundled libraries. Preserve
+the original notices in the runtime archives.
 
 [The native inventory](../../router/packaging/runtime-components.json) records full
 archive hashes, platform linking metadata, SPDX identifiers, exact upstream
 source locations and notice sections. The application bundle now includes
-[21 native notice sections](../../router/packaging/RUNTIME-NOTICES.txt). Their source
-texts are unchanged apart from normalized line endings. Windows and Unix
-variants contain identical text after that normalization.
+[24 native notice sections](../../router/packaging/RUNTIME-NOTICES.txt).
+The full archives have identical notices after line-ending normalisation.
+The public copy omits two contributor email addresses in Fontconfig credits.
+The inventory also records the hash of the original Fontconfig notice.
 
 These cover Python/CNRI, bzip2, libffi, ncurses, mpdecimal, Expat, OpenSSL,
 liblzma, SQLite, Tcl/Tk/Tix, libuuid, libedit, X11 libraries, zlib and Berkeley
-DB. Full upstream metadata references missing Zstandard and zlib-ng notice
-files; the candidate recovers them from the exact checksum-pinned source
-archives in that build's download catalogue. Zstandard uses its BSD-3-Clause
-option. Where metadata names alternative OpenSSL libraries, both notices
-are retained. No licence is changed to Apache-2.0 by this inventory.
+DB. They also cover the Linux font libraries, including Fontconfig and FreeType.
+This build includes the Zstandard and zlib-ng notices. Zstandard uses its
+BSD-3-Clause option. No licence is changed to Apache-2.0 by this inventory.
 
 ## Source availability
 
@@ -59,13 +53,18 @@ distribution change; local preparation does not repair them.
 
 ## Windows runtime basis
 
-Both Windows archives contain `vcruntime140.dll` and `vcruntime140_1.dll`, each
-version 14.44.35211.0. The Python-free application bundle contains neither DLL;
-the setup script, its runtime mirror and the Windows installer carry them
-inside the pinned runtime.
+Both Windows archives contain `vcruntime140.dll` and `vcruntime140_1.dll`.
+The x86_64 files are version 14.44.35211.0. The ARM64 package now contains
+version 14.52.37029.0. The [upstream build configuration](https://github.com/astral-sh/python-build-standalone/blob/20261215/ci-targets.yaml)
+selects Visual Studio 2022 for x86_64 and 2026 for ARM64. The Python-free
+application bundle contains neither file.
+
+**Before publishing any Windows ARM64 runtime**, confirm its distribution
+basis with the owner. Do not treat the earlier decision as approval for these
+new files. This applies to the runtime mirror and native packages, including beta.
 
 On 20 October 2026 the repository owner accepted this basis for redistributing
-them, without a purchased Visual Studio licence:
+the Visual Studio 2022 files without a purchased Visual Studio licence:
 
 - SC AI Router is published as open source under Apache-2.0, an Open Source
   Initiative (OSI) approved licence.
