@@ -1,5 +1,13 @@
 # Changelog
 
+## scg-optimise-ci 0.3.0 (2026-12-23)
+
+- Run the checks on your own machines in AWS or Azure in eight steps. One small script starts the
+  machines, brings the results back and names the parts for the reserve. Ready files create
+  everything else. Both clouds ran the same tests.
+- Install the plugin in Claude Code with one line, without the Router.
+- Build an image in which no test skips itself without notice, and find tests with hidden time limits.
+
 ## scg-optimise-ci 0.2.8 (2026-12-23)
 
 - When a cloud account is full, ask again for some minutes. Then use the old provider as the reserve,

@@ -1,267 +1,151 @@
-# Connect GitHub or Azure DevOps to AWS or Azure
+# Run the checks on your own machines in AWS or Azure
 
-Read this when checks should run on machines in your own cloud account. The CI provider
-proves who it is with a token that lasts minutes (OpenID Connect). You store no password
-and no key, so nobody can steal one.
+Read this when the checks should run in your own cloud account. The code, the pull requests and
+the CI provider stay as they are. One small job signs in to the cloud, starts a machine for each
+part, waits, and fetches the results. [`ci_cloud.py`](../../../scripts/ci_cloud.py) does this the
+same way in both clouds. The sign-in uses a token that lasts minutes (OpenID Connect). You store
+no password and no key, so nobody can steal one.
 
 ## Decide first
 
-Most repositories do not need this. Split the checks on the machines you use now, then
-audit again. Go on only if the bill that is left pays for the work. The owner must approve
+Most repositories do not need this. [Split the checks](split.md) on the machines you use now,
+then audit again. Go on only if the bill that is left pays for the work. The owner must approve
 the cost limit, and that the code is stored in that account. Use a test account or
 subscription, never the production one.
 
-| Code in | Machines in | Shortest way | Tested by us |
-| --- | --- | --- | --- |
-| GitHub | AWS | [CodeBuild runner](#github-jobs-on-aws-machines): only `runs-on` changes | No |
-| GitHub | AWS, own containers | [Sign in](#github-signs-in-to-aws), then [start all parts](#start-all-parts-from-one-small-job) | Yes |
-| GitHub | Azure | [Sign in](#github-signs-in-to-azure), then start all parts | No |
-| Azure DevOps | Azure | [Managed pool](#azure-devops-jobs-on-azure-machines): only `pool` changes | No |
-| Azure DevOps | AWS | [Sign in](#azure-devops-signs-in-to-aws), then start all parts | No |
+Choose the cloud where your team already works. We ran the same 4,581 tests on two machines in
+each, in Sydney on 23 December 2026. The second run used the times that the first one measured:
 
-The untested ways follow the provider's linked guide, read on 22 December 2026. If a screen
-looks different, trust the guide.
+| | AWS | Azure |
+| --- | --- | --- |
+| Service | ECS Managed Instances | Container Instances |
+| Machine | `m9g.xlarge`: ARM, 4 processors, 16 GB | x86, 4 processors, 8 GB |
+| Price of one machine for an hour | US$0.284 | US$0.237 |
+| All results back, first and second run | 101 s and 84 s | 215 s and 131 s |
+| Price of a run | US$0.02 | US$0.02 |
+| Fixed cost | A few cents a month | US$5 a month for the image store |
+| Speed | You choose the type. All machines were within 3% | The machine is shared. One needed 1.4 times as long for the same tests |
 
-## GitHub signs in to AWS
+Azure's Container Apps jobs were as fast as Container Instances, but cost 2.5 times as much for
+an hour. If a tool of yours has no ARM version, set `MachineType` to an x86 type and
+`Architecture=X86_64` in AWS. For Azure DevOps, read [other ways](connect-other.md).
 
-1. Ask GitHub how it names the repository. A newer repository has numbers in its name:
+## Set it up
+
+Work in a branch. Your present checks stay required until step 6.
+
+1. **Split the checks.** Follow [the split guide](split.md) until `gate` passes on your present
+   machines. Then copy [`ci_cloud.py`](../../../scripts/ci_cloud.py) into `tools/`. Into a folder
+   `ci/`, copy [`Dockerfile`](../assets/cloud/Dockerfile), [`start.sh`](../assets/cloud/start.sh)
+   and either [`aws.yaml`](../assets/cloud/aws.yaml) or [`azure.bicep`](../assets/cloud/azure.bicep).
+2. **Ask GitHub how it names the repository.** A newer repository has numbers in its name:
 
    ```sh
    gh api repos/ORG/REPO/actions/oidc/customization/sub
    ```
 
-   With `"use_immutable_subject":true`, the subject is `sub_claim_prefix` and then
-   `:pull_request`, such as `repo:ORG@123/REPO@456:pull_request`. Without it, the subject
-   is `repo:ORG/REPO:pull_request`. A push to a branch has `:ref:refs/heads/main` instead.
-2. Tell AWS to trust GitHub's tokens. An account needs this once, so look first:
+   With `"use_immutable_subject":true`, the SUBJECT below is `sub_claim_prefix` and then
+   `:pull_request`, such as `repo:ORG@123/REPO@456:pull_request`. Without it, it is
+   `repo:ORG/REPO:pull_request`. Neither cloud warns about a mistake here.
+3. **Create the machines.** All of it is one stack or one resource group, so step 8 can remove it.
+
+   In AWS, the account needs GitHub's identity provider once, so look first. The third command
+   lists the subnets that give a machine a public address. Take two or three in one network (VPC).
+   Nothing can connect to the machines, but they must reach AWS and GitHub:
 
    ```sh
    aws iam list-open-id-connect-providers
    aws iam create-open-id-connect-provider \
      --url https://token.actions.githubusercontent.com --client-id-list sts.amazonaws.com
+   aws ec2 describe-subnets --filters Name=map-public-ip-on-launch,Values=true \
+     --query "Subnets[].[VpcId,SubnetId,AvailabilityZone]" --output text
+   aws cloudformation deploy --stack-name ci --template-file ci/aws.yaml \
+     --capabilities CAPABILITY_NAMED_IAM --parameter-overrides Subject=SUBJECT \
+     "Workflow=ORG/REPO/.github/workflows/ci-cloud.yml@refs/pull/*/merge" \
+     Vpc=VPC Subnets=SUBNET-IN-ZONE-A,SUBNET-IN-ZONE-B
+   aws cloudformation describe-stacks --stack-name ci --query "Stacks[0].Outputs"
    ```
 
-3. Save this as `trust.json`. It lets one workflow file of one repository use the role:
-
-   ```json
-   {"Version": "2012-10-17", "Statement": [{
-     "Effect": "Allow", "Action": "sts:AssumeRoleWithWebIdentity",
-     "Principal": {"Federated": "arn:aws:iam::ACCOUNT:oidc-provider/token.actions.githubusercontent.com"},
-     "Condition": {
-       "StringEquals": {
-         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-         "token.actions.githubusercontent.com:sub": "SUBJECT FROM STEP 1"},
-       "StringLike": {
-         "token.actions.githubusercontent.com:job_workflow_ref": "ORG/REPO/.github/workflows/ci.yml@refs/pull/*/merge"}}
-   }]}
-   ```
-
-   For a push to `main`, end the last value with `@refs/heads/main` instead.
-
-4. Create the role, and add only the rights that the job needs:
+   In Azure, the subscription needs the first line once:
 
    ```sh
-   aws iam create-role --role-name ci-parts --assume-role-policy-document file://trust.json
+   az provider register --namespace Microsoft.ContainerInstance --wait
+   az group create -n ci -l australiaeast
+   az deployment group create -g ci -n ci --template-file ci/azure.bicep \
+     --parameters subject=SUBJECT --query properties.outputs
    ```
 
-   To start containers, these are enough: `ecs:RunTask` for one task definition in one
-   cluster, `iam:PassRole` for the execution role of that task, and reading and writing in
-   one folder of a bucket. To see how the containers end and to stop them, add
-   `ecs:DescribeTasks` and `ecs:StopTask` in that cluster. To tag them at the start, add
-   `ecs:TagResource`, only with the condition `ecs:CreateAction` = `RunTask`.
+4. **Build the image.** Add every tool that your tests use to `ci/Dockerfile`. The cloud builds
+   it, so you need no Docker. STORE and `image` are in the outputs of step 3:
 
-5. Sign in from the workflow. The job needs both permissions:
+   ```sh
+   cd ci && zip image.zip Dockerfile start.sh                  # AWS
+   aws s3 cp image.zip s3://STORE/image.zip
+   aws codebuild start-build --project-name ci-image
 
-   ```yaml
-   permissions:
-     contents: read
-     id-token: write
-   steps:
-     - uses: aws-actions/configure-aws-credentials@v6
-       with:
-         role-to-assume: arn:aws:iam::ACCOUNT:role/ci-parts
-         aws-region: ap-southeast-2
-     - run: aws sts get-caller-identity
+   az acr build -r NAME-BEFORE-THE-FIRST-DOT-IN-IMAGE -t ci:1 ci  # Azure
    ```
 
-Keep the role and its rights as code, next to the machines. [GitHub's guide](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
+5. **Compare.** Put [`ci-cloud.yml`](../assets/cloud/ci-cloud.yml) into `.github/workflows/` with
+   this name, because AWS trusts only this file. Set the repository variable `CI_ROLE` (AWS), or
+   `CI_CLIENT_ID`, `CI_TENANT_ID` and `CI_SUBSCRIPTION_ID` (Azure), to the values in the outputs,
+   such as `gh variable set CI_ROLE --body ROLE`. They are names, not secrets. If your present
+   checks have a job `gate`, give the new one another name for now.
 
-## GitHub jobs on AWS machines
+   In the first run, `cloud` must be green and `reserve` skipped. Otherwise only the reserve ran.
+   Let it run beside your present checks for some days. Compare the failed tests, the skipped tests
+   and the wait. Then learn the times again (`gate --learn`), because the machines are new.
+6. **Switch.** First prove the reserve: stop one machine during a run, then set the repository
+   variable `CI_CLOUD` to `off` for another run. Both runs must end green. Then make `gate` the
+   required check. The variable stays your switch back.
+7. **Watch the bill.** Each machine has the tag `Project`. In AWS, the owner of the bill activates
+   that tag once, under **Cost allocation tags**. In Azure, open **Cost analysis** for the resource
+   group. The cost shows about a day later. Set a budget alert that reaches a person.
+8. **Remove it** when you no longer need it:
 
-Here AWS starts a new machine for each job, and the split stays as it is. Use this for a
-private repository only. In a public one, a pull request from a fork can run its own code
-on the machine.
+   ```sh
+   aws s3 rm s3://STORE --recursive && aws cloudformation delete-stack --stack-name ci  # AWS
+   az group delete -n ci                                                                # Azure
+   ```
 
-1. In AWS, connect to GitHub with its app (CodeConnections). This needs no personal token.
-2. Create a CodeBuild project of the type **Runner project** for the repository. Choose
-   the image and the size. Its role needs `codeconnections:GetConnectionToken` and
-   `codeconnections:GetConnection`.
-3. Change the jobs to `runs-on: codebuild-PROJECT-${{ github.run_id }}-${{ github.run_attempt }}`.
-   With a wrong project name, the job waits for a machine that never comes.
+## Build an image that behaves like your present machines
 
-AWS rounds each job up to a whole minute. [AWS's guide](https://docs.aws.amazon.com/codebuild/latest/userguide/action-runner.html)
-
-## GitHub signs in to Azure
-
-```sh
-az identity create --name ci-parts --resource-group ci
-az identity federated-credential create --name pull-requests --identity-name ci-parts \
-  --resource-group ci --issuer https://token.actions.githubusercontent.com \
-  --subject 'SUBJECT FROM STEP 1 ABOVE' --audiences api://AzureADTokenExchange
-```
-
-Write the subject exactly as GitHub does, with `pull_request`. Azure does not warn about a
-mistake. Then give the identity a role on the resource group of the machines only. For
-Container Apps jobs, `Container Apps Jobs Operator` can start and stop them. It can also
-[read their secrets](https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets),
-so give those jobs none.
-
-```yaml
-permissions:
-  contents: read
-  id-token: write
-steps:
-  - uses: azure/login@v2
-    with:
-      client-id: ${{ vars.AZURE_CLIENT_ID }}
-      tenant-id: ${{ vars.AZURE_TENANT_ID }}
-      subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-  - run: az account show
-```
-
-These three values are names, not passwords. [Microsoft's guide](https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect)
-
-## Azure DevOps jobs on Azure machines
-
-1. In the Azure portal, create a **Managed DevOps Pool**. Choose the organisation, the
-   region, the size and the largest number of agents. Leave standby agents off: Azure then
-   starts a machine for each job. That can take minutes, so measure it.
-2. Write `pool: {name: NAME-OF-THE-POOL}` in the pipeline. The first run asks for permission.
-3. Buy enough places. These agents count as self-hosted parallel jobs, and one is free. Five
-   parts at once need five.
-
-If a job must also sign in to Azure, create a service connection: **Project settings**,
-**Service connections**, **Azure Resource Manager**, **App registration (automatic)**,
-**Workload identity federation**. Limit it to one resource group. Do not grant access to all
-pipelines. Use it as `azureSubscription` in the task `AzureCLI@2`. An older connection can
-still use the address `vstoken.dev.azure.com`, which stops on 1 July 2027. Select **Update** on it.
-[Microsoft's guide to pools](https://learn.microsoft.com/en-us/azure/devops/managed-devops-pools/overview?view=azure-devops) and
-[to connections](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/connect-to-azure?view=azure-devops)
-
-## Azure DevOps signs in to AWS
-
-1. Install the AWS Toolkit from the Visual Studio Marketplace. An organisation owner approves it.
-2. In AWS, add the identity provider `https://vstoken.dev.azure.com/ORGANISATION-ID` with the
-   audience `api://AzureADTokenExchange`. Then create a role as above. Its two conditions are
-   that audience, and the subject `sc://ORGANISATION/PROJECT/CONNECTION-NAME`.
-3. In Azure DevOps, create a service connection of the type **AWS** with that name. Tick
-   **Use OIDC**, enter the role and leave both keys empty.
-4. Use it as `awsCredentials` in the task `AWSShellScript@1`, with `regionName`. Write the
-   name itself there, not a variable.
-
-AWS says that the end of the old address on 1 July 2027 does not touch these connections.
-[The toolkit's guide](https://github.com/aws/aws-toolkit-azure-devops) and
-[AWS's answer](https://github.com/aws/aws-toolkit-azure-devops/issues/614)
-
-## Start all parts from one small job
-
-One small job starts a container for each part, waits, and calls the gate. Azure DevOps then
-needs one parallel job for any number of parts, instead of one for each.
-
-1. Start the containers first. They need 20 to 60 seconds, and the job packs the code meanwhile.
-   On AWS, use `aws ecs run-task` with [machines at the normal price](#aws-machines-at-the-normal-price).
-   Spare capacity (`FARGATE_SPOT`) is cheaper, but a required check must not depend on it. On
-   Azure, use `az containerapp job start`, once for each part. Give each start its part number
-   (on Azure in the file for `--yaml`).
-2. Pack the commit with its Git data, but without the sign-in that a checkout can leave in
-   `.git/config` (`persist-credentials: false`). Store it in a private bucket.
-3. Give each container two links that expire: one to fetch the code, one to store its results.
-   It then needs no rights in the cloud account. It runs `ci_checks.py run --part N --of TOTAL`.
-4. When all have stopped, the job fetches the results and runs `ci_checks.py gate`. A container
-   that sent nothing is a missing result, so the gate refuses. The job is billed while it
-   waits, so give it the smallest machine. If someone cancels the job, stop its containers.
-
-What our own use taught us:
-
-- Keep the old provider as the reserve. Send it only the parts without a verdict: no machine, a
-  lost machine or a failed set-up. A failed test is a verdict, and so is a part that reached its
-  time limit. Nothing repeats those. The gate asks for one passing result of each part and does
-  not care where it ran.
-- Prove the reserve before the switch. Stop one machine by hand, then turn the new way off.
-- Set three limits: minutes for each container, containers for each month, and a budget alert.
-- Look at the account's limit first. On AWS, `aws service-quotas get-service-quota
-  --service-code ec2 --quota-code L-1216C47A` shows how many processors may run at once at the
-  normal price. For spare capacity, use `fargate` and `L-36FBB829`.
+- A test that finds a tool missing often skips itself, and nothing turns red. Ours lacked
+  PowerShell, and 17 tests did not run. The number of allowed skips in `ci-checks.json` found it.
+  Tests for Windows or a Mac need such a machine, so give them a job of their own.
+- The tests run as a normal user, as on most hosted machines. Some tests of ours need that. But
+  that user cannot save compiled Python files, so a test that starts Python often took three
+  times as long. The ready file compiles them in the image.
+- A test with a hidden time limit can fail on a slower disk. Ours gave 32 writes 3 seconds. Take
+  the limit out of the test instead of buying a faster machine.
 - Store installed packages once for each set of lock files. Put the lists of packages, such as
   `package.json`, in its name too. Otherwise a change that forgets the lock file passes, because
-  nothing installs from it any more.
-- Only a trusted run of the protected branch writes this store, because every later run trusts it.
-  A pull request may read it. With other packages, it installs them for itself alone.
-- A task shows its settings, and so its links, to everybody who may describe it. Give the trusted
-  run its own folder and its own tag, and let each role see only the tasks with its tag.
-- Give each part a name that no other step uses. Our step that stores packages had the name of a
-  part, and that part did nothing. Only the missing result showed it.
-- If your planner can prove that a part has no work, let the small job report that. No machine
-  then starts only to find it out. One changed line of a guide needed one machine instead of nine.
-- A repeated run often keeps the results of the first attempt. Then the gate must also read how
-  the newest start job ended. Otherwise a part that now fails without a result hides behind its
-  older pass.
-- If the planner needs installed packages, let it fail without them. Ours silently chose
-  every check, and only the higher cost showed it.
+  nothing installs from it any more. Only a trusted run of the protected branch writes this store.
 
-### AWS machines at the normal price
+## Know the limits
 
-ECS Managed Instances starts a machine for a container and stops it afterwards. You choose the
-type, so the processor does not change by chance. You pay the normal price and a fee of about 12%.
-
-1. Create a role for the machine and an instance profile with the same name. The name starts with
-   `ecsInstanceRole`, because the AWS policy of the second role expects that. It trusts
-   `ec2.amazonaws.com` and has `AmazonECSInstanceRolePolicyForManagedInstances`.
-2. Create a role for ECS. It trusts `ecs.amazonaws.com` and has
-   `AmazonECSInfrastructureRolePolicyForManagedInstances`.
-3. Create one provider for each machine size. Save this as `provider.json`. The type `m9g` is
-   ARM, so it needs an ARM image. For an x86 image, name an x86 type:
-
-   ```json
-   {"infrastructureRoleArn": "ROLE FROM STEP 2",
-    "infrastructureOptimization": {"scaleInAfter": 0},
-    "propagateTags": "CAPACITY_PROVIDER",
-    "instanceLaunchTemplate": {
-      "ec2InstanceProfileArn": "PROFILE FROM STEP 1",
-      "capacityOptionType": "ON_DEMAND",
-      "storageConfiguration": {"storageSizeGiB": 40},
-      "networkConfiguration": {"subnets": ["SUBNET IN ZONE A", "SUBNET IN ZONE B"], "securityGroups": ["GROUP WITHOUT INBOUND RULES"]},
-      "instanceRequirements": {"vCpuCount": {"min": 4, "max": 4}, "memoryMiB": {"min": 14000},
-        "allowedInstanceTypes": ["m9g.xlarge"]}}}
-   ```
-
-   ```sh
-   aws ecs create-capacity-provider --name ci-4cpu --cluster ci \
-     --managed-instances-provider file://provider.json --tags key=Project,value=ci
-   ```
-
-4. Register the task definition with `--requires-compatibilities MANAGED_INSTANCES`. Start a part
-   with `--capacity-provider-strategy capacityProvider=ci-4cpu,weight=1`.
-5. Let the bill show the price of the checks. The provider of step 3 passes its tag to its
-   machines. Give the task definition the same tag, and add `--propagate-tags TASK_DEFINITION` to
-   each start. The owner of the bill activates the tag once, under **Cost allocation tags**. The
-   cost shows about a day later.
-
-At the account's limit, AWS stops a task within seconds. Its reason holds `Unable to launch
-instance(s)`. Ask again every 20 seconds, for some minutes, because other parts end all the time.
-If a part still has no machine then, stop its task before the reserve starts that part. Five runs
-of ours used the whole limit. A sixth run asked again and was as fast as the others.
-
-A machine can take a second container before it stops. Each container starts from the clean image,
-so that is fine for your own code. Never run code from outside the team there.
-`aws ec2 describe-instances` shows these machines only with `--include-managed-resources`.
+- The script asks again for five minutes while the account is at its limit, because other parts
+  end all the time. So look at the limit first. AWS counts processors that run at once:
+  `aws service-quotas get-service-quota --service-code ec2 --quota-code L-1216C47A`. Azure gave us
+  only 10 processors at first. `az rest --method get --url` shows yours with the address
+  `https://management.azure.com/subscriptions/{subscriptionId}/providers/Microsoft.ContainerInstance/locations/australiaeast/usages?api-version=2023-05-01`.
+  There a finished container counts until it is deleted, so the script deletes it.
+- Use the normal price. Spare capacity (Spot) is cheaper, but a required check must not depend on it.
+- A part that sent results has its verdict, also when a test failed. Nothing repeats it. Only a
+  part that sent nothing goes to the reserve: no machine, a lost machine or a failed set-up.
+- The store is private, and the links to it expire after an hour. The tests have no rights outside
+  this set-up. In AWS they can reach the role of their machine, so at most they can join this
+  cluster, read the image and write the log. In Azure they can use the identity that reads the image.
+- If your planner can prove that a part has no work, start no machine for it. One changed line of a
+  guide needed one machine in our largest repository instead of nine.
+- To repeat a red run, choose **Re-run all jobs**. GitHub then drops the old results. The job `cloud`
+  itself is green, so a repeat of only the failed jobs reads the same results again.
 
 ## Prove the connection
 
-- The job prints the identity from the last line of the sign-in example.
-- The same sign-in from another repository is refused, and so is one from another event, such
-  as a push. AWS also refuses another workflow file. Azure compares the subject only, so there
-  every workflow of the repository with the same event can sign in.
-- The role cannot read production, change itself or start other machines. Try one of each.
-- A pull request from a fork gets no token. Do not work around that.
-- Write down how to stop and remove everything, and try the stop once.
+- The same sign-in from another repository is refused, and so is one from another event, such as a
+  push. AWS also refuses another workflow file. Azure compares the subject only, so there every
+  workflow of the repository with the same event can sign in.
+- The role cannot read production or change itself. In AWS it can start only this one task. In Azure
+  it can start any container, but only in this resource group. Try one of each.
+- A pull request from a fork gets no token, so its parts go to the reserve. Do not work around that.

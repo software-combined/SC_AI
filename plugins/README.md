@@ -23,8 +23,8 @@ selection and authority rules. Their domain pages link to that single source.
 Keep plugin names and skill names stable when moving source folders.
 The root `scg-openrouter` plugin remains separate from this marketplace.
 
-Register each plugin's source path in
-[the marketplace](../.agents/plugins/marketplace.json). Router delivery reads
+Register each plugin's source path in both lists, [for Codex](../.agents/plugins/marketplace.json)
+and [for Claude Code](../.claude-plugin/marketplace.json). Router delivery reads
 both domain folders and older flat bundles, then writes the existing flat
 client paths. Domain pages are repository navigation, not extra plugins.
 

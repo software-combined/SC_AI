@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.24
+
+- Ship scg-optimise-ci 0.3.0 to run the checks on your own machines in AWS or Azure with
+  ready files, and to install the plugins in Claude Code without the Router.
+
 ## 1.7.23
 
 - Ship scg-optimise-ci 0.2.8 to run the checks on your own AWS machines at the normal

@@ -152,7 +152,7 @@ def stop_workers(processes):
     for process in processes:
         try:
             os.killpg(process.pid, signal.SIGTERM)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):  # macOS refuses for a group that has ended
             pass
     for process in processes:
         try:
@@ -162,7 +162,7 @@ def stop_workers(processes):
     for process in processes:
         try:
             os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):
             pass
         process.wait()
 

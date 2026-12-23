@@ -2,6 +2,7 @@
 import collections
 import json
 import os
+import runpy
 import signal
 import subprocess
 import sys
@@ -217,6 +218,13 @@ def load_tests(loader, tests, pattern):
         run = self.run_suite(2)
         self.assertNotEqual(run.returncode, 0)
         self.assertIn('requires standard unittest suites', run.stdout + run.stderr)
+
+    @unittest.skipUnless(os.name == 'posix', 'two CI workers use POSIX process groups')
+    def test_a_worker_that_already_ended_does_not_break_the_stop(self):
+        worker = subprocess.Popen([sys.executable, '-c', 'pass'], start_new_session=True)
+        os.waitid(os.P_PID, worker.pid, os.WEXITED | os.WNOWAIT)  # it ended, and nobody collected it yet
+        runpy.run_path(str(RUNNER))['stop_workers']([worker])
+        self.assertEqual(worker.returncode, 0)
 
 
 if __name__ == '__main__':

@@ -34,6 +34,12 @@ codex plugin add scg-codebase-readiness@scg-agent-plugins
 codex plugin add scg-security-audit@scg-agent-plugins
 ```
 
+In Claude Code 2.1.275 or later, type one line for each plugin:
+
+```text
+/plugin install scg-optimise-ci --marketplace software-combined/SC_AI
+```
+
 Ask **“Run the cyber security audit for {company}”** or **“Run a security audit on this project.”** The
 [security audit](../../plugins/development/scg-security-audit/skills/security-audit/SKILL.md)
 looks for problems in the application code (Step 1) and the deployed systems
@@ -122,8 +128,8 @@ unrelated unreleased Router changes, reuse the owned worktree for a release
 branch based on current `main` and cherry-pick only the reviewed plugin
 commits. The release pull request targets `main`. Its diff may contain only
 `plugins/`, directly related plugin verification tests, marketplace
-registration in `.agents/plugins/marketplace.json`, the README's agent-plugin
-documentation, and directly related plugin-release instructions on this page.
+registration in `.agents/plugins/marketplace.json` and
+`.claude-plugin/marketplace.json`, the README's agent-plugin documentation, and directly related plugin-release instructions on this page.
 
 Plugin verification-policy updates may also promote only
 `tools/plugin_verification.py`, `.github/workflows/check.yml`, their regression
