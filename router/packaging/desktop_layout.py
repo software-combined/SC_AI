@@ -91,7 +91,6 @@ def prepare(ui, facts, busy, feedback):
     ui.bar = ttk.Scrollbar(ui.content, command=canvas.yview)
     canvas.configure(yscrollcommand=ui.bar.set)
     ui.body = tk.Canvas(canvas, bg=ui.bg, height=1, width=1, highlightthickness=0)
-    load('desktop_mesh').paint(ui, canvas, ui.body)
     win = canvas.create_window(0, 0, anchor='nw', window=ui.body)
     def fit(event):
         if ui.canvas != canvas:
@@ -99,7 +98,9 @@ def prepare(ui, facts, busy, feedback):
         if event.widget == canvas:
             canvas.itemconfigure(win, width=event.width)
         height = ui.body.winfo_reqheight()
-        canvas.configure(scrollregion=(0, 0, canvas.winfo_width(), max(height, canvas.winfo_height())))
+        body_height = max(height, canvas.winfo_height())
+        canvas.itemconfigure(win, height=body_height)
+        canvas.configure(scrollregion=(0, 0, canvas.winfo_width(), body_height))
         if height > canvas.winfo_height()+2 and canvas.winfo_height() > 1:
             if not ui.bar.winfo_manager():
                 ui.bar.pack(side='right', fill='y', before=canvas)
@@ -107,6 +108,7 @@ def prepare(ui, facts, busy, feedback):
             ui.bar.pack_forget()
     canvas.bind('<Configure>', fit)
     ui.body.bind('<Configure>', fit)
+    load('desktop_mesh').paint(ui, canvas, ui.body)
     title = {'codex': 'Codex connection', 'claude': 'Claude connection', 'add': 'Add provider'}.get(ui.page, ui.page)
     status = busy or facts['status']
     ok = status == 'Running'

@@ -19,6 +19,33 @@ def luminance(value):
 
 
 class DesignTests(unittest.TestCase):
+    def test_mesh_reuses_lines_and_reveals_code_near_pointer(self):
+        mesh = module('desktop_mesh')
+        mesh.time = Mock()
+        mesh.time.monotonic.return_value = 40
+        ui, body = Mock(animate=True, bg='#000000', ink='#f4f1ea'), Mock()
+        ui.canvas = canvas = Mock()
+        body.winfo_children.return_value = []
+        for widget in (body, canvas, ui.root):
+            widget.winfo_width.return_value = 860
+            widget.winfo_height.return_value = 500
+            widget.winfo_rootx.return_value = widget.winfo_rooty.return_value = 0
+            widget.winfo_pointerxy.return_value = (700, 300)
+        mesh.paint(ui, canvas, body)
+        canvas.after.call_args.args[1]()
+        self.assertLess(canvas.after.call_args.args[0], 40)
+        self.assertTrue(body.create_text.called)
+        count = body.create_line.call_count
+        self.assertGreater(count, 0)
+        canvas.after.call_args.args[1]()
+        self.assertEqual(count, body.create_line.call_count)
+        self.assertTrue(body.coords.called)
+        canvas.after.reset_mock()
+        ui.animate = False
+        mesh.paint(ui, canvas, body)
+        canvas.after.call_args.args[1]()
+        self.assertEqual(canvas.after.call_count, 1)
+
     def test_desktop_keeps_system_pointer_and_plain_action_labels(self):
         for name in ('layout', 'window', 'theme', 'prompt', 'pages'):
             source = (PACKAGING / f'desktop_{name}.py').read_text(encoding='utf-8')

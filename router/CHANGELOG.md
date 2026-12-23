@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.29
+
+- Smooth the desktop honeycomb animation. Show moving highlights and code symbols
+  along the edges and near the pointer.
+
 ## 1.7.28
 
 - Connect or remove one harness from the desktop app. Keep the other harness and saved keys.
