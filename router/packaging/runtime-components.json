@@ -1,19 +1,23 @@
 {
-  "cpython": "3.14.7",
-  "build": "20260814",
+  "cpython": "3.14.11",
+  "build": "20261215",
   "build_source_catalogue": {
-    "url": "https://raw.githubusercontent.com/astral-sh/python-build-standalone/20260814/pythonbuild/downloads.py",
-    "sha256": "b739831dc701afa9b3f2de5f39c7ed82dd79859c3ff2c04c521d71ca279bf97a"
+    "url": "https://raw.githubusercontent.com/astral-sh/python-build-standalone/20261215/pythonbuild/downloads.json",
+    "sha256": "c9a9a596abc07f8179a2601c843723ed1c94d325ccca301b6ea25835829cdcea"
   },
   "notice_file": "packaging/RUNTIME-NOTICES.txt",
-  "notice_sha256": "cb02efa61ddad8be4d44bbad0be18287d49dcd57ed9c8d5d8e08dc6346e530eb",
+  "notice_sha256": "76d81f9d186635c1afd9216adce26a54465e85264a37b0d25b4924849696d084",
   "notice_sections": {
     "LICENSE.bdb.txt": "3bdff06e69991c94664f2ef5c5f8096f60b7dbec071756ea6cc26b445e06ec5b",
     "LICENSE.bzip2.txt": "1f38bbc7caacafd65169276d759c0d88c991b753b643ce35d0e45ea1971dd441",
     "LICENSE.cpython.txt": "86e61415828a8b5b06ec8d024e6f086ce155a8b85fd0c419c0ba4dc004e74fdd",
     "LICENSE.expat.txt": "122f2c27000472a201d337b9b31f7eb2b52d091b02857061a8880371612d9534",
+    "LICENSE.fontconfig.txt": "ed0dea3e59003696f37d746f4b1861209df0b3365dfd60d02d1da7d9c87bc032",
+    "LICENSE.freetype.txt": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f",
     "LICENSE.libX11.txt": "2daec087a88e7c9b8082557cdeebad5bbb8155a4137472f0b22e269cd99d0c1e",
     "LICENSE.libXau.txt": "56abe29bb1d9806a9e04fa9f80fed2c0f18027594df3f098148d814aef6bddfa",
+    "LICENSE.libXft.txt": "7cda22286b1379b9b73df695f72cbad36595e65b039a5fbc5c89b69ecc44438c",
+    "LICENSE.libXrender.txt": "bbe1db89c48816c48248796adac91defd8fbde1141b145f01511781ab87f29a1",
     "LICENSE.libedit.txt": "29cea33c32bbc9785142386377915612a2fa786482c46843383384aded2e09b1",
     "LICENSE.libffi.txt": "deaf3a42effb551a5b140fa9afefed183a27f1341c6d1bf430d106a5e6931fc0",
     "LICENSE.liblzma.txt": "9a4062de0a2c388a98cf35a35d348b62fa97c838a71c3c28ee1a2d7d0a565b02",
@@ -21,14 +25,13 @@
     "LICENSE.libxcb.txt": "c5ffbfeaa501071ceeb97b7de2c0d703fdaa35de01c0fb6cbac1c28453a3e9fd",
     "LICENSE.mpdecimal.txt": "669512af7219f58be03a398766d7c9da11a3b3df9d3f05cb74c5ceca25c8da3b",
     "LICENSE.ncurses.txt": "87a4c4442337b8968ef956031c406b74f9cb7149b7ba87311bdaba534816201c",
-    "LICENSE.openssl-1.1.txt": "9c04cce50c4989d5601dd8b07f6ab922c40388b66ac736c9007cb1ed9d9dd560",
     "LICENSE.openssl-3.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
     "LICENSE.sqlite.txt": "38bef3d28b24f145ea293bd3b6eb4b20396982abc8303128fb493986ea5bc719",
     "LICENSE.tcl.txt": "c0a69a2bfd757361ec7e6143973b103c90409316b49e9c88db26ad6388e79f16",
     "LICENSE.tix.txt": "3ac5cdd0bef6c43ce34c6a7ced452081d9e5a0bf94082b9f9147d23ec9e214f5",
-    "LICENSE.zlib.txt": "818922b2620f12801a12bf78e399644a30990e66824abd8ca8ec24d451d6f92c",
-    "LICENSE.zstd.txt": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
-    "LICENSE.zlib-ng.txt": "6c9f0d975b41afaa34d22f55bb8986ce69e5cb7ad327cb2b28820cd425edf5ee"
+    "LICENSE.zlib-ng.txt": "6c9f0d975b41afaa34d22f55bb8986ce69e5cb7ad327cb2b28820cd425edf5ee",
+    "LICENSE.zlib.txt": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+    "LICENSE.zstd.txt": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
   },
   "sources": {
     "bdb": {
@@ -50,9 +53,9 @@
       "license_file": "LICENSE.bzip2.txt"
     },
     "cpython-3.14": {
-      "url": "https://www.python.org/ftp/python/3.14.7/Python-3.14.7.tar.xz",
-      "sha256": "3b48dac8fb59f62eaa67ac83c1eb12bda1b7a08406dd286e252c11a66be27f81",
-      "version": "3.14.7",
+      "url": "https://www.python.org/ftp/python/3.14.11/Python-3.14.11.tar.xz",
+      "sha256": "700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335",
+      "version": "3.14.11",
       "licenses": [
         "Python-2.0",
         "CNRI-Python"
@@ -60,45 +63,72 @@
       "license_file": "LICENSE.cpython.txt"
     },
     "expat": {
-      "url": "https://github.com/libexpat/libexpat/releases/download/R_2_8_3/expat-2.8.3.tar.xz",
-      "sha256": "f6256df90c906773d344da084402b7d3e4f22ed41b1a59c989098a83d3ea0c85",
-      "version": "2.8.3",
+      "url": "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz",
+      "sha256": "61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa",
+      "version": "2.11.0",
       "licenses": [
         "MIT"
       ],
       "license_file": "LICENSE.expat.txt"
     },
+    "fontconfig": {
+      "url": "https://mirrors.mit.edu/macports/distfiles/fontconfig/fontconfig-2.17.1.tar.xz",
+      "sha256": "9f5cae93f4fffc1fbc05ae99cdfc708cd60dfd6612ffc0512827025c026fa541",
+      "version": "2.17.1",
+      "licenses": [
+        "MIT"
+      ],
+      "license_file": "LICENSE.fontconfig.txt"
+    },
+    "freetype": {
+      "url": "https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.xz",
+      "sha256": "32427e8c471ac095853212a37aef816c60b42052d4d9e48230bab3bdf2936ccc",
+      "version": "2.14.1",
+      "licenses": [
+        "FTL"
+      ],
+      "license_file": "LICENSE.freetype.txt"
+    },
+    "libXft": {
+      "url": "https://xorg.freedesktop.org/archive/individual/lib/libXft-2.3.9.tar.xz",
+      "sha256": "60a25b78945ed6932635b3bb1899a517d31df7456e69867ffba27f89ff3976f5",
+      "version": "2.3.9",
+      "licenses": [
+        "MIT"
+      ],
+      "license_file": "LICENSE.libXft.txt"
+    },
+    "libXrender": {
+      "url": "https://xorg.freedesktop.org/archive/individual/lib/libXrender-0.9.12.tar.xz",
+      "sha256": "b832128da48b39c8d608224481743403ad1691bf4e554e4be9c174df171d1b97",
+      "version": "0.9.12",
+      "licenses": [
+        "MIT"
+      ],
+      "license_file": "LICENSE.libXrender.txt"
+    },
     "libedit": {
-      "url": "https://thrysoee.dk/editline/libedit-20240808-3.1.tar.gz",
-      "sha256": "5f0573349d77c4a48967191cdd6634dd7aa5f6398c6a57fe037cc02696d6099f",
-      "version": "20240808-3.1",
+      "url": "https://thrysoee.dk/editline/libedit-20260512-3.1.tar.gz",
+      "sha256": "432d5e7ea8b0116dd39f2eca7bc11d0eed77faa6b77ea526ace89907c23ea4a0",
+      "version": "20260512-3.1",
       "licenses": [
         "BSD-3-Clause"
       ],
       "license_file": "LICENSE.libedit.txt"
     },
-    "libffi-3.3": {
-      "url": "https://github.com/libffi/libffi/releases/download/v3.3/libffi-3.3.tar.gz",
-      "sha256": "72fba7922703ddfa7a028d513ac15a85c8d54c8d67f55fa5a4802885dc652056",
-      "version": "3.3",
-      "licenses": [
-        "MIT"
-      ],
-      "license_file": "LICENSE.libffi.txt"
-    },
     "libffi": {
-      "url": "https://github.com/libffi/libffi/releases/download/v3.4.6/libffi-3.4.6.tar.gz",
-      "sha256": "b0dea9df23c863a7a50e825440f3ebffabd65df1497108e5d437747843895a4e",
-      "version": "3.4.6",
+      "url": "https://github.com/libffi/libffi/releases/download/v3.8.3/libffi-3.8.3.tar.gz",
+      "sha256": "ec4eced49619165c5a18a66b00a0a501250e74eb1b0e7b6547c8beabf95a98e2",
+      "version": "3.8.3",
       "licenses": [
         "MIT"
       ],
       "license_file": "LICENSE.libffi.txt"
     },
     "libX11": {
-      "url": "https://www.x.org/releases/individual/lib/libX11-1.8.13.tar.gz",
-      "sha256": "acf0e7cd7541110e6330ecb539441a2d53061f386ec7be6906dfde0de2598470",
-      "version": "1.8.13",
+      "url": "https://www.x.org/releases/individual/lib/libX11-1.8.14.tar.gz",
+      "sha256": "ebb8a58549ddde50aa2e742b3b256557f451053d173be8dbfc2e8ac078eee1d6",
+      "version": "1.8.14",
       "licenses": [
         "MIT",
         "X11"
@@ -141,35 +171,26 @@
       ],
       "license_file": "LICENSE.ncurses.txt"
     },
-    "openssl-1.1": {
-      "url": "https://www.openssl.org/source/openssl-1.1.1w.tar.gz",
-      "sha256": "cf3098950cb4d853ad95c0841f1f9c6d3dc102dccfcacd521d93925208b76ac8",
-      "version": "1.1.1w",
-      "licenses": [
-        "OpenSSL"
-      ],
-      "license_file": "LICENSE.openssl-1.1.txt"
-    },
     "openssl-3.5": {
-      "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.7/openssl-3.5.7.tar.gz",
-      "sha256": "a8c0d28a529ca480f9f36cf5792e2cd21984552a3c8e4aa11a24aa31aeac98e8",
-      "version": "3.5.7",
+      "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
+      "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+      "version": "3.5.10",
       "licenses": [
         "Apache-2.0"
       ],
       "license_file": "LICENSE.openssl-3.txt"
     },
     "sqlite": {
-      "url": "https://www.sqlite.org/2026/sqlite-autoconf-3530100.tar.gz",
-      "sha256": "83e6b2020a034e9a7ad4a72feea59e1ad52f162e09cbd26735a3ffb98359fc4f",
-      "version": "3530100",
+      "url": "https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz",
+      "sha256": "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8",
+      "version": "3550000",
       "licenses": [],
       "license_file": "LICENSE.sqlite.txt"
     },
     "tcl": {
-      "url": "https://prdownloads.sourceforge.net/tcl/tcl9.0.4-src.tar.gz",
-      "sha256": "d0aed49230bc02a65c1e0229e65f34590a4b037ec40d546f32573b467f7551ea",
-      "version": "9.0.4",
+      "url": "https://prdownloads.sourceforge.net/tcl/tcl9.0.5-src.tar.gz",
+      "sha256": "30976086a2aa577dca715736085d089ba32b4171f4fdac1798e115cf1b4e678d",
+      "version": "9.0.5",
       "licenses": [
         "TCL"
       ],
@@ -185,27 +206,18 @@
       "license_file": "LICENSE.tix.txt"
     },
     "tk": {
-      "url": "https://prdownloads.sourceforge.net/tcl/tk9.0.4-src.tar.gz",
-      "sha256": "d7a146d2917eb8b5cc95276dbf0e3d03c7464d2b19c1675357857c989301dbb4",
+      "url": "https://prdownloads.sourceforge.net/tcl/tk9.0.5-src.tar.gz",
+      "sha256": "89034276e316d4b0df9c94f3e7437e574d574751fc74880fc8bf0fffed69c629",
+      "version": "9.0.5",
+      "licenses": [
+        "TCL"
+      ],
+      "license_file": "LICENSE.tcl.txt"
+    },
+    "tk-windows-bin-904": {
+      "url": "https://github.com/python/cpython-bin-deps/archive/907f3f4de820cb74fc8fb4431a39beae4c690915.tar.gz",
+      "sha256": "e7aaa6417b7c2301ecd876307cced7e5bc4575a0b96e66dd08fcb6ab0d5d87a8",
       "version": "9.0.4",
-      "licenses": [
-        "TCL"
-      ],
-      "license_file": "LICENSE.tcl.txt"
-    },
-    "tcl-8612": {
-      "url": "https://prdownloads.sourceforge.net/tcl/tcl8.6.12-src.tar.gz",
-      "sha256": "26c995dd0f167e48b11961d891ee555f680c175f7173ff8cb829f4ebcde4c1a6",
-      "version": "8.6.12",
-      "licenses": [
-        "TCL"
-      ],
-      "license_file": "LICENSE.tcl.txt"
-    },
-    "tk-8612": {
-      "url": "https://prdownloads.sourceforge.net/tcl/tk8.6.12-src.tar.gz",
-      "sha256": "12395c1f3fcb6bed2938689f797ea3cdf41ed5cb6c4766eec8ac949560310630",
-      "version": "8.6.12",
       "licenses": [
         "TCL"
       ],
@@ -221,18 +233,18 @@
       "license_file": "LICENSE.libuuid.txt"
     },
     "xz": {
-      "url": "https://github.com/tukaani-project/xz/releases/download/v5.8.3/xz-5.8.3.tar.gz",
-      "sha256": "3d3a1b973af218114f4f889bbaa2f4c037deaae0c8e815eec381c3d546b974a0",
-      "version": "5.8.3",
+      "url": "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz",
+      "sha256": "7393bd41ebac79c9817547f27b599a55db5574978f5902453f5a9e6665fec789",
+      "version": "5.8.5",
       "licenses": [
         "0BSD"
       ],
       "license_file": "LICENSE.liblzma.txt"
     },
     "zlib": {
-      "url": "https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz",
-      "sha256": "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16",
-      "version": "1.3.2",
+      "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz",
+      "sha256": "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584",
+      "version": "1.4",
       "licenses": [
         "Zlib"
       ],
@@ -248,9 +260,9 @@
       "license_file": "LICENSE.zlib-ng.txt"
     },
     "zstd": {
-      "url": "https://github.com/python/cpython-source-deps/archive/refs/tags/zstd-1.5.7.tar.gz",
-      "sha256": "f24b52470d12f466e9fa4fcc94e6c530625ada51d7b36de7fdc6ed7e6f499c8e",
-      "version": "1.5.7",
+      "url": "https://github.com/meta/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz",
+      "sha256": "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8",
+      "version": "1.6.0",
       "licenses": [
         "BSD-3-Clause"
       ],
@@ -260,13 +272,13 @@
   "archives": [
     {
       "platform": "darwin-arm64",
-      "full_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.14.7%2B20260814-aarch64-apple-darwin-pgo%2Blto-full.tar.zst",
-      "full_sha256": "ae7d3279672dc3921bd26d0e84a49f60566473e27819b7d54854e88bfdf870f2",
-      "full_bytes": 61257311,
-      "install_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.14.7+20260814-aarch64-apple-darwin-install_only.tar.gz",
-      "install_sha256": "eded2b762929116a4e68ad1128e55f0728f502e93c90454e3b5f79da7a2cda40",
-      "install_bytes": 26671536,
-      "install_files_compared": 1689,
+      "full_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-aarch64-apple-darwin-pgo%2Blto-full.tar.zst",
+      "full_sha256": "3a6941beec77f6dae5163b514498f3e802557e9a19c1147d5c8654a327c7c273",
+      "full_bytes": 55900496,
+      "install_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11+20261215-aarch64-apple-darwin-install_only.tar.gz",
+      "install_sha256": "1484d8e95022ead98930a7adb668a33f318c23e99ac148b416d8b9c31f37fcd9",
+      "install_bytes": 24283713,
+      "install_files_compared": 1788,
       "install_matches_full": true,
       "crt_features": [
         "libSystem"
@@ -323,29 +335,14 @@
         },
         {
           "extensions": [
-            "_elementtree",
-            "pyexpat"
-          ],
-          "licenses": [
-            "MIT"
-          ],
-          "public_domain": false,
-          "notice_sections": [
-            "LICENSE.expat.txt"
-          ]
-        },
-        {
-          "extensions": [
             "_hashlib",
             "_ssl"
           ],
           "licenses": [
-            "Apache-2.0",
-            "OpenSSL"
+            "Apache-2.0"
           ],
           "public_domain": false,
           "notice_sections": [
-            "LICENSE.openssl-1.1.txt",
             "LICENSE.openssl-3.txt"
           ]
         },
@@ -365,10 +362,14 @@
           "extensions": [
             "_sqlite3"
           ],
-          "licenses": [],
-          "public_domain": true,
+          "licenses": [
+            "Zlib"
+          ],
+          "public_domain": false,
           "notice_sections": [
-            "LICENSE.sqlite.txt"
+            "LICENSE.sqlite.txt",
+            "LICENSE.zlib-ng.txt",
+            "LICENSE.zlib.txt"
           ]
         },
         {
@@ -376,11 +377,14 @@
             "_tkinter"
           ],
           "licenses": [
-            "TCL"
+            "TCL",
+            "Zlib"
           ],
           "public_domain": false,
           "notice_sections": [
-            "LICENSE.tcl.txt"
+            "LICENSE.tcl.txt",
+            "LICENSE.zlib-ng.txt",
+            "LICENSE.zlib.txt"
           ]
         },
         {
@@ -409,20 +413,7 @@
         },
         {
           "extensions": [
-            "readline"
-          ],
-          "licenses": [
-            "BSD-3-Clause",
-            "X11"
-          ],
-          "public_domain": false,
-          "notice_sections": [
-            "LICENSE.libedit.txt",
-            "LICENSE.ncurses.txt"
-          ]
-        },
-        {
-          "extensions": [
+            "binascii",
             "zlib"
           ],
           "licenses": [
@@ -433,22 +424,43 @@
             "LICENSE.zlib-ng.txt",
             "LICENSE.zlib.txt"
           ]
+        },
+        {
+          "extensions": [
+            "pyexpat"
+          ],
+          "licenses": [
+            "MIT"
+          ],
+          "public_domain": false,
+          "notice_sections": [
+            "LICENSE.expat.txt"
+          ]
+        },
+        {
+          "extensions": [
+            "readline"
+          ],
+          "licenses": [
+            "BSD-3-Clause"
+          ],
+          "public_domain": false,
+          "notice_sections": [
+            "LICENSE.libedit.txt"
+          ]
         }
       ],
-      "missing_from_full_archive_recovered_from_pinned_sources": [
-        "licenses/LICENSE.zlib-ng.txt",
-        "licenses/LICENSE.zstd.txt"
-      ]
+      "missing_from_full_archive_recovered_from_pinned_sources": []
     },
     {
       "platform": "darwin-x86_64",
-      "full_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.14.7%2B20260814-x86_64-apple-darwin-pgo%2Blto-full.tar.zst",
-      "full_sha256": "1c31768629fa10e8f268d9445391dc483c12b0f6b0a274de8a7ec7438bbe0770",
-      "full_bytes": 61014432,
-      "install_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.14.7+20260814-x86_64-apple-darwin-install_only.tar.gz",
-      "install_sha256": "92d07a249a6bba96f4281f137c8657109e31c0df92c5512e469cb2bde1a0ea14",
-      "install_bytes": 26723319,
-      "install_files_compared": 1686,
+      "full_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-x86_64-apple-darwin-pgo%2Blto-full.tar.zst",
+      "full_sha256": "f6096ca557084ef3f7f40ee1b5cf45e4ee0d751c46fd9176404656a0fc68e1d9",
+      "full_bytes": 55313469,
+      "install_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11+20261215-x86_64-apple-darwin-install_only.tar.gz",
+      "install_sha256": "addf05290dabf0e21a07d7e623529e5beda6df65d1e7b8d3118a04e5862be4c4",
+      "install_bytes": 24174851,
+      "install_files_compared": 1785,
       "install_matches_full": true,
       "crt_features": [
         "libSystem"
@@ -505,29 +517,14 @@
         },
         {
           "extensions": [
-            "_elementtree",
-            "pyexpat"
-          ],
-          "licenses": [
-            "MIT"
-          ],
-          "public_domain": false,
-          "notice_sections": [
-            "LICENSE.expat.txt"
-          ]
-        },
-        {
-          "extensions": [
             "_hashlib",
             "_ssl"
           ],
           "licenses": [
-            "Apache-2.0",
-            "OpenSSL"
+            "Apache-2.0"
           ],
           "public_domain": false,
           "notice_sections": [
-            "LICENSE.openssl-1.1.txt",
             "LICENSE.openssl-3.txt"
           ]
         },
@@ -547,10 +544,14 @@
           "extensions": [
             "_sqlite3"
           ],
-          "licenses": [],
-          "public_domain": true,
+          "licenses": [
+            "Zlib"
+          ],
+          "public_domain": false,
           "notice_sections": [
-            "LICENSE.sqlite.txt"
+            "LICENSE.sqlite.txt",
+            "LICENSE.zlib-ng.txt",
+            "LICENSE.zlib.txt"
           ]
         },
         {
@@ -558,11 +559,14 @@
             "_tkinter"
           ],
           "licenses": [
-            "TCL"
+            "TCL",
+            "Zlib"
           ],
           "public_domain": false,
           "notice_sections": [
-            "LICENSE.tcl.txt"
+            "LICENSE.tcl.txt",
+            "LICENSE.zlib-ng.txt",
+            "LICENSE.zlib.txt"
           ]
         },
         {
@@ -591,20 +595,7 @@
         },
         {
           "extensions": [
-            "readline"
-          ],
-          "licenses": [
-            "BSD-3-Clause",
-            "X11"
-          ],
-          "public_domain": false,
-          "notice_sections": [
-            "LICENSE.libedit.txt",
-            "LICENSE.ncurses.txt"
-          ]
-        },
-        {
-          "extensions": [
+            "binascii",
             "zlib"
           ],
           "licenses": [
@@ -615,26 +606,47 @@
             "LICENSE.zlib-ng.txt",
             "LICENSE.zlib.txt"
           ]
+        },
+        {
+          "extensions": [
+            "pyexpat"
+          ],
+          "licenses": [
+            "MIT"
+          ],
+          "public_domain": false,
+          "notice_sections": [
+            "LICENSE.expat.txt"
+          ]
+        },
+        {
+          "extensions": [
+            "readline"
+          ],
+          "licenses": [
+            "BSD-3-Clause"
+          ],
+          "public_domain": false,
+          "notice_sections": [
+            "LICENSE.libedit.txt"
+          ]
         }
       ],
-      "missing_from_full_archive_recovered_from_pinned_sources": [
-        "licenses/LICENSE.zlib-ng.txt",
-        "licenses/LICENSE.zstd.txt"
-      ]
+      "missing_from_full_archive_recovered_from_pinned_sources": []
     },
     {
       "platform": "linux-x86_64",
-      "full_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.14.7%2B20260814-x86_64-unknown-linux-gnu-pgo%2Blto-full.tar.zst",
-      "full_sha256": "e7118e0773e047a9d732146216d1d162ba80673a13db434520cd4a9be49c912c",
-      "full_bytes": 126591133,
-      "install_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.14.7+20260814-x86_64-unknown-linux-gnu-install_only.tar.gz",
-      "install_sha256": "490953e4a7e97a6ed64d0f0bd04f2d4d9a7bb45368890d3fa32ba05d0ff5c48f",
-      "install_bytes": 123986414,
-      "install_files_compared": 3521,
+      "full_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-x86_64-unknown-linux-gnu-pgo%2Blto-full.tar.zst",
+      "full_sha256": "10dca0b1914c61388687fa58b5df47b9aed7ced8aa0738c19775577d65a8ea74",
+      "full_bytes": 106046189,
+      "install_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11+20261215-x86_64-unknown-linux-gnu-install_only.tar.gz",
+      "install_sha256": "a4077fcbc4043af06bde0e6739bacc660dcbacb52d39d0f69287031f6113d018",
+      "install_bytes": 68364258,
+      "install_files_compared": 3619,
       "install_matches_full": true,
       "crt_features": [
         "glibc-dynamic",
-        "glibc-max-symbol-version:2.17)"
+        "glibc-max-symbol-version:2.17"
       ],
       "native_components": [
         {
@@ -700,29 +712,14 @@
         },
         {
           "extensions": [
-            "_elementtree",
-            "pyexpat"
-          ],
-          "licenses": [
-            "MIT"
-          ],
-          "public_domain": false,
-          "notice_sections": [
-            "LICENSE.expat.txt"
-          ]
-        },
-        {
-          "extensions": [
             "_hashlib",
             "_ssl"
           ],
           "licenses": [
-            "Apache-2.0",
-            "OpenSSL"
+            "Apache-2.0"
           ],
           "public_domain": false,
           "notice_sections": [
-            "LICENSE.openssl-1.1.txt",
             "LICENSE.openssl-3.txt"
           ]
         },
@@ -753,16 +750,25 @@
             "_tkinter"
           ],
           "licenses": [
+            "FTL",
             "MIT",
             "TCL",
-            "X11"
+            "X11",
+            "Zlib"
           ],
           "public_domain": false,
           "notice_sections": [
+            "LICENSE.expat.txt",
+            "LICENSE.fontconfig.txt",
+            "LICENSE.freetype.txt",
             "LICENSE.libX11.txt",
             "LICENSE.libXau.txt",
+            "LICENSE.libXft.txt",
+            "LICENSE.libXrender.txt",
             "LICENSE.libxcb.txt",
-            "LICENSE.tcl.txt"
+            "LICENSE.tcl.txt",
+            "LICENSE.zlib-ng.txt",
+            "LICENSE.zlib.txt"
           ]
         },
         {
@@ -791,6 +797,32 @@
         },
         {
           "extensions": [
+            "binascii",
+            "zlib"
+          ],
+          "licenses": [
+            "Zlib"
+          ],
+          "public_domain": false,
+          "notice_sections": [
+            "LICENSE.zlib-ng.txt",
+            "LICENSE.zlib.txt"
+          ]
+        },
+        {
+          "extensions": [
+            "pyexpat"
+          ],
+          "licenses": [
+            "MIT"
+          ],
+          "public_domain": false,
+          "notice_sections": [
+            "LICENSE.expat.txt"
+          ]
+        },
+        {
+          "extensions": [
             "readline"
           ],
           "licenses": [
@@ -802,39 +834,23 @@
             "LICENSE.libedit.txt",
             "LICENSE.ncurses.txt"
           ]
-        },
-        {
-          "extensions": [
-            "zlib"
-          ],
-          "licenses": [
-            "Zlib"
-          ],
-          "public_domain": false,
-          "notice_sections": [
-            "LICENSE.zlib-ng.txt",
-            "LICENSE.zlib.txt"
-          ]
         }
       ],
-      "missing_from_full_archive_recovered_from_pinned_sources": [
-        "licenses/LICENSE.zlib-ng.txt",
-        "licenses/LICENSE.zstd.txt"
-      ]
+      "missing_from_full_archive_recovered_from_pinned_sources": []
     },
     {
       "platform": "linux-arm64",
-      "full_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.14.7%2B20260814-aarch64-unknown-linux-gnu-pgo%2Blto-full.tar.zst",
-      "full_sha256": "e8d9fca07b3b779cd9fc0de999330e51037504a2ac10dfaf511f3b1020f18e4e",
-      "full_bytes": 103170591,
-      "install_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.14.7+20260814-aarch64-unknown-linux-gnu-install_only.tar.gz",
-      "install_sha256": "5bad659dc6d686b430f60104d53abfecb1cd93de37b8aaa112f10f0cea2cb655",
-      "install_bytes": 95970257,
-      "install_files_compared": 3521,
+      "full_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-aarch64-unknown-linux-gnu-pgo%2Blto-full.tar.zst",
+      "full_sha256": "b1fb2a3a790f5d191f94ba59b0a7b53409058e9d87c566d909d3d5104a389bdd",
+      "full_bytes": 92989826,
+      "install_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11+20261215-aarch64-unknown-linux-gnu-install_only.tar.gz",
+      "install_sha256": "5426f31ae33f3ace9fed4fea4a381ba8d2592792778933de9e44ca20e2a1805c",
+      "install_bytes": 53047687,
+      "install_files_compared": 3619,
       "install_matches_full": true,
       "crt_features": [
         "glibc-dynamic",
-        "glibc-max-symbol-version:2.17)"
+        "glibc-max-symbol-version:2.17"
       ],
       "native_components": [
         {
@@ -900,29 +916,14 @@
         },
         {
           "extensions": [
-            "_elementtree",
-            "pyexpat"
-          ],
-          "licenses": [
-            "MIT"
-          ],
-          "public_domain": false,
-          "notice_sections": [
-            "LICENSE.expat.txt"
-          ]
-        },
-        {
-          "extensions": [
             "_hashlib",
             "_ssl"
           ],
           "licenses": [
-            "Apache-2.0",
-            "OpenSSL"
+            "Apache-2.0"
           ],
           "public_domain": false,
           "notice_sections": [
-            "LICENSE.openssl-1.1.txt",
             "LICENSE.openssl-3.txt"
           ]
         },
@@ -953,16 +954,25 @@
             "_tkinter"
           ],
           "licenses": [
+            "FTL",
             "MIT",
             "TCL",
-            "X11"
+            "X11",
+            "Zlib"
           ],
           "public_domain": false,
           "notice_sections": [
+            "LICENSE.expat.txt",
+            "LICENSE.fontconfig.txt",
+            "LICENSE.freetype.txt",
             "LICENSE.libX11.txt",
             "LICENSE.libXau.txt",
+            "LICENSE.libXft.txt",
+            "LICENSE.libXrender.txt",
             "LICENSE.libxcb.txt",
-            "LICENSE.tcl.txt"
+            "LICENSE.tcl.txt",
+            "LICENSE.zlib-ng.txt",
+            "LICENSE.zlib.txt"
           ]
         },
         {
@@ -987,6 +997,32 @@
           "public_domain": false,
           "notice_sections": [
             "LICENSE.zstd.txt"
+          ]
+        },
+        {
+          "extensions": [
+            "binascii",
+            "zlib"
+          ],
+          "licenses": [
+            "Zlib"
+          ],
+          "public_domain": false,
+          "notice_sections": [
+            "LICENSE.zlib-ng.txt",
+            "LICENSE.zlib.txt"
+          ]
+        },
+        {
+          "extensions": [
+            "pyexpat"
+          ],
+          "licenses": [
+            "MIT"
+          ],
+          "public_domain": false,
+          "notice_sections": [
+            "LICENSE.expat.txt"
           ]
         },
         {
@@ -1002,35 +1038,19 @@
             "LICENSE.libedit.txt",
             "LICENSE.ncurses.txt"
           ]
-        },
-        {
-          "extensions": [
-            "zlib"
-          ],
-          "licenses": [
-            "Zlib"
-          ],
-          "public_domain": false,
-          "notice_sections": [
-            "LICENSE.zlib-ng.txt",
-            "LICENSE.zlib.txt"
-          ]
         }
       ],
-      "missing_from_full_archive_recovered_from_pinned_sources": [
-        "licenses/LICENSE.zlib-ng.txt",
-        "licenses/LICENSE.zstd.txt"
-      ]
+      "missing_from_full_archive_recovered_from_pinned_sources": []
     },
     {
       "platform": "windows-x86_64",
-      "full_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.14.7%2B20260814-x86_64-pc-windows-msvc-pgo-full.tar.zst",
-      "full_sha256": "a1cc6eeb8ca8bbfcf41a2f3ecc31e405a89fc436aedf3695a5ebdcc3bf6bcc9b",
-      "full_bytes": 49280747,
-      "install_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.14.7+20260814-x86_64-pc-windows-msvc-install_only.tar.gz",
-      "install_sha256": "870e9199dff4aa993c852c0733f7d36c359d127a67947f08f0755765ecf4232c",
-      "install_bytes": 49587410,
-      "install_files_compared": 2132,
+      "full_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-x86_64-pc-windows-msvc-pgo-full.tar.zst",
+      "full_sha256": "3b3923367b10bf36a0d0e198ee9e3b350704c317876e62bff2c087d03753acaa",
+      "full_bytes": 50280040,
+      "install_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11+20261215-x86_64-pc-windows-msvc-install_only.tar.gz",
+      "install_sha256": "39653187e85c3a2adb2367e20129da5f8a643625ff2d4b39296d865d9ce088e9",
+      "install_bytes": 51811021,
+      "install_files_compared": 2315,
       "install_matches_full": true,
       "crt_features": [
         "vcruntime:140"
@@ -1104,8 +1124,7 @@
           ],
           "public_domain": null,
           "notice_sections": [
-            "LICENSE.tcl.txt",
-            "LICENSE.tix.txt"
+            "LICENSE.tcl.txt"
           ]
         },
         {
@@ -1133,19 +1152,17 @@
           ]
         }
       ],
-      "missing_from_full_archive_recovered_from_pinned_sources": [
-        "licenses/LICENSE.zstd.txt"
-      ]
+      "missing_from_full_archive_recovered_from_pinned_sources": []
     },
     {
       "platform": "windows-arm64",
-      "full_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.14.7%2B20260814-aarch64-pc-windows-msvc-pgo-full.tar.zst",
-      "full_sha256": "368bd537ac1750117b059a8020f98495804f9fbe23b27eee74acf797c8a3f2bb",
-      "full_bytes": 47178678,
-      "install_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.14.7+20260814-aarch64-pc-windows-msvc-install_only.tar.gz",
-      "install_sha256": "727ed4a64b21921847b913550f2b33e408ba9eb112a6802c6ec3735ee1aaa92c",
-      "install_bytes": 46380638,
-      "install_files_compared": 2132,
+      "full_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-aarch64-pc-windows-msvc-pgo-full.tar.zst",
+      "full_sha256": "0643cd0f51086a9604e9011e81bfa9798598b9ecc117900c66f0de5e89910bb7",
+      "full_bytes": 48144088,
+      "install_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11+20261215-aarch64-pc-windows-msvc-install_only.tar.gz",
+      "install_sha256": "8f505d6ca82f9bc283618d0fc59978c6f0f3b3f7251f2e5ac30b6bc039c7b65f",
+      "install_bytes": 48947341,
+      "install_files_compared": 2315,
       "install_matches_full": true,
       "crt_features": [
         "vcruntime:140"
@@ -1219,8 +1236,7 @@
           ],
           "public_domain": null,
           "notice_sections": [
-            "LICENSE.tcl.txt",
-            "LICENSE.tix.txt"
+            "LICENSE.tcl.txt"
           ]
         },
         {
@@ -1248,14 +1264,13 @@
           ]
         }
       ],
-      "missing_from_full_archive_recovered_from_pinned_sources": [
-        "licenses/LICENSE.zstd.txt"
-      ]
+      "missing_from_full_archive_recovered_from_pinned_sources": []
     }
   ],
   "release_conditions": {
     "linux_db_source": "Publish the clean application source companion and retain exact Berkeley DB, CPython and build source locations; unmodified upstream runtime.",
-    "windows_crt": "Owner-accepted basis (20 October 2026): unmodified Visual C++ runtime DLLs ship only inside the runtime, under Visual Studio Community 2022 Distributable Code terms for this OSI-licensed project, with end users accepting protective terms on both install paths; see docs/legal/runtime-licenses.md. Runtime binaries are outside the Python-free application bundle.",
+    "windows_crt": "The 20 October 2026 decision covers the Visual Studio Community 2022 basis for the 14.44.35211.0 files. Confirm the Windows ARM64 14.52.37029.0 redistribution basis with the owner before publishing. Keep both DLLs unmodified inside the runtime and preserve the protective terms on both install paths. See docs/legal/runtime-licenses.md.",
     "scope": "Technical inventory and supplied notices; no assertion of universal legal clearance."
-  }
+  },
+  "upstream_fontconfig_notice_sha256": "51a51aa9823704fd90bccc616cdd17ebabb5b2b3e9cbde886ca02c7002288067"
 }
