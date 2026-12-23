@@ -30,6 +30,10 @@ Azure's Container Apps jobs were as fast as Container Instances, but cost 2.5 ti
 an hour. If a tool of yours has no ARM version, set `MachineType` to an x86 type and
 `Architecture=X86_64` in AWS. For Azure DevOps, read [other ways](connect-other.md).
 
+These prices are for the machines only. In AWS, the change log of the account (AWS Config) can
+cost more than the machines.
+[Count it](#count-the-change-log-before-you-trust-the-price) before you decide.
+
 ## Set it up
 
 Work in a branch. Your present checks stay required until step 6.
@@ -100,13 +104,44 @@ Work in a branch. Your present checks stay required until step 6.
    required check. The variable stays your switch back.
 7. **Watch the bill.** Each machine has the tag `Project`. In AWS, the owner of the bill activates
    that tag once, under **Cost allocation tags**. In Azure, open **Cost analysis** for the resource
-   group. The cost shows about a day later. Set a budget alert that reaches a person.
+   group. The cost shows about a day later. Read the cost of the whole account first, then the part
+   with your tag, because the change log has no tag. Set a budget alert that reaches a person.
 8. **Remove it** when you no longer need it:
 
    ```sh
    aws s3 rm s3://STORE --recursive && aws cloudformation delete-stack --stack-name ci  # AWS
    az group delete -n ci                                                                # Azure
    ```
+
+## Count the change log before you trust the price
+
+AWS Config can record every change of every resource, at a price for each entry. A check that
+starts its own machine changes many resources: the machine, its disk, its network card, the fleet
+that started it, and the result of each rule that looks at them. In one account we counted 10 to 15
+entries for each machine in December 2026. They cost more than the machine, which lived for about
+five minutes. The entries carry no cost tag. Tools that check each change, such as Security Hub,
+add their own price.
+
+1. Run `aws configservice describe-configuration-recorders`. Look for a recorder that records all
+   types at every change.
+2. Run all checks once. Then count the entries in CloudWatch: namespace `AWS/Config`, metric
+   `ConfigurationItemsRecorded`, by resource type. Multiply by the price of an entry.
+
+If they cost too much, ask the person who owns the security settings. In that account two changes
+cut the entries of a full run from about 130 to 5:
+
+- Record EC2 instances, fleets, volumes and network interfaces once a day. A resource that lives
+  for less than a day then makes no entry.
+- Do not record `AWS::Config::ResourceCompliance`, if only Security Hub uses the rule results.
+  [AWS recommends this](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-setup-prereqs.html).
+  This change needs the strategy `EXCLUSION_BY_RESOURCE_TYPES`, which ignores the option for global
+  types. In a region that did not record the global IAM types, exclude them by name.
+
+Tell that person what it costs in safety. The history no longer shows machines that live for less
+than a day, and a finding on another machine can come up to a day later. CloudTrail still records
+each start. Keep security groups at every change, because an open port must show at once.
+
+We did not measure this in Azure. Look for the same effect in the bill of the whole subscription.
 
 ## Build an image that behaves like your present machines
 
