@@ -48,7 +48,7 @@ Give your agent this prompt before starting setup:
 > session open unless I choose otherwise.
 
 Use the native installer and permanent app on Windows, macOS and Linux.
-Keep the existing settings folder and channel. An installed assistant does not
+Keep the app's existing settings folder (Router home) and channel. An installed assistant does not
 need another download. An unclear discovery result needs diagnosis.
 
 Updates are automatic every four hours from the public feed.

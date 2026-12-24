@@ -9,11 +9,11 @@ Plugin source lives under `plugins/<domain>/<plugin-name>/`. Department briefs
 share the agent plugin and are linked from their domain pages. Installed plugin
 names, skill names and client paths stay the same.
 
-The router is the delivery channel. Its release bundle carries the plugin
+The Softcom AI app is the delivery channel. Its release bundle carries the plugin
 trees, and each install or scheduled update that lands a new release
-materialises a router-owned local marketplace and registers it with the
-attached clients, so on a router host the plugins arrive and refresh with the
-router and need no Git account, GitHub access or marketplace command. On Windows,
+materialises an app-owned local marketplace and registers it with the
+attached clients, so on a computer with the app the plugins arrive and refresh with
+it and need no Git account, GitHub access or marketplace command. On Windows,
 updates also find Codex in the app's own CLI directories under `%LOCALAPPDATA%`,
 even when those directories are missing from the scheduled job's PATH. Once
 Codex runs from that copy, the same pass retires any earlier Git-backed plugin
