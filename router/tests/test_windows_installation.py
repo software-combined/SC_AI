@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from tests.test_maintenance_recovery import payload
-from tests.test_native_setup import module
+from tests.test_native_setup import module, resources
 from tests import test_windows_task_cohort as task_fixtures
 
 
@@ -21,7 +21,6 @@ class InstallationRecoveryTests(unittest.TestCase):
         home = root / 'home'
         home.mkdir()
         old, new = '1.3.21.215', '1.3.23.216'
-        from tests.test_native_setup import resources
         for version in (old, new):
             source = home / 'control' / version
             (source / 'packaging').mkdir(parents=True)
