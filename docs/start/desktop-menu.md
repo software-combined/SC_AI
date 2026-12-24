@@ -17,10 +17,10 @@ in the app to see the service controls in Settings.
 
 **About** opens the About tab. When an update is available, **Update to version**
 shows the release number and asks for the same confirmation as **Update** in About.
-**Restart** warns you if Router detects an open, connected desktop app or a
+**Restart** warns you if Softcom AI detects an open, connected desktop app or a
 request in progress, or if it cannot check for active requests.
 Codex and Claude stay open. Let tasks finish first.
-After a successful restart, Router brings Harnesses forward. Wait for
+After a successful restart, Softcom AI brings Harnesses forward. Wait for
 **Router running** before sending a new request.
 Opening **Harnesses** checks for installed apps again, including the Windows
 Store and standalone versions of Claude. Choose **Check again** to repeat the
@@ -34,23 +34,23 @@ Wait for active tasks to finish, then choose **Stop service**. **Cancel** leaves
 
 Codex, Claude and Claude Code stay open. Requests through Router can fail mid-task
 and new routed requests will fail while the service is stopped. Direct connections
-keep working. Router keeps your saved keys and harness settings.
+keep working. Softcom AI keeps your saved keys and harness settings.
 
 The service stays stopped across sign-ins. Automatic updates pause.
 Choose **Start** in Settings or the tray. Wait for **Router running** before
 retrying a request. Check the last completed step first.
-If Router cannot confirm the service state, try **Start**. If that fails, choose
+If Softcom AI cannot confirm the service state, try **Start**. If that fails, choose
 **Support → Repair**. Repair can start the service again.
 
 ## Check a harness
 
 Choose **Check again** to look for installed apps. You can leave Codex closed.
-The result shows the check time and which desktop apps Router found. On Linux,
-Router also checks the ChatGPT launcher and verifies the installed Codex package.
-Router checks the system Claude Desktop package separately from Claude Code.
-**Not detected** means Router could not find a supported installation.
-**Couldn’t verify** means Router could not confirm the desktop app's identity.
-**Not connected** means Router found the app without an active connection.
+The result shows the check time and which desktop apps Softcom AI found. On Linux,
+Softcom AI also checks the ChatGPT launcher and verifies the installed Codex package.
+Softcom AI checks the system Claude Desktop package separately from Claude Code.
+**Not detected** means Softcom AI could not find a supported installation.
+**Couldn’t verify** means Softcom AI could not confirm the desktop app's identity.
+**Not connected** means Softcom AI found the app without an active connection.
 Choose **Connect Codex** or **Connect Claude** to review the affected apps.
 If a saved connection needs attention, choose **Support → Check setup**.
 
@@ -60,7 +60,7 @@ Finish active tasks and quit the affected apps first. If Codex is switched to
 external routing, switch back to the subscription connection before removal.
 Choose **Harnesses → Remove connection** on the relevant card. Review the app
 names before confirming. Claude desktop and Claude Code share one card.
-Router keeps the other harness, the service and your saved keys. Reopen the
+Softcom AI keeps the other harness, the service and your saved keys. Reopen the
 affected apps to reload their settings. If removal stops partway through,
 check setup in Support, then retry removal before updating.
 

@@ -251,7 +251,7 @@
         "points": [
           "Chat spend opens as a tab inside Codex, served over local MCP. MCP, the Model Context Protocol, is the open standard that connects assistants to tools.",
           "Skills reach code hosts, issue trackers and pipelines through the MCP connectors and tools your team has already approved.",
-          "Plugins arrive and refresh with the Router. Nobody needs a Git account or a manual install."
+          "Plugins arrive and refresh with Softcom AI. Nobody needs a Git account or a manual install."
         ]
       },
       {
@@ -453,7 +453,7 @@
   "skills": {
     "eyebrow": "The skill library",
     "title": "Skills that teach assistants how your team works",
-    "lead": "A skill is a set of instructions an assistant loads when the task calls for it. Every skill here works in both Codex and Claude Code, and the Router keeps each one current.",
+    "lead": "A skill is a set of instructions an assistant loads when the task calls for it. Every skill here works in both Codex and Claude Code, and Softcom AI keeps each one current.",
     "allLabel": "All",
     "domains": [
       {
@@ -566,7 +566,7 @@
         "domain": "development",
         "plugin": "scg-openrouter",
         "name": "Manage Router",
-        "body": "Sets up, checks, repairs, updates or removes the Router on request."
+        "body": "Sets up, checks, repairs, updates or removes Softcom AI on request."
       },
       {
         "domain": "agents",
@@ -645,14 +645,14 @@
       },
       {
         "title": "Stay current",
-        "body": "The Router updates itself and refreshes every skill in the background. Everyone works from the same version."
+        "body": "Softcom AI updates itself and refreshes every skill in the background. Everyone works from the same version."
       }
     ]
   },
   "download": {
     "eyebrow": "Download",
     "title": "Get Softcom AI",
-    "lead": "One installer sets up the Router, connects your assistants and delivers every skill. It is free and open source.",
+    "lead": "One installer sets up Softcom AI, connects your assistants and delivers every skill. It is free and open source.",
     "versionLabel": "Latest stable release: {routerVersion}",
     "platforms": [
       {
@@ -702,7 +702,7 @@
         "href": "https://github.com/software-combined/SC_AI/blob/main/docs/README.md"
       },
       {
-        "label": "Skills without the Router",
+        "label": "Skills without Softcom AI",
         "body": "Install the plugins from the Git marketplace.",
         "href": "https://github.com/software-combined/SC_AI/blob/main/docs/plugins/agent-plugins.md"
       }
@@ -717,8 +717,8 @@
       "items": [
         {
           "id": "everything",
-          "label": "Router and skills",
-          "summary": "The full setup: the Router, every shared skill and automatic updates.",
+          "label": "Softcom AI and skills",
+          "summary": "The full setup: Softcom AI, every shared skill and automatic updates.",
           "text": [
             "Set up Softcom AI on this computer. Use the native installer for my computer from https://hub.softwarecombined.com/install. Setup connects the assistants it finds (Codex, Claude Code and Claude desktop), so do not ask which ones to connect. Keep my existing subscriptions as the default and preserve my other clients and saved choices.",
             "If Softcom AI is already installed (earlier versions are called Softcom Router), open it and read its status first. Use Repair for a diagnosed fault or to connect a newly installed assistant. Do not create a second installation.",
@@ -729,7 +729,7 @@
         },
         {
           "id": "router",
-          "label": "Router only",
+          "label": "Model routing only",
           "summary": "Model routing and controls. Stops once a routed model replies.",
           "text": [
             "Set up Softcom AI on this computer. Use the native installer for my computer from https://hub.softwarecombined.com/install. Setup connects the assistants it finds (Codex, Claude Code and Claude desktop), so do not ask which ones to connect. Keep my existing subscriptions as the default and preserve my other clients and saved choices.",
@@ -742,7 +742,7 @@
         {
           "id": "skills",
           "label": "Skills only",
-          "summary": "The skill marketplace on its own, without the Router.",
+          "summary": "The skill marketplace on its own, without Softcom AI.",
           "text": [
             "Install the Software Combined skill marketplace on this computer without Softcom AI. Do not change my model settings, sign-ins or other plugins.",
             "If you are Codex, run:\ncodex plugin marketplace add software-combined/SC_AI --ref main\nThen add each of these plugins with codex plugin add <name>@scg-agent-plugins, in this order: {pluginList}.",
@@ -765,7 +765,7 @@
     ],
     "cta": {
       "title": "Ready to try it?",
-      "body": "The Router, the skills and the checks that maintain them are open source under Apache 2.0.",
+      "body": "Softcom AI, the skills and the checks that maintain them are open source under Apache 2.0.",
       "primaryAction": {
         "label": "Download Softcom AI",
         "href": "#download"

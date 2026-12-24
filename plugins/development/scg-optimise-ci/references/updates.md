@@ -1,6 +1,6 @@
 # Automatic updates
 
-These skills ship with the SCG router. The router is the delivery channel: its
+These skills ship with the Softcom AI app. The app is the delivery channel: its
 release bundle carries the plugin trees, and on every install the installer
 materialises a router-owned local marketplace from that release and registers
 it with each attached client. The scheduled router update runs the same

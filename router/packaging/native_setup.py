@@ -175,7 +175,7 @@ def _remove(resources, home, dialog, doc):
         return 0
     if dialog.confirm_result('Remove Softcom AI and restore your assistant settings?\n\n'
                              'Your key and saved settings will stay on this computer.', home,
-                             labels=('Remove Router', 'Cancel')) is not True:
+                             labels=('Remove Softcom AI', 'Cancel')) is not True:
         return 0
     clients = load('codex_config').read_receipt(home).get('clients', {})
     if not load('repair_ui').close_assistants(home, removing=True):

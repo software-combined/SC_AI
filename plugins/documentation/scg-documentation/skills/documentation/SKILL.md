@@ -428,6 +428,6 @@ Write a beginner-friendly technical article about [CONCEPT].
 
 ## Automatic Updates
 
-This skill ships with the SCG router, which delivers and refreshes it; see
+This skill ships with Softcom AI, which delivers and refreshes it; see
 [automatic updates](references/updates.md). There is no per-plugin updater or
 schedule to configure.

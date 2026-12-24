@@ -14,7 +14,7 @@ tied to one language, test runner or CI provider.
 
 ## Install
 
-The SCG Router already includes this plugin. Without the Router:
+Softcom AI already includes this plugin. Without the Router:
 
 Claude Code 2.1.275 or later:
 

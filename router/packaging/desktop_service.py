@@ -74,7 +74,7 @@ def confirm(action, home, dialog):
                 return True
             if active is None:
                 return dialog.confirm_result(
-                    'Restart Softcom AI?\n\nRouter couldn’t check for active requests. '
+                    'Restart Softcom AI?\n\nIt couldn’t check for active requests. '
                     'Restarting may interrupt work in progress.', home, labels=('Restart', 'Cancel')) is True
     text, labels = question(action, clients, os.path.lexists(home / 'service-paused'))
     return dialog.confirm_result(text, home, labels=labels) is True

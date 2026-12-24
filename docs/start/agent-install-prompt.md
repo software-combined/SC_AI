@@ -1,4 +1,4 @@
-# Router install prompt for your agent
+# Softcom AI install prompt for your agent
 
 Use the approved staff download at `https://hub.softwarecombined.com/install`.
 Choose the native installer for your computer. Windows uses the EXE and
@@ -18,7 +18,7 @@ Give your agent this prompt before starting setup:
 > Read its status first. Use Repair for a diagnosed fault or to connect
 > a newly installed assistant. Do not create a parallel installation
 > or download Codex again merely because command lookup cannot find it.
-> Store Codex includes the supported setup tool; Router must discover it.
+> Store Codex includes the supported setup tool; Softcom AI must discover it.
 >
 > When setup needs a key, guide me through Microsoft work sign-in to Softcom Hub
 > in the secure setup window when my organisation enables that route.

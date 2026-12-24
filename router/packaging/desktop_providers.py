@@ -29,7 +29,7 @@ def apply(home, resources, action):
         rc = setup._optional_key(resources, home, provider_id=OPTIONAL[action])
     else:
         if action == 'setup.add' and load('native_dialog').confirm_result(
-                'Set up all detected harnesses?\n\nSetup can restart your apps and install a newer Router version.',
+                'Set up all detected harnesses?\n\nSetup can restart your apps and install a newer Softcom AI version.',
                 home, labels=('Set up', 'Cancel')) is not True:
             return dict(outcome='cancelled')
         if action == 'setup.resume' and load('native_dialog').confirm_result(

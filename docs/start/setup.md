@@ -1,4 +1,4 @@
-# Router setup
+# Softcom AI setup
 
 Start with the [README](../../README.md#get-started) for the ordinary staff path.
 This guide covers prerequisites, the first-run steps and alternatives. Setup
@@ -48,7 +48,7 @@ automatic update jobs.
 
 **Support → Check setup** in Softcom AI checks the reply and SC tools.
 If setup missed Codex or Claude, open **Harnesses** and choose **Check again**.
-Choose **Set up…** to connect the apps Router found.
+Choose **Set up…** to connect the apps it found.
 
 Claude desktop stays on its Claude subscription after setup. To use OpenRouter
 models in it, choose **Change connection** for Claude, then **OpenRouter** in Softcom AI.

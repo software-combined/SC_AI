@@ -131,7 +131,7 @@ class Preview:
                     time.sleep(.1)
         elif action == 'setup.remove':
             dialog.confirm_result('Remove Softcom AI?\n\nThis preview cannot remove your installation.',
-                                  labels=('Remove Router', 'Cancel'))
+                                  labels=('Remove Softcom AI', 'Cancel'))
         else:
             dialog.message('Preview only. No applications, keys or settings were changed.')
         return dict(outcome='done')

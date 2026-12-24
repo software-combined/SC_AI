@@ -18,7 +18,7 @@ RECEIPT = 'update-warning.json'
 INTERVAL = 24 * 60 * 60
 COMPONENT_LABELS = dict(controller='Updates', updater_launcher='Updates',
     scheduler='Scheduled checks', assistants='Assistant connections',
-    controls='Router controls', controls_launchers='Router controls')
+    controls='App controls', controls_launchers='App controls')
 
 
 def snapshot(home):

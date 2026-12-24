@@ -40,5 +40,5 @@ The deliverable cites its sources (ticket ids, log lines, playbook sections),
 marks confidence on each classification, and escalates ambiguous cases rather
 than guessing. Verify material claims yourself before acting on them.
 
-This plugin ships with the SCG router, which delivers and refreshes it; see
+This plugin ships with Softcom AI, which delivers and refreshes it; see
 [automatic updates](../optimal-subagents/references/updates.md).

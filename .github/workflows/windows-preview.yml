@@ -64,7 +64,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Softcom-Router-Windows-x64-preview
+          name: Softcom-AI-Windows-x64-preview
           path: |
             router/native-artifacts/*.exe
             router/native-artifacts/*.exe.json

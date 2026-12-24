@@ -39,7 +39,7 @@ def main():
         for identity, texts in worker.map(notices, packages):
             for content in texts:
                 grouped.setdefault(content, []).append(identity)
-    document = ['Third-party licences for SCG Router Linux menu helper.',
+    document = ['Third-party licences for Softcom AI Linux menu helper.',
                 'Generated from Cargo.lock; every downloaded archive checksum was verified.',
                 'Both offered licences are retained for dual-licensed dependencies.']
     for content, identities in grouped.items():

@@ -97,7 +97,8 @@ def provision(config=None, authorize=None, post=None, *, cancelled=None):
                        'Microsoft sign-in did not finish. Try again or contact IT.')
         raise SignInFailed(message) from None
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        raise SignInFailed('Router couldn’t get an OpenRouter key from Softcom Hub. Try again or contact IT.') from None
+        raise SignInFailed('Softcom AI couldn’t get an OpenRouter key from Softcom Hub. '
+                           'Try again or contact IT.') from None
 
 
 def _ask(dialog, tool_path, platform_name, question, items, run):

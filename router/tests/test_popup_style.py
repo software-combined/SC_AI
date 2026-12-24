@@ -242,11 +242,11 @@ class PopupStyleTests(unittest.TestCase):
 class WarningCopyTests(unittest.TestCase):
     def test_warning_names_failed_parts_and_keeps_only_the_safety_rule(self):
         warning = _warning()
-        cases = (({'controls': 'failed'}, 'Router controls need repair.'),
+        cases = (({'controls': 'failed'}, 'App controls need repair.'),
                  ({'controller': 'failed', 'scheduler': 'failed'},
                   'Updates and scheduled checks need repair.'),
                  ({key: 'failed' for key in warning.COMPONENT_LABELS},
-                  'Updates, scheduled checks, assistant connections and router controls need repair.'))
+                  'Updates, scheduled checks, assistant connections and app controls need repair.'))
         for repairs, first in cases:
             with self.subTest(repairs=repairs):
                 doc = dict(routing_healthy=True, update=dict(component_repairs=repairs))

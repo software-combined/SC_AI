@@ -207,14 +207,14 @@ class WarningMenuTests(unittest.TestCase):
         doc = model.menu(self.facts(), available='1.3.2.185')
         text = json.dumps(doc)
         for label in ('Running version 1.2.6.174', 'Latest known beta version 1.3.2.185',
-                      'Updates need repair', 'Assistant connections need repair', 'Router controls need repair'):
+                      'Updates need repair', 'Assistant connections need repair', 'App controls need repair'):
             self.assertIn(label, text)
         actions = dict(model.chooser(doc['menu'])[1])
         self.assertIn('Repair now', actions['setup.resume'])
         self.assertNotIn('updates.install', actions)
         facts = self.facts()
         facts['update']['component_repairs'] = {'controls_launchers': 'failed'}
-        self.assertIn('Router controls need repair', json.dumps(model.menu(facts)))
+        self.assertIn('App controls need repair', json.dumps(model.menu(facts)))
 
     def test_window_check_cache_is_bound_to_installed_version_channel_and_source(self):
         model, facts = module('desktop_model'), self.facts()

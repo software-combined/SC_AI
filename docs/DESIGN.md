@@ -4,7 +4,7 @@
 
 Use the Software Combined website colours for the app, installer, sign-in choices,
 provider key entry and confirmations. The shared components in `router/packaging/`
-implement this design locally. Router runs without a connection to Hub.
+implement this design locally. The app runs without a connection to Hub.
 
 ### Colour roles
 

@@ -26,7 +26,7 @@ ROUTER_HOME_PARTS = (".codex", "mixed-model-router")
 
 
 def router_home():
-    """The SCG router home, resolved as ai_router/state.py resolves it.
+    """The Softcom AI Router home, resolved as ai_router/state.py resolves it.
 
     ROUTER_HOME wins; otherwise ~/.codex/mixed-model-router. Read from the
     environment so the plugin finds the router's pinned runtime without

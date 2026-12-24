@@ -171,7 +171,7 @@ def about(ui, facts, checked):
     if paused(facts):
         ui.row('Automatic updates paused', 'Start the service to resume updates.', 'Settings', 'app.settings')
         return
-    check = 'Router will retry automatically' if update.get('retry_pending') else 'Automatic checks every 4 hours'
+    check = 'Softcom AI will retry automatically' if update.get('retry_pending') else 'Automatic checks every 4 hours'
     ui.row(check, last, 'Check now', 'updates.review')
     if repair:
         ui.row('Setup needs attention', 'Open Support to repair your installation.', 'Support', 'app.support')
@@ -217,7 +217,7 @@ def render(ui, facts, page, checked):
                'Remove', 'setup.remove')
     elif page == 'Support':
         ui.row('Check setup', 'Review your installation and harnesses.', 'Check setup', 'setup.status')
-        ui.row('Repair', 'Restore harness connections and the service. This may update Router.',
+        ui.row('Repair', 'Restore harness connections and the service. This may update Softcom AI.',
                'Repair', 'setup.resume')
         ui.row('Troubleshooting', 'Open the support guide.', 'Open guide', 'help.guide')
         ui.row('Support bundle', 'Save redacted diagnostics and open their folder.', 'Create bundle', 'help.support')

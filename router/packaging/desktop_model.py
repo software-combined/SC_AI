@@ -53,7 +53,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
         rows += [item('Updates will retry automatically', enabled=False)]
     repairs = update.get('component_repairs', {})
     for component, label in (('assistants', 'Assistant connections need repair'),
-                              ('controls', 'Router controls need repair')):
+                              ('controls', 'App controls need repair')):
         if repairs.get(component) == 'failed' or component == 'controls' and repairs.get('controls_launchers') == 'failed':
             rows += [item(label, enabled=False)]
     if facts.get('menu_delivery') == 'failed':
@@ -96,13 +96,13 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
     updates.append(item('Check for updates', 'updates.check', enabled=changing))
     if available and not repair and not paused:
         updates.append(item('Install update ' + available, 'updates.install', enabled=changing))
-    rows += [item(''), item('Manage Router', children=[
+    rows += [item(''), item('Manage Softcom AI', children=[
         item(label, action, enabled=changing) for action, label in (
             ('setup.status', 'Check setup'), ('setup.resume', 'Repair'),
             ('setup.add', 'Connect another assistant'),
             ('setup.refuseless', 'Add Refuseless key'),
             ('setup.key', 'Set up OpenRouter' if key_status == 'needed' else 'Replace model key'),
-            *controls, ('setup.remove', 'Remove Router'))]),
+            *controls, ('setup.remove', 'Remove Softcom AI'))]),
         item('Updates', children=updates),
         item('Help', children=[item('Troubleshooting', 'help.guide', enabled=changing),
                                item('Create support bundle', 'help.support', enabled=changing)]),
