@@ -46,6 +46,8 @@ class Window:
         # Keep 570 px for Dock magnification. Retina Tk doubles each dimension.
         root.iconphoto(True, artwork.subsample(3) if system == 'aqua' else self.icon)
         self.preference = preference
+        self.motion = preference.with_name('desktop-motion') if preference else None
+        self.animate = not self.motion or not self.motion.exists()
         self.images, self.radios = [], {}
         self.appearance = 'system'
         if preference:
@@ -102,7 +104,9 @@ class Window:
             self.previous = None
 
     def visit(self, action):
-        if action.startswith('app.'):
+        if action == 'motion.toggle':
+            load('desktop_mesh').toggle(self)
+        elif action.startswith('app.'):
             self.navigate(ROUTES[action[4:]])
         elif not self.busy:
             self.send(action)
@@ -114,7 +118,7 @@ class Window:
 
     def group(self, parent, gap=6):
         frame = tk.Frame(parent, bg=parent['bg'])
-        frame.pack(fill='x', pady=gap)
+        frame.pack(fill='x', pady=gap, padx=24 if parent == self.body else 0)
         return frame
 
     def text(self, parent, value, size=11, *, bold=False, muted=False, gap=2, color=None, wrap=True):
@@ -122,7 +126,7 @@ class Window:
                                                      -self.px(round(size * 1.34)), 'bold' if bold else 'normal'),
                          bg=parent['bg'], fg=color or (self.muted if muted else self.ink),
                          anchor='w', justify='left', wraplength=510 if not self.narrow else 280)
-        label.pack(fill='x', pady=gap)
+        label.pack(fill='x', pady=gap, padx=24 if parent == getattr(self, 'body', None) else 0)
         if wrap:
             label.bind('<Configure>', lambda e: label.configure(wraplength=max(50, e.width-6)))
         return label
@@ -130,13 +134,22 @@ class Window:
     def caption(self, title):
         self.text(self.body, title.upper(), 10, bold=True, color=self.accent, gap=5)
 
+    def harness_title(self, parent, name, label):
+        title = self.text(parent, label, 15, bold=True)
+        asset = 'openai.png' if name == 'codex' else 'anthropic.png'
+        title.mark = tk.PhotoImage(master=self.root, file=str(dialog.ICON.with_name(asset)))
+        title.configure(image=title.mark, compound='left', text='  ' + label)
+
     def button(self, parent, label, action, primary=False):
         style = 'Primary' if primary else 'Base'
+        if action.endswith('.disconnect'):
+            style = 'Danger'
         if parent['bg'] == self.bg:
             style += 'Outer'
         button = ttk.Button(parent, text=label, command=lambda: self.visit(action),
-                            cursor='hand2', style=style + '.TButton')
-        button.pack(side='top' if self.narrow else 'left', padx=(0, 8), pady=3, anchor='w')
+                            style=style + '.TButton')
+        side = 'right' if style == 'Danger' else 'left'
+        button.pack(side='top' if self.narrow else side, padx=(0, 6), pady=3, anchor='w')
         if self.busy and not action.startswith('app.'):
             button.state(['disabled'])
         self.actions[action] = button
@@ -183,11 +196,11 @@ class Window:
         for action, title, summary, _ in choices:
             if rows:
                 tk.Frame(group, bg=self.border, height=1).pack(fill='x')
-            frame = tk.Frame(group, bg=self.surface, padx=12, pady=8, cursor='hand2')
+            frame = tk.Frame(group, bg=self.surface, padx=12, pady=8)
             frame.pack(fill='x')
             radio = ttk.Radiobutton(frame, text='  ' + title, value=action, variable=self.target, command=select,
                                     image=(self.radio[0], 'selected', self.radio[1]), compound='left',
-                                    style=style, cursor='hand2')
+                                    style=style)
             radio.pack(fill='x', anchor='w')
             if self.busy:
                 radio.configure(state='disabled')
@@ -208,7 +221,7 @@ class Window:
             return 'break'
 
         controls = self.group(self.body)
-        review = self.button(controls, 'Review change…', 'review', True)
+        review = self.button(controls, 'Review change', 'review', True)
         review.configure(command=lambda: self.visit(self.target.get()))
         self.button(controls, 'Cancel', 'app.overview')
         select()
@@ -230,6 +243,7 @@ class Window:
         self.narrow = self.root.winfo_width() < 800
         data = (self.page, self.narrow, repr(facts), busy, checked, feedback)
         if self.previous == data:
+            self.draw_mesh()
             return
         self.previous = data
         self.busy = bool(busy)
@@ -241,3 +255,4 @@ class Window:
         if facts.get('version') is not None and facts.get('status') != 'Checking setup…':
             pages.render(self, facts, self.page, checked)
         layout.present(self, old)
+        self.draw_mesh()

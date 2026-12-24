@@ -1,5 +1,9 @@
 # Third-Party Notices
 
+The OpenAI and Anthropic marks identify their respective products. The desktop
+icons use paths from [Simple Icons 13.21.0](https://github.com/simple-icons/simple-icons/tree/13.21.0)
+(CC0). Trademarks belong to their respective owners.
+
 The Linux desktop menu uses pinned `ksni 0.3.6` (Unlicense) and its locked Rust
 dependencies. Complete upstream licence texts and copyright notices ship in
 [the menu notices](packaging/native/menu/linux/NOTICES.txt).

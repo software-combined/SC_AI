@@ -19,6 +19,45 @@ def luminance(value):
 
 
 class DesignTests(unittest.TestCase):
+    def test_mesh_reuses_lines_and_reveals_code_near_pointer(self):
+        mesh = module('desktop_mesh')
+        mesh.time = Mock()
+        mesh.time.monotonic.return_value = 40
+        ui, body = Mock(animate=True, bg='#000000', ink='#f4f1ea'), Mock()
+        ui.canvas = canvas = Mock()
+        body.winfo_children.return_value = []
+        for widget in (body, canvas, ui.root):
+            widget.winfo_width.return_value = 860
+            widget.winfo_height.return_value = 500
+            widget.winfo_rootx.return_value = widget.winfo_rooty.return_value = 0
+            widget.winfo_pointerxy.return_value = (700, 300)
+        frame = mesh.paint(ui, canvas, body)
+        frame()
+        canvas.after.assert_not_called()  # A timer could re-enter during a slow Tk update.
+        self.assertTrue(body.create_text.called)
+        count = body.create_line.call_count
+        self.assertGreater(count, 0)
+        body.coords.reset_mock()
+        frame()
+        body.coords.assert_not_called()
+        mesh.time.monotonic.return_value += .035
+        frame()
+        self.assertEqual(count, body.create_line.call_count)
+        self.assertTrue(body.coords.called)
+        ui.animate = False
+        frame = mesh.paint(ui, canvas, body)
+        frame()
+        body.coords.reset_mock()
+        mesh.time.monotonic.return_value += 1
+        frame()
+        body.coords.assert_not_called()
+
+    def test_desktop_keeps_system_pointer_and_plain_action_labels(self):
+        for name in ('layout', 'window', 'theme', 'prompt', 'pages'):
+            source = (PACKAGING / f'desktop_{name}.py').read_text(encoding='utf-8')
+            self.assertNotIn('hand2', source, name)
+            self.assertNotRegex(source, r'(Restart|Stop|Remove|Review change|Set up|Manage key|Create bundle)…')
+
     def test_mac_dock_gets_large_artwork_while_sidebar_stays_small(self):
         tk = Mock()
         with patch.dict(sys.modules, tkinter=tk):
@@ -58,7 +97,8 @@ class DesignTests(unittest.TestCase):
             self.assertEqual({row[0]: row[1 + dark] for row in roles}, palette)
             for text, surface, minimum in [('ink', 'surface', 4.5), ('muted', 'bg', 4.5), ('muted', 'surface', 4.5),
                                            ('on_primary', 'primary', 4.5), ('accent', 'selected', 4.5),
-                                           ('good', 'positive', 4.5), ('ring', 'surface', 3)]:
+                                           ('good', 'positive', 4.5), ('ring', 'surface', 3),
+                                           ('danger', 'surface', 4.5), ('danger', 'secondary', 4.5)]:
                 low, high = sorted(luminance(palette[name]) for name in (text, surface))
                 self.assertGreaterEqual((high + .05) / (low + .05), minimum, (dark, text, surface))
 

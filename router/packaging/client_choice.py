@@ -88,7 +88,9 @@ def newly_found(args, home, receipts, automatic):
     except (OSError, ValueError, AttributeError):
         return ()  # Repair recovers unreadable files first; nothing attaches on top of them.
     mode_only = attached and any((args.openai_mode, args.claude_mode, args.anthropic_mode))
-    return () if saved_none or mode_only else tuple(name for name in detect() if name not in attached)
+    excluded = () if args.connect_found else state.get('disconnected', ())
+    return () if saved_none or mode_only else tuple(
+        name for name in detect() if name not in attached and name not in excluded)
 
 
 def _choice(names):
@@ -153,6 +155,9 @@ def resolve(args, home, state, receipts, write_state, repair=False):
         # The service-only repair leaves unreadable client settings and receipts alone.
         attached = {}
     explicit = flagged(args)
+    excluded = set(state.get('disconnected', ()))
+    if excluded.intersection(attached):
+        raise SystemExit('Finish removing the connection in Softcom Router before updating.')
     if (attached and args.clients is None and args.client is None
             and any((args.openai_mode, args.claude_mode, args.anthropic_mode))):
         explicit = False  # Mode-only completion follows every retained attachment.
@@ -182,6 +187,9 @@ def resolve(args, home, state, receipts, write_state, repair=False):
     if claude_mode not in ('subscription', 'none') or mode not in ('subscription', 'none'):
         raise SystemExit('openai_mode and claude_mode must be subscription or none')
     updated = dict(state, claude_mode=claude_mode, openai_mode=mode)
+    if excluded and (explicit or getattr(args, 'connect_found', False)):
+        requested = wanted(args, clients, False)
+        updated['disconnected'] = sorted(excluded.difference(requested))
     if state.get('client', 'codex') != client:
         updated['client'] = client
     if keep is not None:
