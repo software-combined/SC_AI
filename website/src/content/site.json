@@ -444,7 +444,7 @@
           },
           {
             "name": "Optimise CI",
-            "body": "Diagnoses slow, failing, flaky or costly pipelines while protecting regression tests and coverage."
+            "body": "Diagnoses slow, failing, flaky or costly pipelines and lets each push to the release branch go live by itself, while protecting regression tests and coverage. A person still decides on changes that are hard to undo."
           }
         ]
       }
@@ -542,7 +542,7 @@
         "domain": "development",
         "plugin": "scg-optimise-ci",
         "name": "Optimise CI",
-        "body": "Diagnoses CI failures, cuts cost and waiting, and protects test coverage."
+        "body": "Diagnoses CI failures, cuts cost and waiting, releases on every push and protects test coverage."
       },
       {
         "domain": "development",
