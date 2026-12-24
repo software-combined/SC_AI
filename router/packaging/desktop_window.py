@@ -243,6 +243,7 @@ class Window:
         self.narrow = self.root.winfo_width() < 800
         data = (self.page, self.narrow, repr(facts), busy, checked, feedback)
         if self.previous == data:
+            self.draw_mesh()
             return
         self.previous = data
         self.busy = bool(busy)
@@ -254,3 +255,4 @@ class Window:
         if facts.get('version') is not None and facts.get('status') != 'Checking setup…':
             pages.render(self, facts, self.page, checked)
         layout.present(self, old)
+        self.draw_mesh()

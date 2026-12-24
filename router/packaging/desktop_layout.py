@@ -108,7 +108,7 @@ def prepare(ui, facts, busy, feedback):
             ui.bar.pack_forget()
     canvas.bind('<Configure>', fit)
     ui.body.bind('<Configure>', fit)
-    load('desktop_mesh').paint(ui, canvas, ui.body)
+    ui.draw_mesh = load('desktop_mesh').paint(ui, canvas, ui.body)
     title = {'codex': 'Codex connection', 'claude': 'Claude connection', 'add': 'Add provider'}.get(ui.page, ui.page)
     status = busy or facts['status']
     ok = status == 'Running'
