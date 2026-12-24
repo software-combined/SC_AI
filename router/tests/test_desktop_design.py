@@ -31,20 +31,26 @@ class DesignTests(unittest.TestCase):
             widget.winfo_height.return_value = 500
             widget.winfo_rootx.return_value = widget.winfo_rooty.return_value = 0
             widget.winfo_pointerxy.return_value = (700, 300)
-        mesh.paint(ui, canvas, body)
-        canvas.after.call_args.args[1]()
-        self.assertLess(canvas.after.call_args.args[0], 40)
+        frame = mesh.paint(ui, canvas, body)
+        frame()
+        canvas.after.assert_not_called()  # A timer could re-enter during a slow Tk update.
         self.assertTrue(body.create_text.called)
         count = body.create_line.call_count
         self.assertGreater(count, 0)
-        canvas.after.call_args.args[1]()
+        body.coords.reset_mock()
+        frame()
+        body.coords.assert_not_called()
+        mesh.time.monotonic.return_value += .035
+        frame()
         self.assertEqual(count, body.create_line.call_count)
         self.assertTrue(body.coords.called)
-        canvas.after.reset_mock()
         ui.animate = False
-        mesh.paint(ui, canvas, body)
-        canvas.after.call_args.args[1]()
-        self.assertEqual(canvas.after.call_count, 1)
+        frame = mesh.paint(ui, canvas, body)
+        frame()
+        body.coords.reset_mock()
+        mesh.time.monotonic.return_value += 1
+        frame()
+        body.coords.assert_not_called()
 
     def test_desktop_keeps_system_pointer_and_plain_action_labels(self):
         for name in ('layout', 'window', 'theme', 'prompt', 'pages'):

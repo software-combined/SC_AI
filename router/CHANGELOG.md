@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.30
+
+- Keep desktop controls responsive during slow honeycomb redraws and avoid
+  drawing overlapping symbols at shared corners.
+
 ## 1.7.29
 
 - Smooth the desktop honeycomb animation. Show moving highlights and code symbols
