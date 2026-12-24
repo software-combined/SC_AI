@@ -173,6 +173,9 @@ We did not measure this in Azure. Look for the same effect in the bill of the wh
 - Use the normal price. Spare capacity (Spot) is cheaper, but a required check must not depend on it.
 - A part that sent results has its verdict, also when a test failed. Nothing repeats it. Only a
   part that sent nothing goes to the reserve: no machine, a lost machine or a failed set-up.
+- Every part runs to its end, so a red run shows all faults. With `--stop-at-failure` the first
+  failed part stops the others and nothing goes to the reserve. The run is red sooner and costs
+  less, but it shows one fault. [Count your red runs](fixes.md#1-stop-runs-nobody-needs) to choose.
 - The store is private, and the links to it expire after an hour. The tests have no rights outside
   this set-up. In AWS they can reach the role of their machine, so at most they can join this
   cluster, read the image and write the log. In Azure they can use the identity that reads the image.

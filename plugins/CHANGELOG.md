@@ -7,6 +7,8 @@
 - The skill adds no approval steps of its own. It says once what a choice costs or risks.
 - A coverage floor of 90% stays the default. The user can choose another. A change still must not
   lower coverage.
+- `ci_cloud.py` has the option `--stop-at-failure`: the first failed part stops the others. It is off
+  by default, because a red run then shows only one fault. The guide says how to choose.
 
 ## scg-optimise-ci 0.3.1 (2026-12-23)
 

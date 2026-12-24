@@ -10,7 +10,7 @@ deployment in it. references/connect.md explains the set-up.
 
 A part that sent its results has a verdict, also when a test failed, and nothing repeats it. A part that sent
 nothing (no machine, a lost machine, a failed set-up) goes to the output "missing", so that another provider
-can run it. At the end, ci_checks.py gate decides.
+can run it. At the end, ci_checks.py gate decides. With --stop-at-failure, the first failed part stops the others.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -211,6 +211,8 @@ def one(cloud, run, part, code, options, halt):
                     raise
                 say(f"no machine free, asked again ({str(problem)[:90]})")
         say("results" if there else "ended without results")
+        if there and options.stop_at_failure and failure(folder):
+            halt.set()
     except (Failed, OSError, tarfile.TarError) as problem:
         say(f"no results: {problem}")
     if machine and (cloud.finished_counts or not there):
@@ -218,12 +220,20 @@ def one(cloud, run, part, code, options, halt):
     return there
 
 
+def failure(folder):
+    """The log of a part with a failure, or nothing. start.sh ends such a log with the exit code."""
+    log = Path(folder, "log.txt")
+    text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
+    return text if text.rstrip().rsplit("\n", 1)[-1].startswith("exit ") else ""
+
+
 def show_failures(folder):
-    """Print the whole log of each part with a failure. start.sh ends such a log with the exit code."""
-    for log in sorted(Path(folder).glob("part-*/log.txt")):
-        text = log.read_text(encoding="utf-8", errors="replace")
-        if text.rstrip().rsplit("\n", 1)[-1].startswith("exit "):
-            print(f"::group::{log.parent.name}: the log\n{text}\n::endgroup::")
+    """Print the whole log of each part with a failure. False when there is none."""
+    logs = {part.name: failure(part) for part in sorted(Path(folder).glob("part-*"))}
+    for part, text in logs.items():
+        if text:
+            print(f"::group::{part}: the log\n{text}\n::endgroup::")
+    return any(logs.values())
 
 
 def main():
@@ -235,6 +245,8 @@ def main():
     parser.add_argument("--minutes", type=int, default=10,
                         help="the longest time of the tests of one part. The script itself ends 3 minutes later")
     parser.add_argument("--results", default="results")
+    parser.add_argument("--stop-at-failure", action="store_true",
+                        help="stop the other parts when one fails. The run is red sooner, but shows only that fault")
     parser.add_argument("--pause", type=float, default=4, help=argparse.SUPPRESS)
     options = parser.parse_args()
     run = "-".join(["run", os.environ.get("GITHUB_RUN_ID") or os.environ.get("BUILD_BUILDID") or str(int(time.time())),
@@ -265,7 +277,8 @@ def main():
             stop(cloud, cloud.left(run))
     except (Failed, OSError, subprocess.CalledProcessError) as problem:
         print(f"::warning::{options.cloud}: {problem}")
-    show_failures(options.results)
+    if show_failures(options.results) and options.stop_at_failure:
+        missing = []  # the answer is known, so the reserve has nothing to add
     if missing:
         print(f"::warning::No results from {options.cloud} for the parts {missing}. The reserve must run them.")
     if os.environ.get("GITHUB_OUTPUT"):
