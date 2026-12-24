@@ -34,7 +34,7 @@ class OptionalProviderTests(unittest.TestCase):
         desktop = module('desktop_model')
         menu = desktop.menu({})['menu']
         labels = dict(desktop.chooser(menu)[1])
-        self.assertEqual(labels['setup.refuseless'], 'Add Refuseless key…')
+        self.assertEqual(labels['setup.refuseless'], 'Add Refuseless key')
         self.assertIn('setup.refuseless', module('desktop_control').ACTIONS)
         native = module('native_setup')
         source = resources(self.home / 'Resources')

@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+## 1.7.30
+
+- Keep desktop controls responsive during slow honeycomb redraws and avoid
+  drawing overlapping symbols at shared corners.
+
+## 1.7.29
+
+- Smooth the desktop honeycomb animation. Show moving highlights and code symbols
+  along the edges and near the pointer.
+
+## 1.7.28
+
+- Connect or remove one harness from the desktop app. Keep the other harness and saved keys.
+- Use the system pointer, plain action labels, new light and dark colours, app icons
+  and a honeycomb background. Pause the animation in Settings.
+
+- Package Python 3.14.11 for all six installer targets. The setup scripts
+  still reuse a working, compatible Python on an existing installation.
+- Start manual updates immediately. Avoid repeated setup copies and read Windows
+  task snapshots in parallel. Refresh the Chat Spend runtime path without
+  reinstalling an unchanged plugin while its server is running.
+
 ## 1.7.25
 
 - Ship scg-optimise-ci 0.3.1, which warns about the price of the AWS change log before you run the

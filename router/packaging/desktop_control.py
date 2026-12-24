@@ -23,7 +23,8 @@ MAINTENANCE = ('setup.status', 'setup.resume', 'setup.add', 'setup.key', 'setup.
                'help.guide', 'help.support', 'startup.toggle')
 ACTIONS = ('help.github',) + tuple(load('desktop_channel').CHANNELS) + tuple(providers.OPTIONAL) + MAINTENANCE + tuple(
     client + '.' + action for client in DESTINATIONS for action in ('subscription', 'openrouter', 'open')) + (
-    'codex.openrouter_fallback', 'codex.signed_in', 'codex.limit_offer')
+    'codex.openrouter_fallback', 'codex.signed_in', 'codex.limit_offer',
+    'codex.disconnect', 'claude.disconnect', 'codex.connect', 'claude.connect')
 BUSY = 'Softcom Router is busy. Try again shortly.'
 _status = load('update_status')
 
@@ -112,6 +113,7 @@ def _installer(home, flags, run):
     def launch():
         return run([sys.executable, str(command), '--home', str(home)] + list(flags),
                    capture_output=True, text=True, timeout=900,
+                   env={k: v for k, v in os.environ.items() if k != 'ROUTER_UPDATE_ORIGIN'},
                    **({'creationflags': subprocess.CREATE_NO_WINDOW} if os.name == 'nt' else {}))
     if '--update' in flags:
         return load('install_delivery').run_logged(home, 'menu', 'update', launch)
@@ -131,6 +133,8 @@ def execute(home, resources, action, run=subprocess.run):
         return load('desktop_channel').switch(home, action)
     if action == 'codex.limit_offer':
         return load('codex_switch_offer').offer_and_switch(home, dialog)
+    if action.endswith(('.disconnect', '.connect')):
+        return load('desktop_connections').change(home, action, dialog)
     if action.startswith(('codex.', 'claude.')):
         client, target = action.split('.')
         if client == 'codex':

@@ -1,10 +1,8 @@
 """Plan 105 Stage 1: one runtime lock, validated offline.
 
 Missing/duplicate targets, bad digests, table drift, and unpinned entries
-fail closed. The shipped lock carries reviewed live pins (CPython 3.14.7,
-astral-sh build 20260814, verified against the downloaded archives:
-byte sizes, GNU-safe member paths, interpreter and licence paths);
-synthetic data only elsewhere. No staff machine.
+fail closed. Check the shipped pins against the archive inventory and the
+release verifier without downloading a runtime or touching a staff machine.
 """
 import copy
 import json
@@ -77,7 +75,15 @@ class RuntimeLockTests(unittest.TestCase):
         # tools/verify_runtime_pins.py (wired into release.yml), never by
         # this suite. This leg pins the exec/licence paths the tool enforces
         # so lock drift against the reviewed proof table fails here too;
-        # byte sizes live in the tool because the lock records no size.
+        # the tool's byte sizes must also match the install-only inventory.
+        doc = _doc()
+        verifier = load('tools/verify_runtime_pins.py')
+        notices = json.loads((ROOT / 'packaging/runtime-notices.json').read_text())
+        for field in ('cpython', 'build'):
+            self.assertEqual(notices[field], doc[field])
+        archives = {a['platform']: a for a in notices['archives']}
+        self.assertEqual(len(archives), len(notices['archives']))
+        self.assertEqual(set(archives), {f"{e['os']}-{e['cpu']}" for e in doc['targets']})
         expected = {
             ('darwin', 'arm64'): ('python/bin/python3.14',
                                   'python/lib/python3.14/LICENSE.txt'),
@@ -92,8 +98,14 @@ class RuntimeLockTests(unittest.TestCase):
             ('windows', 'x86_64'): ('python/python.exe',
                                     'python/LICENSE.txt'),
         }
-        for entry in _doc()['targets']:
-            exe, licence = expected[(entry['os'], entry['cpu'])]
+        for entry in doc['targets']:
+            key = entry['os'], entry['cpu']
+            exe, licence = expected[key]
+            archive = archives['-'.join(key)]
+            self.assertEqual(verifier.EXPECTED[key], (archive['bytes'], exe, licence))
+            self.assertEqual(archive['sha256'], entry['sha256'])
+            self.assertEqual(archive['url'], entry['url'])
+            self.assertEqual(archive['required_licences'], entry['licences'])
             # The lock's own exec/licence paths must match the proof table:
             # otherwise a partial pin update leaves provisioning or audit
             # reading stale paths while this test stays green.

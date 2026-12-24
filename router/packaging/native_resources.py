@@ -147,14 +147,18 @@ def stage(home, latest, feed_url, fetch=None, *, resources=None):
         return retained(resources, home, repair=True)
     if row is None:
         raise ValueError('Required Windows resources are unavailable')
-    with tempfile.TemporaryDirectory(prefix='scg-resources-') as temporary:
+    base = Path(home) / 'setup'
+    if Path(home).is_symlink() or base.is_symlink():
+        raise ValueError('The setup folder is not safe to use.')
+    base.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=base, prefix='scg-resources-') as temporary:
         archive = Path(temporary) / 'resources.tar.gz'
         download(load('feed').sibling_bundle(feed_url, row['url']), archive, row, fetch)
         resources = unpack(archive, temporary)
         doc = metadata(resources)
         if doc['sha256'] != row['bundle_sha256'] or doc['version'] != row['version'] or not doc.get('menu_sha256'):
             raise ValueError('Native resources have the wrong core identity')
-        return retained(resources, home, repair=True)
+        return retained(resources, home, repair=True, staged_download=True)
 
 
 def reconcile(home, latest, feed_url, fetch=None):

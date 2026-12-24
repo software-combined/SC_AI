@@ -1,9 +1,7 @@
 """Scheduled-update orchestration, extracted from install.py (Plan 067).
 
-Runs on Python 3.9+ like the installer and is loaded through the installer's
-file-based import pattern, never `import packaging.updater`. The installer
-injects its own seams after load (`bind(newer=..., verify_sha256=...,
-sync_seams=...)`); until bound, the module defaults behave the same.
+Loaded by file path. The installer injects its own seams through bind()
+after loading; until then the module defaults apply.
 """
 import contextlib
 import hashlib
@@ -462,8 +460,10 @@ def do_update(args, _fetch=None, _read_feed=None, _sleep=None, _announce=None):
     import random
     home = Path(args.home).expanduser()
     sleep = _sleep or time.sleep
-    sleep(random.uniform(0, 10 if getattr(args, 'express_only', False) else 120))
-    task, result = ('express' if getattr(args, 'express_only', False) else 'regular'), 0
+    express = getattr(args, 'express_only', False)
+    if express or os.environ.get('ROUTER_UPDATE_ORIGIN'):
+        sleep(random.uniform(0, 10 if express else 120))
+    task, result = ('express' if express else 'regular'), 0
     _reconcile.log(home, task, 'launched')
     with _svc.install_lock(home, 'update.lock') as held:
         paused = os.path.lexists(home / 'service-paused')

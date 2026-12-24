@@ -124,7 +124,7 @@ def _choices(ui, body, options):
     for key, label in options:
         row = ttk.Radiobutton(body, text='   ' + label, value=key, variable=ui.selection,
                               image=(ui.radio[0], 'selected', ui.radio[1]), compound='left',
-                              style='Dialog.TRadiobutton', cursor='hand2')
+                              style='Dialog.TRadiobutton')
         row.pack(fill='x', pady=3)
 
 

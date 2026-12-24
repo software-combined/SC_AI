@@ -25,23 +25,26 @@ def shape(ui, fill, edge, radius=8, *, dot=None):
 
 # Light and dark roles for the desktop window and every themed dialog.
 _COLOURS = {
-    'bg': ('#f7fafd', '#0c0e17'),
-    'rail': ('#f7f6fd', '#151829'),
-    'surface': ('#ffffff', '#171926'),
-    'ink': ('#181a2a', '#f7f7f8'),
-    'muted': ('#4f5469', '#abb2c4'),
-    'border': ('#d4dae7', '#30364f'),
-    'input': ('#aab4cb', '#69769b'),
-    'primary': ('#ff1f78', '#ff1f78'),
-    'on_primary': ('#0c0c0d', '#0c0c0d'),
-    'hover': ('#ff3887', '#ff3887'),
-    'selected': ('#ffe5f0', '#682747'),
-    'accent': ('#b11051', '#ffb2d1'),
-    'tint': ('#ffbed8', '#87335a'),
-    'ring': ('#0082e6', '#42adff'),
-    'secondary': ('#e5f4ff', '#1c2d40'),
-    'good': ('#097150', '#35c08d'),
-    'positive': ('#ddf7ed', '#12312e'),
+    'bg': ('#f8f5ec', '#000000'),
+    'rail': ('#fffdf7', '#101010'),
+    'surface': ('#ffffff', '#1c1c1c'),
+    'ink': ('#141414', '#f4f1ea'),
+    'muted': ('#5e5b55', '#cfcac0'),
+    'border': ('#d4cfc2', '#3a3936'),
+    'input': ('#918b80', '#736f67'),
+    'primary': ('#ffe97a', '#ffe97a'),
+    'on_primary': ('#141414', '#141414'),
+    'hover': ('#fff1a8', '#fff1a8'),
+    'selected': ('#fff1a8', '#302b19'),
+    'accent': ('#705100', '#ffe97a'),
+    'tint': ('#e7d46a', '#60552a'),
+    'ring': ('#775400', '#ffe97a'),
+    'secondary': ('#f4f1ea', '#292824'),
+    'good': ('#226543', '#9edbb6'),
+    'positive': ('#e2f3e9', '#143328'),
+    'danger': ('#a12622', '#ffa89e'),
+    'mesh': ('#e4dece', '#292824'),
+    'track': ('#287b55', '#30835c'),
 }
 
 
@@ -92,6 +95,7 @@ def setup(ui):
     style.map('Switch.TCheckbutton', background=[('active', ui.surface)])
     for tag, bg, fg, edge, hover in (
             ('Base', ui.surface, ui.ink, ui.input, ui.selected),
+            ('Danger', ui.surface, ui.danger, ui.surface, ui.secondary),
             ('Primary', ui.primary, ui.on_primary, ui.primary, ui.hover),
             ('BaseOuter', ui.surface, ui.ink, ui.input, ui.selected),
             ('PrimaryOuter', ui.primary, ui.on_primary, ui.primary, ui.hover),
@@ -139,14 +143,15 @@ def toggle(ui, panel, title, action):
         for x in range(40):
             for y in range(24):
                 if (x - min(28, max(11, x)))**2 + (y - 11.5)**2 <= 121:
-                    color = ui.primary if active else ui.input
+                    color = ui.track if active else ui.input
                     if (x - (28 if active else 11))**2 + (y - 11.5)**2 <= 64:
-                        color = ui.on_primary if active else ui.surface
+                        color = '#ffffff'
                     image.put(color, (x, y))
         art.append(image)
     button = ttk.Checkbutton(panel, image=(art[0], 'selected', art[1]), variable=ui.flag,
-                             style='Switch.TCheckbutton', command=lambda: ui.visit(action), cursor='hand2')
+                             style='Switch.TCheckbutton', command=lambda: ui.visit(action))
     button.images = art
+    button.flag = ui.flag
     button.pack(side='right', padx=8)
     label = ui.text(panel, title, 12, bold=True, gap=8)
     label.bind('<Button-1>', lambda _: button.invoke())
@@ -174,7 +179,7 @@ def selector(ui, title, choices, current, prefix, note=''):
 def panel(ui, parent, pad=20):
     # Canvas only paints the backing. Text and buttons stay accessible widgets.
     box = tk.Canvas(parent, bg=parent['bg'], highlightthickness=0, height=1, width=1)
-    box.pack(fill='x', pady=4)
+    box.pack(fill='x', pady=5, padx=14 if ui.narrow else 24)
     inner = tk.Frame(box, bg=ui.surface)
     inner.pack(fill='x', padx=pad, pady=9)
     def paint(event):

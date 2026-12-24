@@ -35,11 +35,11 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
     changing = not busy
     power = facts.get('service_state')
     paused = power in ('stopped', 'interrupted')
-    controls = [('router.restart', 'Restart Router…')]
+    controls = [('router.restart', 'Restart Router')]
     if paused or power == 'offline':
         controls = [('router.start', 'Start background service')]
     elif power == 'running':
-        controls.append(('router.stop', 'Stop background service…'))
+        controls.append(('router.stop', 'Stop background service'))
     status = busy or facts.get('status', 'Status unknown')
     rows = [item('Softcom Router — ' + status, enabled=False), item('')]
     update = facts.get('update', {})
@@ -59,8 +59,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
     if facts.get('menu_delivery') == 'failed':
         rows += [item('Menu update needs repair; choose Repair', enabled=False)]
     for client in facts.get('clients', []):
-        options = [item(choice['label'] + ('…' if choice['id'] != client['selected']
-                                            or choice.get('reselect') else ''),
+        options = [item(choice['label'],
                         client['id'] + '.' + choice['id'],
                         enabled=changing and choice.get('enabled', True) and not (
                             client['id'] == 'codex' and choice['id'] == 'openrouter'
@@ -77,15 +76,15 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
     if key_status == 'saved':
         rows.append(item('OpenRouter key: Saved', enabled=False))
     elif key_status in ('needed', 'attention'):
-        rows.append(item('Set up OpenRouter…' if key_status == 'needed' else
-                         'Model access needs attention…', 'setup.key', enabled=changing))
+        rows.append(item('Set up OpenRouter' if key_status == 'needed' else
+                         'Model access needs attention', 'setup.key', enabled=changing))
     version, running = facts.get('version', 'Unknown'), facts.get('running_version', 'Unknown')
     updates = [item('Installed version ' + version, enabled=False)]
     if not paused and running != version:
         # An update the service has not started yet; a restart starts it.
         updates.append(item('Running version ' + running, enabled=False))
         if not repair and version != 'Unknown':
-            updates.append(item('Restart Router to use version ' + version + '…', 'router.restart',
+            updates.append(item('Restart Router to use version ' + version, 'router.restart',
                                 enabled=changing))
     if repair or latest != version:
         updates.append(item('Latest known ' + update.get('channel', 'stable') + ' version ' + latest,
@@ -93,20 +92,20 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
     updates += [
         item('Last successful check ' + (checked['at'] if checked else update.get('last_successful_check', 'Unknown')), enabled=False)]
     if repair:
-        updates.append(item('Repair now…', 'setup.resume', enabled=changing))
-    updates.append(item('Check for updates…', 'updates.check', enabled=changing))
+        updates.append(item('Repair now', 'setup.resume', enabled=changing))
+    updates.append(item('Check for updates', 'updates.check', enabled=changing))
     if available and not repair and not paused:
-        updates.append(item('Install update ' + available + '…', 'updates.install', enabled=changing))
+        updates.append(item('Install update ' + available, 'updates.install', enabled=changing))
     rows += [item(''), item('Manage Router', children=[
         item(label, action, enabled=changing) for action, label in (
-            ('setup.status', 'Check setup…'), ('setup.resume', 'Repair…'),
-            ('setup.add', 'Connect another assistant…'),
-            ('setup.refuseless', 'Add Refuseless key…'),
-            ('setup.key', 'Set up OpenRouter…' if key_status == 'needed' else 'Replace model key…'),
-            *controls, ('setup.remove', 'Remove Router…'))]),
+            ('setup.status', 'Check setup'), ('setup.resume', 'Repair'),
+            ('setup.add', 'Connect another assistant'),
+            ('setup.refuseless', 'Add Refuseless key'),
+            ('setup.key', 'Set up OpenRouter' if key_status == 'needed' else 'Replace model key'),
+            *controls, ('setup.remove', 'Remove Router'))]),
         item('Updates', children=updates),
-        item('Help', children=[item('Troubleshooting…', 'help.guide', enabled=changing),
-                               item('Create support bundle…', 'help.support', enabled=changing)]),
+        item('Help', children=[item('Troubleshooting', 'help.guide', enabled=changing),
+                               item('Create support bundle', 'help.support', enabled=changing)]),
         item(''), item('Start at sign-in', 'startup.toggle', enabled=changing,
                        checked=facts.get('autostart', False)),
         item('Quit Softcom Router menu', 'menu.quit', enabled=changing)]
@@ -136,6 +135,6 @@ def chooser(rows):
                     label = 'Turn %s start at sign-in' % ('off' if child['checked'] else 'on')
                 elif client and not action.endswith('.open'):
                     label = ('Codex: change ChatGPT sign-in' if child['checked'] else
-                             '%s: switch to %s' % (row['label'].split(' — ')[0], label.rstrip('…')))
+                             '%s: switch to %s' % (row['label'].split(' — ')[0], label))
                 options[action] = label
     return details, list(options.items())

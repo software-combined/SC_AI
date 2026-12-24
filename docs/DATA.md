@@ -117,7 +117,10 @@ Verified normal attachments and repairs retain a `repair_notice` event to dedupl
 `update-notice.json`. A missing dialog leaves that offer pending.
 An unsafe active recovery marks the existing assistant component as needing attention.
 
-`desktop-preferences.json` records only an explicit startup choice.
+`desktop-motion` pauses the honeycomb when present. `desktop-preferences.json` records only an explicit startup choice.
+The `disconnected` list in `mixed-router-state.json` keeps removed clients out of
+manual discovery until explicit reconnection. A matching activation receipt means
+removal needs to finish before installation continues.
 Windows treats missing, unreadable or malformed preferences as On without rewriting them.
 Verified resource advancement uses a quiet `--after-update` launch, independent of that choice.
 The session lock prevents duplicates. A retained controller reloads the advanced resources.

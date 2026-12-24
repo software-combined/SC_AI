@@ -63,7 +63,9 @@ def install(home, source, *, activate=True, allow_rollback=False):
         raise ValueError('unsafe controller folder')
     with tempfile.TemporaryDirectory(dir=destination.parent) as temporary:
         stage = Path(temporary) / 'release'
-        stage.mkdir()
+        reuse = destination.exists()
+        if not reuse:
+            stage.mkdir()
         for name, digest in manifest['files'].items():
             relative = Path(name)
             if relative.is_absolute() or '..' in relative.parts:
@@ -73,16 +75,16 @@ def install(home, source, *, activate=True, allow_rollback=False):
                 raise ValueError('unsafe controller file link')
             if hashlib.sha256(member.read_bytes()).hexdigest() != digest:
                 raise ValueError('controller checksum mismatch')
+            if reuse:
+                if (source != destination and
+                        hashlib.sha256((destination / relative).read_bytes()).hexdigest() != digest):
+                    raise ValueError('installed controller files changed')
+                continue
             target = stage / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(member, target)
-        shutil.copy2(source / 'MANIFEST.json', stage / 'MANIFEST.json')
-        if destination.exists():
-            # Identical versions are immutable. Verify before reusing one.
-            for name, digest in manifest['files'].items():
-                if hashlib.sha256((destination / name).read_bytes()).hexdigest() != digest:
-                    raise ValueError('installed controller files changed')
-        else:
+        if not reuse:
+            shutil.copy2(source / 'MANIFEST.json', stage / 'MANIFEST.json')
             retain_directory(stage, destination)
     if activate:
         _point(home, version)

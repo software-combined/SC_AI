@@ -17,19 +17,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Sizes were read from the downloaded archives (see Plan 105 Stage 1).
+# Compare exact archive sizes with the install-only inventory before release.
 EXPECTED = {
-    ('darwin', 'arm64'): (26671536, 'python/bin/python3.14',
+    ('darwin', 'arm64'): (24283713, 'python/bin/python3.14',
                           'python/lib/python3.14/LICENSE.txt'),
-    ('darwin', 'x86_64'): (26723319, 'python/bin/python3.14',
+    ('darwin', 'x86_64'): (24174851, 'python/bin/python3.14',
                            'python/lib/python3.14/LICENSE.txt'),
-    ('linux', 'x86_64'): (123986414, 'python/bin/python3.14',
+    ('linux', 'x86_64'): (68364258, 'python/bin/python3.14',
                           'python/lib/python3.14/LICENSE.txt'),
-    ('linux', 'arm64'): (95970257, 'python/bin/python3.14',
+    ('linux', 'arm64'): (53047687, 'python/bin/python3.14',
                          'python/lib/python3.14/LICENSE.txt'),
-    ('windows', 'arm64'): (46380638, 'python/python.exe',
+    ('windows', 'arm64'): (48947341, 'python/python.exe',
                            'python/LICENSE.txt'),
-    ('windows', 'x86_64'): (49587410, 'python/python.exe',
+    ('windows', 'x86_64'): (51811021, 'python/python.exe',
                             'python/LICENSE.txt'),
 }
 

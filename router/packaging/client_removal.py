@@ -178,7 +178,7 @@ def detach_json(home, client, receipts, entry=None):
     receipts.drop_client(home, client, expected=current)
 
 
-def preflight(home, receipts, python=None):
+def preflight(home, receipts, python=None, *, targets=None):
     if os.path.lexists(Path(home) / '.claude-profile-rotation-pending.json'):
         raise SystemExit('Choose Claude in Softcom Router to recover the saved profile before removal.')
     path = receipts.receipt_path_for(home)
@@ -191,20 +191,26 @@ def preflight(home, receipts, python=None):
     entries = receipts.read_receipt(home).get('clients', {})
     if set(entries) - LABELS.keys():
         raise _json.Conflict('unsupported_attachment')
-    _load('codex_switch_config').refuse_switched(home)
-    _load('claude_profile_hook').removal_plan(home)
+    if targets is None or 'codex' in targets:
+        _load('codex_switch_config').refuse_switched(home)
+    if targets is None or 'claude-desktop' in targets:
+        _load('claude_profile_hook').removal_plan(home)
     plans, paths = [], set()
+    if targets is not None:
+        paths.update(entry_path(entry).resolve() for name, entry in entries.items() if name not in targets)
     for client, entry in entries.items():
+        if targets is not None and client not in targets:
+            continue
         try:
             if client == 'codex':
                 before, after = receipts.removal_plan(entry_path(entry), entry, python)
                 files = [(entry_path(entry), before, after)]
             else:
                 files = json_plan(home, client, entry, receipts)
-            targets = {path.resolve() for path, _, _ in files}
-            if paths & targets:
+            destinations = {path.resolve() for path, _, _ in files}
+            if paths & destinations:
                 raise _json.Conflict('ambiguous_settings_path')
-            paths.update(targets)
+            paths.update(destinations)
             plans.append((client, entry, files))
         except (OSError, ValueError, SystemExit) as exc:
             code = (str(exc) if isinstance(exc, _json.Conflict) else exc.reason

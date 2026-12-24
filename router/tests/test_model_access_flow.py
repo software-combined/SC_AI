@@ -196,7 +196,7 @@ class ModelAccessTests(unittest.TestCase):
                 if key_status == 'needed':
                     self.assertEqual(dict(model.chooser(rows)[1])['setup.key'], access[0]['label'])
                 else:
-                    self.assertIn('Replace model key…', [row['label'] for row in manage['children']])
+                    self.assertIn('Replace model key', [row['label'] for row in manage['children']])
                 self.assertEqual(model.chooser(model.menu(facts, busy='Connecting…')['menu'])[1], [])
                 self.assertNotIn('email', json.dumps(rows))
 
