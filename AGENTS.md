@@ -1,9 +1,10 @@
 # SC_AI agent instructions
 
 SC_AI holds SCG Router (`router/`), the `scg-agent-plugins` marketplace
-(`plugins/`) and shared documentation (`docs/`). Run Router commands from
-`router/`; plugin paths are repository-relative. The runtime needs Python 3.14+
-and the standard library only. See [README.md](README.md) for setup.
+(`plugins/`), the optional Worlds connector (`worlds/`) and shared
+documentation (`docs/`). Run Router commands from `router/`; plugin paths are
+repository-relative. The Router runtime needs Python 3.14+ and the standard
+library only. See [README.md](README.md) for setup.
 
 ## Always-on rules
 
@@ -46,4 +47,5 @@ Windows, macOS and Linux before release. Report missing evidence explicitly.
 | A Codex or Claude Code upgrade | [Compatibility](docs/release/compatibility.md#compatibility-rule) |
 | A plugin or skill under `plugins/` | [Agent plugins](docs/plugins/agent-plugins.md) |
 | The public AI website, its agent or its publishing | [AI website operations](website/infra/README.md) |
+| The Worlds connector | [Worlds guide](worlds/README.md) |
 | Anything else | [Documentation index](docs/README.md), [Glossary](docs/GLOSSARY.md) |

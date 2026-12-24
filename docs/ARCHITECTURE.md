@@ -6,10 +6,13 @@ SC_AI groups the local Router and reusable agent plugins in one repository.
 plugin manifests retain the separate `scg-openrouter` setup identity.
 Shared guides live in `docs/`. `website/` owns the public landing page and
 its Node build; see [its guide](../website/README.md). It ships separately
-from Router and plugin releases. Plugins define task instructions; provider
-adapters and transport stay in Router. Plugins have their own release versions.
-Place new modules within the boundaries below, and update this map when
-responsibilities change.
+from Router and plugin releases. `worlds/` runs Codex and Claude agents
+and links them to a server. It is a separate Node program with its own process,
+version and dependencies: Router never imports it, and it is not in the Router
+bundle. See [its guide](../worlds/README.md). Plugins define task
+instructions; provider adapters and transport stay in Router. Plugins have
+their own release versions. Place new modules within the boundaries below,
+and update this map when responsibilities change.
 
 The Router builder includes shared plugins, licences, and guides while keeping
 the installed flat layout. Source paths never become installed-state paths.
