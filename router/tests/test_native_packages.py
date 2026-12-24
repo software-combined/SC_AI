@@ -99,6 +99,8 @@ class NativePackageTests(unittest.TestCase):
         self.assertIn('DestDir: "{app}"', script)
         self.assertNotIn('python.exe"; Parameters:', script)
         self.assertIn("WizardForm.Caption := 'Softcom AI'", script)
+        # An installer from before the rename leaves this shortcut to its older version.
+        self.assertIn(r'Type: files; Name: "{userprograms}\Softcom Router\Install Softcom Router.lnk"', script)
         self.assertIn('SetupIconFile=@ICON@', script)
 
     def test_windows_extracts_into_a_build_specific_directory(self):

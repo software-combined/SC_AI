@@ -151,12 +151,27 @@ def pending(home):
 def reconcile(home, service, backend):
     """Outer regular/Express maintenance retries only a pending journal, without waiting."""
     home, status = Path(home), load('update_status')
-    if not pending(home) or (home / '.router-removed').exists():
+    if (home / '.router-removed').exists():
+        return status.INACTIVE
+    if not pending(home):
+        _rename_shortcuts(home, service)
         return status.INACTIVE
     with service.install_lock(home) as held:
         if not held:
             return status.DEFERRED
         return restore(home, backend)
+
+
+def _rename_shortcuts(home, service):
+    """Runs in the installed version's own maintenance, after the updater that installed it has exited."""
+    shortcuts = load('native_shortcuts')
+    try:
+        if shortcuts.older_windows_links():
+            with service.install_lock(home) as held:
+                if held and not pending(home):
+                    shortcuts.rename_windows()
+    except OSError:
+        pass  # A cosmetic name must not stop the repairs that follow.
 
 
 def begin(home, version, backend):
@@ -252,7 +267,6 @@ def complete(home, prepared, backend):
         raise ValueError('Installation receipt did not match')
     _attention(home, False)
     load('atomic_write').remove(home / JOURNAL, expected=before)
-    load('native_shortcuts').rename_windows()
     prepared['completed'] = True
     prepared['previous'] = doc['previous']
     if _decode(doc['files']['setup-current']) != _read(home, 'setup-current'):

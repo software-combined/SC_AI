@@ -17,6 +17,10 @@ A successful removal closes the Softcom AI menu and removes its sign-in entry.
 On Windows it also removes the Start menu entries and the Settings → Apps entry.
 The final message names any assistant to reopen.
 
+If you rolled back to a version from before the Softcom AI name, remove the app
+through **Settings → Remove…**. That version's command does not find the renamed
+Windows shortcuts.
+
 From the source checkout or installed release directory, run
 `python3.14 packaging/install.py --uninstall`. This stops and removes the
 service and update schedule after restoring all verified client settings.

@@ -1,4 +1,5 @@
 """Owned, per-user application shortcuts for the retained native setup."""
+import contextlib
 import os
 import stat
 import subprocess
@@ -31,34 +32,45 @@ def _launcher(directory, name):
     return next((path for path in (current, *_older(directory, name)) if path.exists()), current)
 
 
+def older_windows_links():
+    """Installed Start menu entries that still have an older name, with their current path."""
+    directory = _start_menu()
+    return [(existing, directory / name) for name in WINDOWS_LINKS
+            if (existing := _launcher(directory, name)) != directory / name]
+
+
 def rename_windows():
     """Give installed Start menu entries the current name.
 
-    Call this only after an update commits. Recovery runs the previous version,
-    which knows its shortcuts only by the older names. The name is cosmetic, so a
-    blocked rename keeps the working shortcut and the next update tries again.
+    Never call this during an update. The previous version's updater and recovery
+    still read the older names until they exit. The name is cosmetic, so a blocked
+    rename keeps the working shortcut and the next maintenance pass tries again.
     """
-    for name in WINDOWS_LINKS:
-        current = _start_menu() / name
-        existing = _launcher(_start_menu(), name)
-        if existing != current and existing.exists():
-            try:
-                existing.rename(current)
-            except OSError:
-                pass
+    for existing, current in older_windows_links():
+        try:
+            existing.rename(current)
+        except OSError:
+            pass
 
 
 def _mac_app(home, python, run):
     platform = load('claude_desktop_platform')
     directory = Path.home() / 'Applications'
     target, current = _launcher(directory, NAME + '.app'), directory / (NAME + '.app')
+    older = None
     if target != current and platform.owns_mac_app(target, BUNDLE_ID):
         try:
-            target = target.rename(current)  # Keeps Dock items pointing at the same app.
+            older, target = target, target.rename(current)  # Keeps Dock items pointing at the same app.
         except OSError:
             pass
-    platform.install_mac_app(target, BUNDLE_ID, str(python), home, 'native_launch.py',
-                             plist={'CFBundleDisplayName': NAME}, run=run)
+    try:
+        platform.install_mac_app(target, BUNDLE_ID, str(python), home, 'native_launch.py',
+                                 plist={'CFBundleDisplayName': NAME}, run=run)
+    except BaseException:
+        if older:  # The previous version may run next, and it knows only the older name.
+            with contextlib.suppress(OSError):
+                current.rename(older)
+        raise
     if target == current:
         # A renamed app still holds the executable that carried its older name.
         for old in OLD_NAMES:
@@ -151,7 +163,8 @@ def _windows(home, resources, python, run):
 def _windows_remove(home, run):
     """Remove only entries that point at this installation."""
     launch = str(home / 'native_launch.py')
-    links = [path for name in WINDOWS_LINKS for path in (_start_menu() / name, *_older(_start_menu(), name))]
+    directory = _start_menu()
+    links = [path for name in WINDOWS_LINKS for path in (directory / name, *_older(directory, name))]
     script = ("$ErrorActionPreference='Stop';$w=New-Object -ComObject WScript.Shell;"
               "foreach($p in @(%s)){if((Test-Path -LiteralPath $p) -and "
               "$w.CreateShortcut($p).Arguments.Contains(%s)){Remove-Item -LiteralPath $p}};"

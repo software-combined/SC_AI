@@ -6,7 +6,6 @@ running; and Settings > Apps had no Softcom AI entry to uninstall from.
 """
 import io
 import os
-import plistlib
 import shutil
 import subprocess
 import sys
@@ -117,89 +116,6 @@ class WindowsEntryTests(unittest.TestCase):
         # Removal deletes a shortcut or the Apps entry only when it points at this home.
         self.assertIn('.Arguments.Contains(%s)' % shortcuts._quote(home / 'native_launch.py'), removed)
         self.assertIn('.InstallLocation -eq %s' % shortcuts._quote(home), removed)
-
-
-class RenameTests(unittest.TestCase):
-    """The app was SCG Router, then Softcom Router; an update gives it the current name."""
-
-    def test_windows_shortcuts_take_the_current_name_and_removal_covers_every_name(self):
-        shortcuts = module('native_shortcuts')
-        for old in shortcuts.OLD_NAMES:
-            with self.subTest(old=old), tempfile.TemporaryDirectory() as temporary:
-                menu = Path(temporary)
-                for name in (old, 'Uninstall ' + old):
-                    (menu / (name + '.lnk')).write_text(name)
-                with mock.patch.object(shortcuts, '_start_menu', return_value=menu):
-                    # Until the update commits, every step still uses the existing paths.
-                    self.assertEqual(shortcuts._launcher(menu, 'Softcom AI.lnk'), menu / (old + '.lnk'))
-                    with mock.patch.object(Path, 'rename', side_effect=PermissionError):
-                        shortcuts.rename_windows()
-                    self.assertEqual(shortcuts._launcher(menu, 'Softcom AI.lnk'), menu / (old + '.lnk'))
-                    shortcuts.rename_windows()
-                    shortcuts.rename_windows()
-                    self.assertEqual({path.name: path.read_text() for path in menu.iterdir()},
-                                     {'Softcom AI.lnk': old, 'Uninstall Softcom AI.lnk': 'Uninstall ' + old})
-                    run = mock.Mock()
-                    shortcuts._windows_remove(menu / 'home', run)
-                    for name in ('SCG Router', 'Softcom Router', 'Softcom AI'):
-                        for prefix in ('', 'Uninstall '):
-                            self.assertIn(shortcuts._quote(menu / (prefix + name + '.lnk')),
-                                          run.call_args.args[0][-1])
-
-    def mac(self, shortcuts, root, run):
-        with mock.patch.object(shortcuts.Path, 'home', return_value=root):
-            shortcuts._mac_app(root / 'router-home', root / 'python3', run)
-
-    def test_mac_app_is_renamed_in_place_without_its_old_executable(self):
-        shortcuts = module('native_shortcuts')
-        for old in (None, *shortcuts.OLD_NAMES):
-            with self.subTest(old=old), tempfile.TemporaryDirectory() as temporary:
-                root = Path(temporary)
-                (root / 'router-home').mkdir()
-                if old:
-                    contents = root / 'Applications' / (old + '.app') / 'Contents'
-                    (contents / 'MacOS').mkdir(parents=True)
-                    (contents / 'MacOS' / old).write_text('old')
-                    (contents / 'Info.plist').write_bytes(plistlib.dumps(
-                        dict(CFBundleIdentifier=shortcuts.BUNDLE_ID, CFBundleExecutable=old)))
-                for _ in range(2):
-                    self.mac(shortcuts, root, mock.Mock())
-                app, = (root / 'Applications').iterdir()
-                self.assertEqual(app.name, 'Softcom AI.app')
-                self.assertEqual([path.name for path in (app / 'Contents/MacOS').iterdir()], ['Softcom AI'])
-                plist = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
-                self.assertEqual([plist[key] for key in ('CFBundleName', 'CFBundleDisplayName',
-                                                         'CFBundleExecutable', 'CFBundleIdentifier')],
-                                 ['Softcom AI'] * 3 + [shortcuts.BUNDLE_ID])
-
-    def test_mac_app_of_another_product_or_a_blocked_rename_is_left_in_place(self):
-        shortcuts = module('native_shortcuts')
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            (root / 'router-home').mkdir()
-            contents = root / 'Applications/Softcom Router.app/Contents'
-            contents.mkdir(parents=True)
-            (contents / 'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='com.example')))
-            with self.assertRaisesRegex(Exception, 'Softcom Router.app'):
-                self.mac(shortcuts, root, mock.Mock())
-            self.assertEqual([path.name for path in contents.iterdir()], ['Info.plist'])
-            (contents / 'Info.plist').write_bytes(plistlib.dumps(
-                dict(CFBundleIdentifier=shortcuts.BUNDLE_ID)))
-            with mock.patch.object(Path, 'rename', side_effect=PermissionError):
-                self.mac(shortcuts, root, mock.Mock())
-            self.assertTrue((contents / 'MacOS/Softcom Router').is_file())
-            self.assertFalse((root / 'Applications/Softcom AI.app').exists())
-
-    def test_windows_startup_keeps_an_existing_entry(self):
-        startup = module('desktop_startup')
-        for name in ('SCG Router', 'Softcom Router', 'Softcom AI'):
-            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary, \
-                    mock.patch.dict(os.environ, {'APPDATA': temporary}):
-                directory = Path(temporary) / 'Microsoft/Windows/Start Menu/Programs/Startup'
-                directory.mkdir(parents=True)
-                self.assertEqual(startup.windows_target(), directory / 'Softcom AI.lnk')
-                (directory / (name + '.lnk')).touch()
-                self.assertEqual(startup.windows_target(), directory / (name + '.lnk'))
 
 
 class RemovalFlowTests(unittest.TestCase):

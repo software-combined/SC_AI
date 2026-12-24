@@ -34,6 +34,11 @@ Source: "@REPEAT_INVENTORY@"; Flags: dontcopy
 Source: "@REPEAT_ICON@"; Flags: dontcopy
 Source: "{#ResourcesDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
+[InstallDelete]
+; Earlier names of the group and shortcut below.
+Type: files; Name: "{userprograms}\Softcom Router\Install Softcom Router.lnk"
+Type: dirifempty; Name: "{userprograms}\Softcom Router"
+
 [Icons]
 Name: "{group}\Install Softcom AI"; Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install"
 
