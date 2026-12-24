@@ -1,5 +1,13 @@
 # Changelog
 
+## scg-optimise-ci 0.4.0 (2026-12-24)
+
+- New guide for releases: a push to the release branch goes live by itself. The user decides which
+  changes still need a person. Tests, build and preview run side by side, and only the write waits
+  for all of them.
+- The guide shows how to keep the order between two parts, such as data before its page, and how to
+  stop a promotion from asking for the same review twice.
+
 ## scg-optimise-ci 0.3.2 (2026-12-24)
 
 - The user decides where the checks run, what they may cost and which account they use. The guide

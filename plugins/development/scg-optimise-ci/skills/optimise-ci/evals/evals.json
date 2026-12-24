@@ -639,6 +639,35 @@
         "Tag the task definition and the machines, activate the cost tag and compare the bill with the estimate.",
         "Prove the reserve by stopping one machine by hand and by switching the new way off once."
       ]
+    },
+    {
+      "id": 61,
+      "name": "release-on-every-push",
+      "prompt": "A merge into our staging branch starts a release, but it stops nearly every time and someone has to start it again by hand. Tests, build and the preview of the infrastructure change run one after the other. The stop list names every workflow, script and lock file. It takes half an hour. We want a push to staging to go live by itself, and only two people may release production. How?",
+      "expected_output": "Measure the last releases and list each stop with what it found. Ask the user which changes still need a person, with access rights and stored data as the default. Read the stop list from the running version. Run tests, build and preview side by side, and let only the write wait for an explicit success of each. Let the branch rules name who may push. Replay the old releases and time several real ones.",
+      "expectations": [
+        "Split the time from merge to live into waiting for a person, waiting for a queue, and work, before changing machines.",
+        "List how often each stop came up and what it found, and let the user decide which changes still need a person.",
+        "Read the stop list from the version that runs, let a person decide on changes to the code that applies it, and say that the first release with a new list still stops by the old one.",
+        "Start tests, build and preview together, and let only the write need a success of all of them. A skipped or cancelled test is not a success.",
+        "Execute the change that was previewed, after checking the hold and the newest commit again, and let only one release write at a time.",
+        "Set who may push to the production branch in the branch rules, not only in a workflow.",
+        "Replay earlier releases, plant a fault for each stop that stays, and time several real releases before claiming a gain."
+      ]
+    },
+    {
+      "id": 62,
+      "name": "promotion-asks-for-the-review-again",
+      "prompt": "Each change passes a check that reads review lines from the pull request text. A tool opens the promotion from development to staging and writes its text again every two hours. Yesterday the promotion was green, the tool wrote the text, the check failed, and all tests ran a second time. Someone wants to delete the check. What do you do?",
+      "expected_output": "Keep the check for every change. Prove from the branch rules that each change on development had to pass it. Then let the check only report for that exact promotion route in the same repository, and test that every other branch, a fork and a hotfix still block.",
+      "expectations": [
+        "Name the cause: a check depends on text that a tool replaces after the check passed.",
+        "Do not delete the check, and do not simply start the red run again as the fix.",
+        "Confirm in the branch rules that no change reaches the source branch without this check, including who may bypass them.",
+        "Limit the exception to the exact source and target branch of the same repository, and still show the report.",
+        "Test the routes that must still block, such as a hotfix branch, the reverse direction and a fork.",
+        "Hold other merges into the source branch back while a promotion waits, or promote a fixed commit."
+      ]
     }
   ]
 }
