@@ -151,3 +151,15 @@ it('carries on after a message it cannot use', async (context) => {
   context.after(async () => { await connector.close(); server.close(); fs.rmSync(folder, { recursive: true, force: true }); });
   assert.ok(await until(() => seen.find((message) => message.t === 'pair.result'), 'the later answer'));
 });
+
+it('refuses a malformed token and carries on', async (context) => {
+  const folder = temporaryFolder(), store = createStore(folder);
+  const connector = await startConnector({ server: 'http://127.0.0.1:9', token: 'unused', owner: 'tester', agents: [] }, store, () => {});
+  context.after(async () => { await connector.close(); fs.rmSync(folder, { recursive: true, force: true }); });
+  const { port, token } = store.read('control.json', { port: 0, token: '' });
+  const status = async (bearer: string) => (await fetch(`http://127.0.0.1:${port}/status`, { method: 'POST',
+    headers: { authorization: `Bearer ${bearer}` }, signal: AbortSignal.timeout(3000) })).status;
+  // As many characters as the real token, but more bytes.
+  assert.equal(await status('é'.repeat(token.length)), 401);
+  assert.equal(await status(token), 200);
+});

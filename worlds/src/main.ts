@@ -11,7 +11,10 @@ import type { Config, Store } from './store.ts';
 import { createTools } from './tools.ts';
 import { createTrust } from './trust.ts';
 
-const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+/** Lengths are compared in bytes, because timingSafeEqual throws when they differ. */
+function same(a: string, b: string) {
+  return Buffer.byteLength(a) === Buffer.byteLength(b) && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+}
 const HEARTBEAT = 20_000;
 
 /** Runs the agents on this computer and dials out to the server. It opens no port to the network. */
