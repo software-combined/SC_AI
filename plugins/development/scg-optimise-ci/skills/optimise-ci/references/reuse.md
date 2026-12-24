@@ -69,8 +69,8 @@ production source. A skipped check without stored lines counts as zero.
 
 1. **Shadow.** Run everything, and record what would have been reused. Any such check that
    fails is a miss: find the missing input and start the count again.
-2. **Trial.** With the owner's approval, reuse passes on changes only. Keep a full run
-   each night, run a random sample of reused checks again, and keep one off switch.
+2. **Trial.** Reuse passes on changes only. Keep a full run each night, run a
+   random sample of reused checks again, and keep one off switch.
 3. **Keep.** A miss in the nightly run or the sample turns reuse off for that check.
 
 Count only independent, real faulty changes as evidence. With no miss in N of them, the

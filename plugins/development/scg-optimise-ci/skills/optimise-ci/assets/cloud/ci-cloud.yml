@@ -34,7 +34,7 @@ jobs:
       #     client-id: ${{ vars.CI_CLIENT_ID }}
       #     tenant-id: ${{ vars.CI_TENANT_ID }}
       #     subscription-id: ${{ vars.CI_SUBSCRIPTION_ID }}
-      - id: run
+      - id: run # add --stop-at-failure if the first failed part may stop the others
         run: python3 tools/ci_cloud.py run --cloud "$CLOUD" --name ci --parts "$PARTS" --minutes 10 --results "$RUNNER_TEMP/results"
       - if: cancelled()
         run: python3 tools/ci_cloud.py stop --cloud "$CLOUD" --name ci

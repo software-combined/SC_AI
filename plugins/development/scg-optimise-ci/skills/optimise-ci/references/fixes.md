@@ -12,7 +12,10 @@ Each part removes one kind of waste. Start with the largest row of the audit.
 - Count the runs of a commit that was already checked, or is being checked. Common causes
   are a bot or person who edits the description, a label, and two events for one push.
   Remove the cause. Do not build a store of passes to hide it.
-- Stop a run at its first failure if people fix one fault at a time.
+- Stop a run at its first failure if people fix one fault at a time. Look at your last red runs
+  first. Count the jobs that failed in each, and the minutes from the first failure to the end.
+  In one repository each of 11 red runs had only one failed job. The others ran on for two
+  minutes on average and four at most, and told nobody anything new.
 - Put cheap rules (text, format, generated files) in a small job of their own, before
   the expensive jobs. An [edit to the text](#when-only-the-text-changes) must not restart the tests.
 - Group local edits before a push. Count how often agents run the full set.
@@ -166,4 +169,4 @@ repository already selects by area:
 Treat its speed claims as unproven until you measure your own repository. Ask how it
 picks or reuses checks, which inputs it cannot see, what it does when unsure, how it
 treats unreliable tests, where code and logs are kept, and if required checks still
-apply. The owner must approve before private code goes to a new service.
+apply. Give the user these answers before private code goes there.

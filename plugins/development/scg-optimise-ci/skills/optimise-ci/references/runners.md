@@ -135,8 +135,8 @@ In a model, give each option the same runs, start times and split. Divide the wo
 true length of the sample, or the useful share of a machine comes out too low.
 
 Vendor benchmarks and prices are claims until your own job confirms them. Before
-private code goes to a new service, get the owner's approval. Check where code and logs
-are kept, for how long, and which security standard the service meets.
+private code goes to a new service, tell the user where code and logs are kept, for how long,
+and which security standard the service meets.
 
 Billing changes the best size. With whole-minute rounding, ten 20-second jobs cost ten
 minutes. With billing by the second, splitting costs little more than the extra set-up.

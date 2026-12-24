@@ -9,9 +9,12 @@ no password and no key, so nobody can steal one.
 ## Decide first
 
 Most repositories do not need this. [Split the checks](split.md) on the machines you use now,
-then audit again. Go on only if the bill that is left pays for the work. The owner must approve
-the cost limit, and that the code is stored in that account. Use a test account or
-subscription, never the production one.
+then audit again. Go on if the bill that is left pays for the work.
+
+The set-up works in any account or subscription, so the user chooses one. Tell them what a month
+will cost, and that a copy of the code stays there for seven days. An account of its own keeps
+the machines, their bill and their limit apart from other systems, but nothing here needs one.
+In a shared account the checks use the same processor limit as your other systems, so leave room.
 
 Choose the cloud where your team already works. We ran the same 4,581 tests on two machines in
 each, in Sydney on 23 December 2026. The second run used the times that the first one measured:
@@ -52,6 +55,8 @@ Work in a branch. Your present checks stay required until step 6.
    `:pull_request`, such as `repo:ORG@123/REPO@456:pull_request`. Without it, it is
    `repo:ORG/REPO:pull_request`. Neither cloud warns about a mistake here.
 3. **Create the machines.** All of it is one stack or one resource group, so step 8 can remove it.
+   First look if a stack or resource group named `ci` exists already. These commands would change
+   it, and step 8 would delete it. If so, use another name in every command and in `ci-cloud.yml`.
 
    In AWS, the account needs GitHub's identity provider once, so look first. The third command
    lists the subnets that give a machine a public address. Take two or three in one network (VPC).
@@ -168,6 +173,9 @@ We did not measure this in Azure. Look for the same effect in the bill of the wh
 - Use the normal price. Spare capacity (Spot) is cheaper, but a required check must not depend on it.
 - A part that sent results has its verdict, also when a test failed. Nothing repeats it. Only a
   part that sent nothing goes to the reserve: no machine, a lost machine or a failed set-up.
+- Every part runs to its end, so a red run shows all faults. With `--stop-at-failure` the first
+  failed part stops the others and nothing goes to the reserve. The run is red sooner and costs
+  less, but it shows one fault. [Count your red runs](fixes.md#1-stop-runs-nobody-needs) to choose.
 - The store is private, and the links to it expire after an hour. The tests have no rights outside
   this set-up. In AWS they can reach the role of their machine, so at most they can join this
   cluster, read the image and write the log. In Azure they can use the identity that reads the image.
