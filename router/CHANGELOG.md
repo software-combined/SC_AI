@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.31
+
+- Ship scg-optimise-ci 0.3.2. The user decides where the checks run and what they may cost. A CI run
+  on AWS or Azure can stop at its first failed part.
+
 ## 1.7.30
 
 - Keep desktop controls responsive during slow honeycomb redraws and avoid

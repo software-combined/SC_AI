@@ -101,6 +101,15 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(cloud.stopped, [2])
         self.assertTrue(cloud.store['run-7-2/code.tgz'])
 
+    def test_the_first_failure_stops_the_other_parts_only_when_asked(self):
+        for words, missing in ((['--stop-at-failure'], []), ([], [2])):
+            with self.subTest(words):
+                cloud = Cloud({1: ['one test failed\nexit 1'], 2: [None]})
+                cloud.ended = lambda machine: not words  # with the option, only the failure can end part 2
+                output, text, results = self.run_script(cloud, 'run', '--parts', '2', *words)
+                self.assertEqual((output, results, cloud.stopped), (f'missing={missing}\n', ['part-1'], [2]))
+                self.assertIn('one test failed', text)
+
     def test_every_machine_is_removed_where_a_finished_one_counts_against_the_limit(self):
         cloud = Cloud({1: ['fine'], 2: ['fine']}, finished_counts=True)
         output, _, _ = self.run_script(cloud, 'run', '--parts', '2')

@@ -2,10 +2,10 @@
 
 ## Set the floor
 
-1. List the production units (packages or services) before you compare. Require at least
-   90% of executable production lines in each one, or the stricter local floor. A strong
-   unit cannot hide a weak one. Include files that no test loads. Leave out test and
-   integration drivers. Agree each exclusion with the owner.
+1. List the production units (packages or services) before you compare. The default
+   floor is 90% of executable production lines in each one, or the stricter local floor. The
+   user can choose another. A strong unit cannot hide a weak one. Include files that no test
+   loads. Leave out test and integration drivers, and list each exclusion.
 2. Use complete reports for the exact code, jobs, platforms and settings. Reject missing,
    stale, empty or mismatched reports. Check that the tests passed first.
 3. Merge with the tool's own merge. Count each production line once, covered if any valid
@@ -16,11 +16,11 @@
 5. Test the blocking check itself with a pass, a result below the floor, a missing file and
    a stale report. If nothing enforces the floor, propose the smallest check that does.
 
-Below the floor, do not accept the change yet. Give the missing lines
-(`ceil(floor × executable) - covered`), stop further loss and test the unprotected
-behaviour. A lower limit for the meantime does not prove the floor. For work without
-executable code, say why the measure does not apply and keep the link, preview, schema or
-policy checks.
+Below the floor, say so and give the missing lines (`ceil(floor × executable) - covered`).
+The change must not lower coverage further. Name the behaviour without a test, and let the user
+decide if that gap closes now or later. A lower limit for the meantime does not prove the
+floor. For work without executable code, say why the measure does not apply and keep the link,
+preview, schema or policy checks.
 
 ## Run the checks the way CI runs them
 
@@ -79,8 +79,8 @@ Give the owner of that code the merges, the steps and both times. Then choose th
 Read the production code first. Name the behaviour each test protects and the strongest test
 for it. Remove only duplicates, tests that repeat the code, and unused data. Apply all
 removals together and replay every protected fault: two duplicates can each justify removing
-the other. Never remove the only guard, or a test because it fails. The code owner approves
-each removal.
+the other. Never remove the only guard, or a test because it fails. Show the user each
+removal and its reason.
 
 ## Handle an unreliable test
 
@@ -88,8 +88,8 @@ A test that fails and then passes on the same inputs has failed. Keep both resul
 inputs and the environment. Find the cause: shared state, order, time, unpinned inputs, a
 live service, or a fixed waiting limit on a busy machine. To test for the last one, run the
 test alone and compare its time with the limit. Then wait for the event itself, not for a
-number of seconds. Do not hide a fault with a longer limit or automatic repeats. Set the
-test aside only with the owner's approval, a named person and an end date, and report the gap.
+number of seconds. Do not hide a fault with a longer limit or automatic repeats. If the user
+wants to set the test aside, write down who repairs it and by when, and report the gap.
 
 Separate this from lost infrastructure, which needs evidence from the provider. Without it,
 a time limit that nobody can explain stays an open failure. Repeat an action on an outside
