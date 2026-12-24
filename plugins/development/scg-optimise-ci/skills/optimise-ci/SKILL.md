@@ -1,6 +1,6 @@
 ---
 name: optimise-ci
-description: Audit CI (the automated checks that run on code changes), then cut its waiting time and cost in any repository, language or provider, including GitHub Actions and Azure Pipelines. Use for slow, costly, failing, flaky or blocked checks, a high runner bill, repeated agent runs, test growth, splitting tests across machines, coverage gaps, runner or container choice, reusing earlier results, affected checks and deployment verification. Keeps regression tests, line coverage and stronger gates.
+description: Audit CI (the automated checks that run on code changes), then cut its waiting time and cost in any repository, language or provider, including GitHub Actions and Azure Pipelines. Use for slow, costly, failing, flaky or blocked checks, a high runner bill, repeated agent runs, test growth, splitting tests across machines, coverage gaps, runner or container choice, reusing earlier results, affected checks, slow or manual releases, automatic deployment and deployment verification. Keeps regression tests, line coverage and stronger gates.
 ---
 
 # Optimise CI
@@ -56,6 +56,7 @@ Use a step only where the audit shows that it pays. After each step, audit again
 | Remove repeated builds, downloads and loading | Both | [Fixes](references/fixes.md) |
 | Split long jobs by measured time, and prove each check | Wait | [Split](references/split.md) |
 | Choose machines by demand, on a prebuilt pinned image | Cost | [Runners](references/runners.md), [use your own AWS or Azure](references/connect.md) |
+| Release on every push, with the slow parts side by side | Wait | [Deploy](references/deploy.md) |
 | Optional: reuse passes, first beside the full run | Cost | [Reuse](references/reuse.md) |
 
 Most repositories should stop before the last row. If the repository chooses only the

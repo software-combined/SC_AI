@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.32
+
+- Ship scg-optimise-ci 0.4.0. It also makes releases automatic and faster: a push to the release
+  branch goes live by itself, and the user decides which changes still need a person.
+
 ## 1.7.31
 
 - Ship scg-optimise-ci 0.3.2. The user decides where the checks run and what they may cost. A CI run
