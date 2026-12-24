@@ -41,7 +41,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
     elif power == 'running':
         controls.append(('router.stop', 'Stop background service'))
     status = busy or facts.get('status', 'Status unknown')
-    rows = [item('Softcom Router — ' + status, enabled=False), item('')]
+    rows = [item('Softcom AI — ' + status, enabled=False), item('')]
     update = facts.get('update', {})
     repair = update.get('required_action') == 'repair'
     latest, available, checked = release_status(facts, checked_update, available)
@@ -108,7 +108,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
                                item('Create support bundle', 'help.support', enabled=changing)]),
         item(''), item('Start at sign-in', 'startup.toggle', enabled=changing,
                        checked=facts.get('autostart', False)),
-        item('Quit Softcom Router menu', 'menu.quit', enabled=changing)]
+        item('Quit Softcom AI menu', 'menu.quit', enabled=changing)]
     return dict(schema=1, status=status, running=power == 'running', menu=rows)
 
 

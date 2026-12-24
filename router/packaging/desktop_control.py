@@ -25,7 +25,7 @@ ACTIONS = ('help.github',) + tuple(load('desktop_channel').CHANNELS) + tuple(pro
     client + '.' + action for client in DESTINATIONS for action in ('subscription', 'openrouter', 'open')) + (
     'codex.openrouter_fallback', 'codex.signed_in', 'codex.limit_offer',
     'codex.disconnect', 'claude.disconnect', 'codex.connect', 'claude.connect')
-BUSY = 'Softcom Router is busy. Try again shortly.'
+BUSY = 'Softcom AI is busy. Try again shortly.'
 _status = load('update_status')
 
 
@@ -191,7 +191,7 @@ def execute(home, resources, action, run=subprocess.run):
     if action == 'menu.quit':
         return dict(outcome='quit')
     if action == 'updates.install' and dialog.confirm_result(
-            'Install the available Softcom Router update? Your assistants may pause briefly.', home,
+            'Install the available Softcom AI update? Your assistants may pause briefly.', home,
             labels=('Install update', 'Cancel')) is not True:
         return dict(outcome='cancelled')
     flags = {'router.restart': ['--restart'], 'updates.install': ['--update'],
@@ -201,18 +201,18 @@ def execute(home, resources, action, run=subprocess.run):
         raise Notice(BUSY)
     if result.returncode:
         if action == 'updates.check':
-            raise Notice('Softcom Router could not check for updates. '
+            raise Notice('Softcom AI could not check for updates. '
                          'Check your internet connection, then try again.')
         raise RuntimeError('Router action failed')
     if action == 'router.restart':
-        return dict(outcome='done', service_state='running', feedback='Softcom Router restarted.', show='overview')
+        return dict(outcome='done', service_state='running', feedback='Softcom AI restarted.', show='overview')
     if action == 'updates.check':
         checked = json.loads(result.stdout)
         available = checked.get('available') if version(checked.get('available')) != 'Unknown' else None
         needs_repair = checked.get('required_action') == 'repair'
-        summary = ('Updates need repair. Choose Repair in Softcom Router.' if needs_repair
+        summary = ('Updates need repair. Choose Repair in Softcom AI.' if needs_repair
             else 'Version %s is available. Open About to install it.' % available
-            if available else 'Softcom Router is up to date.')
+            if available else 'Softcom AI is up to date.')
         if not inline:
             dialog.message(summary)
         checked_at = _status.stamp(checked.get('checked_at')) or _status.utc_now()
@@ -254,7 +254,7 @@ def main(argv=None):
             print(json.dumps(dict(outcome='unavailable', feedback='Could not check for updates. Try again later.')))
             return 1
         if args.action:
-            safe = 'Softcom Router could not finish. Choose Repair, then try again.'
+            safe = 'Softcom AI could not finish. Choose Repair, then try again.'
             try:
                 shown = (Notice, load('codex_switch_transaction').SwitchError,
                          load('claude_desktop_switch').SwitchError)

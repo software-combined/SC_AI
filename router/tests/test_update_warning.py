@@ -80,7 +80,7 @@ class WarningDeliveryTests(unittest.TestCase):
         self.owner.repair.assert_called_once_with(self.home)
         self.assertEqual(self.state.read_bytes(), self.before)
         text = self.dialog.confirm_result.call_args.args[0]
-        self.assertEqual(text, 'Softcom Router could not finish its update check.\n'
+        self.assertEqual(text, 'Softcom AI could not finish its update check.\n'
                          'Finish active work before you repair.')
 
     def test_later_uses_the_daily_limit_without_clearing_pending_state(self):
@@ -171,7 +171,7 @@ class WarningDialogTests(unittest.TestCase):
                 self.assertTrue(dialog.confirm_result('Repair updates?', run=run,
                                                      labels=('Repair now', 'Later')))
                 text = ' '.join(run.call_args.args[0])
-                for expected in ('Repair now', 'Later', 'Softcom Router', 'router-icon.png'):
+                for expected in ('Repair now', 'Later', 'Softcom AI', 'router-icon.png'):
                     self.assertIn(expected, text)
 
 

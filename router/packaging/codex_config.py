@@ -418,7 +418,7 @@ def replace_receipt(home, raw, *, expected):
 
 def write_client_receipt(home, client, entry):
     if os.path.lexists(Path(home) / '.claude-profile-rotation-pending.json'):
-        raise SystemExit('Recover the saved Claude profile in Softcom Router before changing connections.')
+        raise SystemExit('Recover the saved Claude profile in Softcom AI before changing connections.')
     doc = read_receipt(home) or {'version': RECEIPT_VERSION, 'clients': {}}
     doc['version'] = RECEIPT_VERSION
     doc.setdefault('clients', {})[client] = entry
@@ -461,7 +461,7 @@ def codex_attachment(home):
 def drop_client(home, client, expected=None):
     """Forget a proven attachment; refuse concurrent receipt changes."""
     if os.path.lexists(Path(home) / '.claude-profile-rotation-pending.json'):
-        raise SystemExit('Recover the saved Claude profile in Softcom Router before changing connections.')
+        raise SystemExit('Recover the saved Claude profile in Softcom AI before changing connections.')
     receipt_path = receipt_path_for(home)
     before = _owned.read(receipt_path) if receipt_path.exists() else None
     doc = read_receipt(home)

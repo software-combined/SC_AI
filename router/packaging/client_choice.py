@@ -30,7 +30,7 @@ LABELS = {'codex': 'Codex', 'claude': 'Claude Code', 'claude-desktop': 'Claude d
 TERMINAL = {'codex': ('codex',), 'claude': ('claude',), 'both': ('codex', 'claude'), 'none': ()}
 _RESTART = {'Codex': 'quit and reopen Codex',
             'Claude Code': 'restart Claude Code',
-            'Claude desktop': 'switch Claude to OpenRouter in Softcom Router'}
+            'Claude desktop': 'switch Claude to OpenRouter in Softcom AI'}
 refuse_switched = _switch.refuse_switched
 
 
@@ -46,9 +46,9 @@ def validate(args):
 def require_recovered(home, *, automatic=False):
     if os.path.lexists(Path(home) / '.claude-profile-rotation-pending.json'):
         if automatic:
-            print('deferred: recover the saved Claude profile in Softcom Router before updating')
+            print('deferred: recover the saved Claude profile in Softcom AI before updating')
             return False
-        raise SystemExit('Choose Claude in Softcom Router to recover the saved Claude profile before setup or repair.')
+        raise SystemExit('Choose Claude in Softcom AI to recover the saved Claude profile before setup or repair.')
     return True
 
 
@@ -157,7 +157,7 @@ def resolve(args, home, state, receipts, write_state, repair=False):
     explicit = flagged(args)
     excluded = set(state.get('disconnected', ()))
     if excluded.intersection(attached):
-        raise SystemExit('Finish removing the connection in Softcom Router before updating.')
+        raise SystemExit('Finish removing the connection in Softcom AI before updating.')
     if (attached and args.clients is None and args.client is None
             and any((args.openai_mode, args.claude_mode, args.anthropic_mode))):
         explicit = False  # Mode-only completion follows every retained attachment.

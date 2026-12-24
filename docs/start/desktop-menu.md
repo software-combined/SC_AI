@@ -1,13 +1,16 @@
-# Softcom Router desktop app
+# Softcom AI desktop app
 
-Open **Softcom Router** from your applications. The window opens on Harnesses.
+Earlier versions call this app Softcom Router. An update changes the name and keeps
+your connections, keys and settings.
+
+Open **Softcom AI** from your applications. The window opens on Harnesses.
 Opening it again brings the same window forward. Closing the window keeps
 routing and the menu available. **Quit** closes the window and tray icon.
-Quit leaves the background service in its current state. Open Softcom Router again to restore the controls.
+Quit leaves the background service in its current state. Open Softcom AI again to restore the controls.
 
 The menu bar on Mac and the tray on Windows and Linux provide shortcuts.
 On Windows and Linux, click or double-click the icon to open the app. Right-click
-for the menu. If your Linux desktop always opens the menu, choose **Open Softcom Router**.
+for the menu. If your Linux desktop always opens the menu, choose **Open Softcom AI**.
 Windows may put this icon in the overflow area. On Windows and Mac the icon
 uses the Router colours while the background service runs. Select **Router running**
 in the app to see the service controls in Settings.
@@ -80,11 +83,11 @@ Codex has three connection options.
 Claude desktop offers your Claude subscription or OpenRouter.
 Available choices depend on your installation.
 
-Softcom Router waits for the assistant to close safely, then changes its connection.
+Softcom AI waits for the assistant to close safely, then changes its connection.
 Claude shares saved Code tasks between its profiles using the existing account binding.
 Cowork tasks stay in their original profile.
 Managed settings, failed shutdown or incomplete task recovery can stop the change.
-Softcom Router preserves the previous selection when it cannot finish safely.
+Softcom AI preserves the previous selection when it cannot finish safely.
 
 Choose models inside the assistant. Claude Code keeps its terminal `/model` flow.
 The menu does not switch named human accounts or delete their sign-in credentials.
@@ -115,7 +118,7 @@ and install a newer version on the current channel. Saved keys and choices stay 
 Use **About** for routine updates.
 
 Removal restores owned assistant
-settings. After removal, opening Softcom Router shows setup again.
+settings. After removal, opening Softcom AI shows setup again.
 The Mac Switch Codex and Switch Claude shortcuts remain recovery entry points.
 
 ## Optional Refuseless access
@@ -142,9 +145,9 @@ If the desktop window cannot start, the earlier action chooser remains available
 ## Linux desktops without a tray
 
 An automatic sign-in start stays quiet when the host is absent.
-Open Softcom Router when you need the control window.
+Open Softcom AI when you need the control window.
 The tray helper retries registration when the host returns.
-Softcom Router does not install a desktop extension.
+Softcom AI does not install a desktop extension.
 
 ## Acceptance
 

@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $homeDir = if ($env:ROUTER_HOME) { $env:ROUTER_HOME } else { Join-Path $HOME '.codex\mixed-model-router' }
 $homeDir = [IO.Path]::GetFullPath($homeDir)
 $repair = if (Test-Path (Join-Path $homeDir 'current')) { @('--repair') } else { @() }
-if ($repair) { Write-Host 'Updating or repairing SCG Router. Your key and saved choices stay in place.' }
+if ($repair) { Write-Host 'Updating or repairing Softcom AI. Your key and saved choices stay in place.' }
 if (-not $PSBoundParameters.ContainsKey('Channel') -and -not $env:CHANNEL) {
   $savedChannelPath = Join-Path $homeDir 'channel'
   if (Test-Path $savedChannelPath) {

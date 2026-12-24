@@ -27,7 +27,7 @@ internal sealed class RouterMenu : ApplicationContext {
         dispatcher.CreateControl();
         var handle = dispatcher.Handle;
         RefreshIcon();
-        icon.Text = "Softcom Router";
+        icon.Text = "Softcom AI";
         icon.Visible = true;
         icon.MouseClick += (s, e) => {
             if (e.Button != MouseButtons.Left || icon.ContextMenuStrip == null) return;
@@ -139,7 +139,7 @@ internal sealed class RouterMenu : ApplicationContext {
         foreach (var item in previous) item.Dispose();
         if (doc.ContainsKey("open_menu") && Convert.ToBoolean(doc["open_menu"]))
             menu.Show(new Point(100, 100));
-        string text = "Softcom Router: " + Convert.ToString(doc["status"]);
+        string text = "Softcom AI: " + Convert.ToString(doc["status"]);
         icon.Text = text.Substring(0, Math.Min(text.Length, 63));
     }
 
@@ -193,7 +193,7 @@ internal sealed class RouterMenu : ApplicationContext {
             IntPtr handle = image.GetHicon();
             using (var productIcon = (Icon)Icon.FromHandle(handle).Clone()) {
                 DestroyIcon(handle);
-                form.Text = "Softcom Router";
+                form.Text = "Softcom AI";
                 form.Icon = productIcon;
                 form.StartPosition = FormStartPosition.CenterScreen;
                 form.AutoSize = true;
@@ -255,7 +255,7 @@ internal sealed class RouterMenu : ApplicationContext {
             if (args.Length == 3 && args[0] == "--repeat") {
                 var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
                 if (!WindowsRepeat.Ready(args[1], profile)) return 2;
-                ShowDialog(args[2], "Softcom Router is up to date. The background service is running.", new object[] { "OK" }, false);
+                ShowDialog(args[2], "Softcom AI is up to date. The background service is running.", new object[] { "OK" }, false);
                 return 0;
             }
             if (args.Length != 1) return 2;

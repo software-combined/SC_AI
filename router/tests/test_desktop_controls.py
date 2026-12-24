@@ -137,7 +137,7 @@ class DesktopControlsTests(unittest.TestCase):
                              dict(id='subscription', label='Claude subscription'),
                              dict(id='openrouter', label='OpenRouter')])])
         details, options = model.chooser(model.menu(facts, available='1.3.6')['menu'])
-        self.assertEqual(details[:3], ['Softcom Router — Running', 'Codex: ChatGPT + OpenRouter',
+        self.assertEqual(details[:3], ['Softcom AI — Running', 'Codex: ChatGPT + OpenRouter',
                                        'Claude: Claude subscription'])
         self.assertIn('Running version 1.3.4.1', details)
         labels = dict(options)
@@ -308,7 +308,7 @@ class StartupTests(unittest.TestCase):
                     startup.remove(home, platform_name='darwin', user_home=root / 'user')
             self.assertFalse(startup.enabled(home))
             with startup.load('service').install_lock(home):
-                with self.assertRaisesRegex(RuntimeError, 'Softcom Router is busy'):
+                with self.assertRaisesRegex(RuntimeError, 'Softcom AI is busy'):
                     module('desktop_control').execute(home, source, 'startup.toggle')
             self.assertFalse(startup.enabled(home))
 

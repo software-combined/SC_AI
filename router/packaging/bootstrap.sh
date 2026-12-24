@@ -33,7 +33,7 @@ HOME_DIR="$(cd "$HOME_DIR" && pwd -P)"
 REPAIR=""
 if [ -e "$HOME_DIR/current" ] || [ -L "$HOME_DIR/current" ]; then
   REPAIR="--repair"
-  echo "Updating or repairing SCG Router. Your key and saved choices stay in place."
+  echo "Updating or repairing Softcom AI. Your key and saved choices stay in place."
 fi
 dl() {
   curl -fsSL "$FEED_ORIGIN/$1" -o "$2"

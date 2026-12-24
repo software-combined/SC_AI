@@ -1,6 +1,8 @@
-# SCG Router
+# Softcom AI
 
-SCG Router connects Codex and Claude to subscription models and approved external providers.
+This folder holds the Softcom AI desktop app, called Softcom Router in earlier versions,
+and the Router service it manages. The Router connects Codex and Claude to subscription
+models and approved external providers.
 Switch models mid-thread from the picker. Keep the same task and its history.
 It also delivers the [SCG agent plugins](../plugins/README.md).
 

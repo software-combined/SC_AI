@@ -196,11 +196,11 @@ def activate(home, delivery, python):
 def recover(home, delivery):
     """Caller holds install.lock; an earlier automatic child cannot undo removal."""
     if delivery.get('automatic') and (Path(home) / '.router-removed').exists():
-        print('deferred: Softcom Router was removed; open setup to install it again')
+        print('deferred: Softcom AI was removed; open setup to install it again')
         raise SystemExit(0)
     backend = delivery.get('backend')
     if backend and not delivery.get('dry_run') and backend.recover_interrupted(home) == _load('update_status').FAILED:
-        raise SystemExit('Installation recovery needs repair. Open Softcom Router to retry.')
+        raise SystemExit('Installation recovery needs repair. Open Softcom AI to retry.')
 
 
 def recover_current(home, delivery, python, version):
@@ -233,7 +233,7 @@ def _finalize(home, delivery):
     restored = owner.restore(home, delivery['backend']) == _load('update_status').RESTORED
     if restored and _load('service').current_version(home) != '0.0.0':
         owner.defer(home, prepared['version'])
-    raise SystemExit('Installation did not finish. Updates will retry. Open Softcom Router for repair.')
+    raise SystemExit('Installation did not finish. Updates will retry. Open Softcom AI for repair.')
 
 
 def finish(home, run=subprocess.run, native=None, fetch=None, *,
@@ -262,7 +262,7 @@ def finish(home, run=subprocess.run, native=None, fetch=None, *,
                                              router_home=home, python=python))
         _management(source, skills, state, attached, run)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
-        print('SCG setup tools need repair; open Softcom Router to retry.')
+        print('SCG setup tools need repair; open Softcom AI to retry.')
     if native:
         delivered = _load('native_resources').deliver(home, native['latest'], native['feed'], fetch)
         # Local packages already run from retained resources and have no download map.
@@ -300,7 +300,7 @@ def run_install(args, install, *, run, fetch):
                     _load('bundle').prune_releases(home, delivery['installed_version'], previous, pins,
                         native=finished is not False, python=delivery.get('python'))
             except (Exception, SystemExit):
-                print('SCG setup tools need repair; open Softcom Router to retry.')
+                print('SCG setup tools need repair; open Softcom AI to retry.')
             if delivery.get('maintenance_done'):
                 try:
                     result(Path(args.home).expanduser(), delivery, rc == 0,

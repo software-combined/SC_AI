@@ -10,7 +10,7 @@ from native_payload import load, metadata
 
 FAILED = ('Codex could not restart automatically. Finish active work, then quit and reopen '
           'Codex yourself and start a new chat. Your key and saved chats are unchanged.')
-RESTART = ('Restart Codex to load Softcom Router?\n\n'
+RESTART = ('Restart Codex to load Softcom AI?\n\n'
            'Finish active work before restarting Codex. You can also restart it yourself later.')
 LABELS = ('Restart Codex', 'Later')
 
@@ -105,7 +105,7 @@ def show(home):
                            restart_result='unknown' if opened is None else 'not_open')
                 save(atomic, path, doc, raw)
                 return False
-            message = 'New models in Softcom Router\n\n' + '\n'.join(doc['names'])
+            message = 'New models in Softcom AI\n\n' + '\n'.join(doc['names'])
             if clients == 'both':
                 message += '\n\nRestart Claude Code to use them.'
         elif restart and has_restart_reason:
@@ -122,8 +122,8 @@ def show(home):
         try:
             raw = save(atomic, path, doc, raw)
         except atomic.ConcurrentChange:
-            present(home, 'Softcom Router changed while this notice was open. '
-                    'Choose Check setup in Softcom Router.' + (
+            present(home, 'Softcom AI changed while this notice was open. '
+                    'Choose Check setup in Softcom AI.' + (
                         ' Finish active work, then quit and reopen Codex yourself.' if restart else ''))
             return True
         if doc['names']:

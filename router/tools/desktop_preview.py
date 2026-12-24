@@ -120,7 +120,7 @@ class Preview:
             facts.update(version=latest, running_version=latest)
             facts['update']['required_action'] = None
         elif action == 'setup.resume':
-            if not dialog.confirm_result('Repair Softcom Router?\n\nThis preview shows the installer '
+            if not dialog.confirm_result('Repair Softcom AI?\n\nThis preview shows the installer '
                                          'without changing your computer.', labels=('Repair', 'Cancel')):
                 return dict(outcome='cancelled')
             import time
@@ -130,7 +130,7 @@ class Preview:
                         return dict(outcome='cancelled')
                     time.sleep(.1)
         elif action == 'setup.remove':
-            dialog.confirm_result('Remove Softcom Router?\n\nThis preview cannot remove your installation.',
+            dialog.confirm_result('Remove Softcom AI?\n\nThis preview cannot remove your installation.',
                                   labels=('Remove Router', 'Cancel'))
         else:
             dialog.message('Preview only. No applications, keys or settings were changed.')

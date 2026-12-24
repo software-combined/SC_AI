@@ -12,7 +12,7 @@ Start with the domain you need. Each domain links to its plugins and skills.
 | [Support](support/README.md) | Ticket triage and response drafts |
 | [Documentation](documentation/README.md) | Technical writing and READMEs |
 | [Agents](agents/README.md) | Model selection, delegation, router workers and outcome-owning agents |
-| [Router management](../skills/manage-router/SKILL.md) | Set up, check, repair or remove SCG Router |
+| [Router management](../skills/manage-router/SKILL.md) | Set up, check, repair or remove Softcom AI |
 
 Author plugins under `plugins/<domain>/<plugin-name>/`. Keep each plugin's
 manifests, skills, references and scripts together. Put a skill's supporting

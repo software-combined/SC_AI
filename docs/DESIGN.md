@@ -1,4 +1,4 @@
-# Softcom Router design and product decisions
+# Softcom AI design and product decisions
 
 ## Desktop design system
 

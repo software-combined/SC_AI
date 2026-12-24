@@ -125,7 +125,7 @@ It guides existing desktop users there instead of repeating a repair request.
 This does not attach the terminal client or restart an assistant.
 Manual CLI setup waits for the access window after attaching the selected assistants.
 It then applies saved subscription answers. Cancelled or unavailable windows leave
-setup pending. Keep the saved key and choose **Check setup** in Softcom Router to finish.
+setup pending. Keep the saved key and choose **Check setup** in Softcom AI to finish.
 
 ## Acceptance matrix
 
@@ -136,7 +136,7 @@ separate from native-package acceptance.
 | Gate | Required evidence |
 | --- | --- |
 | Fresh computer | Install with no Python or Git; use an installed, signed-in supported assistant. |
-| Retained files | Delete the download or eject the DMG, then restart the router and the Softcom Router app. |
+| Retained files | Delete the download or eject the DMG, then restart the router and the Softcom AI app. |
 | Existing user | Upgrade and same-version repair preserve key, channel, custom feed, instructions, policy and disabled plugins. |
 | Assistant attachment | Verify desktop-only setup and attaching another assistant without detaching the first. |
 | Ready state | See one closing notice naming the attached assistants. After their restart, **Check setup** observes a routed reply and enabled SC tools. Reopening the same installer shows only the up-to-date notice. |

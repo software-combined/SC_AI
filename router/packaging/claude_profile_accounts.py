@@ -59,7 +59,7 @@ def _owner(path, identity):
     if value is not None and (set(value) != {'version', 'account'}
             or type(value['version']) is not int or value['version'] != 1
             or not isinstance(value['account'], str) or not DIGEST.fullmatch(value['account'])):
-        raise ValueError('Claude profile ownership could not be checked. Run Softcom Router setup again.')
+        raise ValueError('Claude profile ownership could not be checked. Run Softcom AI setup again.')
     return value
 
 
@@ -68,7 +68,7 @@ def _metadata(home, third, identity):
     owner = _owner(third / OWNER, identity)
     if saved is not None and (set(saved) != {'accounts'}
             or not isinstance(saved['accounts'], str) or not DIGEST.fullmatch(saved['accounts'])):
-        raise ValueError('Claude profile ownership could not be checked. Run Softcom Router setup again.')
+        raise ValueError('Claude profile ownership could not be checked. Run Softcom AI setup again.')
     return saved, owner
 
 

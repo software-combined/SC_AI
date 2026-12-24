@@ -98,7 +98,7 @@ Two things defeat it, and neither is something the installer can fix quietly:
   `--strict-mcp-config --mcp-config '{"mcpServers": {}}'`.
 
 On a machine installed from the bootstrap there is no checkout to run from.
-Choose **Repair** under Support in Softcom Router, re-run the current bootstrap,
+Choose **Repair** under Support in Softcom AI, re-run the current bootstrap,
 or run the installer already in the router home:
 
 ```sh

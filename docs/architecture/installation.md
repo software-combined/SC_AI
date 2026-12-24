@@ -12,7 +12,7 @@ A repair that owns every connection asks only when Claude desktop uses
 OpenRouter; any other repair asks when a connection needs rewriting.
 Scheduled updates never call it. Public bootstrap scripts retain the saved
 channel and working runtime; repair never starts key setup.
-`client_dialog` owns the Softcom Router title, bundled icon, desktop prompt
+`client_dialog` owns the Softcom AI title, bundled icon, desktop prompt
 loader and native fallbacks. Setup and runtime key entry use the same themed
 window. The key travels to the owning process through a private stdout pipe.
 Only failure to open the window permits a native retry. Cancellation, expiry

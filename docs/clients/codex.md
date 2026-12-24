@@ -6,7 +6,7 @@ To see what a chat spent on OpenRouter, open the [Chat spend tab](thread-spend.m
 
 ## Switch Codex
 
-Open the [Softcom Router app](../start/desktop-menu.md) and choose an explicit Codex connection.
+Open the [Softcom AI app](../start/desktop-menu.md) and choose an explicit Codex connection.
 The existing Mac Switch Codex shortcut remains available for recovery.
 
 Choose **Change connection** for Codex, then select OpenRouter with
@@ -18,11 +18,11 @@ Switch Codex keeps your ChatGPT sign-in during normal OpenRouter use, so
 projects, chats and setup choices stay with your account; only the model list
 changes. During an active limit,
 the fallback signs Codex out to keep Send available. Projects and setup
-choices stay separate until you switch back. On Mac, Softcom Router adds Switch Codex to your
+choices stay separate until you switch back. On Mac, Softcom AI adds Switch Codex to your
 Applications folder when Codex uses your ChatGPT subscription and your ChatGPT
 app is affected.
 
-When a limit is recorded, Softcom Router offers to switch once. Choose **Open
+When a limit is recorded, Softcom AI offers to switch once. Choose **Open
 Switch Codex** in that notice, or choose **OpenRouter without ChatGPT sign-in**
 in the app. Switch Codex asks before it changes anything, then quits and reopens
 the ChatGPT app. It keeps the switch only after Codex loads the new settings.
@@ -33,7 +33,7 @@ Finish active work before choosing Switch and restart. Cancel leaves the app unc
 The switch verifies exit before writing settings and reopening before keeping them.
 If reopening fails, it restores the previous connection and tries to reopen that connection.
 
-After the recorded reset time, Softcom Router offers the previous connection once.
+After the recorded reset time, Softcom AI offers the previous connection once.
 The offer is not proof that every usage limit has reset. Confirm before Codex
 restarts. If the earlier connection is unknown, the offer returns to **ChatGPT
 + OpenRouter**. That return needs no bundled command or proof. Windows still

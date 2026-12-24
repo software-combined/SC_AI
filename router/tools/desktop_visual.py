@@ -381,10 +381,10 @@ def main():
         dialogs(out, args.helper)
     tiles = ''.join(f'<figure><figcaption>{escape(p.stem)}</figcaption><img alt="{escape(p.stem)}" '
                     f'src="{escape(p.name)}"></figure>' for p in sorted(out.glob('*.png')))
-    (out / 'index.html').write_text('<!doctype html><meta charset=utf-8><title>Softcom Router</title>'
+    (out / 'index.html').write_text('<!doctype html><meta charset=utf-8><title>Softcom AI</title>'
         '<style>body{font:16px system-ui;background:#eee}img{max-width:100%}figure{margin:24px auto;'
         'max-width:980px}figcaption{padding:12px 0;font-weight:bold}</style>'
-        f'<h1>Softcom Router · {sys.platform}</h1>{tiles}', encoding='utf-8')
+        f'<h1>Softcom AI · {sys.platform}</h1>{tiles}', encoding='utf-8')
 
 if __name__ == '__main__':
     main()

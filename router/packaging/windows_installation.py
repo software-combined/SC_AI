@@ -252,6 +252,7 @@ def complete(home, prepared, backend):
         raise ValueError('Installation receipt did not match')
     _attention(home, False)
     load('atomic_write').remove(home / JOURNAL, expected=before)
+    load('native_shortcuts').rename_windows()
     prepared['completed'] = True
     prepared['previous'] = doc['previous']
     if _decode(doc['files']['setup-current']) != _read(home, 'setup-current'):

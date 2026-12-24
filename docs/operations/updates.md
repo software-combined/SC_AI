@@ -80,7 +80,7 @@ first install from a handed-off release directory with
 one-shot pin that is never persisted.
 
 `docs/start/agent-install-prompt.md` guides staff through the native installer
-and permanent Softcom Router app. It selects assistants before setup, uses the
+and permanent Softcom AI app. It selects assistants before setup, uses the
 secure work-account route and diagnoses failures through retained tools.
 Credentials, licence/security decisions and assistant restarts stay with the user.
 

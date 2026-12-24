@@ -26,7 +26,7 @@ class AttachmentNotices(unittest.TestCase):
         self.assertTrue(notice.record_attachment(self.home, '1.0.0', 'a' * 32))
         command = notice.dialog_command('1.0.0', 'darwin', which=lambda _: 'osascript',
                                         attachment=True)
-        self.assertIn('Restart Codex to load Softcom Router', command[-1])
+        self.assertIn('Restart Codex to load Softcom AI', command[-1])
         self.assertIn('buttons {"Later", "Restart Codex"}', command[-1])
         self.assertIn('Later', command[-1])
         with mock.patch.object(notice, 'dialog_command', return_value=command), \

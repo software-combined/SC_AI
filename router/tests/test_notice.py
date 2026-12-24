@@ -22,7 +22,7 @@ def _notice_mod():
 
 notice_mod = _notice_mod()
 
-MSG = ('Softcom Router was updated to 1.0.1. '
+MSG = ('Softcom AI was updated to 1.0.1. '
        'Quit and reopen Codex to use the new models.')
 # A home with no retained setup, so Linux tests never find a real installed wrapper.
 NO_SETUP = Path('/synthetic/router-home')
@@ -196,7 +196,7 @@ class DialogCommandTests(unittest.TestCase):
         self.assertIn('buttons {"Later", "Restart Codex"}', script)
         self.assertIn('default button "Restart Codex"', script)
         self.assertIn('cancel button "Later"', script)
-        self.assertIn('Softcom Router', script)
+        self.assertIn('Softcom AI', script)
 
     def test_darwin_restart_quits_and_relaunches_codex(self):
         cmd = notice_mod.dialog_command(

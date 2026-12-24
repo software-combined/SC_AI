@@ -118,7 +118,7 @@ class WindowsSwitchContentionTests(unittest.TestCase):
         self.on_wait = release_update
         self.assertEqual(self.switch(), 'openrouter')
         self.assertEqual(len(self.waits), 1)
-        self.assertIn('Waiting for Softcom Router', self.waits[0])
+        self.assertIn('Waiting for Softcom AI', self.waits[0])
         self.assertTrue(self.config.read_text().endswith('# edit during update\n'))
         thread.join(5)
         self.assertFalse(thread.is_alive())

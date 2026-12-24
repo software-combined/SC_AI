@@ -1,7 +1,7 @@
 # Codex chat spend
 
 Open **Chat spend** in a local Codex conversation to see the OpenRouter
-charges Softcom Router has recorded or recovered. The amount updates while the tab is open.
+charges Softcom AI has recorded or recovered. The amount updates while the tab is open.
 The panel separates reported charges from requests whose dollar cost is unknown.
 
 ## Open Chat spend

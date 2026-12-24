@@ -24,8 +24,8 @@ final class RouterMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 idleIcon = templateIcon(CommandLine.arguments[1])
                 button.image = idleIcon
             }
-            button.toolTip = "Softcom Router"
-            button.setAccessibilityLabel("Softcom Router controls")
+            button.toolTip = "Softcom AI"
+            button.setAccessibilityLabel("Softcom AI controls")
         }
         DispatchQueue.global(qos: .utility).async {
             while let line = readLine() {
@@ -98,8 +98,8 @@ final class RouterMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
             statusItem.menu = fresh
         }
         let state = doc["status"] as? String ?? "Status unknown"
-        statusItem.button?.toolTip = "Softcom Router: " + state
-        statusItem.button?.setAccessibilityLabel("Softcom Router: " + state)
+        statusItem.button?.toolTip = "Softcom AI: " + state
+        statusItem.button?.setAccessibilityLabel("Softcom AI: " + state)
         if doc["open_menu"] as? Bool == true && !menuOpen {
             NSApp.activate(ignoringOtherApps: true)
             statusItem.button?.performClick(nil)

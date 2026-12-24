@@ -169,7 +169,7 @@ class ShowPendingTests(unittest.TestCase):
             [sys.executable, '-c', 'import time; time.sleep(45)'])
         ours = subprocess.Popen(
             [sys.executable, '-c', 'import time; time.sleep(45)',
-             'display dialog "Softcom Router"'])
+             'display dialog "Softcom AI"'])
         try:
             self.assertFalse(notice_mod._pid_alive(foreign.pid))
             self.assertTrue(self._poll_alive(ours.pid))

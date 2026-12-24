@@ -123,7 +123,7 @@ const notReady = app => assert.deepEqual(Array.from(app.element('packages').chil
   assert.doesNotMatch(html, /signin.js|id="signin"|<form\b/);
   assert.doesNotMatch(html, /id="channel"|Beta —|early access/);
   assert.match(html, /Advanced: install scripts for IT[^]*bootstrap.ps1[^]*bootstrap.sh/);
-  assert.match(html, /<h1[^>]*>Install Softcom Router<\/h1>/);
+  assert.match(html, /<h1[^>]*>Install Softcom AI<\/h1>/);
   assert.match(html, /<h3>Sign in with Microsoft<\/h3>/);
   assert.doesNotMatch(html, /\brepair\b|allowance|US\$50/i);
   assert.match(template, /font-src 'self'/);

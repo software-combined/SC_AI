@@ -50,7 +50,7 @@ def tray(facts, busy=None, checked_update=None):
     status = busy or facts.get('status', 'Checking setup…')
     if facts.get('preview'):
         status = 'Preview · ' + status
-    rows = [item('Softcom Router — ' + status, enabled=False), item('Open Softcom Router', 'app.overview')]
+    rows = [item('Softcom AI — ' + status, enabled=False), item('Open Softcom AI', 'app.overview')]
     if facts.get('key_status') in ('needed', 'attention'):
         rows.append(item('Manage providers', 'app.access'))
     _, available, _, _ = update_state(facts, checked_update)
@@ -89,7 +89,7 @@ def harnesses(ui, facts):
         elif not desktop:
             status, detail = 'Not detected', 'If ' + label + ' is already installed, choose Check again.'
         elif not client:
-            status, detail = 'Not connected', 'Connect to use Softcom Router with ' + label + '.'
+            status, detail = 'Not connected', 'Connect to use Softcom AI with ' + label + '.'
         elif not current:
             status, detail = 'Needs attention', 'Check the saved connection in Support.'
         else:
@@ -157,7 +157,7 @@ def about(ui, facts, checked):
     update = facts.get('update', {})
     version = facts.get('version', 'Unknown')
     channel = update.get('channel', 'stable')
-    ui.row('Softcom Router', 'Version ' + version + '   ·   Software Combined Group\n'
+    ui.row('Softcom AI', 'Version ' + version + '   ·   Software Combined Group\n'
            'One place to manage model connections for Codex and Claude.', 'View on GitHub', 'help.github')
     ui.caption('Software updates')
     latest, available, verified, repair = update_state(facts, checked)
@@ -213,7 +213,7 @@ def render(ui, facts, page, checked):
         ui.toggle('Animate honeycomb', ui.animate, 'motion.toggle')
         ui.toggle('Show the menu at sign-in', facts.get('autostart', False), 'startup.toggle')
         ui.text(ui.body, 'Open the app from the menu bar or system tray.', 10, muted=True)
-        ui.row('Remove Softcom Router', 'Restore harness settings. Saved keys stay on this computer.',
+        ui.row('Remove Softcom AI', 'Restore harness settings. Saved keys stay on this computer.',
                'Remove', 'setup.remove')
     elif page == 'Support':
         ui.row('Check setup', 'Review your installation and harnesses.', 'Check setup', 'setup.status')

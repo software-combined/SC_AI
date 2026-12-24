@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 PENDING = ('Setup is pending. Your installed router and any saved key are kept. '
-           'Open Softcom Router and choose Check setup to finish.')
+           'Open Softcom AI and choose Check setup to finish.')
 
 
 class SavedKeyError(ValueError):
@@ -19,9 +19,9 @@ class SavedKeyError(ValueError):
 
 def package_progress(current, target, running):
     if current == target:
-        title = 'Checking Softcom Router ' + target
+        title = 'Checking Softcom AI ' + target
     else:
-        title = f'Updating Softcom Router from {current} to {target}'
+        title = f'Updating Softcom AI from {current} to {target}'
     detail = (f'The background service is running (version {running}).' if running
               else 'The background service could not be reached.')
     return title + '\n\n' + detail + ' Cancel closes setup after the current step finishes.'
@@ -36,7 +36,7 @@ def package_plan(home, state, target, dialog):
     if not current or current == '0.0.0':
         return flags, {}
     if load('bundle').newer(current, target):
-        dialog.message(f'Softcom Router {current} is already installed. '
+        dialog.message(f'Softcom AI {current} is already installed. '
                        f'This installer contains an older version ({target}).', home=home)
         return None
     port, token = state.get('port'), state.get('token')
@@ -46,7 +46,7 @@ def package_plan(home, state, target, dialog):
     health = service.health(state, timeout=0.5) or {}
     running = load('update_status').version(health.get('version'))
     if current == target and running != current:
-        if dialog.confirm_result(f'Softcom Router {current} is installed.\n\n'
+        if dialog.confirm_result(f'Softcom AI {current} is installed.\n\n'
                 'The expected background service is not running. Repair and start it now?',
                 home, labels=('Repair and start', 'Cancel')) is not True:
             return None
@@ -109,7 +109,7 @@ def codex_open(platform):
 def finish_message(clients, *, codex_open=True):
     """Name each attached assistant and its restart; never claim a reply was checked."""
     if CLIENT_LABELS.keys().isdisjoint(clients):
-        return ('Softcom Router is installed. No assistant was connected. '
+        return ('Softcom AI is installed. No assistant was connected. '
                 'In Harnesses, choose Check again, then Set up to connect Codex or Claude.')
     names = [label for name, label in CLIENT_LABELS.items()
              if name in clients and (name != 'codex' or codex_open)]
