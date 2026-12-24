@@ -1,12 +1,13 @@
 ---
 name: manage-router
 description: >
-  Set up, check, repair, update or remove SCG Router when the user requests it.
-  Open the permanent SCG Router app, or guide the user through the approved
-  staff download page. Never changes client settings or handles model keys.
+  Set up, check, repair, update or remove Softcom AI (formerly Softcom Router or
+  SCG Router) when the user requests it. Open the permanent Softcom AI app, or
+  guide the user through the approved staff download page. Never changes client
+  settings or handles model keys.
 ---
 
-# Manage Router
+# Manage Softcom AI
 
 The router is one local service per operating-system user. This plugin is an
 optional shortcut to the same installer staff use. It does not own installation
@@ -17,8 +18,9 @@ files, provider keys, subscription sign-in or assistant configuration.
 1. Use the user's requested assistant and installation target. Ask only for a
    missing choice that changes the action. An explicit setup request supplies
    authority; do not add another generic approval question.
-2. If the permanent **SCG Router** app is installed, open it through the active
-   runtime's available application tools. The app offers setup, repair, status,
+2. If the permanent **Softcom AI** app is installed, open it through the active
+   runtime's available application tools. Before its update, it is called
+   Softcom Router or SCG Router. The app offers setup, repair, status,
    another assistant, model access and removal.
 3. Otherwise direct the user to the approved staff route at
    `https://hub.softwarecombined.com/install`. Never substitute an unverified

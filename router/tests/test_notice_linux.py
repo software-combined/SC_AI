@@ -38,7 +38,7 @@ class LinuxNoticeTests(unittest.TestCase):
         with mock.patch.object(notice._load('notice_linux'), 'metadata', return_value={'runtime_exec': 'python'}):
             cmd = notice.dialog_command('1.0.1', 'linux', home=self.home, names=['Example $name'])
         self.assertEqual(cmd, [str(resources / 'runtime/python'), '-I', '-B', str(worker),
-                               str(self.home), 'Softcom Router', 'codex', 'Example $name'])
+                               str(self.home), 'Softcom AI', 'codex', 'Example $name'])
 
     def test_closed_foreign_or_wrong_executable_has_no_restart_button(self):
         for owner in (None, 'remote-machine-42', '%s-%d' % (socket.gethostname(), os.getpid())):

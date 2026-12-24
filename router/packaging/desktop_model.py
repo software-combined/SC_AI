@@ -35,13 +35,13 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
     changing = not busy
     power = facts.get('service_state')
     paused = power in ('stopped', 'interrupted')
-    controls = [('router.restart', 'Restart Router')]
+    controls = [('router.restart', 'Restart Softcom AI')]
     if paused or power == 'offline':
         controls = [('router.start', 'Start background service')]
     elif power == 'running':
         controls.append(('router.stop', 'Stop background service'))
     status = busy or facts.get('status', 'Status unknown')
-    rows = [item('Softcom Router — ' + status, enabled=False), item('')]
+    rows = [item('Softcom AI — ' + status, enabled=False), item('')]
     update = facts.get('update', {})
     repair = update.get('required_action') == 'repair'
     latest, available, checked = release_status(facts, checked_update, available)
@@ -53,7 +53,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
         rows += [item('Updates will retry automatically', enabled=False)]
     repairs = update.get('component_repairs', {})
     for component, label in (('assistants', 'Assistant connections need repair'),
-                              ('controls', 'Router controls need repair')):
+                              ('controls', 'App controls need repair')):
         if repairs.get(component) == 'failed' or component == 'controls' and repairs.get('controls_launchers') == 'failed':
             rows += [item(label, enabled=False)]
     if facts.get('menu_delivery') == 'failed':
@@ -84,7 +84,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
         # An update the service has not started yet; a restart starts it.
         updates.append(item('Running version ' + running, enabled=False))
         if not repair and version != 'Unknown':
-            updates.append(item('Restart Router to use version ' + version, 'router.restart',
+            updates.append(item('Restart Softcom AI to use version ' + version, 'router.restart',
                                 enabled=changing))
     if repair or latest != version:
         updates.append(item('Latest known ' + update.get('channel', 'stable') + ' version ' + latest,
@@ -96,19 +96,19 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
     updates.append(item('Check for updates', 'updates.check', enabled=changing))
     if available and not repair and not paused:
         updates.append(item('Install update ' + available, 'updates.install', enabled=changing))
-    rows += [item(''), item('Manage Router', children=[
+    rows += [item(''), item('Manage Softcom AI', children=[
         item(label, action, enabled=changing) for action, label in (
             ('setup.status', 'Check setup'), ('setup.resume', 'Repair'),
             ('setup.add', 'Connect another assistant'),
             ('setup.refuseless', 'Add Refuseless key'),
             ('setup.key', 'Set up OpenRouter' if key_status == 'needed' else 'Replace model key'),
-            *controls, ('setup.remove', 'Remove Router'))]),
+            *controls, ('setup.remove', 'Remove Softcom AI'))]),
         item('Updates', children=updates),
         item('Help', children=[item('Troubleshooting', 'help.guide', enabled=changing),
                                item('Create support bundle', 'help.support', enabled=changing)]),
         item(''), item('Start at sign-in', 'startup.toggle', enabled=changing,
                        checked=facts.get('autostart', False)),
-        item('Quit Softcom Router menu', 'menu.quit', enabled=changing)]
+        item('Quit Softcom AI menu', 'menu.quit', enabled=changing)]
     return dict(schema=1, status=status, running=power == 'running', menu=rows)
 
 

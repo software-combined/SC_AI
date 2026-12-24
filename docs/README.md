@@ -1,4 +1,4 @@
-# Router documentation
+# Softcom AI documentation
 
 Run source-checkout Router commands from `router/`. Installed releases retain
 their existing flat layout; use the installed release directory for those commands.

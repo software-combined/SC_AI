@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Rename the desktop app to Softcom AI. An update also renames the Start menu shortcuts and the Mac
+  app, and keeps connections, keys and settings. "Router" remains the name of the model-routing service.
+- Ship the new name in scg-agent-factory 1.3.1, scg-subagents 0.10.1, scg-chat-spend 0.1.5,
+  scg-codebase-readiness 0.1.13, scg-delivery-velocity 0.2.1, scg-n8n 0.1.2, scg-optimise-ci
+  0.4.1, scg-ponytail 0.1.6, scg-prototypes 0.1.7, scg-review 0.7.13, scg-security-audit 0.4.1,
+  scg-documentation 0.1.6 and scg-finance 0.2.1.
+
 ## 1.7.32
 
 - Ship scg-optimise-ci 0.4.0. It also makes releases automatic and faster: a push to the release

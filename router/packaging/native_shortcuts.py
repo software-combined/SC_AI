@@ -1,4 +1,5 @@
 """Owned, per-user application shortcuts for the retained native setup."""
+import contextlib
 import os
 import stat
 import subprocess
@@ -9,18 +10,72 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from native_payload import OwnershipConflict, load, metadata
 
 BUNDLE_ID = 'com.softwarecombined.router.setup'
+NAME = 'Softcom AI'
+OLD_NAMES = ('SCG Router', 'Softcom Router')
+RENAMED_IN = '1.7.33'  # The first version that knows the current name.
+WINDOWS_LINKS = (NAME + '.lnk', 'Uninstall ' + NAME + '.lnk')
 # Written after a successful removal. A running menu exits when it appears, and
-# opening Softcom Router shows setup again. Installing entry points clears it.
+# opening Softcom AI shows setup again. Installing entry points clears it.
 REMOVED = '.router-removed'
 UNINSTALL_KEY = r'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SCG.Router'
 _shell = load('windows_shell')
 _quote = _shell.ps_quote
 
 
+def _older(directory, name):
+    """The paths earlier versions gave this launcher."""
+    return [directory / name.replace(NAME, old) for old in OLD_NAMES]
+
+
 def _launcher(directory, name):
-    """Keep existing launcher paths so updates and uninstall still find them."""
-    legacy = directory / name.replace('Softcom Router', 'SCG Router')
-    return legacy if legacy.exists() else directory / name
+    """Find this launcher under its current name, or the older name it still has."""
+    current = directory / name
+    return next((path for path in (current, *_older(directory, name)) if path.exists()), current)
+
+
+def older_windows_links():
+    """Installed Start menu entries that still have an older name, with their current path."""
+    directory = _start_menu()
+    return [(existing, directory / name) for name in WINDOWS_LINKS
+            if (existing := _launcher(directory, name)) != directory / name]
+
+
+def rename_windows():
+    """Give installed Start menu entries the current name.
+
+    Never call this during an update. The previous version's updater and recovery
+    still read the older names until they exit. The name is cosmetic, so a blocked
+    rename keeps the working shortcut and the next maintenance pass tries again.
+    """
+    for existing, current in older_windows_links():
+        try:
+            existing.rename(current)
+        except OSError:
+            pass
+
+
+def _mac_app(home, python, run):
+    platform = load('claude_desktop_platform')
+    directory = Path.home() / 'Applications'
+    target, current = _launcher(directory, NAME + '.app'), directory / (NAME + '.app')
+    older = None
+    if target != current and platform.owns_mac_app(target, BUNDLE_ID):
+        try:
+            older, target = target, target.rename(current)  # Keeps Dock items pointing at the same app.
+        except OSError:
+            pass
+    try:
+        platform.install_mac_app(target, BUNDLE_ID, str(python), home, 'native_launch.py',
+                                 plist={'CFBundleDisplayName': NAME}, run=run)
+    except BaseException:
+        if older:  # The previous version may run next, and it knows only the older name.
+            with contextlib.suppress(OSError):
+                current.rename(older)
+        raise
+    if target == current:
+        # A renamed app still holds the executable that carried its older name.
+        for old in OLD_NAMES:
+            (current / 'Contents/MacOS' / old).unlink(missing_ok=True)
 
 
 def _desktop_arg(value):
@@ -32,18 +87,17 @@ def _desktop_arg(value):
     return '"' + text + '"'
 
 
-def install(home, resources, python, run=subprocess.run):
+def install(home, resources, python, run=subprocess.run, *, previous=None):
+    """`previous` is the version an unfinished Windows update replaces, if any."""
     home, resources = Path(home), Path(resources)
     atomic = load('atomic_write')
     (home / REMOVED).unlink(missing_ok=True)
     atomic.replace_text(home / 'setup-current', resources.name + '\n')
     load('service')._install_home_file(home, Path(__file__).resolve().parents[1], 'native_launch.py')
     if sys.platform == 'darwin':
-        load('claude_desktop_platform').install_mac_app(
-            _launcher(Path.home() / 'Applications', 'Softcom Router.app'), BUNDLE_ID,
-            str(python), home, 'native_launch.py', plist={'CFBundleDisplayName': 'Softcom Router'}, run=run)
+        _mac_app(home, python, run)
     elif sys.platform == 'win32':
-        _windows(home, resources, python, run)
+        _windows(home, resources, python, run, previous)
     else:
         _linux(home, resources, python, atomic)
     helper = resources / 'control' / ('scg-router-menu.exe' if os.name == 'nt' else 'scg-router-menu')
@@ -66,10 +120,10 @@ def _linux(home, resources, python, atomic):
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / (BUNDLE_ID + '.desktop')
     if target.exists() and ('X-SCGRouterHome=' + str(home)) not in target.read_text():
-        raise OwnershipConflict('Softcom Router shortcut belongs to another installation')
+        raise OwnershipConflict('Softcom AI shortcut belongs to another installation')
     icon = resources / 'router/packaging/assets/router-icon.png'
-    text = ('[Desktop Entry]\nType=Application\nName=Softcom Router\n'
-            'Comment=Set up, check or repair Softcom Router\nTerminal=false\n'
+    text = ('[Desktop Entry]\nType=Application\nName=Softcom AI\n'
+            'Comment=Set up, check or repair Softcom AI\nTerminal=false\n'
             'Exec=%s %s\nIcon=%s\nCategories=Utility;\nX-SCGRouterHome=%s\n'
             % (_desktop_arg(python), _desktop_arg(home / 'native_launch.py'), icon, home))
     atomic.replace_text(target, text)
@@ -79,7 +133,15 @@ def _start_menu():
     return Path(os.environ['APPDATA']) / 'Microsoft/Windows/Start Menu/Programs/Software Combined'
 
 
-def _windows(home, resources, python, run):
+def _new_link(directory, name, previous):
+    """The path to write. An updater from before the rename looks for a missing link by its older name."""
+    path = _launcher(directory, name)
+    if previous not in (None, '0.0.0') and not path.exists() and load('bundle').newer(RENAMED_IN, previous):
+        return _older(directory, name)[0]
+    return path
+
+
+def _windows(home, resources, python, run, previous=None):
     directory = _start_menu()
     directory.mkdir(parents=True, exist_ok=True)
     pythonw = Path(python).with_name('pythonw.exe')
@@ -87,15 +149,14 @@ def _windows(home, resources, python, run):
         raise ValueError('The bundled Windows setup application is incomplete.')
     launch, icon = home / 'native_launch.py', resources / 'router-icon.ico'
     script = "$ErrorActionPreference='Stop';$w=New-Object -ComObject WScript.Shell;"
-    for name, arguments in (('Softcom Router.lnk', [launch]),
-                            ('Uninstall Softcom Router.lnk', [launch, '--action', 'remove'])):
+    for name, arguments in zip(WINDOWS_LINKS, ([launch], [launch, '--action', 'remove'])):
         script += ("$s=$w.CreateShortcut(%s);$s.TargetPath=%s;$s.Arguments=%s;"
                    "$s.WorkingDirectory=%s;$s.IconLocation=%s;$s.Save();"
-                   % (_quote(_launcher(directory, name)), _quote(pythonw),
+                   % (_quote(_new_link(directory, name, previous)), _quote(pythonw),
                       _quote(subprocess.list2cmdline([str(item) for item in arguments])),
                       _quote(home), _quote(icon)))
     # Settings > Apps lists this per-user entry; its Uninstall runs the same removal.
-    values = (('DisplayName', 'Softcom Router'), ('Publisher', 'Software Combined'),
+    values = (('DisplayName', 'Softcom AI'), ('Publisher', 'Software Combined'),
               ('DisplayVersion', metadata(resources)['version']), ('DisplayIcon', icon),
               ('InstallLocation', home), ('UninstallString', subprocess.list2cmdline(
                   [str(pythonw), str(launch), '--action', 'remove'])))
@@ -112,14 +173,14 @@ def _windows(home, resources, python, run):
 def _windows_remove(home, run):
     """Remove only entries that point at this installation."""
     launch = str(home / 'native_launch.py')
+    directory = _start_menu()
+    links = [path for name in WINDOWS_LINKS for path in (directory / name, *_older(directory, name))]
     script = ("$ErrorActionPreference='Stop';$w=New-Object -ComObject WScript.Shell;"
-              "foreach($p in @(%s,%s)){if((Test-Path -LiteralPath $p) -and "
+              "foreach($p in @(%s)){if((Test-Path -LiteralPath $p) -and "
               "$w.CreateShortcut($p).Arguments.Contains(%s)){Remove-Item -LiteralPath $p}};"
               "$k=%s;if((Test-Path -LiteralPath $k) -and (Get-ItemProperty -LiteralPath $k).InstallLocation"
               " -eq %s){Remove-Item -LiteralPath $k}"
-              % (_quote(_launcher(_start_menu(), 'Softcom Router.lnk')),
-                 _quote(_launcher(_start_menu(), 'Uninstall Softcom Router.lnk')),
-                 _quote(launch), _quote(UNINSTALL_KEY), _quote(home)))
+              % (','.join(_quote(path) for path in links), _quote(launch), _quote(UNINSTALL_KEY), _quote(home)))
     _shell.run_script(script, run, check=True, capture_output=True, timeout=30)
 
 
@@ -152,9 +213,9 @@ def _cohort_links(home):
     startup = load('desktop_startup')
     launch = home / 'native_launch.py'
     root = str(home / 'setup') + os.sep
-    return [dict(name='open', path=str(_launcher(directory, 'Softcom Router.lnk')), marker='', root=root,
+    return [dict(name='open', path=str(_launcher(directory, WINDOWS_LINKS[0])), marker='', root=root,
                  arguments=subprocess.list2cmdline([str(launch)])),
-            dict(name='remove', path=str(_launcher(directory, 'Uninstall Softcom Router.lnk')), marker='', root=root,
+            dict(name='remove', path=str(_launcher(directory, WINDOWS_LINKS[1])), marker='', root=root,
                  arguments=subprocess.list2cmdline([str(launch), '--action', 'remove'])),
             dict(name='startup', path=str(startup.windows_target()), root=root,
                  marker=startup.IDENTITY + ':' + str(home),
@@ -167,10 +228,10 @@ def _valid_registry(home, values):
     if (not isinstance(values, dict) or set(values) - set(_REGISTRY_NAMES)
             or os.path.normcase(str(Path(str(values.get('InstallLocation'))).resolve()))
             != os.path.normcase(str(Path(home).resolve()))):
-        raise ValueError('Invalid Softcom Router registration snapshot')
+        raise ValueError('Invalid Softcom AI registration snapshot')
     for name, value in values.items():
         if type(value) is not (int if name in ('NoModify', 'NoRepair') else str):
-            raise ValueError('Invalid Softcom Router registration value')
+            raise ValueError('Invalid Softcom AI registration value')
 
 
 def _registry_snapshot(home):
@@ -188,7 +249,7 @@ def _registry_snapshot(home):
                 continue
             wanted = winreg.REG_DWORD if name in ('NoModify', 'NoRepair') else winreg.REG_SZ
             if kind != wanted:
-                raise ValueError('Unsupported Softcom Router registration value')
+                raise ValueError('Unsupported Softcom AI registration value')
             values[name] = value
     _valid_registry(home, values)
     return values
@@ -204,7 +265,7 @@ def _read_links(rows, run):
         except FileNotFoundError:
             continue
         if stat.S_ISLNK(mode):
-            raise ValueError('Unsafe Softcom Router shortcut')
+            raise ValueError('Unsafe Softcom AI shortcut')
         absent = False
     if absent:
         links = {row['name']: None for row in rows}
@@ -212,11 +273,11 @@ def _read_links(rows, run):
         result = _shell.run_json(_LINK_READ, rows, run, check=True, timeout=30)
         links = json.loads(result.stdout)
     if not isinstance(links, dict) or set(links) != {'open', 'remove', 'startup'}:
-        raise ValueError('Invalid Softcom Router shortcut snapshot')
+        raise ValueError('Invalid Softcom AI shortcut snapshot')
     for value in links.values():
         if value is not None:
             if not isinstance(value, str):
-                raise ValueError('Invalid Softcom Router shortcut data')
+                raise ValueError('Invalid Softcom AI shortcut data')
             base64.b64decode(value, validate=True)
     return links
 
@@ -267,7 +328,7 @@ def _registry_restore(home, before):
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as key:
                 names = {winreg.EnumValue(key, i)[0] for i in range(winreg.QueryInfoKey(key)[1])}
             if names - set(_REGISTRY_NAMES):
-                raise ValueError('Softcom Router registration changed')
+                raise ValueError('Softcom AI registration changed')
             winreg.DeleteKey(winreg.HKEY_CURRENT_USER, path)
     else:
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, path) as key:
@@ -278,7 +339,7 @@ def _registry_restore(home, before):
                 elif current and name in current:
                     winreg.DeleteValue(key, name)
     if _registry_snapshot(home) != before:
-        raise ValueError('Restored Softcom Router registration did not match')
+        raise ValueError('Restored Softcom AI registration did not match')
 
 
 def restore(home, before, run=subprocess.run):
@@ -289,12 +350,12 @@ def restore(home, before, run=subprocess.run):
     if (not isinstance(before, dict) or set(before) != {'links', 'registry', 'startup_on'}
             or not isinstance(before['links'], dict) or set(before['links']) != {'open', 'remove', 'startup'}
             or type(before['startup_on']) is not bool):
-        raise ValueError('Invalid Softcom Router shortcut snapshot')
+        raise ValueError('Invalid Softcom AI shortcut snapshot')
     _valid_registry(home, before['registry'])
     saved = {}
     for name, value in before['links'].items():
         if value is not None and not isinstance(value, str):
-            raise ValueError('Invalid Softcom Router shortcut data')
+            raise ValueError('Invalid Softcom AI shortcut data')
         saved[name] = base64.b64decode(value, validate=True) if value is not None else None
     # Inspect saved links away from the real entry points before publishing any byte.
     with tempfile.TemporaryDirectory() as temporary:
@@ -305,7 +366,7 @@ def restore(home, before, run=subprocess.run):
             if saved[row['name']] is not None:
                 path.write_bytes(saved[row['name']])
         if _read_links(rows, run) != before['links']:
-            raise ValueError('Invalid saved Softcom Router shortcut')
+            raise ValueError('Invalid saved Softcom AI shortcut')
     current = snapshot(home, run)  # Refuse a foreign entry before any write.
     changed_preference = before['startup_on'] != current['startup_on']
     atomic = load('atomic_write')
@@ -328,4 +389,4 @@ def restore(home, before, run=subprocess.run):
     after = snapshot(home, run)
     for name in saved:
         if not (changed_preference and name == 'startup') and after['links'][name] != before['links'][name]:
-            raise ValueError('Restored Softcom Router shortcut did not match')
+            raise ValueError('Restored Softcom AI shortcut did not match')

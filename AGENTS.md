@@ -1,8 +1,8 @@
 # SC_AI agent instructions
 
-SC_AI holds SCG Router (`router/`), the `scg-agent-plugins` marketplace
-(`plugins/`) and shared documentation (`docs/`). Run Router commands from
-`router/`; plugin paths are repository-relative. The runtime needs Python 3.14+
+SC_AI holds the Softcom AI app and its Router (`router/`), the
+`scg-agent-plugins` marketplace (`plugins/`) and shared documentation
+(`docs/`). Run Router commands from `router/`; plugin paths are repository-relative. The runtime needs Python 3.14+
 and the standard library only. See [README.md](README.md) for setup.
 
 ## Always-on rules

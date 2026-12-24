@@ -9,7 +9,7 @@ install providers or activate Git hooks, and does not prove a completed review.
 The hook helper runs on an interpreter recorded in the config as an absolute
 path, so on Windows the gate never depends on PATH discovery:
 
-- Windows defaults to the Python runtime shipped by the SCG router,
+- Windows defaults to the Python runtime shipped by Softcom AI,
   `%USERPROFILE%\.codex\mixed-model-router\runtime\python\python.exe`, or the
   same path under `ROUTER_HOME` when that variable is set. Native Windows has
   no `python3` on PATH, so a missing router runtime is a blocker rather than a

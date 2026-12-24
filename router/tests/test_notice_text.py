@@ -58,7 +58,7 @@ class MessageTests(unittest.TestCase):
         self.assertEqual(
             text_mod.message('1.0.1', 'codex',
                              ['Z.ai: GLM 5.3 Flash', 'Xiaomi: MiMo V2.6 Flash']),
-            'Softcom Router was updated to 1.0.1.\nNew models:\n'
+            'Softcom AI was updated to 1.0.1.\nNew models:\n'
             '- Z.ai: GLM 5.3 Flash\n'
             '- Xiaomi: MiMo V2.6 Flash\n'
             'Quit and reopen Codex to use them.')
@@ -66,7 +66,7 @@ class MessageTests(unittest.TestCase):
     def test_without_names_keeps_the_version_sentence(self):
         self.assertEqual(
             text_mod.message('1.0.1', 'codex'),
-            'Softcom Router was updated to 1.0.1. '
+            'Softcom AI was updated to 1.0.1. '
             'Quit and reopen Codex to use the new models.')
 
     def test_the_action_follows_the_attached_clients(self):

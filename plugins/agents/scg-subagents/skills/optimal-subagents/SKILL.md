@@ -118,6 +118,6 @@ The bundled [evidence snapshot](references/model-evidence.json) is dated public
 research. [pareto.py](scripts/pareto.py) computes reproducible candidate sets;
 it does not make network calls or infer missing model scores.
 
-This skill ships with the SCG router, which delivers and refreshes it; see
+This skill ships with Softcom AI, which delivers and refreshes it; see
 [automatic updates](references/updates.md). There is no per-plugin updater or
 schedule to configure. Respect explicit read-only scope.

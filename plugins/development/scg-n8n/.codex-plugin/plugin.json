@@ -1,6 +1,6 @@
 {
   "name": "scg-n8n",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Build n8n workflows from source, diagnose executions and verify approved releases.",
   "author": {"name": "Software Combined"},
   "skills": "./skills/",

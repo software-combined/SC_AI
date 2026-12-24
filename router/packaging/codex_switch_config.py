@@ -53,10 +53,10 @@ HEADER = 'x-scg-codex-route'
 ROUTED_LIST = 'routed-models.json'
 
 # Plain wording (docs/UI-UX.md): Switch Codex shows these as they are.
-SWITCHED_REFUSAL = ('Codex is switched to OpenRouter only. Open Softcom Router. Choose Change connection '
+SWITCHED_REFUSAL = ('Codex is switched to OpenRouter only. Open Softcom AI. Choose Change connection '
                     'for Codex, then ChatGPT + OpenRouter, and try again.')
-NOT_CONNECTED = 'Codex is not connected to Softcom Router. Run setup again.'
-EDITED = ('Codex settings were changed by hand, so Softcom Router left them '
+NOT_CONNECTED = 'Codex is not connected to Softcom AI. Run setup again.'
+EDITED = ('Codex settings were changed by hand, so Softcom AI left them '
           'unchanged. Contact your administrator.')
 
 

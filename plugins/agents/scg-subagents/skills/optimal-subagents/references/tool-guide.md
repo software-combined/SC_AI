@@ -30,7 +30,7 @@ absent from `ALL_TOOLS`. That catalogue covers only tools available inside
 `functions.exec`; an empty search there says nothing about native tools.
 Call offered native tools directly, using their actual schema.
 
-SCG Router returns `collaboration_plaintext` calls to the canonical
+Router returns `collaboration_plaintext` calls to the canonical
 `collaboration` name with readable delivery preserved. A canonical name in the
 execution record is expected, not a failed selection. Judge dispatch by the
 returned child ID or task name, or an actual rejection. Do not cancel an accepted

@@ -1,11 +1,11 @@
-# Router install prompt for your agent
+# Softcom AI install prompt for your agent
 
 Use the approved staff download at `https://hub.softwarecombined.com/install`.
 Choose the native installer for your computer. Windows uses the EXE and
 needs no separate Codex CLI, Python install or PATH change.
 Give your agent this prompt before starting setup:
 
-> Set up Softcom Router through the current approved staff instructions.
+> Set up Softcom AI through the current approved staff instructions.
 > Setup connects the assistants it finds on this computer (Codex, Claude Code
 > and Claude desktop), so do not ask which ones to connect. Keep my existing
 > subscriptions as the default and preserve other clients and saved choices.
@@ -13,11 +13,12 @@ Give your agent this prompt before starting setup:
 > Use the native installer for my computer.
 > You can download, open and navigate the supported app within my authorisation.
 > Leave credentials, assistant preferences, licence and security decisions to me.
-> If Router is already installed, open its permanent Softcom Router app.
+> If Softcom AI is already installed, open it. Earlier versions are called
+> Softcom Router.
 > Read its status first. Use Repair for a diagnosed fault or to connect
 > a newly installed assistant. Do not create a parallel installation
 > or download Codex again merely because command lookup cannot find it.
-> Store Codex includes the supported setup tool; Router must discover it.
+> Store Codex includes the supported setup tool; Softcom AI must discover it.
 >
 > When setup needs a key, guide me through Microsoft work sign-in to Softcom Hub
 > in the secure setup window when my organisation enables that route.
@@ -36,7 +37,7 @@ Give your agent this prompt before starting setup:
 > exact blocker and the next action without claiming setup is complete.
 >
 > Verify the connected assistants, installed SC plugins and automatic updates
-> through Softcom Router's Check setup. Follow the current Router management
+> through Softcom AI's Check setup. Follow the current manage-router
 > skill and retained troubleshooting guide for read-only status diagnostics.
 > Use the retained interpreter and tools, without guessing paths or commands.
 > Handle missing model access through Set up model access before a test reply.
@@ -47,7 +48,7 @@ Give your agent this prompt before starting setup:
 > session open unless I choose otherwise.
 
 Use the native installer and permanent app on Windows, macOS and Linux.
-Keep the existing Router home and channel. An installed assistant does not
+Keep the app's existing settings folder (Router home) and channel. An installed assistant does not
 need another download. An unclear discovery result needs diagnosis.
 
 Updates are automatic every four hours from the public feed.

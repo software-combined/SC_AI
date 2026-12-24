@@ -66,10 +66,10 @@ impl ksni::Tray for RouterMenu {
         }
         "com.softwarecombined.router.menu".into()
     }
-    fn title(&self) -> String { "Softcom Router".into() }
+    fn title(&self) -> String { "Softcom AI".into() }
     fn icon_name(&self) -> String { self.icon.clone() }
     fn tool_tip(&self) -> ksni::ToolTip {
-        ksni::ToolTip { title: "Softcom Router".into(), description: self.snapshot.status.clone(),
+        ksni::ToolTip { title: "Softcom AI".into(), description: self.snapshot.status.clone(),
                        ..Default::default() }
     }
     fn menu(&self) -> Vec<MenuItem<Self>> { items(&self.snapshot.menu) }

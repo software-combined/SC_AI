@@ -49,7 +49,7 @@ class DesktopTests(unittest.TestCase):
                      detected=dict(codex=True, claude=True), version='1.7.0')
         rows = pages.tray(facts)['menu']
         self.assertEqual([(r['label'], r['action']) for r in rows if r['action']], [
-            ('Open Softcom Router', 'app.overview'), ('About', 'app.updates'),
+            ('Open Softcom AI', 'app.overview'), ('About', 'app.updates'),
             ('Restart', 'router.restart'), ('Quit', 'menu.quit')])
         self.assertFalse(any(r['checked'] or r['children'] for r in rows))
         facts.update(key_status='needed', update=dict(required_action='update', latest_known_version='1.7.2'))

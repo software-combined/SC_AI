@@ -98,7 +98,7 @@ class Progress:
         self.process = None
         self.home = home
         self.cancelled = False
-        self.text = text or ('Setting up Softcom Router\n\nThis can take a few minutes. '
+        self.text = text or ('Setting up Softcom AI\n\nThis can take a few minutes. '
                              'Cancel closes setup after the current step finishes.')
         self.button = button
 

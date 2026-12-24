@@ -1,5 +1,9 @@
 # Changelog
 
+## scg-agent-factory 1.3.1, scg-subagents 0.10.1, scg-chat-spend 0.1.5, scg-codebase-readiness 0.1.13, scg-delivery-velocity 0.2.1, scg-n8n 0.1.2, scg-optimise-ci 0.4.1, scg-ponytail 0.1.6, scg-prototypes 0.1.7, scg-review 0.7.13, scg-security-audit 0.4.1, scg-documentation 0.1.6 and scg-finance 0.2.1 (2026-12-24)
+
+- Name the app Softcom AI, formerly SCG Router. "Router" now means only its model-routing service.
+
 ## scg-optimise-ci 0.4.0 (2026-12-24)
 
 - New guide for releases: a push to the release branch goes live by itself. The user decides which

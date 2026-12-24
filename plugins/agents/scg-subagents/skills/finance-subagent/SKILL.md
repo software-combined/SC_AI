@@ -45,5 +45,5 @@ The deliverable cites its sources (record ids, report names, periods), shows
 inputs beside every computed variance, and states preliminary or final with
 the data-as-of time. Verify material figures yourself before acting on them.
 
-This plugin ships with the SCG router, which delivers and refreshes it; see
+This plugin ships with Softcom AI, which delivers and refreshes it; see
 [automatic updates](../optimal-subagents/references/updates.md).

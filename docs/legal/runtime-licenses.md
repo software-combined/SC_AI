@@ -93,6 +93,9 @@ behalf, as with that switch. Installations that received the runtime before
 this step did not see the terms.
 
 The repository owner approved the terms text as written on 20 October 2026.
+On 24 December 2026 Brent Maxwell, with the repository owner's authority,
+approved changing the product name in it from SCG Router to Softcom AI. Nothing
+else in it changed.
 Every stable release publishes `bootstrap.ps1`, and every release ships the
 notice, so any later change to the terms needs the owner's approval before it
 merges.

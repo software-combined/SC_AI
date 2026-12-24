@@ -3,7 +3,7 @@
 Native Windows gets the receipt gate through the same shared adapter as
 macOS/Linux: Git for Windows runs the Bash hooks, and the helper interpreter
 is an explicit absolute path. Windows defaults to the runtime shipped by the
-SCG router and never searches PATH; a POSIX install that predates the setting
+Softcom AI and never searches PATH; a POSIX install that predates the setting
 keeps the historical python3. Everything here stays in a temp directory.
 """
 from __future__ import annotations

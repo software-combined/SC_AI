@@ -80,7 +80,7 @@ class WarningDeliveryTests(unittest.TestCase):
         self.owner.repair.assert_called_once_with(self.home)
         self.assertEqual(self.state.read_bytes(), self.before)
         text = self.dialog.confirm_result.call_args.args[0]
-        self.assertEqual(text, 'Softcom Router could not finish its update check.\n'
+        self.assertEqual(text, 'Softcom AI could not finish its update check.\n'
                          'Finish active work before you repair.')
 
     def test_later_uses_the_daily_limit_without_clearing_pending_state(self):
@@ -171,7 +171,7 @@ class WarningDialogTests(unittest.TestCase):
                 self.assertTrue(dialog.confirm_result('Repair updates?', run=run,
                                                      labels=('Repair now', 'Later')))
                 text = ' '.join(run.call_args.args[0])
-                for expected in ('Repair now', 'Later', 'Softcom Router', 'router-icon.png'):
+                for expected in ('Repair now', 'Later', 'Softcom AI', 'router-icon.png'):
                     self.assertIn(expected, text)
 
 
@@ -207,14 +207,14 @@ class WarningMenuTests(unittest.TestCase):
         doc = model.menu(self.facts(), available='1.3.2.185')
         text = json.dumps(doc)
         for label in ('Running version 1.2.6.174', 'Latest known beta version 1.3.2.185',
-                      'Updates need repair', 'Assistant connections need repair', 'Router controls need repair'):
+                      'Updates need repair', 'Assistant connections need repair', 'App controls need repair'):
             self.assertIn(label, text)
         actions = dict(model.chooser(doc['menu'])[1])
         self.assertIn('Repair now', actions['setup.resume'])
         self.assertNotIn('updates.install', actions)
         facts = self.facts()
         facts['update']['component_repairs'] = {'controls_launchers': 'failed'}
-        self.assertIn('Router controls need repair', json.dumps(model.menu(facts)))
+        self.assertIn('App controls need repair', json.dumps(model.menu(facts)))
 
     def test_window_check_cache_is_bound_to_installed_version_channel_and_source(self):
         model, facts = module('desktop_model'), self.facts()

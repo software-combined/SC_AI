@@ -14,7 +14,7 @@ def question(names, removing):
     action = 'Remove connection' if removing else 'Connect'
     heading = f'Remove the connection for {title}?' if removing else f'Connect {title}?'
     detail = ('Restore previous settings. Keep saved keys, other connections and the Router service.' if removing
-              else 'Use Softcom Router with your saved model settings.')
+              else 'Use Softcom AI with your saved model settings.')
     return heading + '\n\n' + detail + ' Finish active tasks and close the affected apps first.', (action, 'Cancel')
 
 

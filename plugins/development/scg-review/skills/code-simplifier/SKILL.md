@@ -5,7 +5,7 @@ description: Code simplification pass that improves clarity, consistency, and ma
 
 # Code Simplifier
 
-This bundled skill ships with the SCG router, which delivers and refreshes it;
+This bundled skill ships with Softcom AI, which delivers and refreshes it;
 see [automatic updates](../../references/updates.md). There is no per-plugin
 updater to configure. Respect explicit read-only scope.
 

@@ -14,7 +14,7 @@ def question(action, clients, paused=False):
     apps = apps or 'Your apps'
     if action == 'router.stop':
         return ('Stop the background service?\n\n' + apps + ' will stay open. '
-                'Active tasks may fail. Requests through Softcom Router will fail until you choose Start in Settings. '
+                'Active tasks may fail. Requests through Softcom AI will fail until you choose Start in Settings. '
                 'Direct connections are unaffected.\n\n'
                 'Automatic updates will pause too. Wait for active tasks to finish before stopping.',
                 ('Stop service', 'Cancel'))
@@ -27,9 +27,9 @@ def question(action, clients, paused=False):
                 ('Quit app', 'Cancel'))
     if action == 'router.restart':
         if not names:
-            return ('Restart Softcom Router?\n\nA request is in progress. Restarting now may interrupt it. '
+            return ('Restart Softcom AI?\n\nA request is in progress. Restarting now may interrupt it. '
                     'Wait for it to finish before restarting.', ('Restart', 'Cancel'))
-        return ('Restart Softcom Router?\n\n' + apps + ' will stay open. '
+        return ('Restart Softcom AI?\n\n' + apps + ' will stay open. '
                 'A reply or the next step of a task may fail during restart.\n\n'
                 'Wait for active tasks to finish before restarting.', ('Restart', 'Cancel'))
     raise ValueError('Unknown desktop action')
@@ -74,7 +74,7 @@ def confirm(action, home, dialog):
                 return True
             if active is None:
                 return dialog.confirm_result(
-                    'Restart Softcom Router?\n\nRouter couldn’t check for active requests. '
+                    'Restart Softcom AI?\n\nIt couldn’t check for active requests. '
                     'Restarting may interrupt work in progress.', home, labels=('Restart', 'Cancel')) is True
     text, labels = question(action, clients, os.path.lexists(home / 'service-paused'))
     return dialog.confirm_result(text, home, labels=labels) is True
@@ -132,21 +132,21 @@ def change(home, action, service, backend):
 def restart(args, service, backend):
     home = Path(args.home).expanduser()
     if args.dry_run:
-        print('would restart Softcom Router')
+        print('would restart Softcom AI')
         return 0
     if os.path.lexists(home / 'service-paused'):
         raise SystemExit('Choose Start in Settings first.')
     release = service.current_release_dir(home)
     if release is None:
-        raise SystemExit('Softcom Router needs setup before it can restart.')
+        raise SystemExit('Softcom AI needs setup before it can restart.')
     state = json.loads((home / 'mixed-router-state.json').read_text())
     python = service.find_python(args.python or sys.executable)
     if not python:
-        raise SystemExit('Softcom Router needs repair before it can restart.')
+        raise SystemExit('Softcom AI needs repair before it can restart.')
     # The repair lifecycle waits for the old process to leave. Same-version
     # health after TERM alone could accept the process that is still draining.
     backend.install(python, home, state, release, None)
     if not service.wait_version(state, service.current_version(home)):
-        raise SystemExit('Softcom Router did not restart. Choose Repair.')
-    print('Softcom Router restarted')
+        raise SystemExit('Softcom AI did not restart. Choose Repair.')
+    print('Softcom AI restarted')
     return 0
