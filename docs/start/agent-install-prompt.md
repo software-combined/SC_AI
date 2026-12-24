@@ -37,7 +37,7 @@ Give your agent this prompt before starting setup:
 > exact blocker and the next action without claiming setup is complete.
 >
 > Verify the connected assistants, installed SC plugins and automatic updates
-> through Softcom AI's Check setup. Follow the current Router management
+> through Softcom AI's Check setup. Follow the current manage-router
 > skill and retained troubleshooting guide for read-only status diagnostics.
 > Use the retained interpreter and tools, without guessing paths or commands.
 > Handle missing model access through Set up model access before a test reply.
@@ -48,7 +48,7 @@ Give your agent this prompt before starting setup:
 > session open unless I choose otherwise.
 
 Use the native installer and permanent app on Windows, macOS and Linux.
-Keep the existing Router home and channel. An installed assistant does not
+Keep the existing settings folder and channel. An installed assistant does not
 need another download. An unclear discovery result needs diagnosis.
 
 Updates are automatic every four hours from the public feed.

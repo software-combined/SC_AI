@@ -61,7 +61,7 @@ class InstallationRecoveryTests(unittest.TestCase):
         shortcuts = SimpleNamespace(snapshot=lambda _: dict(bindings),
             restore=lambda _, saved: (bindings.clear(), bindings.update(saved)),
             fingerprint=lambda _: dict(bindings), verify=mock.Mock())
-        def install(home, retained, python):
+        def install(home, retained, python, *, previous):
             (home / 'setup-current').write_text(retained.name)
             bindings['version'] = json.loads((retained / 'installer.json').read_text())['version']
         shortcuts.install = mock.Mock(side_effect=install)

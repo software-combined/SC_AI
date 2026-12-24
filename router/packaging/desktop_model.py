@@ -35,7 +35,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
     changing = not busy
     power = facts.get('service_state')
     paused = power in ('stopped', 'interrupted')
-    controls = [('router.restart', 'Restart Router')]
+    controls = [('router.restart', 'Restart Softcom AI')]
     if paused or power == 'offline':
         controls = [('router.start', 'Start background service')]
     elif power == 'running':
@@ -84,7 +84,7 @@ def menu(facts, *, busy=None, available=None, checked_update=None):
         # An update the service has not started yet; a restart starts it.
         updates.append(item('Running version ' + running, enabled=False))
         if not repair and version != 'Unknown':
-            updates.append(item('Restart Router to use version ' + version, 'router.restart',
+            updates.append(item('Restart Softcom AI to use version ' + version, 'router.restart',
                                 enabled=changing))
     if repair or latest != version:
         updates.append(item('Latest known ' + update.get('channel', 'stable') + ' version ' + latest,

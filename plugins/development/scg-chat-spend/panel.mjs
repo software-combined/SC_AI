@@ -706,7 +706,7 @@ export function connect(win, doc, render) {
     initializing = true;
     try {
       await call("ui/initialize", {
-        protocolVersion: "2026-01-26", appInfo: { name: "Chat spend", version: "0.1.4" }, appCapabilities: {},
+        protocolVersion: "2026-01-26", appInfo: { name: "Chat spend", version: "0.1.5" }, appCapabilities: {},
       });
       if (!closed) {
         ready = true;

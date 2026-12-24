@@ -12,6 +12,7 @@ from native_payload import OwnershipConflict, load, metadata
 BUNDLE_ID = 'com.softwarecombined.router.setup'
 NAME = 'Softcom AI'
 OLD_NAMES = ('SCG Router', 'Softcom Router')
+RENAMED_IN = '1.7.33'  # The first version that knows the current name.
 WINDOWS_LINKS = (NAME + '.lnk', 'Uninstall ' + NAME + '.lnk')
 # Written after a successful removal. A running menu exits when it appears, and
 # opening Softcom AI shows setup again. Installing entry points clears it.
@@ -86,7 +87,8 @@ def _desktop_arg(value):
     return '"' + text + '"'
 
 
-def install(home, resources, python, run=subprocess.run):
+def install(home, resources, python, run=subprocess.run, *, previous=None):
+    """`previous` is the version an unfinished Windows update replaces, if any."""
     home, resources = Path(home), Path(resources)
     atomic = load('atomic_write')
     (home / REMOVED).unlink(missing_ok=True)
@@ -95,7 +97,7 @@ def install(home, resources, python, run=subprocess.run):
     if sys.platform == 'darwin':
         _mac_app(home, python, run)
     elif sys.platform == 'win32':
-        _windows(home, resources, python, run)
+        _windows(home, resources, python, run, previous)
     else:
         _linux(home, resources, python, atomic)
     helper = resources / 'control' / ('scg-router-menu.exe' if os.name == 'nt' else 'scg-router-menu')
@@ -131,7 +133,15 @@ def _start_menu():
     return Path(os.environ['APPDATA']) / 'Microsoft/Windows/Start Menu/Programs/Software Combined'
 
 
-def _windows(home, resources, python, run):
+def _new_link(directory, name, previous):
+    """The path to write. An updater from before the rename looks for a missing link by its older name."""
+    path = _launcher(directory, name)
+    if previous not in (None, '0.0.0') and not path.exists() and load('bundle').newer(RENAMED_IN, previous):
+        return _older(directory, name)[0]
+    return path
+
+
+def _windows(home, resources, python, run, previous=None):
     directory = _start_menu()
     directory.mkdir(parents=True, exist_ok=True)
     pythonw = Path(python).with_name('pythonw.exe')
@@ -142,7 +152,7 @@ def _windows(home, resources, python, run):
     for name, arguments in zip(WINDOWS_LINKS, ([launch], [launch, '--action', 'remove'])):
         script += ("$s=$w.CreateShortcut(%s);$s.TargetPath=%s;$s.Arguments=%s;"
                    "$s.WorkingDirectory=%s;$s.IconLocation=%s;$s.Save();"
-                   % (_quote(_launcher(directory, name)), _quote(pythonw),
+                   % (_quote(_new_link(directory, name, previous)), _quote(pythonw),
                       _quote(subprocess.list2cmdline([str(item) for item in arguments])),
                       _quote(home), _quote(icon)))
     # Settings > Apps lists this per-user entry; its Uninstall runs the same removal.

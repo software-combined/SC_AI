@@ -23,7 +23,7 @@ session. A successful installation alone does not prove either result.
 The app shows the running version, latest verified version for your
 channel and last successful check. Update, assistant-connection and controls
 warnings stay separate from routing health. A failed update remains visible
-even if Router can still answer requests.
+even if the Router can still answer requests.
 
 **Repair now / Later** appears after a blocked update, two consecutive failures
 or two missed four-hour intervals plus 15 minutes. A displayed prompt appears

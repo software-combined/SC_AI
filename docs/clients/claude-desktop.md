@@ -99,7 +99,7 @@ to recover the old attachment and return to the subscription. A recovery
 conflict keeps the saved data and leaves Claude closed; contact IT.
 Recovery finishes the subscription selection before clearing its pending marker.
 Scheduled update status does not block it, but changed connection settings do.
-Recover before setup, repair or rolling back Router. Then choose OpenRouter again to switch;
+Recover before setup, repair or rolling back Softcom AI. Then choose OpenRouter again to switch;
 recovery does not count as that switch.
 Scheduled updates wait for recovery without counting the hold as a failed release.
 Finished archives are retained evidence, not an automatic restore option. IT

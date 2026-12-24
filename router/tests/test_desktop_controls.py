@@ -143,7 +143,7 @@ class DesktopControlsTests(unittest.TestCase):
         labels = dict(options)
         self.assertEqual((labels['codex.openrouter'], labels['claude.openrouter'], labels['claude.open']),
                          ('Codex: switch to OpenRouter', 'Claude: switch to OpenRouter', 'Open Claude'))
-        self.assertEqual(labels['router.restart'], 'Restart Router to use version 1.3.5.190')
+        self.assertEqual(labels['router.restart'], 'Restart Softcom AI to use version 1.3.5.190')
         self.assertEqual(labels['startup.toggle'], 'Turn off start at sign-in')
         for action in ('setup.add', 'setup.remove', 'updates.install', 'help.support'):
             self.assertIn(action, labels)

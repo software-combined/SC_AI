@@ -33,5 +33,5 @@ skills or automatically rewrite AGENTS.md during plugin installation.
 
 This plugin ships with Softcom AI, which delivers and refreshes it; see the
 bundled [update guide](../../references/updates.md). There is no per-plugin
-updater or schedule to configure: an up-to-date router already carries the
+updater or schedule to configure: an up-to-date app already carries the
 current skills. Respect explicit read-only scope.

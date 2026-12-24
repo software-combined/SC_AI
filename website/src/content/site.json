@@ -565,7 +565,7 @@
       {
         "domain": "development",
         "plugin": "scg-openrouter",
-        "name": "Manage Router",
+        "name": "Manage Softcom AI",
         "body": "Sets up, checks, repairs, updates or removes Softcom AI on request."
       },
       {

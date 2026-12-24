@@ -36,6 +36,8 @@ Source: "{#ResourcesDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsu
 
 [InstallDelete]
 ; Earlier names of the group and shortcut below.
+Type: files; Name: "{userprograms}\SCG Router\Install SCG Router.lnk"
+Type: dirifempty; Name: "{userprograms}\SCG Router"
 Type: files; Name: "{userprograms}\Softcom Router\Install Softcom Router.lnk"
 Type: dirifempty; Name: "{userprograms}\Softcom Router"
 

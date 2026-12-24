@@ -128,3 +128,23 @@ class RenameTests(unittest.TestCase):
             self.assertEqual(found(), old)
             self.assertEqual(owner.reconcile(home, service, None), 'inactive')
             self.assertEqual(found(), {'Softcom AI.lnk': b'open', 'Uninstall Softcom AI.lnk': b'remove'})
+
+    def test_an_update_from_before_the_rename_creates_missing_shortcuts_under_an_older_name(self):
+        shortcuts = module('native_shortcuts')
+        names = ('Softcom Router.lnk', 'Uninstall Softcom Router.lnk')
+        with tempfile.TemporaryDirectory() as temporary:
+            menu = Path(temporary)
+            def write(previous):
+                return [shortcuts._new_link(menu, name, previous).name for name in shortcuts.WINDOWS_LINKS]
+            old = ['SCG Router.lnk', 'Uninstall SCG Router.lnk']
+            for previous in ('1.3.21.215', '1.7.32', '1.7.32.900'):
+                self.assertEqual(write(previous), old)
+            for previous in (None, '0.0.0', '1.7.33', '1.7.33.1', '1.8.0'):
+                self.assertEqual(write(previous), list(shortcuts.WINDOWS_LINKS))
+            (menu / names[0]).touch()  # One present, one deleted by the user.
+            self.assertEqual(write('1.7.32'), [names[0], old[1]])
+            (menu / old[1]).touch()
+            # Every version up to 1.7.32 looks for SCG Router first, then Softcom Router.
+            with mock.patch.object(shortcuts, '_start_menu', return_value=menu):
+                shortcuts.rename_windows()
+            self.assertEqual({path.name for path in menu.iterdir()}, set(shortcuts.WINDOWS_LINKS))

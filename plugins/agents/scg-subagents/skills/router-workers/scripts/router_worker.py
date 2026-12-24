@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run one task on a router model as a headless Claude Code worker.
 
-The local Softcom AI Router serves approved OpenRouter models to Claude Code, but a
+The Router in Softcom AI serves approved OpenRouter models to Claude Code, but a
 Claude desktop Code session in the subscription profile talks to Anthropic
 directly, so its own subagents cannot use them. This starts a separate
 `claude -p` process pointed at the router, isolated from the caller's

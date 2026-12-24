@@ -254,7 +254,7 @@ def complete(home, prepared, backend):
         raise ValueError('Installation target did not match')
     if not backend.ensure_serving(home, backend.state(home), doc['target']):
         raise ValueError('Installation health did not match')
-    load('native_shortcuts').install(home, resources, python)
+    load('native_shortcuts').install(home, resources, python, previous=doc['previous'])
     load('native_shortcuts').verify(home, resources, python)
     backend.preserve_cohort(home, doc['tasks'], str(python))
     if not backend.runtime_matches(str(python), home):

@@ -137,7 +137,7 @@ class DesktopReopenTests(unittest.TestCase):
         dialog.choose.assert_called_once()
         self.assertEqual(dialog.choose.call_args.kwargs['labels'], ('Run action', 'Close'))
         execute.assert_called_once()
-        dialog.message.assert_called_once_with('Restart Router completed.')
+        dialog.message.assert_called_once_with('Restart Softcom AI completed.')
 
     def test_control_window_buttons_keep_a_safe_close_action_on_every_platform(self):
         dialog = module('client_dialog')

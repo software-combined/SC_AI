@@ -7,7 +7,7 @@ description: >
   settings or handles model keys.
 ---
 
-# Manage Router
+# Manage Softcom AI
 
 The router is one local service per operating-system user. This plugin is an
 optional shortcut to the same installer staff use. It does not own installation
