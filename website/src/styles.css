@@ -211,24 +211,26 @@ legend { font: 600 0.75rem/1.2 var(--body); letter-spacing: 0.08em; text-transfo
   transform: rotateY(calc(-13deg + var(--tilt-x, 0) * 10deg)) rotateX(calc(7deg + var(--tilt-y, 0) * -8deg));
 }
 .mock { border: 1px solid #30364f; border-radius: 12px; background: #0c0e17; color: #f7f7f8; font-size: clamp(0.62rem, 1.05vw, 0.875rem); box-shadow: 0 24px 60px rgb(0 0 0 / 0.45); overflow: hidden; }
-.window-bar { display: flex; align-items: center; gap: 0.5em; padding: 0.8em 1em; background: #151829; border-bottom: 1px solid #30364f; color: #abb2c4; }
-.window-bar i { width: 0.75em; height: 0.75em; border-radius: 50%; background: #30364f; }
+/* The app window follows the desktop app's dark palette in docs/DESIGN.md. */
+.mock.window { border-color: #3a3936; background: #000000; color: #f4f1ea; }
+.window-bar { display: flex; align-items: center; gap: 0.5em; padding: 0.8em 1em; background: #101010; border-bottom: 1px solid #3a3936; color: #cfcac0; }
+.window-bar i { width: 0.75em; height: 0.75em; border-radius: 50%; background: #3a3936; }
 .window-bar span { margin-left: 0.8em; font-weight: 500; }
 .window-body { display: grid; grid-template-columns: 11.5em 1fr; min-height: 24em; }
-.rail { display: flex; flex-direction: column; gap: 0.3em; padding: 1.2em 0.8em; background: #151829; border-right: 1px solid #30364f; }
+.rail { display: flex; flex-direction: column; gap: 0.3em; padding: 1.2em 0.8em; background: #101010; border-right: 1px solid #3a3936; }
 .rail img { width: 2.2em; height: 2.2em; margin: 0 0 0.8em 0.6em; }
-.rail-item { padding: 0.65em 0.9em; border-radius: 8px; color: #abb2c4; }
-.rail-item.current { background: #682747; color: #ffb2d1; font-weight: 600; }
-.status { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 0.5em; padding: 0.45em 0.8em; border-radius: 999px; background: #12312e; color: #35c08d; font-size: 0.9em; font-weight: 600; }
+.rail-item { padding: 0.65em 0.9em; border-radius: 8px; color: #cfcac0; }
+.rail-item.current { background: #302b19; color: #ffe97a; font-weight: 600; }
+.status { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 0.5em; padding: 0.45em 0.8em; border-radius: 999px; background: #143328; color: #9edbb6; font-size: 0.9em; font-weight: 600; }
 .status::before { content: ""; width: 0.55em; height: 0.55em; border-radius: 50%; background: currentColor; }
 .page { display: flex; flex-direction: column; gap: 1em; padding: 1.5em; align-items: flex-start; }
 .page-title { font: 500 1.75em/1.1 var(--display); letter-spacing: -0.02em; }
-.harness { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1em; padding: 1.1em; background: #171926; border: 1px solid #30364f; border-radius: 10px; }
+.harness { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1em; padding: 1.1em; background: #1c1c1c; border: 1px solid #3a3936; border-radius: 10px; }
 .harness strong { font-size: 1.1em; margin-right: 0.7em; }
-.harness .state { color: #35c08d; font-weight: 600; font-size: 0.9em; }
-.harness small { display: block; color: #abb2c4; margin-top: 0.35em; font-size: 0.9em; }
-.mock-button { flex: none; padding: 0.7em 1em; border: 1px solid #69769b; border-radius: 8px; font-weight: 500; white-space: nowrap; }
-.mock-button.quiet { color: #abb2c4; }
+.harness .state { color: #9edbb6; font-weight: 600; font-size: 0.9em; }
+.harness small { display: block; color: #cfcac0; margin-top: 0.35em; font-size: 0.9em; }
+.mock-button { flex: none; padding: 0.7em 1em; border: 1px solid #736f67; border-radius: 8px; font-weight: 500; white-space: nowrap; }
+.mock-button.quiet { color: #cfcac0; }
 .mock.spend { position: absolute; right: 0; bottom: 0; width: 44%; padding: 1.3em; background: #171926; transform: translateZ(70px); display: grid; gap: 0.9em; }
 .spend-top { display: grid; gap: 0.2em; }
 .spend-top span { color: #abb2c4; font-weight: 500; }
