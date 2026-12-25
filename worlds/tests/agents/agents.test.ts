@@ -82,10 +82,12 @@ for (const kind of ['codex', 'claude'] as const) {
       const { stack } = await start([]);
       after(() => stack.close());
       const pidFile = path.join(stack.project, 'pids');
-      // Only Linux can also find a program that detached itself.
-      const job = process.platform === 'linux' ? `(setsid sleep 300 & echo $! >> ${pidFile}); exec sleep 300`
-        : `sleep 300 & echo $! >> ${pidFile}; wait`;
-      stack.models[kind]!.push({ run: `sh -c 'echo $$ >> ${pidFile}; ${job}'` });
+      // Only Linux can also find a program that detached itself. Windows has no sh, and its shells number programs their own way.
+      const script = path.join(stack.folder, 'job.cjs').replaceAll('\\', '/');
+      fs.writeFileSync(script, `const child = require('node:child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 300000)']);
+        require('node:fs').writeFileSync(${JSON.stringify(pidFile)}, process.pid + '\\n' + child.pid);`);
+      stack.models[kind]!.push({ run: process.platform === 'linux'
+        ? `sh -c 'echo $$ >> ${pidFile}; (setsid sleep 300 & echo $! >> ${pidFile}); exec sleep 300'` : `node ${script}` });
       await stack.send({ type: 'send', agentId: id, text: 'Start the long job' });
       const pids = await until(() => {
         const list = fs.existsSync(pidFile) ? fs.readFileSync(pidFile, 'utf8').trim().split('\n').map(Number) : [];

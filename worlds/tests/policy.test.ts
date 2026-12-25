@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { createMask } from '../src/masks.ts';
 import { checkCommand, checkFileWrite, checkTool } from '../src/policy.ts';
+import { plainCommand } from '../src/agents/host.ts';
 import { spoken } from '../src/world.ts';
 
 const project = '/home/person/projects/shop';
@@ -58,4 +59,11 @@ it('speaks plainly and briefly', () => {
   assert.equal(spoken('## Done\n\nThe **page** is [ready](http://x).\n```js\nlet a\n```\n- Next: `tests`.'), 'Done The page is ready. Next: tests.');
   assert.ok(spoken('This is a long sentence that carries on. '.repeat(30)).length <= 300);
   assert.equal(spoken(''), '');
+});
+
+it('shows a command without the shell that Codex adds', () => {
+  for (const shell of ['/bin/bash -lc', String.raw`"C:\Program Files\PowerShell\7\pwsh.exe" -Command`, 'powershell.exe -NoProfile -Command']) {
+    assert.equal(plainCommand(`${shell} 'npm test; npm run build'`), 'npm test; npm run build');
+  }
+  assert.equal(plainCommand('pwsh.exe -EncodedCommand abc'), 'pwsh.exe -EncodedCommand abc');
 });
