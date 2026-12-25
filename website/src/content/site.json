@@ -443,7 +443,7 @@
             "body": "Chooses a suitable model for each task and coordinates delegation, with a second opinion before high-impact fixes."
           },
           {
-            "name": "Optimise CI",
+            "name": "Optimise CI/CD",
             "body": "Diagnoses slow, failing, flaky or costly pipelines and lets each push to the release branch go live by itself, while protecting regression tests and coverage. A person still decides on changes that are hard to undo."
           }
         ]
@@ -541,7 +541,7 @@
       {
         "domain": "development",
         "plugin": "scg-optimise-ci",
-        "name": "Optimise CI",
+        "name": "Optimise CI/CD",
         "body": "Diagnoses CI failures, cuts cost and waiting, releases on every push and protects test coverage."
       },
       {
