@@ -12,7 +12,9 @@ def activity(action):
     return {'updates.review': 'Checking for updates…', 'updates.install': 'Updating…',
             'router.start': 'Starting…', 'router.stop': 'Stop requested…',
             'router.restart': 'Restart requested…', 'menu.quit': 'Confirm quit…',
-            'setup.key': 'Connecting…'}.get(action, 'Working…')
+            'worlds.install': 'Installing Worlds…', 'worlds.update': 'Updating Worlds…',
+            'worlds.enable': 'Turning on Worlds…', 'worlds.disable': 'Turning off Worlds…',
+            'worlds.remove': 'Removing Worlds…', 'setup.key': 'Connecting…'}.get(action, 'Working…')
 
 
 def tick(state, request, send):

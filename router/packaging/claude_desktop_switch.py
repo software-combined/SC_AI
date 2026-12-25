@@ -155,6 +155,8 @@ def switch(home, *, run=subprocess.run, policy_check=None, action='switch',
         raise SwitchError('Unknown Claude action.')
     if _service.fcntl is None and _service.msvcrt is None:
         raise SwitchError('Claude could not be opened safely. Try again.')
+    if action == 'switch' and _load('worlds_service').turned_on(home):  # Its agent looks like an open Claude.
+        raise SwitchError('Turn off Worlds in Services first. Its agents use the same assistant programs.')
     with _service.install_lock(home) as installation:
         if not installation:
             raise SwitchError('Softcom AI is already updating or switching. Try again shortly.')

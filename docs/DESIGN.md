@@ -53,9 +53,11 @@ Normal text needs at least 4.5 to 1 contrast. Focus indicators need at least
   together. Use themed radio buttons and switches so the macOS system
   appearance cannot obscure text in the opposite app theme. Use a switch
   for a persistent on or off preference.
-- Preserve the page order **Harnesses**, **Providers**, **Settings**, **Support**,
-  **About**. Keep both harnesses visible and distinguish missing, disabled
+- Preserve the page order **Harnesses**, **Providers**, **Services**, **Settings**,
+  **Support**, **About**. Keep both harnesses visible and distinguish missing, disabled
   and enabled installations. Show only configured providers before **Add provider**.
+- **Services** holds optional extras. Leave each one uninstalled and switched off
+  until the person chooses it, and show only the actions that work in its state.
 - Use **System** on first run. Apply the same saved appearance to setup, dialogs
   and the main window. Respect native window frames, menus and permission prompts.
 
@@ -66,6 +68,7 @@ Normal text needs at least 4.5 to 1 contrast. Focus indicators need at least
 | Colours, buttons, indicators, cards or icons | `desktop_theme.py` | Check both themes and keyboard focus |
 | Navigation, window geometry or reusable rows | `desktop_layout.py`, `desktop_window.py` | Switch every page and test narrow displays |
 | Page content or tray commands | `desktop_pages.py`, `desktop_control.py` | Keep command IDs and availability consistent |
+| Optional services | `desktop_pages.py`, `worlds_service.py` | Check every state in both themes, and that a phone reads the pairing code |
 | Questions, notices, progress and key entry | `desktop_prompt.py`, `client_dialog.py` | Check Cancel, Escape, close, default action and error recovery |
 | Native fallback and system integrations | `native_dialog.py`, `native/menu/` | Verify the platform icon, title and safe action |
 
