@@ -172,7 +172,7 @@ class SetupTests(unittest.TestCase):
         submit.assert_called_once_with(url, {'key': KEY}, opener=None)
         message.assert_not_called()
         text, labels = ask.call_args.args
-        self.assertIn('Softcom Router is installed', text)
+        self.assertIn('Softcom AI is installed', text)
         self.assertIn('Microsoft work account', text)
         self.assertIn('OpenRouter API key', text)
         self.assertEqual(labels, ('Enter API key', 'Later'))

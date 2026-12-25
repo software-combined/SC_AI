@@ -53,11 +53,11 @@ RETURN_OPENROUTER = ('Switch the ChatGPT app (Codex) back to OpenRouter models w
 DESTINATIONS = {variant: 'OpenRouter models' for variant in ROUTED_VARIANTS}
 DESTINATIONS[SWITCHED_BACK] = 'your ChatGPT subscription'
 MAC_ONLY = 'Switch Codex is available on Mac.'
-BUSY = 'Softcom Router is updating. Try again in a minute.'
-WAITING = 'Waiting for Softcom Router to finish an update. Cancel leaves Codex unchanged.'
+BUSY = 'Softcom AI is updating. Try again in a minute.'
+WAITING = 'Waiting for Softcom AI to finish an update. Cancel leaves Codex unchanged.'
 NOTHING_TO_SWITCH = ('The ChatGPT app (Codex) already uses OpenRouter models without a '
                      'ChatGPT subscription, so there is nothing to switch.')
-NOT_READY = ('Softcom Router is still checking which OpenRouter models your key can use. '
+NOT_READY = ('Softcom AI is still checking which OpenRouter models your key can use. '
              'Try again in a few minutes.')
 STAYED_OPEN = ('The ChatGPT app (Codex) did not close. Quit it from the ChatGPT menu, close '
                'any Codex sessions in Terminal, then open Switch Codex again.')
@@ -78,8 +78,8 @@ SIGNIN_FALLBACK = ('ChatGPT sign-in could not be verified. Try OpenRouter withou
 WINDOWS_STAYED_OPEN = 'Codex is still running. Finish active work, quit Codex, then try again.'
 WINDOWS_CLOSE = 'Codex will fully close. Running tasks will stop.'
 WINDOWS_RECOVER = 'Finish an earlier Codex switch? It will restart. ' + WINDOWS_CLOSE
-INSTALLATION_REQUIRED = 'Open Softcom Router and check setup in Support before switching Codex.'
-SERVING_NOT_READY = 'Softcom Router is not ready. Open Softcom Router, then try Switch Codex again.'
+INSTALLATION_REQUIRED = 'Open Softcom AI and check setup in Support before switching Codex.'
+SERVING_NOT_READY = 'Softcom AI is not ready. Open Softcom AI, then try Switch Codex again.'
 
 
 SwitchError = _transaction.SwitchError

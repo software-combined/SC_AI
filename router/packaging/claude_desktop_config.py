@@ -300,7 +300,7 @@ def attach(home, state, receipts, data_dir_override=None, env=None, *, python=No
     receipt. Returns the applied entry path written.
     """
     if os.path.lexists(Path(home) / '.claude-profile-rotation-pending.json'):
-        raise SystemExit('Choose Claude in Softcom Router to recover the saved profile before setup.')
+        raise SystemExit('Choose Claude in Softcom AI to recover the saved profile before setup.')
     data_dir = (Path(data_dir_override) if data_dir_override is not None
                 else user_data_dir(env))
     existing = receipts.read_receipt(home).get('clients', {}).get(CLIENT_KEY)

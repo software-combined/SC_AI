@@ -4,18 +4,22 @@ Removing the router, the operator commands and the platform service details.
 
 ## Uninstall
 
-On Windows, open Settings → Apps → Installed apps, choose **Softcom Router**, then
-**Uninstall**. The Start menu also has **Uninstall Softcom Router**. On every platform,
-Softcom Router offers **Settings → Remove…**. Each asks first;
+On Windows, open Settings → Apps → Installed apps, choose **Softcom AI**, then
+**Uninstall**. The Start menu also has **Uninstall Softcom AI**. On every platform,
+Softcom AI offers **Settings → Remove…**. Each asks first;
 **Cancel** changes nothing.
 
 Removal leaves Codex and terminal sessions open and restores their settings in place.
 It asks to close Claude desktop only while Claude uses OpenRouter, because that
 connection is switched back while Claude is closed. If an update is running,
 removal waits up to five minutes for it, then reports that nothing was removed.
-A successful removal closes the Softcom Router menu and removes its sign-in entry.
+A successful removal closes the Softcom AI menu and removes its sign-in entry.
 On Windows it also removes the Start menu entries and the Settings → Apps entry.
 The final message names any assistant to reopen.
+
+If you rolled back to a version from before the Softcom AI name, remove the app
+through **Settings → Remove…**. That version's command does not find the renamed
+Windows shortcuts.
 
 From the source checkout or installed release directory, run
 `python3.14 packaging/install.py --uninstall`. This stops and removes the

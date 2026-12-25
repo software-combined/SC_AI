@@ -4,7 +4,7 @@ Start with the checks in [troubleshooting](README.md).
 
 ## Claude desktop: switch to OpenRouter and back
 
-From 1.3, use **Softcom Router → Claude** to choose an explicit connection.
+From 1.3, use **Softcom AI → Claude** to choose an explicit connection.
 The [desktop menu](../start/desktop-menu.md) uses the same guarded switch owner described below.
 Native Windows and Linux desktop acceptance remains pending.
 
@@ -22,7 +22,7 @@ router installation, quit Claude normally, paste the [installed-tool path block]
 ```
 
 This attaches only Claude desktop and keeps other attached assistants in place.
-Claude stays on your Claude subscription until you choose **Softcom Router → Claude →
+Claude stays on your Claude subscription until you choose **Softcom AI → Claude →
 OpenRouter**. Claude then restarts on OpenRouter. The first switch sets up the OpenRouter profile; switch back and forth once to bring your saved Code tasks. Choose **Code**,
 a folder and an OpenRouter model. Send a short greeting and check that it replies. Re-running setup preserves an existing connection choice;
 it does not toggle between subscription and OpenRouter.
@@ -66,7 +66,7 @@ and start clean. Nothing from that earlier profile is shared into the new one.
 You can also return to your subscription without sharing the earlier tasks.
 If Claude asks you to open a Code task first, do that on your subscription so
 the current account can be verified. Do not delete account bindings or history.
-If recovery was interrupted, choose Claude in Softcom Router again. Recovery asks
+If recovery was interrupted, choose Claude in Softcom AI again. Recovery asks
 before restarting and returns to your subscription. A conflict retains the
 saved data and leaves Claude closed; contact IT rather than forcing it open.
 
@@ -79,7 +79,7 @@ Ask IT to add `--claude-mode none` to the install command. Then:
   matching Claude models on OpenRouter, or Claude Sonnet when one is missing.
   Restart it after setup.
 - Claude desktop opens on OpenRouter. **Claude subscription** is unavailable
-  in the Softcom Router app.
+  in the Softcom AI app.
 
 Setup stops with a message when your OpenRouter key cannot use Claude Sonnet.
 Ask IT to check the key. To add a subscription later, ask IT to run the

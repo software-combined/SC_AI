@@ -191,7 +191,7 @@ class ModelAccessTests(unittest.TestCase):
                     saved = next(row for row in rows if row['label'] == 'OpenRouter key: Saved')
                     self.assertFalse(saved['enabled'])
                     self.assertIsNone(saved['action'])
-                manage = next(row for row in rows if row['label'] == 'Manage Router')
+                manage = next(row for row in rows if row['label'] == 'Manage Softcom AI')
                 self.assertIn('setup.key', [row['action'] for row in manage['children']])
                 if key_status == 'needed':
                     self.assertEqual(dict(model.chooser(rows)[1])['setup.key'], access[0]['label'])

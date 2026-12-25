@@ -10,7 +10,7 @@ Router merges these before assigning tool names, then removes the promoted
 definition blocks from external requests. Conversation messages and paired
 tool results remain available; saved chat history is unchanged.
 
-If the error persists after updating Router, share the model name and safe
+If the error persists after updating Softcom AI, share the model name and safe
 `upstream_rejected` diagnostics with IT. Do not share raw chat or request bodies.
 Current schemas win. A saved schema can fill in a declaration that has none.
 The reproducer is `tools/probe_duplicate_tools.py`; it runs offline
@@ -49,7 +49,7 @@ A minimal HTTP request can pass because it does not request encrypted output.
 
 ## Codex Send button is greyed out or ChatGPT subscription access is unavailable
 
-Open Softcom Router and choose **Change connection** for Codex.
+Open Softcom AI and choose **Change connection** for Codex.
 During a limit, choose **OpenRouter without ChatGPT sign-in** and review
 the change. To sign in again, choose **OpenRouter with ChatGPT sign-in**
 or **ChatGPT + OpenRouter**.
@@ -83,10 +83,10 @@ These Windows commands do not provide the Mac helper's preservation of both chat
 & $RouterPython $RouterInstaller --python $RouterPython --home $RouterRoot --clients codex --openai-mode none --anthropic-mode $RouterClaudeRoute
 if ($LASTEXITCODE -ne 0) { throw 'The connection change failed. Stop and contact IT.' }
 & $RouterPython $RouterInstaller --python $RouterPython --home $RouterRoot --setup
-if ($LASTEXITCODE -ne 0) { throw 'Softcom Router did not restart. Stop and contact IT.' }
+if ($LASTEXITCODE -ne 0) { throw 'Softcom AI did not restart. Stop and contact IT.' }
 ```
 
-4. The second command restarts Softcom Router and opens its key window. If your key
+4. The second command restarts Softcom AI and opens its key window. If your key
    already works, choose **Cancel**; the connection change and restart still apply.
 5. Reopen Codex and start a new chat. Select a model labelled `· OpenRouter`, then send a short greeting.
 6. Check that Send works and that you receive a reply. OpenRouter charges your key.
@@ -98,7 +98,7 @@ from the same PowerShell window. Recreate the paths first if needed:
 & $RouterPython $RouterInstaller --python $RouterPython --home $RouterRoot --clients codex --openai-mode subscription --anthropic-mode $RouterClaudeRoute
 if ($LASTEXITCODE -ne 0) { throw 'The connection change failed. Stop and contact IT.' }
 & $RouterPython $RouterInstaller --python $RouterPython --home $RouterRoot --setup
-if ($LASTEXITCODE -ne 0) { throw 'Softcom Router did not restart. Stop and contact IT.' }
+if ($LASTEXITCODE -ne 0) { throw 'Softcom AI did not restart. Stop and contact IT.' }
 ```
 
 In the key window, choose **Cancel** if your key already works.
@@ -114,7 +114,7 @@ can take the key-window repair path without applying the client connection.
 If the menu is unavailable, run [setup and repair](../start/repair.md) to restore
 the current controls and shortcut first. Then follow the sign-in status and
 OpenRouter steps above. Do not rely on an outdated shortcut.
-You can also choose **Open Switch Codex** in the Router usage-limit notice.
+You can also choose **Open Switch Codex** in the Softcom AI usage-limit notice.
 Confirm the restart. Select an OpenRouter model and check that it replies.
 When subscription access returns, open **Switch Codex** again, confirm, and
 choose a subscription model after Codex reopens.

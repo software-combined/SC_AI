@@ -95,4 +95,4 @@ what, who and by when. Label proposed owners or dates.
   and fresh authorisation before resubmitting.
 
 Derived from Oracle NetSuite’s finance analyst skill under UPL 1.0.
-The SCG Router supplies [automatic updates](references/updates.md).
+Softcom AI supplies [automatic updates](references/updates.md).

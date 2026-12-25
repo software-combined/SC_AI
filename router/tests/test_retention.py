@@ -159,6 +159,8 @@ class RetentionTests(unittest.TestCase):
     def test_mac_and_linux_launchers_keep_their_pinned_runtime(self):
         old = self.path('setup', '1.0.1')
         for platform, target in [('darwin', 'Applications/Switch Codex.app/Contents/MacOS/Switch Codex'),
+                                 ('darwin', 'Applications/Softcom AI.app/Contents/MacOS/Softcom AI'),
+                                 ('darwin', 'Applications/Softcom AI.app/Contents/MacOS/Softcom Router'),
                                  ('linux', 'applications/scg-router-claude-switch.desktop')]:
             file = self.home / target
             file.parent.mkdir(parents=True, exist_ok=True)

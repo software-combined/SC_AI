@@ -5,7 +5,7 @@ description: Validate receipt reuse for a prepared merge or run the required sta
 
 # Pre-Commit Review
 
-These skills ship with the SCG router, which delivers and refreshes them; see
+These skills ship with Softcom AI, which delivers and refreshes them; see
 [automatic updates](../../references/updates.md). There is no per-plugin updater
 to configure. Respect explicit read-only scope.
 
@@ -99,7 +99,7 @@ does not establish that native handoffs are missing. Recheck after a context res
 Before dispatch, match the structured model and effort to the complete brief.
 Never send a placeholder task to test tool selection.
 
-SCG Router records a `collaboration_plaintext` call under `collaboration` with
+Router records a `collaboration_plaintext` call under `collaboration` with
 readable delivery preserved. This name conversion is expected, not a failed
 selection or a reason to cancel the child. Judge dispatch by the returned child
 ID or task name, or an actual rejection. Keep accepted children running and wait

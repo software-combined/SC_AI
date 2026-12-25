@@ -1,6 +1,6 @@
 {
   "name": "scg-delivery-velocity",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Audit team delivery and quality. Chart ticket flow, bug shares, tests by product and verified production deployments. Build a dated report and data tables.",
   "author": {"name": "Software Combined"},
   "skills": "./skills/",

@@ -101,7 +101,7 @@ def do_preflight(args):
             executable = client_executable.resolve(client, run=subprocess.run)
         except client_executable.DiscoveryError as error:
             missing.append(label + ' discovery failed (' + error.reason +
-                           '): check Softcom Router diagnostics or contact Software Combined IT')
+                           '): check Softcom AI diagnostics or contact Software Combined IT')
             continue
         if executable is None:
             missing.append(label + ' CLI not found: install ' + label + ' first')

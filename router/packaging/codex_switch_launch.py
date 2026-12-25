@@ -3,7 +3,7 @@
 Switch Codex.app runs this copy under the router's own Python, so the app
 keeps working across updates and release pruning: it runs the current
 release's packaging/codex_desktop_switch.py. A current release without Switch
-Codex (after a rollback) gets one plain Softcom Router message and nothing
+Codex (after a rollback) gets one plain Softcom AI message and nothing
 changes. Self-contained on purpose: that older release may lack every other
 Switch Codex module.
 """
@@ -13,8 +13,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-OLDER = 'Update Softcom Router before using Switch Codex.'
-BROKEN = 'Switch Codex could not start. Run Softcom Router setup again.'
+OLDER = 'Update Softcom AI before using Switch Codex.'
+BROKEN = 'Switch Codex could not start. Run Softcom AI setup again.'
 
 
 def release(home):
@@ -27,10 +27,10 @@ def release(home):
 
 
 def tell(message, icon, run=subprocess.run):
-    """One Softcom Router dialog whose only button is the safe one."""
+    """One Softcom AI dialog whose only button is the safe one."""
     quote = lambda text: json.dumps(text, ensure_ascii=False)  # noqa: E731
     shown = '(POSIX file %s)' % quote(str(icon)) if icon.is_file() else 'note'
-    script = ('display dialog %s with title "Softcom Router" buttons {"Cancel"} default button '
+    script = ('display dialog %s with title "Softcom AI" buttons {"Cancel"} default button '
               '"Cancel" cancel button "Cancel" with icon %s' % (quote(message), shown))
     try:
         run(['/usr/bin/osascript', '-e', script], capture_output=True, timeout=120)

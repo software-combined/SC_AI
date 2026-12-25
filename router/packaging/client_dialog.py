@@ -17,7 +17,7 @@ _tool = loader.load(Path(__file__).resolve().parents[1] / 'ai_router/dialog_tool
 _shell = loader.load(Path(__file__).resolve().with_name('windows_shell.py'))
 ps_quote = _shell.ps_quote  # One PowerShell literal rule for every Windows dialog.
 
-TITLE = 'Softcom Router'
+TITLE = 'Softcom AI'
 ICON = Path(__file__).resolve().parent / 'assets' / 'router-icon.png'
 
 

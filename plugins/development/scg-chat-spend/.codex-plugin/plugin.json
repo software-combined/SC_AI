@@ -1,7 +1,7 @@
 {
   "name": "scg-chat-spend",
-  "version": "0.1.4",
-  "description": "See observed model spend for a local chat tracked by SCG Router.",
+  "version": "0.1.5",
+  "description": "See observed model spend for a local chat tracked by Softcom AI.",
   "author": {
     "name": "Software Combined"
   },

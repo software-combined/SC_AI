@@ -8,7 +8,7 @@ python3.14 packaging/install.py --desktop
 
 Attachment leaves Claude on your Claude subscription, the connection it is
 already using. Choose **Change connection** for Claude, then **OpenRouter**, in the
-[Softcom Router app](../start/desktop-menu.md), or open **Switch Claude** on Mac. Without
+[Softcom AI app](../start/desktop-menu.md), or open **Switch Claude** on Mac. Without
 the menu, run `python3.14 packaging/claude_desktop_switch.py --to 3p`. Claude
 restarts on OpenRouter. Claude creates that profile's identity on its first
 OpenRouter launch, so the first switch only sets it up; switch back and forth
@@ -34,7 +34,7 @@ original tool results and the newest turns. This acceptance does not cover Cowor
 sharing or Windows/Linux switching. See [compatibility](../release/compatibility.md)
 for the current client versions and limits.
 
-The [Softcom Router app](../start/desktop-menu.md) offers explicit Claude connections on Mac,
+The [Softcom AI app](../start/desktop-menu.md) offers explicit Claude connections on Mac,
 Windows and Linux. Native desktop acceptance remains separate from source and
 filesystem checks; see the [native acceptance matrix](../release/native-installers.md#acceptance-matrix)
 for the required platform checks.
@@ -94,12 +94,12 @@ Recovery archives use `.Claude-3p.rotation-<id>.archive` beside `Claude-3p`.
 They retain the old profile under `profile`, along with its activation receipt,
 router-state before-image, account binding and ledger when present. They are
 not imported into the new profile or removed by an update. An interrupted
-transition leaves a private pending marker. Choose Claude in Softcom Router again
+transition leaves a private pending marker. Choose Claude in Softcom AI again
 to recover the old attachment and return to the subscription. A recovery
 conflict keeps the saved data and leaves Claude closed; contact IT.
 Recovery finishes the subscription selection before clearing its pending marker.
 Scheduled update status does not block it, but changed connection settings do.
-Recover before setup, repair or rolling back Router. Then choose OpenRouter again to switch;
+Recover before setup, repair or rolling back Softcom AI. Then choose OpenRouter again to switch;
 recovery does not count as that switch.
 Scheduled updates wait for recovery without counting the hold as a failed release.
 Finished archives are retained evidence, not an automatic restore option. IT

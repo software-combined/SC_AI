@@ -35,7 +35,7 @@ class Host(dbus.service.Object):
         menu = dbus.Interface(remote, 'com.canonical.dbusmenu')
         _, layout = menu.GetLayout(0, -1, ['label', 'toggle-type'])
         labels = [props.get('label') for _, props, _ in layout[2]]
-        if labels[1:] != ['Open Softcom Router', 'Update to version 1.7.1', 'About', None,
+        if labels[1:] != ['Open Softcom AI', 'Update to version 1.7.1', 'About', None,
                           'Restart', 'Quit']:
             raise AssertionError('Unexpected tray commands or order')
         if any(props.get('toggle-type') for _, props, _ in layout[2]):

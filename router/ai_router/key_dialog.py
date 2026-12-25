@@ -23,7 +23,7 @@ TIMEOUT_S = 900  # matches ai_router.setup.SETUP_TTL_S
 def key_prompt(provider_id=None):
     """Key prompt for one provider; checked wording only when it checks."""
     defn = provider_defs.get(provider_id) or provider_defs.OPENROUTER
-    check = ('Router checks it before saving.' if defn.key_info_shape != 'none'
+    check = ('Softcom AI checks it before saving.' if defn.key_info_shape != 'none'
              else 'Choose Save key to store it. Your first request checks it.')
     return f'Paste your {defn.label} key. {check} It stays on this computer.'
 

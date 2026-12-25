@@ -4,12 +4,12 @@
 
 [Setup]
 AppId=SCG.Router.Installer
-AppName=Softcom Router
+AppName=Softcom AI
 AppVersion={#ProductVersion}
 ; Old installer files must not enter a new version's retained payload.
 DefaultDirName={localappdata}\Programs\SCG Router Installer\{#ProductVersion}@SUFFIX@
 UsePreviousAppDir=no
-DefaultGroupName=Softcom Router
+DefaultGroupName=Softcom AI
 PrivilegesRequired=lowest
 OutputDir={#OutputDir}
 OutputBaseFilename=SCG-Router-Installer-{#ProductVersion}-Windows@SUFFIX@
@@ -34,11 +34,18 @@ Source: "@REPEAT_INVENTORY@"; Flags: dontcopy
 Source: "@REPEAT_ICON@"; Flags: dontcopy
 Source: "{#ResourcesDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
+[InstallDelete]
+; Earlier names of the group and shortcut below.
+Type: files; Name: "{userprograms}\SCG Router\Install SCG Router.lnk"
+Type: dirifempty; Name: "{userprograms}\SCG Router"
+Type: files; Name: "{userprograms}\Softcom Router\Install Softcom Router.lnk"
+Type: dirifempty; Name: "{userprograms}\Softcom Router"
+
 [Icons]
-Name: "{group}\Install Softcom Router"; Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install"
+Name: "{group}\Install Softcom AI"; Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install"
 
 [Run]
-Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install"; Description: "Set up Softcom Router"; Flags: postinstall skipifsilent
+Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install"; Description: "Set up Softcom AI"; Flags: postinstall skipifsilent
 
 [Code]
 function SetEnvironmentVariable(lpName, lpValue: String): Boolean;
@@ -68,11 +75,11 @@ begin
       SetEnvironmentVariable('DOTNET_BUNDLE_EXTRACT_BASE_DIR', PreviousExtract);
     end;
   except
-    Log('Softcom Router repeat check was unavailable.');
+    Log('Softcom AI repeat check was unavailable.');
   end;
 end;
 
 procedure InitializeWizard;
 begin
-  WizardForm.Caption := 'Softcom Router';
+  WizardForm.Caption := 'Softcom AI';
 end;

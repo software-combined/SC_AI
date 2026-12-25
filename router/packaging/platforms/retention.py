@@ -91,8 +91,11 @@ def jobs():
             command = jobs.loaded_command(subprocess.run, os.getuid(), label)
             if command:
                 yield '\n'.join(command)
-        for name in ('SCG Router', 'Softcom Router', 'Switch Codex', 'Switch Claude', 'Open Claude'):
-            yield optional(Path.home() / 'Applications' / (name + '.app') / 'Contents/MacOS' / name)
+        apps = Path.home() / 'Applications'
+        for name in ('SCG Router', 'Softcom Router', 'Softcom AI', 'Switch Codex', 'Switch Claude', 'Open Claude'):
+            yield optional(apps / (name + '.app') / 'Contents/MacOS' / name)
+        for name in ('SCG Router', 'Softcom Router'):  # A renamed app keeps this until its refresh finishes.
+            yield optional(apps / 'Softcom AI.app/Contents/MacOS' / name)
 
 
 def _linux_locked(path):
