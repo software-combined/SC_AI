@@ -127,7 +127,7 @@ class NativePackageUpgradeTests(unittest.TestCase):
                 # One closing notice per run; the same-version repeat is only "up to date".
                 self.assertEqual([call.args[0] for call in dialog.message.call_args_list],
                                  ['Setup complete\n\nOpen Codex.',
-                                  'Softcom Router is up to date.',
+                                  'Softcom AI is up to date.',
                                   'Setup complete\n\nRestart Codex.'])
                 self.assertEqual(owners['desktop_menu'].start.call_args_list,
                                  [mock.call(home, source, after_update=False)] * 3)

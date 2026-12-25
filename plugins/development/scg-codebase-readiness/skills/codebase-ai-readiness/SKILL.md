@@ -5,7 +5,7 @@ description: Audit a code repository against the Software Combined standard for 
 
 # Codebase AI readiness
 
-This skill ships with the SCG router; see [automatic updates](../../references/updates.md).
+This skill ships with Softcom AI; see [automatic updates](../../references/updates.md).
 There is no per-plugin updater or schedule to configure.
 
 Point this skill at one repository. It maps the repository, scores 22 questions from 1 to 5 with evidence, has a second agent check the scores, and builds a report that anyone can read. For repositories with screens, it checks the design rules against the interface and reports user experience gaps.

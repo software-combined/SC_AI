@@ -5,7 +5,7 @@ description: Assess how well a development team delivers and whether its working
 
 # Delivery velocity
 
-This skill ships with the SCG router; see [automatic updates](../../references/updates.md).
+This skill ships with Softcom AI; see [automatic updates](../../references/updates.md).
 There is no per-plugin updater or schedule to configure.
 
 Point this skill at one team and a period. It counts what the team shipped in each week and judges how the team works. It rates both against a benchmark, has a second agent check the evidence, and builds a report that anyone can read.

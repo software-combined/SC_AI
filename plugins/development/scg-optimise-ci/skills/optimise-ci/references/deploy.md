@@ -54,9 +54,15 @@ Then let the promotion post the result that its files already have, instead of a
   [reuse](reuse.md). Check labels and approvals of the promotion itself again.
 - The newest result counts. A newer failure, cancel or running check starts the tests.
 - An error or a missing answer starts the tests too.
-- Keep the full tests in the release, and let the write wait for them. So a wrong reuse cannot
-  go live.
 - Running a failed check again must test again, not repeat the kept failure.
+
+The release itself can take that result too, or test the files once more. The user decides, for
+each environment. A second run finds a test that passed by luck and a fault in the comparison.
+Without it, both can go live. We reuse the result for the test site, and the live site always
+runs its own tests beside the build.
+
+- Reuse only a full result. One for the affected parts does not prove a release.
+- If the release does not find such a result, it runs all the tests.
 
 ## Run the slow parts side by side
 
@@ -66,6 +72,8 @@ them together. Let only the write wait for all of them:
 - The write needs a success of the tests and of the preparation. A skipped, cancelled or
   missing test is not a success.
 - The preparation changes nothing live, so a failed test only wastes the build.
+- Look inside the preparation too. Two builds that do not need each other, such as the website and
+  the server image, can run at the same time. Wait for both before you write down what goes live.
 - Check the hold and the newest commit again right before the write, because time has passed.
 - Execute the exact change that was previewed. Never build it again for the write.
 - Let one release write at a time, and never cancel a write. If the live state changed after the
@@ -95,10 +103,17 @@ A stop for "both changed" is easier to write, but it holds releases that are in 
   proves nothing.
 - Look at the slowest part again after each step. Once the parts run side by side, the tests
   usually set the wait, and a faster build changes nothing.
+- Read the times in the log before you remove a step. We wanted to skip the restart of one service
+  and found that it did not set the wait.
+- Look for time in which nothing works. `aws cloudformation wait` looks only every 30 seconds, so
+  each wait can lose that much. Look every 5 seconds, with a limit, and stop at a failed state.
 - Write down the way back: which change to revert, and how long that takes.
 
 One large web application went from 28 minutes between merge and live, with a person who started
 two steps, to about 12 minutes with none. Its promotions went from nine minutes of checks to one.
+A release with a new server image took 14 to 15 minutes at first. It took 13 minutes when it used
+the test result it already had, and 11.5 when the two builds also ran at the same time. The last two
+are one run each.
 
 Report the wait from merge to live, the share that went live with no person, and the stops that
 are left. Mark each number as measured or calculated.

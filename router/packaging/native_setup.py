@@ -13,7 +13,7 @@ import setup_completion as _completion
 
 ACTIONS = (('resume', 'Repair'), ('status', 'Check setup'),
            ('add', 'Set up detected harnesses'), ('key', 'Manage provider access'),
-           ('remove', 'Remove Softcom Router'))
+           ('remove', 'Remove Softcom AI'))
 
 
 def environment(resources):
@@ -106,7 +106,7 @@ def _key(resources, home, replace=False, run=subprocess.run, confirm=True):
     if result.returncode in (1, 2):
         return result.returncode
     if result.returncode != 0:
-        raise ValueError('The key window could not finish. Open Softcom Router to try again.')
+        raise ValueError('The key window could not finish. Open Softcom AI to try again.')
     return _complete_choices(resources, home)
 
 
@@ -117,7 +117,7 @@ def _check(resources, home, dialog):
         return
     update = facts.get('update', {})
     if update.get('required_action'):
-        dialog.message('Softcom Router is running, but updates need attention.\n\n'
+        dialog.message('Softcom AI is running, but updates need attention.\n\n'
             'Running version: %s\nLatest known for this channel: %s\nLast successful check: %s\n\n'
             'Choose Repair to continue.' % (facts.get('running_version') or 'Unknown',
             update.get('latest_known_version') or 'Unknown',
@@ -141,12 +141,12 @@ def _check(resources, home, dialog):
         dialog.message(ready_message, home=home)
         return
     if not saved_key and dialog.confirm_result(
-            'Softcom Router is running. Setup is not finished.\n\n'
+            'Softcom AI is running. Setup is not finished.\n\n'
             'Finish setup now? You may need to restart your assistants and send a test message.',
             home, labels=('Finish setup', 'Cancel')) is not True:
         return
     if not pending or any(not row['plugins_available'] for row in pending.values()):
-        dialog.message('Your assistant tools still need setup. Open Softcom Router and choose Repair.', home=home)
+        dialog.message('Your assistant tools still need setup. Open Softcom AI and choose Repair.', home=home)
         return
     progress = read_json(Path(home) / 'setup-progress.json')
     for client, checks in pending.items():
@@ -155,8 +155,8 @@ def _check(resources, home, dialog):
         if not _completion.confirm_client(home, dialog, client, saved_key):
             return
         if not load('native_readiness').successful_reply(home, progress['started'], client):
-            dialog.message('A successful reply has not reached Softcom Router yet. '
-                           'Check your selected model, then open Softcom Router and choose Check setup.', home=home)
+            dialog.message('A successful reply has not reached Softcom AI yet. '
+                           'Check your selected model, then open Softcom AI and choose Check setup.', home=home)
             return
         confirmed = progress.setdefault('confirmed_clients', [])
         if client not in confirmed:
@@ -164,7 +164,7 @@ def _check(resources, home, dialog):
         load('atomic_write').replace_json(Path(home) / 'setup-progress.json', progress)
     facts = status(resources, home)
     dialog.message(ready_message if facts['onboarding']['ready'] else
-                   'Setup is saved. Open Softcom Router and choose Check setup to finish.', home=home)
+                   'Setup is saved. Open Softcom AI and choose Check setup to finish.', home=home)
 
 
 def _remove(resources, home, dialog, doc):
@@ -173,31 +173,31 @@ def _remove(resources, home, dialog, doc):
     except SystemExit as exc:
         dialog.message(str(exc))
         return 0
-    if dialog.confirm_result('Remove Softcom Router and restore your assistant settings?\n\n'
+    if dialog.confirm_result('Remove Softcom AI and restore your assistant settings?\n\n'
                              'Your key and saved settings will stay on this computer.', home,
-                             labels=('Remove Router', 'Cancel')) is not True:
+                             labels=('Remove Softcom AI', 'Cancel')) is not True:
         return 0
     clients = load('codex_config').read_receipt(home).get('clients', {})
     if not load('repair_ui').close_assistants(home, removing=True):
         return 0
     python = resources / 'runtime' / doc['runtime_exec']
     source = load('native_controller').launcher_source(home, resources / 'router')
-    with dialog.Progress('Removing Softcom Router. If an update is running, removal waits for it '
+    with dialog.Progress('Removing Softcom AI. If an update is running, removal waits for it '
                          'to finish. A message appears when removal is done.', button='OK'):
         result = subprocess.run([str(python), str(source / 'packaging/install.py'), '--home', str(home),
                                  '--uninstall'], capture_output=True, text=True, timeout=600,
                                 env=environment(resources))
     if 'deferred:' in (result.stdout or ''):
-        dialog.message('Softcom Router is still updating, so nothing was removed. '
+        dialog.message('Softcom AI is still updating, so nothing was removed. '
                        'Try again in a few minutes.')
         return 1
     if not _succeeded(result):
-        dialog.message('Softcom Router could not be removed safely. Contact Software Combined IT.')
+        dialog.message('Softcom AI could not be removed safely. Contact Software Combined IT.')
         return result.returncode or 1
     reopen = [label for name, label in (('codex', 'Codex'), ('claude', 'Claude Code')) if name in clients]
     finish = ' Quit and reopen %s to finish.' % ' and '.join(reopen) if reopen else ''
-    dialog.message('Softcom Router was removed.%s\n\nYour model key and settings stay in %s, so setting '
-                   'up Softcom Router again keeps them. Delete that folder to remove them.' % (finish, home))
+    dialog.message('Softcom AI was removed.%s\n\nYour model key and settings stay in %s, so setting '
+                   'up Softcom AI again keeps them. Delete that folder to remove them.' % (finish, home))
     return 0
 
 
@@ -218,7 +218,7 @@ def _optional_key(resources, home, run=subprocess.run, provider_id=None):
                      cwd=release, env=dict(environment(resources), ROUTER_HOME=str(home)),
                      capture_output=True, timeout=960)
     if result.returncode not in (0, 2):
-        raise ValueError('Open Softcom Router and choose Repair, then try again.')
+        raise ValueError('Open Softcom AI and choose Repair, then try again.')
     return 0
 
 
@@ -246,7 +246,7 @@ def _onboard(resources, home, action):
     if action is None:
         return 0
     if action == 'signin':
-        dialog.message('Softcom Router downloads are public. No download sign-in is needed.')
+        dialog.message('Softcom AI downloads are public. No download sign-in is needed.')
         return 0
     if action == 'status':
         _check(resources, home, dialog)
@@ -279,7 +279,7 @@ def _onboard(resources, home, action):
         milestone('installer_returned')
     if not _succeeded(result):
         dialog.message('Setup could not finish. '
-                       'Open Softcom Router to try again, or contact Software Combined IT.')
+                       'Open Softcom AI to try again, or contact Software Combined IT.')
         return 1
     output = getattr(result, 'stdout', '') or ''
     # A same-version or older package changes nothing, so its channel is not adopted.
@@ -317,7 +317,7 @@ def _onboard(resources, home, action):
         load('desktop_menu').start(home, permanent, after_update=not package_install)
 
 
-REPAIR_NOTICE = 'Softcom Router needs repair. Open Softcom Router and choose Repair in Support.'
+REPAIR_NOTICE = 'Softcom AI needs repair. Open Softcom AI and choose Repair in Support.'
 
 
 def _finish(resources, home, dialog, up_to_date):
@@ -333,7 +333,7 @@ def _finish(resources, home, dialog, up_to_date):
         dialog.message(REPAIR_NOTICE, home=home)
         return
     if up_to_date:
-        dialog.message('Softcom Router is up to date.', home=home)
+        dialog.message('Softcom AI is up to date.', home=home)
         return
     try:
         attached = load('codex_config').read_receipt(home).get('clients', {})
@@ -373,7 +373,7 @@ def main(argv=None):
         if args.status:
             return 1
         message = str(exc) if isinstance(exc, _completion.SavedKeyError) else (
-            'Setup needs attention. Open Softcom Router to try again, or contact Software Combined IT.')
+            'Setup needs attention. Open Softcom AI to try again, or contact Software Combined IT.')
         load('native_dialog').message(message, home=args.home)
         return 1
 

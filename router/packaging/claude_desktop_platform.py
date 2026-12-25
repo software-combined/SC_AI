@@ -341,6 +341,14 @@ class NotOwned(Exception):
     """An app already at the target that this router did not build."""
 
 
+def owns_mac_app(target, bundle_id):
+    try:
+        return (plistlib.loads((Path(target) / 'Contents' / 'Info.plist').read_bytes())
+                .get('CFBundleIdentifier') == bundle_id)
+    except (OSError, ValueError):
+        return False
+
+
 def install_mac_app(target, bundle_id, python, home, launcher, extra=(), plist=None,
                     run=subprocess.run):
     """Build or refresh the owned macOS app at `target`, staged, then swapped in.
@@ -351,14 +359,8 @@ def install_mac_app(target, bundle_id, python, home, launcher, extra=(), plist=N
     An app at `target` with another bundle id raises NotOwned and stays.
     """
     target, home = Path(target), Path(home)
-    if target.exists():
-        try:
-            owned = (plistlib.loads((target / 'Contents' / 'Info.plist').read_bytes())
-                     .get('CFBundleIdentifier') == bundle_id)
-        except (OSError, ValueError):
-            owned = False
-        if not owned:
-            raise NotOwned(target.name)
+    if target.exists() and not owns_mac_app(target, bundle_id):
+        raise NotOwned(target.name)
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         staged = Path(tmp) / target.name

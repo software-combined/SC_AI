@@ -40,5 +40,5 @@ The deliverable cites its sources (record ids or URLs), separates observed
 facts from inferred risk, and flags anything needing human judgment. Verify
 material claims yourself before acting on them.
 
-This plugin ships with the SCG router, which delivers and refreshes it; see
+This plugin ships with Softcom AI, which delivers and refreshes it; see
 [automatic updates](../optimal-subagents/references/updates.md).

@@ -141,7 +141,7 @@ def _submit(state, home, form, _urlopen):
     if not _finish_setup(state, home, mode, claude_mode):
         return 500, {'ok': False, 'key_saved': True, 'error':
                      'Your key is saved, but setup needs attention. '
-                     'Open Softcom Router and choose Check setup, or contact Software Combined IT.'}
+                     'Open Softcom AI and choose Check setup, or contact Software Combined IT.'}
     return 200, {'ok': True, 'label': label, 'limit': limit, 'usage': usage,
                  'mode': mode, 'claude_mode': claude_mode or ''}
 
@@ -152,7 +152,7 @@ def save_checked_key(home, provider_id, key, check_live=None):
         key_path = key_store.store_key(home, key, provider_id, _check_live=check_live)
     except key_store.KeyExists:
         return 409, {'ok': False, 'error':
-                     'A key is already saved. Open Softcom Router and choose Check setup.'}
+                     'A key is already saved. Open Softcom AI and choose Check setup.'}
     except OSError:
         return 500, {'ok': False, 'error': 'could not store the key'}
     if _ON_WINDOWS:

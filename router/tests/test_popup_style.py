@@ -106,7 +106,7 @@ class PopupStyleTests(unittest.TestCase):
         self.assertEqual(sorted(_dialog_code(_ROOT / OWNER)[:2]), ['ICON', 'TITLE'])
 
     def test_shared_title(self):
-        self.assertEqual(_dialog().TITLE, key_dialog.owner().TITLE, 'Softcom Router')
+        self.assertEqual(_dialog().TITLE, key_dialog.owner().TITLE, 'Softcom AI')
 
     def test_shared_icon_asset(self):
         icon = _dialog().ICON
@@ -202,7 +202,7 @@ class PopupStyleTests(unittest.TestCase):
         for kind in offer.MESSAGES:
             with self.subTest(kind=kind):
                 script = _dialog().dialog_script(offer.MESSAGES[kind], True, ('Open Switch Codex', 'Later'))
-                self.assertIn('with title "Softcom Router"', script)
+                self.assertIn('with title "Softcom AI"', script)
                 self.assertIn('router-icon.png', script)
                 self.assertIn('buttons {"Later", "Open Switch Codex"}', script)
                 self.assertIn('cancel button "Later"', script)
@@ -217,12 +217,12 @@ class PopupStyleTests(unittest.TestCase):
         self.assertIn('buttons {"Cancel", "Continue"} default button "Continue" cancel button "Cancel"',
                       dialog.dialog_script('Switch Claude to OpenRouter?', True))
         # Setup progress keeps Cancel: it is the only way to stop setup.
-        self.assertIn('buttons {"Cancel"}', dialog.dialog_script('Setting up Softcom Router.'))
+        self.assertIn('buttons {"Cancel"}', dialog.dialog_script('Setting up Softcom AI.'))
         calls = []
         run = lambda argv, **_: calls.append(argv) or SimpleNamespace(returncode=0, stdout='', stderr='')
         with mock.patch.object(dialog, 'tool', return_value='/usr/bin/zenity'):
             for name in ('darwin', 'win32', 'linux'):
-                platform.show_message('Softcom Router is up to date.', name, run=run)
+                platform.show_message('Softcom AI is up to date.', name, run=run)
         self.assertIn('buttons {"OK"} default button "OK"', calls[0][-1])
         self.assertIn("$c.Text='OK'", calls[1][-1])
         self.assertIn('--ok-label=OK', calls[2])
@@ -242,15 +242,15 @@ class PopupStyleTests(unittest.TestCase):
 class WarningCopyTests(unittest.TestCase):
     def test_warning_names_failed_parts_and_keeps_only_the_safety_rule(self):
         warning = _warning()
-        cases = (({'controls': 'failed'}, 'Router controls need repair.'),
+        cases = (({'controls': 'failed'}, 'App controls need repair.'),
                  ({'controller': 'failed', 'scheduler': 'failed'},
                   'Updates and scheduled checks need repair.'),
                  ({key: 'failed' for key in warning.COMPONENT_LABELS},
-                  'Updates, scheduled checks, assistant connections and router controls need repair.'))
+                  'Updates, scheduled checks, assistant connections and app controls need repair.'))
         for repairs, first in cases:
             with self.subTest(repairs=repairs):
                 doc = dict(routing_healthy=True, update=dict(component_repairs=repairs))
-                self.assertEqual(warning.message(doc), first + '\nSoftcom Router is still running. '
+                self.assertEqual(warning.message(doc), first + '\nSoftcom AI is still running. '
                                  'Finish active work before you repair.')
 
     def test_warning_omits_health_and_support_metadata(self):

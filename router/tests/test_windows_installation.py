@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from tests.test_maintenance_recovery import payload
-from tests.test_native_setup import module
+from tests.test_native_setup import module, resources
 from tests import test_windows_task_cohort as task_fixtures
 
 
@@ -21,7 +21,6 @@ class InstallationRecoveryTests(unittest.TestCase):
         home = root / 'home'
         home.mkdir()
         old, new = '1.3.21.215', '1.3.23.216'
-        from tests.test_native_setup import resources
         for version in (old, new):
             source = home / 'control' / version
             (source / 'packaging').mkdir(parents=True)
@@ -61,7 +60,7 @@ class InstallationRecoveryTests(unittest.TestCase):
         shortcuts = SimpleNamespace(snapshot=lambda _: dict(bindings),
             restore=lambda _, saved: (bindings.clear(), bindings.update(saved)),
             fingerprint=lambda _: dict(bindings), verify=mock.Mock())
-        def install(home, retained, python):
+        def install(home, retained, python, *, previous):
             (home / 'setup-current').write_text(retained.name)
             bindings['version'] = json.loads((retained / 'installer.json').read_text())['version']
         shortcuts.install = mock.Mock(side_effect=install)
@@ -96,13 +95,14 @@ class InstallationRecoveryTests(unittest.TestCase):
 
     def test_crlf_journal_completion_is_last_and_mixed_versions_refuse_readiness(self):
         with tempfile.TemporaryDirectory() as temporary:
-            owner, home, backend, table, _, old, new = self.fixture(Path(temporary))
+            owner, home, backend, table, shortcuts, old, new = self.fixture(Path(temporary))
             owner.begin(home, new, backend)
             self.assertFalse(owner.ready(home))
             self.assertNotIn('private-', (home / owner.JOURNAL).read_text())
             prepared = self.activate(owner, home, new)
             backend._run_task(owner.TASKS[0], home)
             owner.complete(home, prepared, backend)
+            self.assertEqual(shortcuts.install.call_args.kwargs, {'previous': old})
             self.assertFalse(owner.pending(home))
             self.assertTrue(owner.ready(home))
             self.assertEqual((home / 'desktop-preferences.json').read_bytes(), b'{"autostart":false}')

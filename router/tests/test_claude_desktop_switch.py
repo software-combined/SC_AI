@@ -282,7 +282,7 @@ class SwitchTests(unittest.TestCase):
                 self.switch()
                 script = self.run.call_args.args[0][-1]
                 self.assertIn(label, script)
-                self.assertIn('"Softcom Router"', script)
+                self.assertIn('"Softcom AI"', script)
                 self.assertIn('buttons {"Cancel", "Switch and restart"}', script)
                 self.assertIn(json.dumps(str(switcher._platform._dialogs.ICON), ensure_ascii=False), script)
                 for word in ('nonce', 'loopback', 'catalogue', 'token', 'endpoint', 'process'):

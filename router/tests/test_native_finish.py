@@ -62,7 +62,7 @@ class NativeFinishTests(unittest.TestCase):
                  ({'codex': {}, 'claude': {}, 'claude-desktop': {}},
                   'Setup complete\n\nRestart Codex, Claude Code and Claude Desktop.\n\n'
                   'To use OpenRouter in Claude Desktop, choose\nHarnesses → Claude → Change connection → OpenRouter.'),
-                 ({}, 'Softcom Router is installed. No assistant was connected. '
+                 ({}, 'Softcom AI is installed. No assistant was connected. '
                   'In Harnesses, choose Check again, then Set up to connect Codex or Claude.'))
         for platform in ('darwin', 'win32'):
             for clients, expected in cases:
@@ -112,7 +112,7 @@ class NativeFinishTests(unittest.TestCase):
             probe.assert_called_once()
 
     def test_a_router_that_is_not_serving_gets_the_repair_notice_instead(self):
-        repair = 'Softcom Router needs repair. Open Softcom Router and choose Repair in Support.'
+        repair = 'Softcom AI needs repair. Open Softcom AI and choose Repair in Support.'
         dialog, notice, _, _ = self.onboard({'codex': {}}, 'installed 1.0.1; health verified\n', serving=False)
         dialog.message.assert_called_once_with(repair, home=self.home)
         notice.suppress_closed_client_restart.assert_not_called()
@@ -127,7 +127,7 @@ class NativeFinishTests(unittest.TestCase):
         dialog, notice, flags, channel = self.onboard({'codex': {}}, 'up to date 1.2.0\n')
         self.assertEqual(flags, ['--install-package'])
         channel.assert_not_called()  # An older package must not fail or adopt its channel.
-        dialog.message.assert_called_once_with('Softcom Router is up to date.', home=self.home)
+        dialog.message.assert_called_once_with('Softcom AI is up to date.', home=self.home)
         notice.suppress_closed_client_restart.assert_not_called()
 
     def test_finish_wording_never_claims_a_checked_reply_or_misnames_clients(self):

@@ -192,7 +192,7 @@ class DesktopPlatformTests(unittest.TestCase):
             run = mock.Mock(return_value=result('button returned:Continue'))
             self.assertTrue(platform.confirm('Open Claude?', name, run=run))
             blob = ' '.join(run.call_args.args[0])
-            self.assertIn('Softcom Router', blob)
+            self.assertIn('Softcom AI', blob)
             self.assertIn('Cancel', blob)
             self.assertIn(platform._dialogs.ICON.name, blob)
         script = platform._dialogs.windows_form("Task's long text", True)

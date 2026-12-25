@@ -17,7 +17,7 @@ import tarfile
 from pathlib import Path
 
 if sys.version_info < (3, 14):
-    raise SystemExit('Softcom Router setup needs Python 3.14 or newer. Install it, then run setup again.')
+    raise SystemExit('Softcom AI setup needs Python 3.14 or newer. Install it, then run setup again.')
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import loader  # noqa: E402
 _svc = loader.load(Path(__file__).resolve().parent / 'service.py', 'packaging.service')
@@ -570,7 +570,7 @@ def build_parser():
     parser.add_argument('--doctor', action='store_true', help='Read-only health report with one Fix line per failing row.')
     parser.add_argument('--support', action='store_true', help='Write a redacted support bundle and print its path.')
     parser.add_argument('--uninstall', action='store_true')
-    parser.add_argument('--restart', action='store_true', help='Restart Softcom Router and check that it is ready.')
+    parser.add_argument('--restart', action='store_true', help='Restart Softcom AI and check that it is ready.')
     parser.add_argument('--preflight', action='store_true', help='Report missing install prerequisites and exit.')
     parser.add_argument('--status', action='store_true',
                         help='Print installed version, service, client, and key status.')

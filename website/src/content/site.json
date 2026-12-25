@@ -28,11 +28,11 @@
     }
   ],
   "hero": {
-    "eyebrow": "Softcom Router and SC_AI skills",
+    "eyebrow": "Softcom AI and SC_AI skills",
     "title": "Better code, shipped faster, with guardrails built in.",
     "lead": "SC_AI is the AI setup we run across our software businesses. A local router connects your coding assistants to the right models under company controls. A shared library of skills teaches those assistants to review, test, secure and ship work to one standard. It works on a brand new codebase or one that is twenty years old.",
     "primaryAction": {
-      "label": "Download Softcom Router",
+      "label": "Download Softcom AI",
       "href": "#download"
     },
     "secondaryAction": {
@@ -84,7 +84,7 @@
   "router": {
     "eyebrow": "The Router",
     "title": "One local gateway for every assistant and every model",
-    "lead": "Softcom Router is a small app that runs on each person's computer. Your assistants connect to it, and it sends each request to the right place: the subscription you already pay for, or an approved external model. Nobody patches an assistant or copies keys around.",
+    "lead": "Softcom AI is a small app that runs on each person's computer. Your assistants connect to its Router, which sends each request to the right place: the subscription you already pay for, or an approved external model. Nobody patches an assistant or copies keys around.",
     "explorer": {
       "title": "Try a route",
       "hint": "Choose an assistant and a model source. The diagram shows where the request goes.",
@@ -188,7 +188,7 @@
         "codex": "Codex",
         "claude-code": "Claude Code",
         "claude-desktop": "Claude desktop",
-        "router": "Softcom Router",
+        "router": "Softcom AI",
         "openai": "OpenAI",
         "anthropic": "Anthropic",
         "openrouter": "OpenRouter",
@@ -251,7 +251,7 @@
         "points": [
           "Chat spend opens as a tab inside Codex, served over local MCP. MCP, the Model Context Protocol, is the open standard that connects assistants to tools.",
           "Skills reach code hosts, issue trackers and pipelines through the MCP connectors and tools your team has already approved.",
-          "Plugins arrive and refresh with the Router. Nobody needs a Git account or a manual install."
+          "Plugins arrive and refresh with Softcom AI. Nobody needs a Git account or a manual install."
         ]
       },
       {
@@ -282,7 +282,7 @@
     "lead": "People who are not technical switch connections, check status and see spend without touching a settings file.",
     "note": "Illustration with sample data.",
     "app": {
-      "name": "Softcom Router",
+      "name": "Softcom AI",
       "status": "Router running",
       "nav": [
         "Harnesses",
@@ -444,7 +444,7 @@
           },
           {
             "name": "Optimise CI",
-            "body": "Diagnoses slow, failing, flaky or costly pipelines while protecting regression tests and coverage."
+            "body": "Diagnoses slow, failing, flaky or costly pipelines and lets each push to the release branch go live by itself, while protecting regression tests and coverage. A person still decides on changes that are hard to undo."
           }
         ]
       }
@@ -453,7 +453,7 @@
   "skills": {
     "eyebrow": "The skill library",
     "title": "Skills that teach assistants how your team works",
-    "lead": "A skill is a set of instructions an assistant loads when the task calls for it. Every skill here works in both Codex and Claude Code, and the Router keeps each one current.",
+    "lead": "A skill is a set of instructions an assistant loads when the task calls for it. Every skill here works in both Codex and Claude Code, and Softcom AI keeps each one current.",
     "allLabel": "All",
     "domains": [
       {
@@ -542,7 +542,7 @@
         "domain": "development",
         "plugin": "scg-optimise-ci",
         "name": "Optimise CI",
-        "body": "Diagnoses CI failures, cuts cost and waiting, and protects test coverage."
+        "body": "Diagnoses CI failures, cuts cost and waiting, releases on every push and protects test coverage."
       },
       {
         "domain": "development",
@@ -565,8 +565,8 @@
       {
         "domain": "development",
         "plugin": "scg-openrouter",
-        "name": "Manage Router",
-        "body": "Sets up, checks, repairs, updates or removes the Router on request."
+        "name": "Manage Softcom AI",
+        "body": "Sets up, checks, repairs, updates or removes Softcom AI on request."
       },
       {
         "domain": "agents",
@@ -645,14 +645,14 @@
       },
       {
         "title": "Stay current",
-        "body": "The Router updates itself and refreshes every skill in the background. Everyone works from the same version."
+        "body": "Softcom AI updates itself and refreshes every skill in the background. Everyone works from the same version."
       }
     ]
   },
   "download": {
     "eyebrow": "Download",
-    "title": "Get Softcom Router",
-    "lead": "One installer sets up the Router, connects your assistants and delivers every skill. It is free and open source.",
+    "title": "Get Softcom AI",
+    "lead": "One installer sets up Softcom AI, connects your assistants and delivers every skill. It is free and open source.",
     "versionLabel": "Latest stable release: {routerVersion}",
     "platforms": [
       {
@@ -702,7 +702,7 @@
         "href": "https://github.com/software-combined/SC_AI/blob/main/docs/README.md"
       },
       {
-        "label": "Skills without the Router",
+        "label": "Skills without Softcom AI",
         "body": "Install the plugins from the Git marketplace.",
         "href": "https://github.com/software-combined/SC_AI/blob/main/docs/plugins/agent-plugins.md"
       }
@@ -717,36 +717,36 @@
       "items": [
         {
           "id": "everything",
-          "label": "Router and skills",
-          "summary": "The full setup: the Router, every shared skill and automatic updates.",
+          "label": "Softcom AI and skills",
+          "summary": "The full setup: Softcom AI, every shared skill and automatic updates.",
           "text": [
-            "Set up Softcom Router on this computer. Use the native installer for my computer from https://hub.softwarecombined.com/install. Setup connects the assistants it finds (Codex, Claude Code and Claude desktop), so do not ask which ones to connect. Keep my existing subscriptions as the default and preserve my other clients and saved choices.",
-            "If Router is already installed, open the Softcom Router app and read its status first. Use Repair for a diagnosed fault or to connect a newly installed assistant. Do not create a second installation.",
+            "Set up Softcom AI on this computer. Use the native installer for my computer from https://hub.softwarecombined.com/install. Setup connects the assistants it finds (Codex, Claude Code and Claude desktop), so do not ask which ones to connect. Keep my existing subscriptions as the default and preserve my other clients and saved choices.",
+            "If Softcom AI is already installed (earlier versions are called Softcom Router), open it and read its status first. Use Repair for a diagnosed fault or to connect a newly installed assistant. Do not create a second installation.",
             "When setup needs a key, I will sign in or enter it myself in the secure setup window. Never request, read or paste keys, tokens, setup links or configuration in chat.",
             "If something fails, diagnose it from the redacted status and diagnostics, make the smallest safe correction and check that it worked before retrying. Do not retry blindly, invent flags, run arbitrary scripts, bypass device controls or change my subscription defaults. If a correction needs IT access or my decision, tell me the exact blocker and the next action without claiming setup is complete.",
-            "Finish by running Check setup in Softcom Router. Verify the connected assistants, the installed SC plugins and automatic updates. Preserve any plugin I have turned off. Then guide me to a fresh assistant chat, a reply from a routed model and one successful SC skill. Report anything you could not verify separately. Closing or restarting an assistant is my choice."
+            "Finish by running Check setup in Softcom AI. Verify the connected assistants, the installed SC plugins and automatic updates. Preserve any plugin I have turned off. Then guide me to a fresh assistant chat, a reply from a routed model and one successful SC skill. Report anything you could not verify separately. Closing or restarting an assistant is my choice."
           ]
         },
         {
           "id": "router",
-          "label": "Router only",
+          "label": "Model routing only",
           "summary": "Model routing and controls. Stops once a routed model replies.",
           "text": [
-            "Set up Softcom Router on this computer. Use the native installer for my computer from https://hub.softwarecombined.com/install. Setup connects the assistants it finds (Codex, Claude Code and Claude desktop), so do not ask which ones to connect. Keep my existing subscriptions as the default and preserve my other clients and saved choices.",
-            "If Router is already installed, open the Softcom Router app and read its status first. Use Repair for a diagnosed fault or to connect a newly installed assistant. Do not create a second installation.",
+            "Set up Softcom AI on this computer. Use the native installer for my computer from https://hub.softwarecombined.com/install. Setup connects the assistants it finds (Codex, Claude Code and Claude desktop), so do not ask which ones to connect. Keep my existing subscriptions as the default and preserve my other clients and saved choices.",
+            "If Softcom AI is already installed (earlier versions are called Softcom Router), open it and read its status first. Use Repair for a diagnosed fault or to connect a newly installed assistant. Do not create a second installation.",
             "When setup needs a key, I will sign in or enter it myself in the secure setup window. Never request, read or paste keys, tokens, setup links or configuration in chat.",
             "If something fails, diagnose it from the redacted status and diagnostics, make the smallest safe correction and check that it worked before retrying. Do not retry blindly, invent flags, run arbitrary scripts, bypass device controls or change my subscription defaults. If a correction needs IT access or my decision, tell me the exact blocker and the next action without claiming setup is complete.",
-            "I only want model routing for now. Finish by running Check setup in Softcom Router and verify the connected assistants. Then guide me to a fresh assistant chat and a reply from a routed model. Do not set up, test or change any SC plugin beyond what the installer does itself. Report anything you could not verify separately. Closing or restarting an assistant is my choice."
+            "I only want model routing for now. Finish by running Check setup in Softcom AI and verify the connected assistants. Then guide me to a fresh assistant chat and a reply from a routed model. Do not set up, test or change any SC plugin beyond what the installer does itself. Report anything you could not verify separately. Closing or restarting an assistant is my choice."
           ]
         },
         {
           "id": "skills",
           "label": "Skills only",
-          "summary": "The skill marketplace on its own, without the Router.",
+          "summary": "The skill marketplace on its own, without Softcom AI.",
           "text": [
-            "Install the Software Combined skill marketplace on this computer without Softcom Router. Do not change my model settings, sign-ins or other plugins.",
+            "Install the Software Combined skill marketplace on this computer without Softcom AI. Do not change my model settings, sign-ins or other plugins.",
             "If you are Codex, run:\ncodex plugin marketplace add software-combined/SC_AI --ref main\nThen add each of these plugins with codex plugin add <name>@scg-agent-plugins, in this order: {pluginList}.",
-            "If you are not Codex, stop and tell me. Other assistants receive these plugins through Softcom Router, which I can download from https://hub.softwarecombined.com/install.",
+            "If you are not Codex, stop and tell me. Other assistants receive these plugins through Softcom AI, which I can download from https://hub.softwarecombined.com/install.",
             "If a command fails, show me the error and what you tried. Do not edit plugin files or register plugins by hand.",
             "When the plugins are installed, ask me to start a new session, then confirm the skills are listed. Remind me to read each plugin's guide before use. A skill does not grant permission to change production systems."
           ]
@@ -765,9 +765,9 @@
     ],
     "cta": {
       "title": "Ready to try it?",
-      "body": "The Router, the skills and the checks that maintain them are open source under Apache 2.0.",
+      "body": "Softcom AI, the skills and the checks that maintain them are open source under Apache 2.0.",
       "primaryAction": {
-        "label": "Download Softcom Router",
+        "label": "Download Softcom AI",
         "href": "#download"
       },
       "secondaryAction": {

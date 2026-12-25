@@ -1,23 +1,26 @@
-# Softcom Router desktop app
+# Softcom AI desktop app
 
-Open **Softcom Router** from your applications. The window opens on Harnesses.
+Earlier versions call this app Softcom Router. An update changes the name and keeps
+your connections, keys and settings.
+
+Open **Softcom AI** from your applications. The window opens on Harnesses.
 Opening it again brings the same window forward. Closing the window keeps
 routing and the menu available. **Quit** closes the window and tray icon.
-Quit leaves the background service in its current state. Open Softcom Router again to restore the controls.
+Quit leaves the background service in its current state. Open Softcom AI again to restore the controls.
 
 The menu bar on Mac and the tray on Windows and Linux provide shortcuts.
 On Windows and Linux, click or double-click the icon to open the app. Right-click
-for the menu. If your Linux desktop always opens the menu, choose **Open Softcom Router**.
+for the menu. If your Linux desktop always opens the menu, choose **Open Softcom AI**.
 Windows may put this icon in the overflow area. On Windows and Mac the icon
 uses the Router colours while the background service runs. Select **Router running**
 in the app to see the service controls in Settings.
 
 **About** opens the About tab. When an update is available, **Update to version**
 shows the release number and asks for the same confirmation as **Update** in About.
-**Restart** warns you if Router detects an open, connected desktop app or a
+**Restart** warns you if Softcom AI detects an open, connected desktop app or a
 request in progress, or if it cannot check for active requests.
 Codex and Claude stay open. Let tasks finish first.
-After a successful restart, Router brings Harnesses forward. Wait for
+After a successful restart, Softcom AI brings Harnesses forward. Wait for
 **Router running** before sending a new request.
 Opening **Harnesses** checks for installed apps again, including the Windows
 Store and standalone versions of Claude. Choose **Check again** to repeat the
@@ -31,23 +34,23 @@ Wait for active tasks to finish, then choose **Stop service**. **Cancel** leaves
 
 Codex, Claude and Claude Code stay open. Requests through Router can fail mid-task
 and new routed requests will fail while the service is stopped. Direct connections
-keep working. Router keeps your saved keys and harness settings.
+keep working. Softcom AI keeps your saved keys and harness settings.
 
 The service stays stopped across sign-ins. Automatic updates pause.
 Choose **Start** in Settings or the tray. Wait for **Router running** before
 retrying a request. Check the last completed step first.
-If Router cannot confirm the service state, try **Start**. If that fails, choose
+If Softcom AI cannot confirm the service state, try **Start**. If that fails, choose
 **Support → Repair**. Repair can start the service again.
 
 ## Check a harness
 
 Choose **Check again** to look for installed apps. You can leave Codex closed.
-The result shows the check time and which desktop apps Router found. On Linux,
-Router also checks the ChatGPT launcher and verifies the installed Codex package.
-Router checks the system Claude Desktop package separately from Claude Code.
-**Not detected** means Router could not find a supported installation.
-**Couldn’t verify** means Router could not confirm the desktop app's identity.
-**Not connected** means Router found the app without an active connection.
+The result shows the check time and which desktop apps Softcom AI found. On Linux,
+Softcom AI also checks the ChatGPT launcher and verifies the installed Codex package.
+Softcom AI checks the system Claude Desktop package separately from Claude Code.
+**Not detected** means Softcom AI could not find a supported installation.
+**Couldn’t verify** means Softcom AI could not confirm the desktop app's identity.
+**Not connected** means Softcom AI found the app without an active connection.
 Choose **Connect Codex** or **Connect Claude** to review the affected apps.
 If a saved connection needs attention, choose **Support → Check setup**.
 
@@ -57,7 +60,7 @@ Finish active tasks and quit the affected apps first. If Codex is switched to
 external routing, switch back to the subscription connection before removal.
 Choose **Harnesses → Remove connection** on the relevant card. Review the app
 names before confirming. Claude desktop and Claude Code share one card.
-Router keeps the other harness, the service and your saved keys. Reopen the
+Softcom AI keeps the other harness, the service and your saved keys. Reopen the
 affected apps to reload their settings. If removal stops partway through,
 check setup in Support, then retry removal before updating.
 
@@ -80,11 +83,11 @@ Codex has three connection options.
 Claude desktop offers your Claude subscription or OpenRouter.
 Available choices depend on your installation.
 
-Softcom Router waits for the assistant to close safely, then changes its connection.
+Softcom AI waits for the assistant to close safely, then changes its connection.
 Claude shares saved Code tasks between its profiles using the existing account binding.
 Cowork tasks stay in their original profile.
 Managed settings, failed shutdown or incomplete task recovery can stop the change.
-Softcom Router preserves the previous selection when it cannot finish safely.
+Softcom AI preserves the previous selection when it cannot finish safely.
 
 Choose models inside the assistant. Claude Code keeps its terminal `/model` flow.
 The menu does not switch named human accounts or delete their sign-in credentials.
@@ -115,7 +118,7 @@ and install a newer version on the current channel. Saved keys and choices stay 
 Use **About** for routine updates.
 
 Removal restores owned assistant
-settings. After removal, opening Softcom Router shows setup again.
+settings. After removal, opening Softcom AI shows setup again.
 The Mac Switch Codex and Switch Claude shortcuts remain recovery entry points.
 
 ## Optional Refuseless access
@@ -142,9 +145,9 @@ If the desktop window cannot start, the earlier action chooser remains available
 ## Linux desktops without a tray
 
 An automatic sign-in start stays quiet when the host is absent.
-Open Softcom Router when you need the control window.
+Open Softcom AI when you need the control window.
 The tray helper retries registration when the host returns.
-Softcom Router does not install a desktop extension.
+Softcom AI does not install a desktop extension.
 
 ## Acceptance
 

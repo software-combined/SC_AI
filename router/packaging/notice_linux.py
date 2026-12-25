@@ -115,7 +115,7 @@ def offer(home, clients, names):
     else:
         if clients == 'both':
             action += ' Restart Claude Code separately.'
-        text = 'Softcom Router is ready\n\n' + action
+        text = 'Softcom AI is ready\n\n' + action
     if not target:
         present(home, text)
         return

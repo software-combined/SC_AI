@@ -18,8 +18,9 @@ Most people who see these screens are not technical. Paths are relative to
 
 ## Rules for every screen
 
-- **One name and icon.** Use the title `Softcom Router` and the bundled icon
+- **One name and icon.** Use the title `Softcom AI` and the bundled icon
   `packaging/assets/router-icon.png`. Never use a platform default icon.
+  "Router" names only the model-routing service that the app manages.
 - **Plain words.** Say "key", "ChatGPT subscription" and "restart". Never name
   router internals such as `nonce`, `loopback`, `catalogue`, `owner-only file`,
   a process or a port.

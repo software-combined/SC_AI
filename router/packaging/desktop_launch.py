@@ -10,7 +10,7 @@ def main():
     home = Path(__file__).resolve().parent
     name = (home / 'setup-current').read_text().strip()
     if not name or Path(name).name != name or (home / 'setup' / name).is_symlink():
-        raise SystemExit('Open Softcom Router setup again to restore the menu.')
+        raise SystemExit('Open Softcom AI setup again to restore the menu.')
     resources = home / 'setup' / name
     source = resources / 'router'
     try:
@@ -25,7 +25,7 @@ def main():
         pass
     entry = source / 'packaging/desktop_menu.py'
     if not entry.is_file():
-        raise SystemExit('Open Softcom Router setup again to restore the menu.')
+        raise SystemExit('Open Softcom AI setup again to restore the menu.')
     sys.argv = [str(entry), '--home', str(home), '--resources', str(resources)] + sys.argv[1:]
     runpy.run_path(str(entry), run_name='__main__')
 

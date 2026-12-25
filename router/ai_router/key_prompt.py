@@ -142,7 +142,7 @@ def run_window(url, tool_path=None, platform_name=None, which=None, run=None,
             if answer is False:
                 return 2
         if status == 409:
-            error = 'A key is already saved on this computer. Open Softcom Router and choose Check setup.'
+            error = 'A key is already saved on this computer. Open Softcom AI and choose Check setup.'
         key_dialog.message(tool_path, error,
                            platform_name=platform_name, run=run)
         if managed or payload.get('key_saved') or status in (404, 409):

@@ -1,6 +1,6 @@
 ---
 name: chat-spend
-description: Explain how to view local chat spend tracked by SCG Router and what the amount covers.
+description: Explain how to view local chat spend tracked by Softcom AI and what the amount covers.
 ---
 
 # Chat spend

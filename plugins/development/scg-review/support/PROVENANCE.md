@@ -76,7 +76,7 @@ directories. Their plugin copies change only packaging and dependency routing.
 | `support/git-hooks/pre-merge-commit` | `388c1103d3fa84b870cc5bf8a108cc141335e19b1995702c7fb52bf7adb79efe` |
 | `support/git-hooks/tests/test_review_gate.py` | `e25d2d3230a8fb371b3cad38f32314c515846e6fa83f2a0bece2ccbccbe14c38` |
 | `support/git-hooks/tests/test_gitleaks_pin_portability.py` | `10d418a1478f97b5564dd08630a1edcbf6f0abf3bba201652a719047c7198ca0` |
-| `support/git-hooks/tests/test_interpreter_selection.py` | `6ee93ee55dfc9b0c2f47681c1089bc0163d25be4fb293e98e507d9de281506e5` |
+| `support/git-hooks/tests/test_interpreter_selection.py` | `f4d24f37d6b29ec8b01bbc840c88fe701135036fdc52cf3ab31fe708a46caaff` |
 | `support/git-hooks/tests/test_merge_reuse.py` | `c71ac6ce8bbf3b1ac235c47a839af92f369eec28e1359fc18f2cb003d065524c` |
 | `support/git-hooks/tests/test_review_reliability.py` | `820fed096c64c84d2be4635d88f37868fd84b8f8a02cd2a5a121abf987a2950f` |
 | `support/git-hooks/tests/test_review_worktree_provenance.py` | `3e3494f94661a1ae03341d18970b2dd538d96ac9bb8dfecd02e40c2965b611c9` |
