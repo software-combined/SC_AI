@@ -1,7 +1,7 @@
 """Desktop content and navigation. All mutations stay with desktop_control."""
 from native_payload import load
 
-PAGES = ('Harnesses', 'Providers', 'Settings', 'Support', 'About')
+PAGES = ('Harnesses', 'Providers', 'Services', 'Settings', 'Support', 'About')
 
 
 def options(client):
@@ -153,6 +153,60 @@ def providers(ui, facts, adding):
     ui.text(ui.body, 'Saved keys are masked. Providers bill separately from your subscriptions.', 10, muted=True)
 
 
+WORLDS = {
+    'absent': ('Not installed', 'See and direct Codex and Claude agents from your phone or another device. '
+               'It is optional and separate from Router.'),
+    'setup': ('Not set up', 'Add your Worlds server and a project folder. Worlds stays off until you turn it on.'),
+    'off': ('Off', 'No agents are running.'),
+    'connected': ('On', 'Connected to {server}'),
+    'waiting': ('Connecting', 'Trying to reach {server}. Agents keep working.'),
+    'refused': ('Needs attention', '{server} refused this computer. Change the set-up and enter its access token.'),
+    'offline': ('Needs attention', 'Worlds is on but not answering. Turn it off and on again.'),
+}
+
+
+def services(ui, facts):
+    worlds = facts.get('worlds', {})
+    state = worlds.get('state', 'absent')
+    status, detail = WORLDS[state]
+    panel = ui.panel()
+    heading = ui.group(panel, gap=0)
+    badge = panel if ui.narrow else ui.group_right(heading)
+    ui.text(heading, 'Worlds', 15, bold=True)
+    ui.text(badge, '●  ' + status, 10, bold=True, wrap=False,
+            color=ui.good if status == 'On' else ui.accent if status in ('Needs attention', 'Not set up') else ui.muted)
+    ui.text(panel, detail.format(**worlds), muted=True)
+    if state == 'absent':
+        ui.button(ui.group(panel, gap=3), 'Install', 'worlds.install', True)
+        return
+    on = state not in ('setup', 'off')
+    if worlds.get('project'):
+        devices = worlds.get('devices', 0)
+        paired = '  ·  %s paired' % ('1 device' if devices == 1 else '%d devices' % devices) if on else ''
+        ui.text(panel, 'Project  ·  ' + worlds['project'] + paired, 10, muted=True)
+    detected = facts.get('detected', {})
+    missing = [label for name, label in (('codex', 'Codex'), ('claude', 'Claude Code'))
+               if detected.get(name + '_cli') is False]
+    if missing:
+        ui.text(panel, 'Not found  ·  %s. Install and sign in to use its agent.' % ' or '.join(missing), 10, muted=True)
+    controls = ui.group(panel, gap=3)
+    if state == 'setup':
+        ui.button(controls, 'Set up', 'worlds.setup', True)
+    elif on:
+        if state == 'connected':  # A new device reaches this computer through the server.
+            ui.button(controls, 'Pair a device', 'worlds.pair', True)
+        if state != 'offline':
+            ui.button(controls, 'Paired devices', 'worlds.devices')
+        ui.button(controls, 'Turn off', 'worlds.disable')
+    else:
+        ui.button(controls, 'Turn on', 'worlds.enable', True)
+    if state != 'setup':
+        ui.button(controls, 'Change set-up', 'worlds.setup', state == 'refused')
+    ui.button(controls, 'Remove', 'worlds.remove')
+    if worlds.get('update'):
+        ui.row('Worlds update ready', 'This version of Softcom AI includes a newer Worlds.', 'Update', 'worlds.update')
+
+
 def about(ui, facts, checked):
     update = facts.get('update', {})
     version = facts.get('version', 'Unknown')
@@ -191,6 +245,8 @@ def render(ui, facts, page, checked):
         harnesses(ui, facts)
     elif page in ('Providers', 'add'):
         providers(ui, facts, page == 'add')
+    elif page == 'Services':
+        services(ui, facts)
     elif page == 'About':
         about(ui, facts, checked)
     elif page == 'Settings':

@@ -1,6 +1,6 @@
 {
   "name": "softcom-worlds-connector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Runs Codex and Claude agents on this computer and links them to a server.",

@@ -519,6 +519,7 @@ def do_uninstall(args):
     python = find_python(args.python) if attached else None
     if attached and python is None:
         raise SystemExit('Python 3.14 is required to restore Codex settings safely.')
+    _delivery._load('worlds_service').uninstall(home)
     removal = _delivery._load('client_removal')
     try:
         removal.remove_all(home, _codex_config,

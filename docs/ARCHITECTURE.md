@@ -8,8 +8,12 @@ Shared guides live in `docs/`. `website/` owns the public landing page and
 its Node build; see [its guide](../website/README.md). It ships separately
 from Router and plugin releases. `worlds/` runs Codex and Claude agents
 and links them to a server. It is a separate Node program with its own process,
-version and dependencies: Router never imports it, and it is not in the Router
-bundle. See [its guide](../worlds/README.md). Plugins define task
+version and dependencies, and Router never imports it. The Router bundle carries
+its source. `packaging/worlds_service.py` manages it for the desktop app: it is
+absent until a person installs it and off until they turn it on.
+`packaging/worlds_runtime.py` fetches the pinned Node build and packages, and
+`packaging/platforms/worlds.py` owns the sign-in entry on each system.
+See [its guide](../worlds/README.md). Plugins define task
 instructions; provider adapters and transport stay in Router. Plugins have
 their own release versions. Place new modules within the boundaries below,
 and update this map when responsibilities change.

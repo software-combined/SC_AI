@@ -1,8 +1,10 @@
 # Worlds connector
 
 Worlds is the 3D workplace layer of Softcom AI. This connector runs Codex and Claude agents on your computer and links
-them to a server, so you can see, direct and unblock them from a phone or another device. It is an early version, and no
-installer includes it yet.
+them to a server, so you can see, direct and unblock them from a phone or another device. It is an early version.
+
+It is an optional service of the Softcom AI app. Install it, turn it on and off, pair devices and remove it on the app's
+[**Services** page](../docs/start/desktop-menu.md#optional-worlds-service). It is not installed unless you choose it.
 
 It is a separate program. It does not use Router, change Router's settings or run inside it, and either one can stop or
 update without affecting the other. It needs no desktop app, so it can also run on a cloud machine.
@@ -34,7 +36,7 @@ This is a safeguard, not a wall. The connector recognises these actions by how a
 ([`src/policy.ts`](src/policy.ts)), so an agent could reach the same result in a way it does not recognise, such as inside
 a script it wrote. Keep a backup that this computer cannot delete, and do not run the connector as an administrator.
 
-## Run it
+## Run it without the app
 
 You need Node 22.18 or later, `codex` and `claude` installed and signed in, and a server that speaks the messages in
 [`shared/protocol.ts`](shared/protocol.ts). This repository does not include a server.
@@ -47,7 +49,8 @@ npm start
 ```
 
 The server needs the same token as this computer. `node src/cli.ts token` writes it without a line break, for piping
-straight into a secret store. Never paste it into a chat or a file.
+straight into a secret store. Never paste it into a chat or a file. If the server already has a token, add `--token-stdin`
+to setup and pipe the token in.
 
 | Command | What it does |
 | --- | --- |

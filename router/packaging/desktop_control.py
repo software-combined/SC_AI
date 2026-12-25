@@ -14,6 +14,7 @@ from native_payload import load, succeeded
 
 lifecycle = load('desktop_service')
 providers = load('desktop_providers')
+worlds = load('worlds_service')
 DESTINATIONS = {
     'codex': [('subscription', 'ChatGPT + OpenRouter'), ('openrouter', 'OpenRouter')],
     'claude': [('subscription', 'Claude subscription'), ('openrouter', 'OpenRouter')]}
@@ -24,7 +25,7 @@ MAINTENANCE = ('setup.status', 'setup.resume', 'setup.add', 'setup.key', 'setup.
 ACTIONS = ('help.github',) + tuple(load('desktop_channel').CHANNELS) + tuple(providers.OPTIONAL) + MAINTENANCE + tuple(
     client + '.' + action for client in DESTINATIONS for action in ('subscription', 'openrouter', 'open')) + (
     'codex.openrouter_fallback', 'codex.signed_in', 'codex.limit_offer',
-    'codex.disconnect', 'claude.disconnect', 'codex.connect', 'claude.connect')
+    'codex.disconnect', 'claude.disconnect', 'codex.connect', 'claude.connect') + worlds.ACTIONS
 BUSY = 'Softcom AI is busy. Try again shortly.'
 _status = load('update_status')
 
@@ -102,6 +103,7 @@ def snapshot(home):
                 running_version=version(raw.get('running_version')), update=update,
                 providers=providers.inventory(raw, key_status), clients=clients,
                 detected=load('desktop_harnesses').detect(),
+                worlds=worlds.facts(home),
                 terminal=raw.get('clients', {}).get('claude', {}).get('attached') is True,
                 autostart=load('desktop_startup').enabled(home),
                 menu_delivery=delivery, key_status=key_status)
@@ -129,8 +131,14 @@ def execute(home, resources, action, run=subprocess.run):
         raise Notice('Choose Start in Settings first.')
     if action.startswith(('setup.', 'provider.')) or action == 'help.github':
         return providers.apply(home, resources, action)
+    if action in worlds.ACTIONS:
+        return worlds.apply(home, action)
     if action.startswith('channel.'):
         return load('desktop_channel').switch(home, action)
+    # A running agent looks like an open assistant, so a switch could not finish.
+    if (action.startswith(('codex.', 'claude.')) and not action.endswith(('.open', '.limit_offer'))
+            and worlds.turned_on(home)):
+        raise Notice('Turn off Worlds in Services first. Its agents use the same assistant programs.')
     if action == 'codex.limit_offer':
         return load('codex_switch_offer').offer_and_switch(home, dialog)
     if action.endswith(('.disconnect', '.connect')):
@@ -256,7 +264,7 @@ def main(argv=None):
         if args.action:
             safe = 'Softcom AI could not finish. Choose Repair, then try again.'
             try:
-                shown = (Notice, load('codex_switch_transaction').SwitchError,
+                shown = (Notice, worlds.Notice, load('codex_switch_transaction').SwitchError,
                          load('claude_desktop_switch').SwitchError)
                 safe = str(exc) if isinstance(exc, shown) else safe
             except Exception:

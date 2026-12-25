@@ -11,6 +11,7 @@ import time
 from PIL import ImageGrab
 from desktop_dialog_capture import popup_shot
 from desktop_preview import ROOT, client, load, sample, work_account
+import desktop_visual_worlds
 
 
 def descendants(parent):
@@ -177,6 +178,7 @@ def exercise(out, dark):
         ui.actions['channel.beta'].invoke()
         if [a for a in sent if a.startswith('channel.')] != ['channel.beta']:
             raise ValueError('Wrong channel action')
+        desktop_visual_worlds.exercise(ui, facts, sent, shot)
         ui.show('Providers')
         ui.pump(facts)
         ui.actions['app.add'].invoke()
@@ -262,6 +264,7 @@ def exercise(out, dark):
 
 def examples():
     from ai_router import key_dialog, provider_defs
+    yield from desktop_visual_worlds.examples()
     connections = load('desktop_connections')
     for name, group in connections.GROUPS.items():
         yield 'disconnect-' + name, *connections.question(group, True), {}
@@ -310,6 +313,7 @@ def prompts(out, dark):
                 ui.actions['cancel'].invoke()
                 if ui.accepted or ui.answer:
                     raise ValueError('Cancel accepted an action')
+            desktop_visual_worlds.fill(ui, fields)
             if 'options' in fields:
                 ui.selection.set(fields['options'][-1][0])
             ui.actions['accept'].invoke()
@@ -317,6 +321,7 @@ def prompts(out, dark):
                 raise ValueError('Incorrect dialog confirmation for ' + name)
             if 'key' in fields and ui.answer != 'synthetic-only':
                 raise ValueError('Wrong key result')
+            desktop_visual_worlds.check(ui, fields)
             if 'options' in fields and ui.answer != fields['options'][-1][0]:
                 raise ValueError('Wrong selection')
         finally:

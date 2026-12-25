@@ -75,7 +75,7 @@ class NativePackageTests(unittest.TestCase):
         # Reopening the Mac installer means install, update or repair, as on Windows.
         self.assertEqual(capture.read_text().splitlines(), [
             str(resources / 'router/packaging/native_setup.py'),
-            '--resources', str(resources), '--action', 'install', '--probe'])
+            '--resources', str(resources), '--action', 'install', '--worlds', 'ask', '--probe'])
 
         appdir = self.root / 'SCG Router.AppDir'
         apprun = appdir / 'AppRun'
@@ -89,13 +89,18 @@ class NativePackageTests(unittest.TestCase):
                        env=dict(os.environ, CAPTURE=str(capture)))
         self.assertEqual(capture.read_text().splitlines(), [
             str(resources / 'router/packaging/native_setup.py'),
-            '--resources', str(resources), '--action', 'install', '--probe'])
+            '--resources', str(resources), '--action', 'install', '--worlds', 'ask', '--probe'])
 
     def test_windows_installed_copy_is_its_entrypoint(self):
         script = (ROOT / 'packaging/native/windows.iss').read_text()
         self.assertIn('Filename: "{app}\\runtime\\python\\pythonw.exe"', script)
         self.assertIn('--resources ""{app}""', script)
-        self.assertEqual(script.count('--action install'), 2)
+        self.assertEqual(script.count('--action install'), 3)
+        # Worlds is an optional extra: unticked, never remembered, and passed on only when ticked.
+        self.assertRegex(script, r'(?m)^Name: worlds; .*Flags: unchecked$')
+        self.assertIn('UsePreviousTasks=no', script)
+        self.assertRegex(script, r'--worlds add"; .*; Tasks: worlds\n')
+        self.assertEqual(script.count('--worlds'), 1)
         self.assertIn('DestDir: "{app}"', script)
         self.assertNotIn('python.exe"; Parameters:', script)
         self.assertIn("WizardForm.Caption := 'Softcom AI'", script)

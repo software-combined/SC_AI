@@ -53,7 +53,7 @@ export function createTrust(store: Store, serverUrl: string, now = Date.now) {
     },
     async pair(request: PairRequest): Promise<PairResult> {
       const current = pairing;
-      const expired = { ok: false, message: 'This pairing link has expired. Run "npm run pair" on the computer for a new one.' };
+      const expired = { ok: false, message: 'This pairing link has expired. Show a new one on the computer.' };
       if (!current || now() > current.until) return expired;
       if (typeof request?.deviceId !== 'string' || typeof request.publicKey !== 'string' || typeof request.name !== 'string') return expired;
       if (!await checkPairingProof(current.secret, request)) {

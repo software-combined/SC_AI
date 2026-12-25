@@ -158,6 +158,17 @@ def toggle(ui, panel, title, action):
     return button
 
 
+def pairing_code(ui, parent, rows):
+    """Black on white in both themes, because phone cameras expect that."""
+    size = max(3, ui.px(216) // len(rows))
+    canvas = tk.Canvas(parent, width=size * len(rows), height=size * len(rows), bg='#ffffff', highlightthickness=0)
+    canvas.pack(pady=(14, 0))
+    for y, row in enumerate(rows):
+        for x, cell in enumerate(row):
+            if cell == '1':
+                canvas.create_rectangle(x * size, y * size, (x + 1) * size, (y + 1) * size, fill='#000000', width=0)
+
+
 def selector(ui, title, choices, current, prefix, note=''):
     panel = ui.panel()
     controls = ui.group_right(panel) if not ui.narrow else None
@@ -207,6 +218,10 @@ def icon(ui, parent, name, color, background):
         line(6, 11, 16, 17)
         for x, y in ((5, 11), (16, 5), (16, 17)):
             circle(x, y, 3)
+    elif name == 'Services':
+        for y in (3, 12):
+            c.create_rectangle(3, y, 19, y+6, outline=color, width=2)
+            line(6, y+3, 7, y+3)
     elif name == 'Settings':
         for x, y in ((8, 6), (14, 16)):
             line(3, y, 19, y)

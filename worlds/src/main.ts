@@ -2,6 +2,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
+import qrcode from 'qrcode-terminal';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { WebSocket } from 'ws';
 import type { FromConnector, ToConnector } from '../shared/protocol.ts';
@@ -17,14 +18,21 @@ function same(a: string, b: string) {
 }
 const HEARTBEAT = 20_000;
 
+/** The pairing link as rows of 0 and 1, so another app can draw the code itself. */
+function codeRows(link: string): string[] {
+  let drawn = '';
+  qrcode.generate(link, {}, (code) => { drawn = code; });
+  return drawn.split('\n').map((row) => [...row.matchAll(/\x1b\[4([07])m {2}/g)].map(([, color]) => (color === '0' ? '1' : '0')).join(''));
+}
+
 /** Runs the agents on this computer and dials out to the server. It opens no port to the network. */
-export async function startConnector(config: Config, store: Store, log: (text: string) => void = console.log) {
+export async function startConnector(config: Config, store: Store, log: (text: string) => void = console.log, shutdown = () => {}) {
   const server = serverOrigin(config.server);
   const mask = createMask(process.env, [config.token]);
   const trust = createTrust(store, server);
   const agentTokens = new Map(config.agents.map(({ id }) => [id, randomBytes(24).toString('base64url')]));
   const control = randomBytes(24).toString('base64url');
-  let socket: WebSocket | null = null, retry = 0, closed = false, timer: NodeJS.Timeout | undefined, heartbeat: NodeJS.Timeout | undefined;
+  let socket: WebSocket | null = null, retry = 0, closed = false, refused = false, timer: NodeJS.Timeout | undefined, heartbeat: NodeJS.Timeout | undefined;
 
   const send = (message: FromConnector) => { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message)); };
   const announceDevices = () => send({ t: 'devices', devices: trust.known(), summaries: trust.summaries() });
@@ -45,10 +53,18 @@ export async function startConnector(config: Config, store: Store, log: (text: s
       return;
     }
     if (!same(control, bearer) || request.method !== 'POST') return json(401, { error: 'Not allowed.' });
-    if (request.url === '/pair') return json(200, { link: trust.openPairing() });
+    if (request.url === '/pair') {
+      const link = trust.openPairing();
+      return json(200, { link, code: codeRows(link) });
+    }
+    if (request.url === '/shutdown') {
+      // Windows gives a program no other way to end its agents before it stops.
+      response.on('finish', shutdown);
+      return json(200, { stopping: true });
+    }
     if (request.url === '/stop') return json(200, await world.stopAll('this computer'));
     if (request.url === '/status') {
-      return json(200, { pid: process.pid, server: config.server, connected: socket?.readyState === WebSocket.OPEN, devices: trust.known().length,
+      return json(200, { pid: process.pid, server: config.server, connected: socket?.readyState === WebSocket.OPEN, refused, devices: trust.known().length,
         agents: Object.values(world.state.agents).map(({ id, name, kind, status, headline }) => ({ id, name, kind, status, headline })) });
     }
     if (request.url === '/devices') return json(200, trust.summaries());
@@ -77,7 +93,7 @@ export async function startConnector(config: Config, store: Store, log: (text: s
     const link = socket = new WebSocket(address, { headers: { authorization: `Bearer ${config.token}` }, handshakeTimeout: 10_000, maxPayload: 1_000_000 });
     let answered = true;
     link.on('open', () => {
-      retry = 0;
+      retry = 0; refused = false;
       log(`Connected to ${config.server}`);
       send({ t: 'hello', name: os.hostname(), state: world.state, devices: trust.known(), summaries: trust.summaries() });
       heartbeat = setInterval(() => {
@@ -103,7 +119,8 @@ export async function startConnector(config: Config, store: Store, log: (text: s
       }
     });
     link.on('unexpected-response', (_request, response) => {
-      log(response.statusCode === 401 ? 'The server refused this computer. Check the token in config.json.' : `The server answered ${response.statusCode}.`);
+      refused = response.statusCode === 401;
+      log(refused ? 'The server refused this computer. Check the token in config.json.' : `The server answered ${response.statusCode}.`);
       link.terminate();
     });
     link.on('error', () => {});
@@ -123,7 +140,8 @@ export async function startConnector(config: Config, store: Store, log: (text: s
       closed = true;
       clearTimeout(timer); clearInterval(heartbeat);
       await world.close();
-      world.flush();
+      // A full disk must not turn a clean stop into a failure, which would start the connector again.
+      try { world.flush(); } catch { log('The last changes could not be saved.'); }
       socket?.terminate();
       local.closeAllConnections();
       await new Promise((resolve) => local.close(resolve));

@@ -18,8 +18,12 @@ concurrency:
 
 jobs:
   check:
-    name: Check Worlds connector
-    runs-on: ubuntu-latest
+    name: Check Worlds connector${{ matrix.runner != 'ubuntu-latest' && format(' ({0})', matrix.runner) || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, windows-2025, macos-15]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     defaults:
       run:
@@ -30,7 +34,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
-          node-version: 24
+          node-version: 26.15.1  # The version router/packaging/worlds-runtime.json installs.
           cache: npm
           cache-dependency-path: worlds/package-lock.json
       - run: npm ci

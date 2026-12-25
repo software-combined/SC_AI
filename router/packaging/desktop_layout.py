@@ -30,8 +30,8 @@ def sidebar(ui, facts):
                                ui.selected if active else ui.rail)
             glyph.place(x=13, rely=.5, anchor='w')
             glyph.bind('<Button-1>', lambda _, b=button: b.invoke())
-            if page == 'Providers':
-                # Separate configuration from the harness and provider lists.
+            if page == 'Services':
+                # Separate configuration from the harness, provider and service lists.
                 tk.Frame(rail, height=1, bg=ui.border).pack(fill='x', pady=9, padx=10)
         ui.text_at_bottom = tk.Label(rail, text='Version ' + facts.get('version', 'Unknown'),
                                      bg=ui.rail, fg=ui.muted, anchor='w', font=(ui.family, -ui.px(13)))

@@ -3,7 +3,7 @@ import path from 'node:path';
 
 // The product's names, and the names it gives its folders and environment variables.
 export const PRODUCT = 'Worlds';
-export const CLIENT = { name: 'softcom_worlds', title: PRODUCT, version: '0.1.0' };
+export const CLIENT = { name: 'softcom_worlds', title: PRODUCT, version: '0.2.0' };
 /** The tool server's name inside Codex and Claude Code. */
 export const TOOLS = 'worlds';
 export const FOLDER = '.softcom-worlds';
