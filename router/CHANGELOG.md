@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.34
+
+- Ship scg-optimise-ci 0.4.2. It corrects the advice about the AWS change log and shows how to make
+  a release faster: use a test result that already exists, and build independent parts together.
+
 ## 1.7.33
 
 - Rename the desktop app to Softcom AI. An update also renames the Start menu shortcuts and the Mac
