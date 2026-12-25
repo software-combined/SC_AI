@@ -133,7 +133,8 @@ it('finishes a stop that is under way before it closes', async (context) => {
   await until(() => world.state.agents.worker!.status === 'idle', 'the turn');
   const stopping = command({ type: 'stop', agentId: null });
   await wait(50);
-  assert.equal(running(folder).length, 1);
+  // Windows has no polite signal, so there the program can already be gone.
+  if (process.platform !== 'win32') assert.equal(running(folder).length, 1);
   await world.close();
   assert.deepEqual(running(folder), []);
   await stopping;
