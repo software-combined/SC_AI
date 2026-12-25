@@ -132,15 +132,19 @@ add their own price.
 2. Run all checks once. Then count the entries in CloudWatch: namespace `AWS/Config`, metric
    `ConfigurationItemsRecorded`, by resource type. Multiply by the price of an entry.
 
-If they cost too much, ask the person who owns the security settings. In that account two changes
-cut the entries of a full run from about 130 to 5:
+If they cost too much, ask the person who owns the security settings. In that account three changes
+cut the entries of a full run from about 130 to 6:
 
-- Record EC2 instances, fleets, volumes and network interfaces once a day. A resource that lives
-  for less than a day then makes no entry.
+- Record EC2 instances, volumes and network interfaces once a day. A resource that lives for less
+  than a day then makes no entry, unless it runs at the minute of the daily record.
+- Leave `AWS::EC2::EC2Fleet` out, if no rule uses it. A fleet is only the order to start a machine.
+  With the daily setting we still paid one entry for each of them, at four times the normal price.
 - Do not record `AWS::Config::ResourceCompliance`, if only Security Hub uses the rule results.
   [AWS recommends this](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-setup-prereqs.html).
   This change needs the strategy `EXCLUSION_BY_RESOURCE_TYPES`, which ignores the option for global
   types. In a region that did not record the global IAM types, exclude them by name.
+
+Count again after the next daily record. We counted too early and missed those entries for a day.
 
 Tell that person what it costs in safety. The history no longer shows machines that live for less
 than a day, and a finding on another machine can come up to a day later. CloudTrail still records
