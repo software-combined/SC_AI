@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Say in the Worlds set-up window and the guides that each computer needs its own Worlds server for now.
+
 ## 1.7.35
 
 - Add a Services page with Worlds, an optional service that lets you see and direct Codex and Claude
