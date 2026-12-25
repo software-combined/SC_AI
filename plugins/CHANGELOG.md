@@ -1,5 +1,11 @@
 # Changelog
 
+## scg-optimise-ci 0.4.3 (2026-12-26)
+
+- Releases: start the build beside the plan, and pack files with a fast compressor. The guide also
+  names three changes that saved little or nothing, so that you can measure before you try them.
+- Checks: count the processors that the longest suite really uses before you rent a larger machine.
+
 ## scg-optimise-ci 0.4.2 (2026-12-25)
 
 - The skill is now called Optimise CI/CD, because it covers releases too. Its technical name stays

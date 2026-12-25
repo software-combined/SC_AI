@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.36
+
+- Ship scg-optimise-ci 0.4.3. It adds what we measured in real releases: which changes made them
+  faster, and which saved little or nothing.
+
 ## 1.7.35
 
 - Add a Services page with Worlds, an optional service that lets you see and direct Codex and Claude
