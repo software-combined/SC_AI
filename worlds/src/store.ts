@@ -16,6 +16,13 @@ export interface AgentConfig {
 }
 export interface Config { server: string; token: string; owner: string; agents: AgentConfig[] }
 
+/** Everything the agents show goes to the server, so only this computer may be reached without encryption. */
+export function serverOrigin(address: string): string {
+  const url = URL.canParse(address) ? new URL(address) : null;
+  if (url?.protocol === 'https:' || (url?.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))) return url.origin;
+  throw new Error('Give the full server address, starting with https://, such as https://your-server.example');
+}
+
 export function createStore(root = home()) {
   fs.mkdirSync(root, { recursive: true, mode: 0o700 });
   const file = (name: string) => path.join(root, name);

@@ -17,7 +17,7 @@ paired device  <->  server  <->  connector (this computer)  <->  Codex App Serve
 - **It decides who may give orders.** Each device pairs with a single-use link shown on this computer. The device signs every
   command, and the connector checks the signature itself. A server cannot create a command.
 - **The server sees what you see.** Agent messages, code and screens pass through it, with known secrets masked first.
-  Use a server you control.
+  Use a server you control. Its address must start with `https://`, unless it runs on this computer.
 - **Stop ends processes.** Stopping an agent ends its program and the programs under it, then checks they are gone. On Linux
   it also finds programs that moved to the background, unless they cleared their environment. On macOS and Windows a
   program that moved to the background can keep running, so check for it yourself.

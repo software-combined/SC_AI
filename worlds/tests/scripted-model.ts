@@ -7,6 +7,7 @@ export type Step =
   | { run: string }
   | { tool: 'show' | 'ask'; input: Record<string, unknown> }
   | { write: string; content: string }
+  | { use: string; input: Record<string, unknown> }
   | { hold: number; say: string };
 
 type Json = Record<string, any>;
@@ -34,7 +35,8 @@ export async function startScriptedModel(steps: Step[]) {
           const item = 'say' in step ? { type: 'message', role: 'assistant', id, content: [{ type: 'output_text', text: step.say }] }
             : 'run' in step ? call('exec_command', { cmd: step.run })
               : 'tool' in step ? call(step.tool, step.input, { namespace: 'mcp__worlds' })
-                : call('exec_command', { cmd: `cat > '${step.write}' <<'END'\n${step.content}\nEND` });
+                : 'use' in step ? call(step.use, step.input)
+                  : call('exec_command', { cmd: `cat > '${step.write}' <<'END'\n${step.content}\nEND` });
           send('response.output_item.done', { output_index: 0, item });
           send('response.completed', { response: { id, usage: { input_tokens: 1, output_tokens: 1, total_tokens: 2 } } });
           response.end();
@@ -49,8 +51,8 @@ export async function startScriptedModel(steps: Step[]) {
         const finish = () => {
           if (response.destroyed) return;
           const block = 'say' in step ? { type: 'text', text: '' }
-            : { type: 'tool_use', id, input: {}, name: 'run' in step ? 'Bash' : 'tool' in step ? `mcp__worlds__${step.tool}` : 'Write' };
-          const args = 'run' in step ? { command: step.run, description: 'Run a command' } : 'tool' in step ? step.input
+            : { type: 'tool_use', id, input: {}, name: 'run' in step ? 'Bash' : 'tool' in step ? `mcp__worlds__${step.tool}` : 'use' in step ? step.use : 'Write' };
+          const args = 'run' in step ? { command: step.run, description: 'Run a command' } : 'tool' in step || 'use' in step ? step.input
             : 'write' in step ? { file_path: step.write, content: step.content } : {};
           send('message_start', { message: { id: `msg_${count}`, type: 'message', role: 'assistant', model: input.model, content: [], stop_reason: null, usage: { input_tokens: 1, output_tokens: 1 } } });
           send('content_block_start', { index: 0, content_block: block });

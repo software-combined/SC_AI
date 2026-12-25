@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { randomId } from '../shared/crypto.ts';
-import { createStore } from '../src/store.ts';
+import { createStore, serverOrigin } from '../src/store.ts';
 import { createTrust } from '../src/trust.ts';
 import { pair, startStack, temporaryFolder } from './helpers.ts';
 
@@ -19,6 +19,12 @@ it('pairs once, for ten minutes, with five tries', async () => {
   for (let tries = 0; tries < 5; tries++) assert.equal(await attempt(`https://server.example/#pair=${randomId()}`), false);
   assert.equal(await attempt(guessed), false, 'after five wrong tries');
   assert.equal(trust.known().length, 1);
+});
+
+it('needs encryption unless the server is this computer', () => {
+  assert.equal(serverOrigin('https://server.example/path'), 'https://server.example');
+  assert.equal(serverOrigin('http://localhost:4600'), 'http://localhost:4600');
+  for (const address of ['http://server.example', 'http://localhost.example', 'ftp://server.example', 'server.example']) assert.throws(() => serverOrigin(address));
 });
 
 it('refuses altered and unknown commands, and runs a repeated one once', async (context) => {

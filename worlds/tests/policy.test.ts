@@ -14,7 +14,8 @@ it('asks before the listed actions', () => {
       'psql -c "drop table users"', 'del C:\\Users\\person\\notes.txt', 'Remove-Item -Recurse ..\\other'],
     spend: ['stripe charges create', 'aws ec2 run-instances --count 1'],
     contact: ['mail -s hi someone', 'gh issue comment 4 -b done', 'curl https://hooks.slack.com/services/x'],
-    credentials: ['passwd', 'sudo apt install x', 'gh secret set KEY', 'fly secrets set A=b', 'ssh-keygen -t ed25519'],
+    credentials: ['passwd', 'sudo apt install x', 'gh secret set KEY', 'fly secrets set A=b', 'ssh-keygen -t ed25519',
+      'echo key >> ~/.ssh/authorized_keys', 'cp key /home/person/.aws/credentials', 'cat ~/.softcom-worlds/control.json'],
   };
   for (const [category, commands] of Object.entries(expected)) {
     for (const command of commands) assert.equal(checkCommand(command, project)?.category, category, command);
@@ -23,7 +24,7 @@ it('asks before the listed actions', () => {
 
 it('leaves everyday work alone', () => {
   for (const command of ['npm test', 'npm install', 'git status', 'git commit -m "deploy notes"', 'git push -u origin feature/checkout', 'rm -rf dist', 'rm notes.txt',
-    'ls -la /etc', 'cat ../other/readme.md', 'npm run build', 'grep -rn "fly" src', 'node server.js', 'echo "remove"', `rm -rf ${project}/dist`]) {
+    'ls -la /etc', 'ls ~/.ssh/', 'cat ../other/readme.md', 'npm run build', 'grep -rn "fly" src', 'node server.js', 'echo "remove"', `rm -rf ${project}/dist`]) {
     assert.equal(checkCommand(command, project), null, command);
   }
 });

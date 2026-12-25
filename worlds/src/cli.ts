@@ -6,7 +6,7 @@ import qrcode from 'qrcode-terminal';
 import { alive } from './processes.ts';
 import { startConnector } from './main.ts';
 import { FIRST_PROJECT, rootAllowed } from './names.ts';
-import { createStore, type Config } from './store.ts';
+import { createStore, serverOrigin, type Config } from './store.ts';
 
 const [, , action = 'run', ...rest] = process.argv;
 const option = (name: string) => { const at = rest.indexOf(`--${name}`); return at < 0 ? undefined : rest[at + 1]; };
@@ -29,12 +29,12 @@ function showPairing(link: string) {
 
 if (action === 'setup') {
   const previous = store.read<Config | null>('config.json', null);
-  const server = option('server') ?? previous?.server ?? 'http://localhost:4600';
-  if (!URL.canParse(server)) stop('Give the full server address, such as https://your-server.example');
+  let server = '';
+  try { server = serverOrigin(option('server') ?? previous?.server ?? 'http://localhost:4600'); } catch (error) { stop((error as Error).message); }
   const workspace = path.resolve(option('project') ?? previous?.agents[0]?.cwd ?? path.join(os.homedir(), FIRST_PROJECT));
   fs.mkdirSync(workspace, { recursive: true });
   const config: Config = {
-    server: new URL(server).origin, token: previous?.token ?? randomBytes(32).toString('base64url'), owner: previous?.owner ?? os.userInfo().username,
+    server, token: previous?.token ?? randomBytes(32).toString('base64url'), owner: previous?.owner ?? os.userInfo().username,
     agents: previous?.agents.map((agent) => (option('project') ? { ...agent, cwd: workspace, project: path.basename(workspace) } : agent)) ?? [
       { id: 'mira', name: 'Mira', kind: 'codex', role: 'Builder', color: '#e8742c', seat: 3, pitch: 0.7, project: path.basename(workspace), cwd: workspace },
       { id: 'theo', name: 'Theo', kind: 'claude', role: 'Scout', color: '#159a9c', seat: 4, pitch: 0.25, project: path.basename(workspace), cwd: workspace },

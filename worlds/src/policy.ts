@@ -40,6 +40,8 @@ const COMMANDS: [Category, RegExp][] = [
   ['credentials', command(String.raw`(?:fly|flyctl|vercel|wrangler|heroku)\s.*\b(?:secrets?|env|tokens?|config:set)\b`)],
   ['credentials', command(String.raw`(?:security\s+add-|cmdkey|net\s+user|op\s+item\s+(?:create|edit|delete))`)],
 ];
+// Reaching the connector's own folder could pair a device, so any mention of it asks.
+const CREDENTIAL_WRITES = new RegExp(String.raw`(?:>|(?:^|[\s;&|(])(?:tee|cp|mv|install|ln|chmod|chown|sed\s+-i)\s)[^;&|\n]*(?:\.ssh|\.aws|\.gnupg|\.kube)[\\/]`, 'i');
 const CREDENTIAL_FILES = /(?:^|[\\/])(?:\.ssh|\.aws|\.gnupg|\.kube)[\\/]|(?:^|[\\/])(?:authorized_keys|\.npmrc|\.netrc|\.git-credentials|auth\.json|\.credentials\.json)$/i;
 
 const REMOVERS = new RegExp(start + String.raw`(?:rm|rmdir|unlink|shred|del|erase|rd|remove-item|trash)(?:\.exe)?\s+([^;&|\n]*)`, 'gi');
@@ -74,6 +76,7 @@ function deletesOutside(text: string, project: string, cwd: string): boolean {
 export function checkCommand(text: string, project: string, cwd = project): Flag | null {
   const flag = (category: Category): Flag => ({ category, title: TITLES[category] });
   for (const [category, pattern] of COMMANDS) if (pattern.test(text)) return flag(category);
+  if (text.includes(FOLDER) || CREDENTIAL_WRITES.test(text)) return flag('credentials');
   return deletesOutside(text, project, cwd) ? flag('delete') : null;
 }
 

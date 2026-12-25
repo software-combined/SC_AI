@@ -38,14 +38,12 @@ export function createClaude(host: Host): Runner {
   let plan: (PlanStep & { id: string })[] = [];
 
   function flagFor(tool: string, input: Json): { flag: Flag | null; detail: string } {
-    if (tool === 'Bash' || tool === 'PowerShell') {
-      return { flag: checkCommand(String(input.command ?? ''), host.cwd), detail: String(input.command ?? '') };
-    }
-    if (input.file_path && ['Write', 'Edit', 'MultiEdit', 'NotebookEdit'].includes(tool)) {
-      return { flag: checkFileWrite(input.file_path, host.cwd), detail: input.file_path };
-    }
     const external = /^mcp__(.+?)__(.+)$/.exec(tool);
     if (external) return { flag: checkTool(external[1]!, external[2]!), detail: `${external[1]}: ${external[2]!.replaceAll('_', ' ')}` };
+    // Bash is not the only tool that runs a command. Monitor does too.
+    if (typeof input.command === 'string') return { flag: checkCommand(input.command, host.cwd), detail: input.command };
+    const file = input.file_path ?? input.notebook_path;
+    if (file && ['Write', 'Edit', 'MultiEdit', 'NotebookEdit'].includes(tool)) return { flag: checkFileWrite(file, host.cwd), detail: file };
     return { flag: null, detail: '' };
   }
 

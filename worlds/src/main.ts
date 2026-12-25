@@ -7,7 +7,7 @@ import { WebSocket } from 'ws';
 import type { FromConnector, ToConnector } from '../shared/protocol.ts';
 import { createWorld } from './world.ts';
 import { createMask } from './masks.ts';
-import type { Config, Store } from './store.ts';
+import { serverOrigin, type Config, type Store } from './store.ts';
 import { createTools } from './tools.ts';
 import { createTrust } from './trust.ts';
 
@@ -19,8 +19,9 @@ const HEARTBEAT = 20_000;
 
 /** Runs the agents on this computer and dials out to the server. It opens no port to the network. */
 export async function startConnector(config: Config, store: Store, log: (text: string) => void = console.log) {
+  const server = serverOrigin(config.server);
   const mask = createMask(process.env, [config.token]);
-  const trust = createTrust(store, config.server);
+  const trust = createTrust(store, server);
   const agentTokens = new Map(config.agents.map(({ id }) => [id, randomBytes(24).toString('base64url')]));
   const control = randomBytes(24).toString('base64url');
   let socket: WebSocket | null = null, retry = 0, closed = false, timer: NodeJS.Timeout | undefined, heartbeat: NodeJS.Timeout | undefined;
@@ -71,7 +72,7 @@ export async function startConnector(config: Config, store: Store, log: (text: s
 
   function connect() {
     if (closed) return;
-    const address = new URL('/connector', config.server);
+    const address = new URL('/connector', server);
     address.protocol = address.protocol === 'https:' ? 'wss:' : 'ws:';
     const link = socket = new WebSocket(address, { headers: { authorization: `Bearer ${config.token}` }, handshakeTimeout: 10_000, maxPayload: 1_000_000 });
     let answered = true;

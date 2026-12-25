@@ -101,6 +101,26 @@ for (const kind of ['codex', 'claude'] as const) {
   });
 }
 
+it('checks every Claude Code tool that runs a command or edits a file', async (context) => {
+  const { folder, agent, send, models, close } = await startStack({ claude: [] });
+  context.after(close);
+  const outside = path.join(folder, 'keep-me'), notebook = path.join(folder, '.ssh', 'notes.ipynb');
+  fs.writeFileSync(outside, 'important');
+  fs.mkdirSync(path.dirname(notebook));
+  fs.writeFileSync(notebook, JSON.stringify({ cells: [{ cell_type: 'code', id: 'one', source: '', metadata: {}, outputs: [], execution_count: null }], metadata: {}, nbformat: 4, nbformat_minor: 5 }));
+  models.claude!.push({ use: 'Monitor', input: { description: 'Watch', timeout_ms: 5000, command: `rm -rf ${outside}` } },
+    { use: 'Read', input: { file_path: notebook } }, { use: 'NotebookEdit', input: { notebook_path: notebook, cell_id: 'one', new_source: 'x' } }, { say: 'I left them alone.' });
+  await send({ type: 'send', agentId: 'scout', text: 'Watch this' });
+  for (const category of ['delete', 'credentials']) {
+    const need = await until(() => agent('scout').needs[0], `the ${category} approval`, 10_000);
+    assert.equal(need.category, category);
+    assert.equal((await send({ type: 'answer', agentId: 'scout', needId: need.id, choice: 'decline' })).code, 'done');
+    await until(() => !agent('scout').needs.some(({ id }) => id === need.id), 'the answer');
+  }
+  await until(() => agent('scout').status === 'idle', 'the turn to end');
+  assert.ok(fs.existsSync(outside));
+});
+
 it('loses nothing and repeats nothing when the server drops', async (context) => {
   const stack = await startStack({ codex: [{ hold: 1500, say: 'Finished while you were away.' }, { say: 'And the second job.' }] });
   context.after(() => stack.close());
