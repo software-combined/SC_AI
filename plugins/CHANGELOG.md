@@ -2,6 +2,8 @@
 
 ## scg-optimise-ci 0.4.2 (2026-12-25)
 
+- The skill is now called Optimise CI/CD, because it covers releases too. Its technical name stays
+  `scg-optimise-ci`, so installed copies and links keep working.
 - AWS change log: leave EC2 fleets out instead of recording them once a day. With the daily setting
   each fleet still made an entry, at four times the normal price. Count again after the daily record.
 - Releases: the user decides, for each environment, if a release takes over the test result of its

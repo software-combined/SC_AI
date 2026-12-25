@@ -1,7 +1,7 @@
-# Optimise CI
+# Optimise CI/CD
 
-Makes the automatic checks on your pull requests faster and cheaper, and still safe. It is not
-tied to one language, test runner or CI provider.
+Makes the automatic checks on your pull requests (CI) faster and cheaper, and lets your releases
+(CD) go live by themselves. Both stay safe. It is not tied to one language, test runner or provider.
 
 - **Audit:** it reads your real CI runs, shows where time and money go, and says what to fix
   first. An audit changes nothing.
@@ -11,6 +11,8 @@ tied to one language, test runner or CI provider.
   passed. A machine that sends nothing back counts as a failure.
 - **Your own cloud, if it pays:** a second [script](scripts/ci_cloud.py) starts the machines in your
   AWS or Azure account and brings the results back. Ready files set up everything else.
+- **Release:** a guide shows how a push to your release branch goes live by itself, and lets you
+  decide which changes still need a person.
 
 ## Install
 
@@ -35,5 +37,6 @@ Open Claude Code or Codex in your repository and ask:
 
 > Use the optimise-ci skill to audit this repo's CI. Read only, change nothing yet.
 
-Read more in [the skill](skills/optimise-ci/SKILL.md), [how to split tests](skills/optimise-ci/references/split.md)
-and [how to use your own AWS or Azure](skills/optimise-ci/references/connect.md).
+Read more in [the skill](skills/optimise-ci/SKILL.md), [how to split tests](skills/optimise-ci/references/split.md),
+[how to use your own AWS or Azure](skills/optimise-ci/references/connect.md) and
+[how to release on every push](skills/optimise-ci/references/deploy.md).

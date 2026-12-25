@@ -1,9 +1,9 @@
 ---
 name: optimise-ci
-description: Audit CI (the automated checks that run on code changes), then cut its waiting time and cost in any repository, language or provider, including GitHub Actions and Azure Pipelines. Use for slow, costly, failing, flaky or blocked checks, a high runner bill, repeated agent runs, test growth, splitting tests across machines, coverage gaps, runner or container choice, reusing earlier results, affected checks, slow or manual releases, automatic deployment and deployment verification. Keeps regression tests, line coverage and stronger gates.
+description: Audit CI/CD (the automated checks that run on code changes, and the releases after them), then cut its waiting time and cost in any repository, language or provider, including GitHub Actions and Azure Pipelines. Use for slow, costly, failing, flaky or blocked checks, a high runner bill, repeated agent runs, test growth, splitting tests across machines, coverage gaps, runner or container choice, reusing earlier results, affected checks, slow or manual releases, automatic deployment and deployment verification. Keeps regression tests, line coverage and stronger gates.
 ---
 
-# Optimise CI
+# Optimise CI/CD
 
 Get the required answer sooner and for less money, with the same proof.
 

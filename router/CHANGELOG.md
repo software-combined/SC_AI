@@ -4,8 +4,9 @@
 
 ## 1.7.34
 
-- Ship scg-optimise-ci 0.4.2. It corrects the advice about the AWS change log and shows how to make
-  a release faster: use a test result that already exists, and build independent parts together.
+- Ship scg-optimise-ci 0.4.2, now called Optimise CI/CD. It corrects the advice about the AWS change
+  log and shows how to make a release faster: use a test result that already exists, and build
+  independent parts together.
 
 ## 1.7.33
 
