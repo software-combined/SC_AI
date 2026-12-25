@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.7.35
+
 - Add a Services page with Worlds, an optional service that lets you see and direct Codex and Claude
   agents from your phone. Install, set up, turn on, turn off, update or remove it there. The installer
   offers it unticked, and it stays off until you turn it on.
