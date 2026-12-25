@@ -37,7 +37,8 @@ export function createCodex(host: Host): Runner {
     ];
     const started = child = spawn(program!, [...args, 'app-server', ...settings], {
       cwd: host.cwd, stdio: ['pipe', 'pipe', 'pipe'], detached: process.platform !== 'win32',
-      shell: process.platform === 'win32',
+      // On Windows, npm installs `codex` as a script that needs a shell. A shell would split the path of a program with spaces.
+      shell: process.platform === 'win32' && !/\.exe$/i.test(program!),
       env: { ...process.env, ...host.env, [TOOLS_TOKEN]: host.tools.token, [RUN_MARKER]: host.runId },
     });
     let errors = '';
