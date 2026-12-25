@@ -198,6 +198,8 @@ def services(ui, facts):
         if state != 'offline':
             ui.button(controls, 'Paired devices', 'worlds.devices')
         ui.button(controls, 'Turn off', 'worlds.disable')
+        if state == 'connected':  # Five buttons do not fit one row on every system.
+            controls = ui.group(panel, gap=3)
     else:
         ui.button(controls, 'Turn on', 'worlds.enable', True)
     if state != 'setup':

@@ -53,7 +53,7 @@ async function smallWorld(context: TestContext, agents: (folder: string) => Agen
   context.after(async () => {
     await world.stopAll('test');
     for (const pid of running(folder)) process.kill(pid, 'SIGKILL');
-    world.flush(); fs.rmSync(folder, { recursive: true, force: true });
+    world.flush(); fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
   const phone = await pair(trust, trust.openPairing());
   const command = async (body: CommandBody) => world.command(await phone.signed(body));
@@ -115,7 +115,7 @@ it('starts nothing while it is closing', async (context) => {
   await new Promise((resolve) => server.once('listening', resolve));
   const { port } = server.address() as { port: number };
   const connector = await startConnector({ server: `http://127.0.0.1:${port}`, token: 'unused', owner: 'tester', agents: [fakeCodex('worker', folder)] }, createStore(folder), () => {});
-  context.after(() => { for (const pid of running(folder)) process.kill(pid, 'SIGKILL'); server.close(); fs.rmSync(folder, { recursive: true, force: true }); });
+  context.after(() => { for (const pid of running(folder)) process.kill(pid, 'SIGKILL'); server.close(); fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); });
   const phone = await pair(connector.trust, connector.pair()), work = () => phone.signed({ type: 'send', agentId: 'worker', text: 'work' });
   await connector.world.command(await work());
   await until(() => connector.world.state.agents.worker!.status === 'idle', 'the first turn');
@@ -148,14 +148,14 @@ it('carries on after a message it cannot use', async (context) => {
     for (const text of ['not json', '{"t":"command"}', '{"t":"pair","requestId":"after","request":null}']) socket.send(text);
   });
   const connector = await startConnector({ server: `http://127.0.0.1:${port}`, token: 'unused', owner: 'tester', agents: [] }, createStore(folder), () => {});
-  context.after(async () => { await connector.close(); server.close(); fs.rmSync(folder, { recursive: true, force: true }); });
+  context.after(async () => { await connector.close(); server.close(); fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); });
   assert.ok(await until(() => seen.find((message) => message.t === 'pair.result'), 'the later answer'));
 });
 
 it('refuses a malformed token and carries on', async (context) => {
   const folder = temporaryFolder(), store = createStore(folder);
   const connector = await startConnector({ server: 'http://127.0.0.1:9', token: 'unused', owner: 'tester', agents: [] }, store, () => {});
-  context.after(async () => { await connector.close(); fs.rmSync(folder, { recursive: true, force: true }); });
+  context.after(async () => { await connector.close(); fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); });
   const { port, token } = store.read('control.json', { port: 0, token: '' });
   const status = async (bearer: string) => (await fetch(`http://127.0.0.1:${port}/status`, { method: 'POST',
     headers: { authorization: `Bearer ${bearer}` }, signal: AbortSignal.timeout(3000) })).status;

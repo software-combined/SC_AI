@@ -38,7 +38,7 @@ export function agentConfig(kind: 'codex' | 'claude', modelUrl: string, folder: 
   const base = { project: 'Demo', cwd };
   if (kind === 'codex') {
     return { ...base, id: 'builder', name: 'Builder', kind, role: 'Builder', color: '#e8742c', seat: 3, pitch: 0.7,
-      command: [path.join(root, 'node_modules/.bin/codex'), '-c', 'model_provider="scripted"', '-c', 'model="scripted"',
+      command: [process.execPath, path.join(root, 'node_modules/@openai/codex/bin/codex.js'), '-c', 'model_provider="scripted"', '-c', 'model="scripted"',
         '-c', `model_providers.scripted={name="scripted",base_url="${modelUrl}/v1",wire_api="responses"}`],
       env: { CODEX_HOME: settings } };
   }

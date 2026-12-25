@@ -82,7 +82,10 @@ for (const kind of ['codex', 'claude'] as const) {
       const { stack } = await start([]);
       after(() => stack.close());
       const pidFile = path.join(stack.project, 'pids');
-      stack.models[kind]!.push({ run: `sh -c 'echo $$ >> ${pidFile}; (setsid sleep 300 & echo $! >> ${pidFile}); exec sleep 300'` });
+      // Only Linux can also find a program that detached itself.
+      const job = process.platform === 'linux' ? `(setsid sleep 300 & echo $! >> ${pidFile}); exec sleep 300`
+        : `sleep 300 & echo $! >> ${pidFile}; wait`;
+      stack.models[kind]!.push({ run: `sh -c 'echo $$ >> ${pidFile}; ${job}'` });
       await stack.send({ type: 'send', agentId: id, text: 'Start the long job' });
       const pids = await until(() => {
         const list = fs.existsSync(pidFile) ? fs.readFileSync(pidFile, 'utf8').trim().split('\n').map(Number) : [];
