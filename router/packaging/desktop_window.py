@@ -8,7 +8,7 @@ from native_payload import load
 
 pages = load('desktop_pages')
 dialog = load('client_dialog')
-ROUTES = dict(zip(('overview', 'access', 'settings', 'support', 'updates'), pages.PAGES))
+ROUTES = dict(zip(('overview', 'access', 'services', 'settings', 'support', 'updates'), pages.PAGES))
 ROUTES.update(codex='codex', claude='claude', add='add')
 theme = load('desktop_theme')
 
@@ -142,7 +142,7 @@ class Window:
 
     def button(self, parent, label, action, primary=False):
         style = 'Primary' if primary else 'Base'
-        if action.endswith('.disconnect'):
+        if action.endswith('.disconnect') or action == 'worlds.remove':
             style = 'Danger'
         if parent['bg'] == self.bg:
             style += 'Outer'

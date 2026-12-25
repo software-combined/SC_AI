@@ -38,4 +38,4 @@ def apply(home, resources, action):
                 'Your saved keys and choices stay in place.', home, labels=('Repair', 'Cancel')) is not True:
             return dict(outcome='cancelled')
         rc = setup.onboard(resources, home, action.split('.')[1])
-    return dict(outcome='done' if rc == 0 else 'failed')
+    return dict(outcome='cancelled' if rc is None else 'done' if rc == 0 else 'failed')

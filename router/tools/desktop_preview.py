@@ -19,10 +19,25 @@ def client(name):
                                              for key, label in load('desktop_control').DESTINATIONS[name]])
 
 
+def sample_code():
+    """The three corner marks of a pairing code around made-up dots. It cannot be scanned."""
+    size, rows = 35, []
+    for y in range(size):
+        cells = ''
+        for x in range(size):
+            dx, dy = min(x - 1, size - 2 - x), min(y - 1, size - 2 - y)
+            corner = 0 <= dx < 8 and 0 <= dy < 8 and not (x > size // 2 and y > size // 2)
+            ring = max(abs(dx - 3), abs(dy - 3))
+            cells += str(int(ring in (0, 1, 3) if corner else min(dx, dy) >= 0 and (x * x + 3 * y + x * y) % 5 < 2))
+        rows.append(cells)
+    return rows
+
+
 def sample():
     return dict(service_state='running', status='Running', version='1.7.0', running_version='1.7.0', key_status='saved',
                 providers=load('desktop_providers').inventory({}, 'saved'),
                 clients=[client('codex')], detected=dict(codex=True, claude=False), autostart=True,
+                worlds=dict(state='absent'),
                 update=dict(channel='stable',
                 latest_known_version='1.7.0', last_successful_check='Today'))
 
@@ -86,6 +101,19 @@ class Preview:
             for name in ('codex', 'claude'):
                 if facts['detected'].get(name) and name not in attached:
                     facts['clients'].append(client(name))
+        elif action.startswith('worlds.'):
+            owner, label = load('worlds_service'), action.split('.')[1]
+            if action == 'worlds.pair':
+                load('desktop_prompt').show(home, owner.PAIR, ('Done',), code=sample_code(), entry='Link',
+                                            value='https://worlds.example/#pair=sample', sample=True)
+                return dict(outcome='done')
+            text = owner.INSTALL if label == 'install' else owner.consent('worlds.example') if label == 'enable' else (
+                label.capitalize() + ' Worlds?\n\nPreview only. No agent runs.')
+            if not dialog.confirm_result(text, labels=(label.capitalize(), 'Cancel')):
+                return dict(outcome='cancelled')
+            state = dict(install='setup', setup='off', enable='connected', disable='off', remove='absent').get(label)
+            if state:
+                facts['worlds'] = dict(state=state, server='worlds.example', project='sample-project', devices=1)
         elif action in ('channel.stable', 'channel.beta'):
             target = action.split('.')[1]
             if not load('desktop_channel').confirm(home, target):

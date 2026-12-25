@@ -9,6 +9,9 @@ On Windows, open Settings → Apps → Installed apps, choose **Softcom AI**, th
 Softcom AI offers **Settings → Remove…**. Each asks first;
 **Cancel** changes nothing.
 
+If the optional Worlds service is installed, removal also stops its agents and deletes its
+program files. Your projects, its settings and paired devices in `~/.softcom-worlds` stay.
+
 Removal leaves Codex and terminal sessions open and restores their settings in place.
 It asks to close Claude desktop only while Claude uses OpenRouter, because that
 connection is switched back while Claude is closed. If an update is running,

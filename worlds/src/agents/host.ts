@@ -50,6 +50,7 @@ export const headlines = {
 };
 /** Codex reports the shell it used. People only need the command. */
 export const plainCommand = (command: string) => {
-  const match = /^(?:\S*\/)?(?:ba|z|da)?sh\s+-l?c\s+(['"]?)([\s\S]*)\1$/.exec(command.trim());
+  const match = /^(?:\S*\/)?(?:ba|z|da)?sh\s+-l?c\s+(['"]?)([\s\S]*)\1$/.exec(command.trim())
+    ?? /^(?:"[^"]*[\\/](?:pwsh|powershell)\.exe"|\S*\b(?:pwsh|powershell)(?:\.exe)?)\s+(?:-NoProfile\s+)?-Command\s+(['"]?)([\s\S]*)\1$/i.exec(command.trim());
   return match ? match[2]!.replaceAll(`'\\''`, "'") : command;
 };

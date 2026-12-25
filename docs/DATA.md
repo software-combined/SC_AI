@@ -16,6 +16,15 @@ running programs, scheduled jobs or saved integrations. A later install
 rechecks those copies. Cleanup skips pending recovery and leaves your
 settings, keys and logs alone.
 
+## Worlds
+
+The optional [Worlds service](start/desktop-menu.md#optional-worlds-service) adds `worlds/` to
+the state directory. It holds the program files and `installed.json`, which names the copy in use
+and says whether it is on. Settings, the server token, paired devices and the record of commands
+are in `~/.softcom-worlds`, readable only by you. Removing the service leaves that folder.
+Its log is `logs/worlds.log` in the state directory on Mac and Windows. On Linux, run
+`journalctl --user -u softcom-worlds`.
+
 ## Codex thread spend
 
 Router creates `thread-spend/attempts.sqlite3` in its home when it first

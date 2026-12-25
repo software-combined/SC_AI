@@ -142,6 +142,7 @@ separate from native-package acceptance.
 | Ready state | See one closing notice naming the attached assistants. After their restart, **Check setup** observes a routed reply and enabled SC tools. Reopening the same installer shows only the up-to-date notice. |
 | Cancellation | Cancel before attachment, during setup; reopening must resume safely. |
 | Recovery | Interrupt setup, run scheduled updates, restore an older runtime and verify public update recovery. |
+| Worlds | The installer option starts unticked, and leaving it adds nothing. Install, set up, turn on, pair a phone, sign out and in, update, turn off and remove. Removing Softcom AI ends its agents. |
 | Removal | Restore the prior assistant configuration and stop the owned services. |
 | Linux | Run with FUSE and without FUSE on both supported Ubuntu releases and processors. |
 | Access | Allow downloads without an account; reject tampered metadata, bundles and off-origin redirects. |

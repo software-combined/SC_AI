@@ -17,7 +17,7 @@ const reply = (text: string, isError = false) => ({ content: [{ type: 'text' as 
 
 /** The shared tools that make agents visual. Codex and Claude both use them. */
 export function createTools(host: ToolHost): McpServer {
-  const server = new McpServer({ name: TOOLS, version: '0.1.0' });
+  const server = new McpServer({ name: TOOLS, version: '0.2.0' });
   server.registerTool('show', {
     title: 'Show on my screen',
     description: 'Put a picture on your screen in the shared workplace. Prefer an SVG with a 1200 by 750 viewBox, large text and few words. HTML is shown without scripts or network access. Use image_path for a PNG, JPEG, WebP or GIF file on this computer, such as a screenshot.',
