@@ -29,7 +29,9 @@ OFFER = ('Install Softcom AI\n\nWorlds is an optional extra. It lets you see and
          'You can add or remove it later in Services.')
 PROGRESS = 'Installing Worlds\n\nThis can take a few minutes. Cancel stops after the current step finishes.'
 SERVER = ('Worlds server\n\nEnter the address of your server, such as https://worlds.example. '
-          'Ask the person who runs the server if you do not have it.')
+          'Ask the person who runs the server if you do not have it.\n\n'
+          'Use a server that no other computer uses. Sharing one disconnects the other computer '
+          'and removes its paired devices.')
 TOKEN = 'Worlds server\n\nEnter the access token of the same server. It is saved only on this computer.'
 PAIR = ('Pair a device\n\nScan this code with your phone, or open the link on another device. '
         'It works once, for 10 minutes. Anyone who opens it can direct your agents.')

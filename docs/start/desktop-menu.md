@@ -132,6 +132,9 @@ access to your files, apps and accounts.
 
 You need a Worlds server and its access token, and Codex or Claude Code installed and signed in.
 
+**For now, each computer needs its own server.** If two computers use the same one, they keep
+disconnecting each other, commands go unanswered and paired phones lose their pairing.
+
 1. Open **Services** and choose **Install**. It downloads about 200 MB and uses about 700 MB.
    The first-time installer also offers it, unticked.
 2. Choose **Set up**. Enter the server address and access token, then choose the folder
