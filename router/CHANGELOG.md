@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.7.37
+
+- Ship scg-optimise-ci 0.4.4. It shows how to keep a release from replacing servers whose code did not
+  change.
+
 ## 1.7.36
 
 - Ship scg-optimise-ci 0.4.3. It adds what we measured in real releases: which changes made them

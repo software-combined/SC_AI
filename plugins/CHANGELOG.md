@@ -1,5 +1,10 @@
 # Changelog
 
+## scg-optimise-ci 0.4.4 (2026-12-26)
+
+- Releases: pack only the code that a server runs, so that other changes do not replace it. The guide
+  shows how to count the needless swaps first, and what this saved in real releases.
+
 ## scg-optimise-ci 0.4.3 (2026-12-26)
 
 - Releases: start the build beside the plan, and pack files with a fast compressor. The guide also
