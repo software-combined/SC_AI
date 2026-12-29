@@ -160,8 +160,9 @@ class Window:
             style += 'Outer'
         button = ttk.Button(parent, text=label, command=lambda: self.visit(action),
                             style=style + '.TButton')
-        side = 'right' if style == 'Danger' else 'left'
-        button.pack(side='top' if self.narrow else side, padx=(0, self.dp(6)), pady=self.dp(3), anchor='w')
+        side = 'right' if style.startswith('Danger') else 'left'
+        gap = self.dp(6) if len(parent.winfo_children()) > 1 and not self.narrow else 0
+        button.pack(side='top' if self.narrow else side, padx=(gap, 0), pady=self.dp(3), anchor='w')
         if self.busy and not action.startswith('app.'):
             button.state(['disabled'])
         self.actions[action] = button

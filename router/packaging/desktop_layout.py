@@ -127,7 +127,7 @@ def prepare(ui, facts, busy, feedback):
     ui.title.configure(text=title)
     if ui.page == 'Harnesses':
         ui.scan.configure(text='Checking' if busy == 'Checking harnesses…' else 'Check again')
-        ui.scan.pack(before=ui.title, side='right', padx=ui.dp(12))
+        ui.scan.pack(before=ui.title, side='right')
         ui.scan.state(['disabled' if busy else '!disabled'])
         ui.actions['harnesses.detect'] = ui.scan
     else:
