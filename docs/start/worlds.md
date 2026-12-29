@@ -37,7 +37,7 @@ can still reach the rest of the computer.
 | Button | What it does |
 |---|---|
 | **Turn off** | Stops the agents now and at future sign-ins. Your set-up and paired devices stay. |
-| **Paired devices** | Removes a device, so it can no longer direct your agents. |
+| **Devices** | Lists paired devices and removes one, so it can no longer direct your agents. |
 | **Change set-up** | Changes the project folder, or the server and its token. |
 | **Update** | Appears when Softcom AI includes a newer Worlds. Agents stop and Worlds starts again. |
 | **Remove** | Stops the agents and deletes the program files. Your projects, set-up and paired devices stay. |

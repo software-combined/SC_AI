@@ -208,15 +208,14 @@ def services(ui, facts):
         if state == 'connected':  # A new device reaches this computer through the server.
             ui.button(controls, 'Pair a device', 'worlds.pair', True)
         if state != 'offline':
-            ui.button(controls, 'Paired devices', 'worlds.devices')
+            ui.button(controls, 'Devices', 'worlds.devices')
         ui.button(controls, 'Turn off', 'worlds.disable')
-        if state == 'connected':  # Five buttons do not fit one row on every system.
-            controls = ui.group(panel, gap=3)
     else:
         ui.button(controls, 'Turn on', 'worlds.enable', True)
     if state != 'setup':
         ui.button(controls, 'Change set-up', 'worlds.setup', state == 'refused')
     ui.button(controls, 'Remove', 'worlds.remove')
+    ui.wrap(controls, 2)
     if missing:
         names = ' and '.join(missing)
         ui.row(names + ' not found', 'Worlds runs the command-line version, not the desktop app. Install '
@@ -237,7 +236,7 @@ def about(ui, facts, checked):
            'Manage Codex, Claude and Worlds in one place.', 'View on GitHub', 'help.github')
     ui.caption('Software updates')
     latest, available, verified, repair = update_state(facts, checked)
-    last = 'Last checked  ' + (verified['at'] if verified else update.get('last_successful_check', 'Unknown'))
+    last = 'Last checked: ' + (verified['at'] if verified else update.get('last_successful_check', 'Unknown'))
     running = facts.get('running_version')
     if update.get('pinned'):
         ui.row('Update channel', 'Managed by a custom update source.')

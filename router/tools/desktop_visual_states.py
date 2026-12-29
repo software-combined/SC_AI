@@ -17,8 +17,11 @@ def scaled(out, dark, density, capture, facts):
         ui = load('desktop_window').Window(lambda _: None, dark)
         stack.callback(ui.root.destroy)
         ui.root.geometry('+0+0')
-        width, height, *_ = larger(ui.root.tk.call('tk', 'windowingsystem'))
+        windowing = ui.root.tk.call('tk', 'windowingsystem')
+        width, height, *_ = larger(windowing)
         if ui.root.winfo_screenwidth() < width or ui.root.winfo_screenheight() < height + 60 * density:
+            if windowing == 'win32':
+                raise ValueError('This display is too small to check the scale that Windows people use')
             return  # The picture would be cut off. Another runner covers this scale.
         for page in ('Harnesses', 'Services', 'Settings', 'About'):
             ui.show(page)

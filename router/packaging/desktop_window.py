@@ -131,8 +131,9 @@ class Window:
         return frame
 
     def text(self, parent, value, size=11, *, bold=False, muted=False, gap=2, color=None, wrap=True):
-        label = tk.Label(parent, text=value, font=(self.display if size >= 14 else self.family,
-                                                     -self.px(round(size * 1.34)), 'bold' if bold else 'normal'),
+        label = tk.Label(parent, text=value, bd=0, padx=0,
+                         font=(self.display if size >= 14 else self.family,
+                               -self.px(round(size * 1.34)), 'bold' if bold else 'normal'),
                          bg=parent['bg'], fg=color or (self.muted if muted else self.ink),
                          anchor='w', justify='left', wraplength=self.dp(510 if not self.narrow else 280))
         label.pack(fill='x', pady=tuple(map(self.dp, gap)) if isinstance(gap, tuple) else self.dp(gap),
@@ -165,6 +166,18 @@ class Window:
             button.state(['disabled'])
         self.actions[action] = button
         return button
+
+    def wrap(self, controls, last):
+        """Move the last buttons to a second row when a wide font leaves no room for them."""
+        buttons = controls.winfo_children()
+        room = self.viewport.winfo_width() - self.dp(24 * 2 + 16 * 2 + 4)
+        if self.narrow or room <= 0 or sum(b.winfo_reqwidth() + self.dp(6) for b in buttons) <= room:
+            return
+        row = tk.Frame(controls, bg=controls['bg'])
+        row.pack(side='bottom', fill='x', pady=(self.dp(6), 0), before=buttons[0])
+        for button in buttons[-last:]:
+            button.pack(in_=row)
+            button.lift(row)
 
     def panel(self):
         return theme.panel(self, self.body, 12 if self.narrow else 16)
