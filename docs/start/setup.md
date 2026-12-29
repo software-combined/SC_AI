@@ -36,7 +36,7 @@ automatic update jobs.
    its Properties window. You do not need to install FUSE, the Linux file system
    tool that AppImage files use. If your device policy blocks the installer,
    contact IT.
-3. Leave **Worlds** unticked unless you want [that optional service](desktop-menu.md#optional-worlds-service).
+3. Leave **Worlds** unticked unless you want [that optional service](worlds.md).
    You can add it later. Wait for setup to finish. It asks no questions about your assistants. It
    looks for Codex, Claude Code and the Claude desktop app on this computer
    and connects each one it finds.

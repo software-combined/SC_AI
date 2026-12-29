@@ -103,7 +103,7 @@ If setup is unavailable, open Support and choose **Check setup**.
 
 - **Harnesses** always lists Codex and Claude. Each card shows whether the desktop app is enabled. Terminal tools appear on the same card when detected.
 - **Providers** lists configured providers and masks saved keys. Choose **Add provider** to see the remaining options.
-- **Services** adds, sets up, turns on, turns off and removes [Worlds](#optional-worlds-service).
+- **Services** adds, sets up, turns on, turns off and removes [Worlds](worlds.md).
 - **Settings** lets you choose System, Light or Dark appearance. It also controls **Show the menu at sign-in**, Start, Stop, Restart and [removal](../operations/service.md#uninstall).
 - **Support** checks setup, repairs the installation, opens troubleshooting and creates a redacted support bundle.
 - **About** shows the current version and checks for updates when opened. Select **Main** for stable releases or **Beta** for early access, then confirm. Switching channels keeps your installed version until a newer release is available. Custom update sources lock this choice.
@@ -113,6 +113,11 @@ the characters as you type. Choose **Cancel** to keep the existing key.
 
 Choose **Update** in About to install an available release now. Automatic
 checks run every four hours while the service is enabled.
+
+An update can take a few minutes. About shows each step. The window closes and opens
+again on the new version. If a background update is already running, About says so and
+waits up to 10 minutes for it. If an update cannot finish, About gives the reason and
+the next step. You keep the version you have, and Softcom AI tries again within four hours.
 
 **Repair** restores the service and assistant connections. It can close assistants
 and install a newer version on the current channel. Saved keys and choices stay in place.
@@ -124,37 +129,8 @@ The Mac Switch Codex and Switch Claude shortcuts remain recovery entry points.
 
 ## Optional Worlds service
 
-Worlds runs Codex and Claude agents on this computer and links them to a server, so you
-can see and direct them from your phone. Routing does not need it. It is not installed
-unless you ask, and it stays off until you turn it on. Read
-[before you use it](../../worlds/README.md#before-you-use-it) first: its agents have full
-access to your files, apps and accounts.
-
-You need a Worlds server and its access token, and Codex or Claude Code installed and signed in.
-
-**For now, each computer needs its own server.** If two computers use the same one, they keep
-disconnecting each other, commands go unanswered and paired phones lose their pairing.
-
-1. Open **Services** and choose **Install**. It downloads about 200 MB and uses about 700 MB.
-   The first-time installer also offers it, unticked.
-2. Choose **Set up**. Enter the server address and access token, then choose the folder
-   your agents start in.
-3. Choose **Turn on** and read what the agents can reach. Worlds then also starts when you sign in.
-4. When the page says **On**, choose **Pair a device** and scan the code with your phone.
-
-| Button | What it does |
-|---|---|
-| **Turn off** | Stops the agents now and at future sign-ins. Your set-up and paired devices stay. |
-| **Paired devices** | Removes a device, so it can no longer direct your agents. |
-| **Change set-up** | Changes the project folder, or the server and its token. |
-| **Update** | Appears when Softcom AI includes a newer Worlds. Agents stop and Worlds starts again. |
-| **Remove** | Stops the agents and deletes the program files. Your projects, set-up and paired devices stay. |
-
-Turn Worlds off before you change or remove a Codex or Claude connection in Harnesses,
-because its agents use the same programs.
-
-**Quit** closes the app and leaves Worlds running, as it does for routing. An update of
-Softcom AI does not stop your agents. Removing Softcom AI removes Worlds as well.
+Worlds is a small 3D office on your phone where you see your Codex and Claude agents and give
+them jobs. See [Worlds](worlds.md).
 
 ## Optional Refuseless access
 

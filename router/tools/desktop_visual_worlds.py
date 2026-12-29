@@ -50,5 +50,6 @@ def examples():
     yield 'worlds-enable', worlds.consent('worlds.example'), ('Turn on', 'Cancel'), {}
     yield 'worlds-server', worlds.SERVER, ('Continue', 'Cancel'), dict(entry='Server address')
     yield 'worlds-token', worlds.TOKEN, ('Continue', 'Cancel'), dict(entry='Access token', masked=True)
+    yield 'worlds-folder', worlds.FOLDER, ('Choose folder', 'Cancel'), {}
     yield 'worlds-pair', worlds.PAIR, ('Done',), dict(
         code=sample_code(), entry='Link', value='https://worlds.example/#pair=sample', sample=True)

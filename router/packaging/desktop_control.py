@@ -15,6 +15,7 @@ from native_payload import load, succeeded
 lifecycle = load('desktop_service')
 providers = load('desktop_providers')
 worlds = load('worlds_service')
+desktop_update = load('desktop_update')
 DESTINATIONS = {
     'codex': [('subscription', 'ChatGPT + OpenRouter'), ('openrouter', 'OpenRouter')],
     'claude': [('subscription', 'Claude subscription'), ('openrouter', 'OpenRouter')]}
@@ -26,7 +27,6 @@ ACTIONS = ('help.github',) + tuple(load('desktop_channel').CHANNELS) + tuple(pro
     client + '.' + action for client in DESTINATIONS for action in ('subscription', 'openrouter', 'open')) + (
     'codex.openrouter_fallback', 'codex.signed_in', 'codex.limit_offer',
     'codex.disconnect', 'claude.disconnect', 'codex.connect', 'claude.connect') + worlds.ACTIONS
-BUSY = 'Softcom AI is busy. Try again shortly.'
 _status = load('update_status')
 
 
@@ -91,6 +91,7 @@ def snapshot(home):
         last_successful_check_at=_status.stamp(updates.get('last_successful_check_at')),
         required_action=updates.get('required_action') if updates.get('required_action') in ('update', 'repair') else None,
         retry_pending=updates.get('retry_pending') is True,
+        problem=desktop_update.problem(updates) if updates.get('retry_pending') is True else None,
         component_repairs=_status.components({'component_repairs': updates.get('component_repairs')}))
     delivery = 'unknown'
     try:
@@ -122,7 +123,7 @@ def _installer(home, flags, run):
     return launch()
 
 
-def execute(home, resources, action, run=subprocess.run):
+def execute(home, resources, action, run=subprocess.run, say=lambda text: None):
     if action not in ACTIONS:
         raise ValueError('Unknown desktop action')
     home, resources = Path(home), Path(resources)
@@ -150,7 +151,7 @@ def execute(home, resources, action, run=subprocess.run):
             if target == 'open':
                 with load('service').install_lock(home) as held:
                     if not held:
-                        raise Notice(BUSY)
+                        raise Notice(desktop_update.busy(home))
                     owner._platform.open_app(sys.platform, app=owner.CODEX)
                 result = True
             else:
@@ -168,7 +169,7 @@ def execute(home, resources, action, run=subprocess.run):
         startup = load('desktop_startup')
         with load('service').install_lock(home) as held:
             if not held:
-                raise Notice(BUSY)
+                raise Notice(desktop_update.busy(home))
             startup.configure(home, resources, not startup.enabled(home))
         return dict(outcome='done')
     if action == 'help.guide':
@@ -192,21 +193,26 @@ def execute(home, resources, action, run=subprocess.run):
         service = load('service')
         platforms = service.load('router_platforms', Path(__file__).with_name('platforms') / '__init__.py')
         if lifecycle.change(home, action, service, platforms.host(service)) == 'busy':
-            raise Notice(BUSY)
+            raise Notice(desktop_update.busy(home))
         return dict(outcome='done', service_state='running' if action == 'router.start' else 'stopped')
     if action in ('router.restart', 'menu.quit') and not lifecycle.confirm(action, home, dialog):
         return dict(outcome='cancelled')
     if action == 'menu.quit':
         return dict(outcome='quit')
     if action == 'updates.install' and dialog.confirm_result(
-            'Install the available Softcom AI update? Your assistants may pause briefly.', home,
+            'Install the update?\n\nThis takes a few minutes. The Softcom AI window closes and opens again '
+            'when it is ready. Your settings and keys stay in place.\n\n'
+            'A reply in progress in Codex or Claude may pause briefly.', home,
             labels=('Install update', 'Cancel')) is not True:
         return dict(outcome='cancelled')
-    flags = {'router.restart': ['--restart'], 'updates.install': ['--update'],
-             'updates.check': ['--check-update', '--json'], 'help.support': ['--support']}[action]
+    if action == 'updates.install':
+        return dict(outcome='done', checked_update=None, feedback=desktop_update.install(
+            home, lambda: _installer(home, ['--update'], run), say, Notice))
+    flags = {'router.restart': ['--restart'], 'updates.check': ['--check-update', '--json'],
+             'help.support': ['--support']}[action]
     result = _installer(home, flags, run)
     if result.returncode == 0 and not succeeded(result):
-        raise Notice(BUSY)
+        raise Notice(desktop_update.busy(home))
     if result.returncode:
         if action == 'updates.check':
             raise Notice('Softcom AI could not check for updates. '
@@ -252,12 +258,17 @@ def main(argv=None):
     if args.action:
         load('client_dialog').desktop_home = args.home
     try:
+        answers = sys.stdout
+
+        def say(text):
+            print(json.dumps(dict(progress=text)), file=answers, flush=True)
         # Owners can print diagnostics. Only the allowlisted response reaches the shell.
         with contextlib.redirect_stdout(io.StringIO()):
-            result = execute(args.home, args.resources, args.action) if args.action else snapshot(args.home)
+            result = execute(args.home, args.resources, args.action, say=say) if args.action else snapshot(args.home)
         print(json.dumps(result))
         return 0
     except (Exception, SystemExit) as exc:
+        feedback = {}
         if args.action == 'updates.review':
             print(json.dumps(dict(outcome='unavailable', feedback='Could not check for updates. Try again later.')))
             return 1
@@ -266,14 +277,16 @@ def main(argv=None):
             try:
                 shown = (Notice, worlds.Notice, load('codex_switch_transaction').SwitchError,
                          load('claude_desktop_switch').SwitchError)
-                safe = str(exc) if isinstance(exc, shown) else safe
+                if isinstance(exc, shown):
+                    safe = str(exc)
+                    feedback = dict(feedback=safe)
             except Exception:
                 pass  # A damaged install keeps the generic text.
             try:
                 load('native_dialog').message(safe)
             except Exception:
                 pass
-        print(json.dumps(dict(outcome='failed', status='Needs attention')))
+        print(json.dumps(dict(outcome='failed', status='Needs attention', **feedback)))
         return 1
 
 

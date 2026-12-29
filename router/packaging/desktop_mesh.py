@@ -77,7 +77,7 @@ def paint(ui, canvas, body):
     letters = '01/\\#>:+=*<-'
     lines = {}
     spare_lines = []
-    size = None
+    size, unit = None, ui.density  # Shapes and speed are worked out in layout pixels, then drawn in real ones.
     deadline = time.monotonic()
 
     def frame():
@@ -88,9 +88,10 @@ def paint(ui, canvas, body):
         # Draw at most once per controller tick. A Tk timer can repeatedly fire
         # inside a single update() when repainting takes longer than the delay.
         deadline = max(deadline + 1 / 30, now + .016) if ui.animate else float('inf')
-        width, height = body.winfo_width(), body.winfo_height()
-        narrow = ui.root.winfo_width() < 700
-        radius = 26 if narrow else max(34, min(50, ui.root.winfo_width() / 32))
+        width, height = body.winfo_width() / unit, body.winfo_height() / unit
+        window = ui.root.winfo_width() / unit
+        narrow = window < 700
+        radius = 26 if narrow else max(34, min(50, window / 32))
         if size != (width, height, radius):
             size = width, height, radius
             body.delete('mesh')
@@ -99,11 +100,11 @@ def paint(ui, canvas, body):
             vertices, edges = _grid(*size)
             lines.clear()
             spare_lines.clear()
-        cards = [(c.winfo_x(), c.winfo_y(), c.winfo_x() + c.winfo_width(), c.winfo_y() + c.winfo_height())
-                 for c in body.winfo_children()]
+        cards = [(c.winfo_x() / unit, c.winfo_y() / unit, (c.winfo_x() + c.winfo_width()) / unit,
+                  (c.winfo_y() + c.winfo_height()) / unit) for c in body.winfo_children()]
         t = now if ui.animate else 40
         px, py = body.winfo_pointerxy()
-        px, py = px - body.winfo_rootx(), py - body.winfo_rooty()
+        px, py = (px - body.winfo_rootx()) / unit, (py - body.winfo_rooty()) / unit
         if not ui.animate or not (0 <= px < width and 0 <= py < height):
             px = py = -10000
         points = [_warp(x, y, t, .8 * radius) for x, y in vertices]
@@ -148,11 +149,11 @@ def paint(ui, canvas, body):
                 active.add(key)
                 shade = round(64 * code * (.42 + .58 * seed))
                 if key not in glyphs:
-                    font = ('Courier', -9 if narrow else -11)
+                    font = ('Courier', -ui.dp(9 if narrow else 11))
                     glyph = spare.pop() if spare else body.create_text(0, 0, tags='mesh', font=font)
                     glyphs[key] = glyph, None, None
                 glyph, old_shade, old_char = glyphs[key]
-                body.coords(glyph, gx, gy)
+                body.coords(glyph, gx * unit, gy * unit)
                 if shade != old_shade or char != old_char:
                     body.itemconfigure(glyph, fill=shades[shade], text=char)
                     glyphs[key] = glyph, shade, char
@@ -166,10 +167,10 @@ def paint(ui, canvas, body):
             spare_lines.append(line)
         for index, (a, b, c, d, shade) in visible.items():
             if index not in lines:
-                line = spare_lines.pop() if spare_lines else body.create_line(a, b, c, d, width=.8, tags='mesh')
+                line = spare_lines.pop() if spare_lines else body.create_line(0, 0, 0, 0, width=.8 * unit, tags='mesh')
                 lines[index] = line, None
             line, previous = lines[index]
-            body.coords(line, a, b, c, d)
+            body.coords(line, a * unit, b * unit, c * unit, d * unit)
             if previous != shade:
                 body.itemconfigure(line, fill=shades[shade])
                 lines[index] = line, shade

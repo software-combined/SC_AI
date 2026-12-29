@@ -3,6 +3,12 @@
 ## Unreleased
 
 - Say in the Worlds set-up window and the guides that each computer needs its own Worlds server for now.
+- Draw the app at the full sharpness of Windows displays with scaling, with smooth borders, icons and logos.
+- Show the whole **Router running** status in the sidebar.
+- Say what an update is doing, what it waits for and what comes next. Wait for a background update
+  instead of refusing, then open About on the new version.
+- Explain in Services what Worlds does, which folder to choose, how to give an agent its first job,
+  and which command-line program is missing.
 
 ## 1.7.37
 

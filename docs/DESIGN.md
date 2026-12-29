@@ -38,11 +38,17 @@ Normal text needs at least 4.5 to 1 contrast. Focus indicators need at least
 
 ### Layout and controls
 
-- Keep the standard window at 860 × 500 pixels on macOS and Windows. On Linux
+- Keep the standard window at 860 × 540 pixels on macOS and Windows. On Linux
   use 1024 × 570 pixels and enlarge text by 25% across the app and dialogs.
   Reduce the increase on smaller displays. Switching pages preserves the
   navigation rail and window size. Allow scrolling on smaller displays when
   content needs it. Keep focused controls visible.
+- Keep every status fully visible. The version and status sit at the bottom of the
+  rail and are placed before the page buttons, so a short window cannot cut them off.
+- Windows draws at the display scale chosen by the person. Use `ui.px()` for text
+  sizes and `ui.dp()` for every other distance, never a plain number of pixels.
+- Tk does not smooth its own shapes. Draw corners, dots, switches, icons and logos
+  through `desktop_art.py`, never as canvas polygons or with `subsample`.
 - Use Space Grotesk for titles and Inter for body text, with the system font
   as fallback. Use a 25-pixel page title, 19-pixel dialog title, 15-pixel body,
   14-pixel action and 13-pixel supporting text at normal scale.
@@ -65,10 +71,11 @@ Normal text needs at least 4.5 to 1 contrast. Focus indicators need at least
 
 | Change | Owner | Review |
 |---|---|---|
-| Colours, buttons, indicators, cards or icons | `desktop_theme.py` | Check both themes and keyboard focus |
+| Colours, buttons, indicators, cards or icons | `desktop_theme.py`, `desktop_art.py` | Check both themes, keyboard focus, and 100%, 125% and 150% scale |
 | Navigation, window geometry or reusable rows | `desktop_layout.py`, `desktop_window.py` | Switch every page and test narrow displays |
 | Page content or tray commands | `desktop_pages.py`, `desktop_control.py` | Keep command IDs and availability consistent |
 | Optional services | `desktop_pages.py`, `worlds_service.py` | Check every state in both themes, and that a phone reads the pairing code |
+| Update steps, delays and failures | `desktop_update.py` | Say what is happening, what it waits for and what comes next |
 | Questions, notices, progress and key entry | `desktop_prompt.py`, `client_dialog.py` | Check Cancel, Escape, close, default action and error recovery |
 | Native fallback and system integrations | `native_dialog.py`, `native/menu/` | Verify the platform icon, title and safe action |
 

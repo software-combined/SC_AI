@@ -29,7 +29,7 @@ def switch(home, action):
                         return dict(outcome='unavailable', feedback='A custom update source is active.')
                     change(home, target)
                     return dict(outcome='done', checked_update=None)
-    return dict(outcome='unavailable', feedback='An update or installation is in progress. Try again shortly.')
+    return dict(outcome='unavailable', feedback=load('desktop_update').busy(home))
 
 
 def change(home, target):

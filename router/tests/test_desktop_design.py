@@ -23,7 +23,7 @@ class DesignTests(unittest.TestCase):
         mesh = module('desktop_mesh')
         mesh.time = Mock()
         mesh.time.monotonic.return_value = 40
-        ui, body = Mock(animate=True, bg='#000000', ink='#f4f1ea'), Mock()
+        ui, body = Mock(animate=True, bg='#000000', ink='#f4f1ea', density=1, dp=round), Mock()
         ui.canvas = canvas = Mock()
         body.winfo_children.return_value = []
         for widget in (body, canvas, ui.root):
@@ -68,23 +68,62 @@ class DesignTests(unittest.TestCase):
         tk.font.families.return_value = ('Inter', 'Space Grotesk')
         width = int.from_bytes(desktop.dialog.ICON.read_bytes()[16:20], 'big')  # PNG header
         tk.PhotoImage.return_value.subsample.side_effect = lambda step: len(range(0, width, step))
-        with patch.object(desktop.theme, 'setup'):
+        root.winfo_fpixels.return_value = 192
+        with patch.object(desktop.theme, 'setup'), patch.object(
+                desktop.theme.art, 'artwork', side_effect=lambda ui, path, size: size):
             for system in ('aqua', 'win32', 'x11'):
                 with self.subTest(system=system):
                     root.tk.call.return_value = system
                     root.iconphoto.reset_mock()
                     ui = desktop.Window(Mock(), dark=False)
-                    self.assertEqual(ui.icon, 36)
-                    root.iconphoto.assert_called_once_with(True, 570 if system == 'aqua' else 36)
+                    # Windows at 200% has two real pixels for each layout pixel. macOS doubles them itself.
+                    self.assertEqual(ui.icon, 54 if system == 'win32' else 36)
+                    root.iconphoto.assert_called_once()
+                    self.assertEqual(root.iconphoto.call_args.args[-1], 570 if system == 'aqua' else ui.icon)
 
     def test_linux_text_grows_with_room_for_all_tabs(self):
         with patch.dict(sys.modules, tkinter=Mock()):
             metrics = module('desktop_theme').window_metrics
-        self.assertEqual(metrics('x11', 2880, 1800), (1024, 570, 1.25))
-        self.assertEqual(metrics('x11', 1366, 768), (1024, 570, 1.25))
-        self.assertEqual(metrics('x11', 800, 600), (768, 504, 1))
+        self.assertEqual(metrics('x11', 2880, 1800), (1024, 570, 1.25, 1))
+        self.assertEqual(metrics('x11', 1366, 768), (1024, 570, 1.25, 1))
+        self.assertEqual(metrics('x11', 800, 600), (768, 504, 1, 1))
         for system in ('aqua', 'win32'):
-            self.assertEqual(metrics(system, 1920, 1080), (860, 500, 1))
+            self.assertEqual(metrics(system, 1920, 1080), (860, 540, 1, 1))
+
+    def test_windows_scale_enlarges_the_whole_layout_and_never_outgrows_the_display(self):
+        with patch.dict(sys.modules, tkinter=Mock()):
+            metrics = module('desktop_theme').window_metrics
+        self.assertEqual(metrics('win32', 2880, 1800, 2), (1720, 1080, 2, 2))
+        width, height, text, layout = metrics('win32', 1366, 768, 1.5)
+        self.assertLessEqual((width, height), (1334, 672))
+        self.assertEqual(text, layout)
+        self.assertAlmostEqual(height / layout, 540, delta=1)
+
+    def test_the_display_scale_is_requested_before_the_first_window(self):
+        with patch.dict(sys.modules, tkinter=Mock()):
+            theme = module('desktop_theme')
+        windows = Mock()
+        with patch.object(theme.ctypes, 'windll', windows, create=True):
+            theme.sharpen()
+            windows.shcore.SetProcessDpiAwareness.assert_called_once_with(1)
+            windows.shcore.SetProcessDpiAwareness.side_effect = OSError('older Windows')
+            theme.sharpen()  # The app still opens.
+        source = (PACKAGING / 'desktop_window.py').read_text(encoding='utf-8')
+        self.assertLess(source.index('theme.sharpen()'), source.index('tk.Tk('))
+
+    def test_shapes_and_artwork_have_soft_edges(self):
+        with patch.dict(sys.modules, tkinter=Mock()):
+            art = module('desktop_art')
+        with patch.object(art, '_photo', side_effect=lambda ui, width, height, pixels: (width, height, pixels)):
+            samples = [art.rounded(None, 60, 40, 8, '#ffffff', '#000000'), art.glyph(None, 'About', '#123456', 22),
+                       art.switch(None, 40, 24, '#287b55', '#ffffff', True),
+                       art.dot(None, 9, '#ffffff', '#000000', 2, True)]
+            for path in ('router-mark.png', 'openai.png', 'anthropic.png'):
+                samples.append(art.artwork(None, PACKAGING / 'assets' / path, 36))
+        for width, height, pixels in samples:
+            self.assertEqual(len(pixels), width * height * 4)
+            opacity = set(pixels[3::4])
+            self.assertTrue({0, 255} < opacity, 'an edge needs partly transparent pixels')
 
     def test_palette_matches_design_guide_and_preserves_contrast(self):
         guide = (ROOT / 'docs/DESIGN.md').read_text(encoding='utf-8')

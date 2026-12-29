@@ -52,7 +52,7 @@ class MenuInstallationEvidenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             home = Path(temporary)
             result = SimpleNamespace(returncode=0, stdout='deferred: another operation\n', stderr='')
-            with self.assertRaisesRegex(RuntimeError, 'busy'):
+            with self.assertRaisesRegex(RuntimeError, 'did not finish'):
                 self.run_menu(home, mock.Mock(return_value=result))
             self.assertEqual(self.events(home)[-1]['event'], 'deferred')
 
@@ -67,7 +67,7 @@ class MenuInstallationEvidenceTests(unittest.TestCase):
                         contextlib.redirect_stdout(output):
                     code = updater.do_update(args, _sleep=lambda _: None)
                 return SimpleNamespace(returncode=code, stdout=output.getvalue(), stderr='')
-            with self.assertRaisesRegex(RuntimeError, 'busy'):
+            with self.assertRaisesRegex(RuntimeError, 'usually takes a few minutes'):
                 self.run_menu(home, child)
             self.assertEqual(self.events(home)[-1]['event'], 'deferred')
 
@@ -75,6 +75,6 @@ class MenuInstallationEvidenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             home = Path(temporary)
             result = SimpleNamespace(returncode=7, stdout='PRIVATE', stderr='PRIVATE')
-            with self.assertRaisesRegex(RuntimeError, 'failed'):
+            with self.assertRaisesRegex(RuntimeError, 'did not finish'):
                 self.run_menu(home, mock.Mock(return_value=result))
             self.assertEqual(self.events(home)[-1]['status'], 7)
