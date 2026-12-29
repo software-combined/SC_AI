@@ -17,6 +17,7 @@ import { pair, temporaryFolder, until, wait } from './helpers.ts';
 const PROGRAM = `
 const fs = require('node:fs'), signedOut = process.argv.includes('signed-out');
 fs.appendFileSync('pids', process.pid + '\\n');
+if (process.argv.includes('broken')) { console.error('starting\\n\\x1b[31m2026-12-29T01:02:03Z ERROR config.toml: unknown setting'); process.exit(1); }
 process.on('SIGTERM', () => setTimeout(() => process.exit(0), 200));
 const send = (message) => console.log(JSON.stringify(message));
 const done = () => send({ method: 'turn/completed', params: { turn: { status: 'completed' } } });
@@ -87,6 +88,25 @@ it('gives the real reason when a start fails, and leaves nothing running', async
   await until(() => failures().length >= 2 && lines(folder, 'pids').length === 2, 'both messages to fail');
   assert.deepEqual([...new Set(failures())], ['Codex is not signed in. Run "codex login" on this computer.']);
   await until(() => !running(folder).length, 'both programs to end', 3000);
+});
+
+it('says what stopped Codex, on screen and aloud', async (context) => {
+  const { events, failures, send } = await smallWorld(context, (cwd) => [fakeCodex('worker', cwd, 'broken')]);
+  await send('worker', 'one');
+  await until(() => failures().length, 'the failure');
+  assert.equal(failures()[0], 'Codex stopped: config.toml: unknown setting');
+  assert.ok(events.some((event) => event.type === 'say' && event.text === "I'm stuck. Codex stopped: config.toml: unknown setting"));
+});
+
+it('says when Codex is not installed', async (context) => {
+  const { command: _, ...agent } = fakeCodex('worker', temporaryFolder());
+  const { events, failures, send } = await smallWorld(context, () => [agent]), before = process.env.PATH;
+  process.env.PATH = agent.cwd;
+  context.after(() => { process.env.PATH = before; fs.rmSync(agent.cwd, { recursive: true, force: true }); });
+  await send('worker', 'one');
+  await until(() => failures().length, 'the failure');
+  assert.match(failures()[0]!, /^Codex is not installed on this computer\. Install/);
+  assert.ok(events.some((event) => event.type === 'say' && event.text === "I'm stuck. Codex is not installed on this computer."));
 });
 
 it('checks file changes from helpers, and asks when it cannot see them', async (context) => {

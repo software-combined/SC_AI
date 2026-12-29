@@ -24,3 +24,16 @@ export function programPath(...from: Parameters<typeof programFolders>): string 
   const current = ((from[1] ?? process.env).PATH ?? '').split(path.delimiter).filter(Boolean);
   return [...new Set([...current, ...programFolders(...from)])].join(path.delimiter);
 }
+
+/** Where a program is, or null when this computer does not have it. */
+export function findProgram(name: string, platform = process.platform, env = process.env): string | null {
+  const endings = platform === 'win32' ? ['.exe', '.cmd'] : [''];
+  for (const folder of (env.PATH ?? '').split(path.delimiter).filter(Boolean)) {
+    for (const ending of endings) {
+      const file = path.join(folder, name + ending);
+      // An app alias on Windows can be started but not opened, so this only asks if it is listed.
+      if (fs.lstatSync(file, { throwIfNoEntry: false })?.isDirectory() === false) return file;
+    }
+  }
+  return null;
+}

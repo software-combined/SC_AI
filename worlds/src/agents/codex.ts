@@ -3,7 +3,8 @@ import readline from 'node:readline';
 import { LIMITS, type FileChange } from '../../shared/state.ts';
 import { CLIENT, PRODUCT, RUN_MARKER, TOOLS, TOOLS_TOKEN } from '../names.ts';
 import { checkCommand, checkFileWrite, checkTool, type Flag } from '../policy.ts';
-import { headlines, plainCommand, STEERING, type Host, type Runner } from './host.ts';
+import { findProgram } from '../programs.ts';
+import { headlines, lastError, plainCommand, STEERING, type Host, type Runner } from './host.ts';
 
 type Json = Record<string, any>;
 const STOPPED = 'Codex stopped unexpectedly. Send a message to start it again.';
@@ -30,15 +31,17 @@ export function createCodex(host: Host): Runner {
   });
 
   function start() {
-    const [program, ...args] = host.command ?? ['codex'];
+    const found = host.command?.[0] ?? findProgram('codex'), args = host.command?.slice(1) ?? [];
+    if (!found) throw new Error('Codex is not installed on this computer. Install the Codex command-line program, run "codex login", then restart the computer.');
+    // On Windows, npm installs `codex` as a script that needs a shell. A shell would split a path with spaces, so it gets the name.
+    const script = process.platform === 'win32' && !/\.exe$/i.test(found), program = script && !host.command ? 'codex' : found;
     const settings = [
       '-c', `mcp_servers.${TOOLS}.url=${JSON.stringify(host.tools.url)}`,
       '-c', `mcp_servers.${TOOLS}.bearer_token_env_var="${TOOLS_TOKEN}"`,
     ];
-    const started = child = spawn(program!, [...args, 'app-server', ...settings], {
+    const started = child = spawn(program, [...args, 'app-server', ...settings], {
       cwd: host.cwd, stdio: ['pipe', 'pipe', 'pipe'], detached: process.platform !== 'win32',
-      // On Windows, npm installs `codex` as a script that needs a shell. A shell would split the path of a program with spaces.
-      shell: process.platform === 'win32' && !/\.exe$/i.test(program!),
+      shell: script,
       env: { ...process.env, ...host.env, [TOOLS_TOKEN]: host.tools.token, [RUN_MARKER]: host.runId },
     });
     let errors = '';
@@ -55,8 +58,9 @@ export function createCodex(host: Host): Runner {
     started.once('error', (error: NodeJS.ErrnoException) =>
       lost(error.code === 'ENOENT' ? 'Codex is not installed on this computer.' : `Codex could not start: ${error.message}`));
     started.once('exit', (code) => {
-      if (code) console.error(`[${host.profile.name}] Codex ended (${code}): ${errors.trim().split('\n').at(-1) ?? ''}`);
-      lost(STOPPED);
+      const reason = lastError(errors);
+      if (code) console.error(`[${host.profile.name}] Codex ended (${code}): ${reason}`);
+      lost(code && reason ? `Codex stopped: ${reason}` : STOPPED);
     });
     readline.createInterface({ input: started.stdout! }).on('line', (text) => {
       let message: Json;
