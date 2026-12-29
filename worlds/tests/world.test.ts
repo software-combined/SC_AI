@@ -11,7 +11,7 @@ import { createMask } from '../src/masks.ts';
 import { alive } from '../src/processes.ts';
 import { createStore, type AgentConfig } from '../src/store.ts';
 import { createTrust } from '../src/trust.ts';
-import { pair, temporaryFolder, until, wait } from './helpers.ts';
+import { agentConfig, pair, temporaryFolder, until, wait } from './helpers.ts';
 
 // Stands in for Codex. The words of each message choose what it does.
 const PROGRAM = `
@@ -107,6 +107,17 @@ it('says when Codex is not installed', async (context) => {
   await until(() => failures().length, 'the failure');
   assert.match(failures()[0]!, /^Codex is not installed on this computer\. Install/);
   assert.ok(events.some((event) => event.type === 'say' && event.text === "I'm stuck. Codex is not installed on this computer."));
+});
+
+it('says when Claude Code is not signed in', async (context) => {
+  const { events, failures, send } = await smallWorld(context, (folder) => {
+    const agent = agentConfig('claude', 'http://127.0.0.1:9', folder);
+    return [{ ...agent, env: { ...agent.env, ANTHROPIC_API_KEY: '', CLAUDE_CODE_OAUTH_TOKEN: '' } }];
+  });
+  await send('scout', 'one');
+  await until(() => failures().length, 'the failure');
+  assert.match(failures()[0]!, /^Claude Code is not signed in on this computer\. .+ run "claude", then type \/login\.$/);
+  assert.ok(events.some((event) => event.type === 'say' && event.text === "I'm stuck. Claude Code is not signed in on this computer."));
 });
 
 it('checks file changes from helpers, and asks when it cannot see them', async (context) => {

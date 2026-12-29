@@ -32,7 +32,7 @@ export function findProgram(name: string, platform = process.platform, env = pro
     for (const ending of endings) {
       const file = path.join(folder, name + ending);
       // An app alias on Windows can be started but not opened, so this only asks if it is listed.
-      if (fs.lstatSync(file, { throwIfNoEntry: false })?.isDirectory() === false) return file;
+      try { if (!fs.lstatSync(file).isDirectory()) return file; } catch { /* It is not here, or this folder cannot be read. */ }
     }
   }
   return null;

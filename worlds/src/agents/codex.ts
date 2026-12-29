@@ -7,6 +7,7 @@ import { findProgram } from '../programs.ts';
 import { headlines, lastError, plainCommand, STEERING, type Host, type Runner } from './host.ts';
 
 type Json = Record<string, any>;
+const MISSING = 'Codex is not installed on this computer. Install the Codex command-line program, run "codex login", then restart the computer.';
 const STOPPED = 'Codex stopped unexpectedly. Send a message to start it again.';
 interface Reply { resolve(value: Json): void; reject(error: Error): void }
 
@@ -32,7 +33,7 @@ export function createCodex(host: Host): Runner {
 
   function start() {
     const found = host.command?.[0] ?? findProgram('codex'), args = host.command?.slice(1) ?? [];
-    if (!found) throw new Error('Codex is not installed on this computer. Install the Codex command-line program, run "codex login", then restart the computer.');
+    if (!found) throw new Error(MISSING);
     // On Windows, npm installs `codex` as a script that needs a shell. A shell would split a path with spaces, so it gets the name.
     const script = process.platform === 'win32' && !/\.exe$/i.test(found), program = script && !host.command ? 'codex' : found;
     const settings = [
@@ -56,7 +57,7 @@ export function createCodex(host: Host): Runner {
       if (!closed) host.failed(reason);
     };
     started.once('error', (error: NodeJS.ErrnoException) =>
-      lost(error.code === 'ENOENT' ? 'Codex is not installed on this computer.' : `Codex could not start: ${error.message}`));
+      lost(error.code === 'ENOENT' ? MISSING : `Codex could not start: ${error.message}`));
     started.once('exit', (code) => {
       const reason = lastError(errors);
       if (code) console.error(`[${host.profile.name}] Codex ended (${code}): ${reason}`);

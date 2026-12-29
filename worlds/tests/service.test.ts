@@ -89,8 +89,8 @@ it('finds agent programs that a service start leaves off the PATH', { skip: proc
 it('finds a program with the endings Windows uses', (context) => {
   const pc = computer(context);
   for (const folder of ['folder/codex.exe', 'npm']) fs.mkdirSync(pc.file(folder), { recursive: true });
-  fs.writeFileSync(pc.file('npm/codex.cmd'), '');
-  const env = { PATH: [pc.file('missing'), pc.file('folder'), pc.file('npm')].join(path.delimiter) };
+  for (const file of ['npm/codex.cmd', 'a-file']) fs.writeFileSync(pc.file(file), '');
+  const env = { PATH: [pc.file('missing'), pc.file('a-file'), pc.file('folder'), pc.file('npm')].join(path.delimiter) };
   assert.equal(findProgram('codex', 'win32', env), pc.file('npm/codex.cmd'));
   assert.equal(findProgram('claude', 'win32', env), null);
 });
