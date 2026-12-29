@@ -5,16 +5,20 @@ from desktop_preview import client, load, sample
 
 
 def scaled(out, dark, density, capture, facts):
-    """The Windows layout at a larger display scale, on whatever size of screen this runner has."""
+    """This system's own window as it looks at a larger display scale."""
     theme = load('desktop_theme')
     metrics = theme.window_metrics
     with ExitStack() as stack:
         stack.callback(setattr, theme, 'window_metrics', metrics)
-        theme.window_metrics = lambda *_: (round(860 * density), round(540 * density), density, density)
+        def larger(system, *_):
+            width, height, text, layout = metrics(system, 1920, 1080)
+            return round(width * density), round(height * density), text * density, layout * density
+        theme.window_metrics = larger
         ui = load('desktop_window').Window(lambda _: None, dark)
         stack.callback(ui.root.destroy)
         ui.root.geometry('+0+0')
-        if ui.root.winfo_screenwidth() < 860 * density or ui.root.winfo_screenheight() < 600 * density:
+        width, height, *_ = larger(ui.root.tk.call('tk', 'windowingsystem'))
+        if ui.root.winfo_screenwidth() < width or ui.root.winfo_screenheight() < height + 60 * density:
             return  # The picture would be cut off. Another runner covers this scale.
         for page in ('Harnesses', 'Services', 'Settings', 'About'):
             ui.show(page)
