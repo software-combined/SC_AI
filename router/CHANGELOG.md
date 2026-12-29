@@ -4,6 +4,16 @@
 
 - Say in the Worlds set-up window and the guides that each computer needs its own Worlds server for now.
 
+## 1.7.37
+
+- Ship scg-optimise-ci 0.4.4. It shows how to keep a release from replacing servers whose code did not
+  change.
+
+## 1.7.36
+
+- Ship scg-optimise-ci 0.4.3. It adds what we measured in real releases: which changes made them
+  faster, and which saved little or nothing.
+
 ## 1.7.35
 
 - Add a Services page with Worlds, an optional service that lets you see and direct Codex and Claude

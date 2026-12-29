@@ -112,7 +112,11 @@ splits by measured time, if its gate does the same.
 - First move work from the longest job to a short one, and look for the same check in two
   jobs. That costs nothing. Then find every rule and list that names the old place.
 - The longest check that cannot be split sets the shortest wait. Split or speed up that
-  one first.
+  one first. One full run fell from 9.5 to about 7.7 minutes when its longest job became two.
+- Count the processors that the longest suite really uses. One suite used six of eight. A
+  seventh worker took 20 of its 300 seconds off, at no cost. The full run above then took 7.0
+  minutes (median of 11 runs). Leave a processor free for a database or service beside the
+  tests, and compare the tests that have a time limit before and after.
 - Let each machine work out its own part from the commit. A planning job adds its own
   queue and set-up to every run, and so does each closing job.
 - Keep tests together when they share a database, account or order. Make them one command.
