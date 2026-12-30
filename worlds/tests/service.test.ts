@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { it, type TestContext } from 'node:test';
 import type { Config } from '../src/store.ts';
-import { programPath } from '../src/programs.ts';
+import { findProgram, programPath } from '../src/programs.ts';
 import { temporaryFolder, until } from './helpers.ts';
 
 const CLI = path.resolve(import.meta.dirname, '../src/cli.ts');
@@ -84,4 +84,13 @@ it('finds agent programs that a service start leaves off the PATH', { skip: proc
   assert.deepEqual(windows, ['/mine', '/home/person/.local/bin', path.join(builds, 'new'), path.join(builds, 'old')]);
   assert.deepEqual(programPath('linux', { PATH: '/usr/local/bin' }, '/home/person').split(path.delimiter),
     ['/usr/local/bin', '/home/person/.local/bin', '/opt/homebrew/bin']);
+});
+
+it('finds a program with the endings Windows uses', (context) => {
+  const pc = computer(context);
+  for (const folder of ['folder/codex.exe', 'npm']) fs.mkdirSync(pc.file(folder), { recursive: true });
+  for (const file of ['npm/codex.cmd', 'a-file']) fs.writeFileSync(pc.file(file), '');
+  const env = { PATH: [pc.file('missing'), pc.file('a-file'), pc.file('folder'), pc.file('npm')].join(path.delimiter) };
+  assert.equal(findProgram('codex', 'win32', env), pc.file('npm/codex.cmd'));
+  assert.equal(findProgram('claude', 'win32', env), null);
 });

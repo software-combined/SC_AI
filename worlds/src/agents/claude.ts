@@ -3,6 +3,7 @@ import { query, type HookCallback, type Query, type SDKMessage, type SDKUserMess
 import { LIMITS, type PlanStep } from '../../shared/state.ts';
 import { checkCommand, checkFileWrite, checkTool, type Flag } from '../policy.ts';
 import { RUN_MARKER, TOOLS } from '../names.ts';
+import { findProgram } from '../programs.ts';
 import { headlines, STEERING, type Host, type Runner } from './host.ts';
 
 type Json = Record<string, any>;
@@ -97,7 +98,10 @@ export function createClaude(host: Host): Runner {
   }
   const explain = (error: unknown) => {
     const text = error instanceof Error ? error.message : String(error);
-    return /auth|log ?in|api key|401/i.test(text) ? 'Claude Code is not signed in. Run "claude" on this computer and sign in.' : text;
+    // The message below replaces this one on screen, so the log keeps what Claude Code said.
+    console.error(`[${host.profile.name}] Claude Code: ${text}`);
+    return /\bauthenticat|\bnot (?:logged|signed) in\b|\/login\b|\bapi key\b|\b401\b/i.test(text)
+      ? `Claude Code is not signed in on this computer. ${findProgram('claude') ? 'Open' : 'Install Claude Code, open'} a terminal there, run "claude", then type /login.` : text;
   };
 
   function receive(message: SDKMessage) {

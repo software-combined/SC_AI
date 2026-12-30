@@ -3,7 +3,7 @@ import type { Ack, Command, SignedCommand } from '../shared/protocol.ts';
 import { applyEvent, emptyState, LIMITS, type AgentProfile, type Canvas, type WorldEvent, type WorldEventBody, type WorldState, type Need } from '../shared/state.ts';
 import { createClaude } from './agents/claude.ts';
 import { createCodex } from './agents/codex.ts';
-import type { Host, Runner } from './agents/host.ts';
+import { line, type Host, type Runner } from './agents/host.ts';
 import type { Mask } from './masks.ts';
 import type { Flag } from './policy.ts';
 import { endProcesses } from './processes.ts';
@@ -122,7 +122,9 @@ export function createWorld({ config, store, trust, mask, tools, onEvent, onDevi
           publish(id, { type: 'need.settled', needId, outcome: 'interrupted', device: 'this computer' });
         }
         publish(id, { type: 'status', status: 'failed', headline: reason.slice(0, 200) });
-        publish(id, { type: 'say', id: randomUUID(), text: 'I hit a problem and need you.' });
+        const short = line(reason, 160);
+        // The first sentence says what is wrong. The rest, which may hold a command to type, is on the screen.
+        publish(id, { type: 'say', id: randomUUID(), text: `I'm stuck. ${/^.+?[.!?](?=\s|$)/.exec(short)?.[0] ?? short}` });
       },
     };
     worker.runner = agent.kind === 'codex' ? createCodex(host) : createClaude(host);
