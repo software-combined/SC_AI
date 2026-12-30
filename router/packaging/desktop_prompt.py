@@ -86,12 +86,13 @@ def progress(home, text, button):
 def _entry(ui, body, label, sample, value='', masked=True):
     import tkinter as tk
     ui.text(body, label, 10, bold=True, gap=(14, 5))
-    box = tk.Frame(body, bg=ui.surface, highlightcolor=ui.ring, highlightbackground=ui.input, highlightthickness=2)
+    box = tk.Frame(body, bg=ui.surface, highlightcolor=ui.ring, highlightbackground=ui.input,
+                   highlightthickness=ui.dp(2))
     box.pack(fill='x')
     entry = tk.Entry(box, font=(ui.family, -ui.px(16)), bg=ui.surface, fg=ui.ink, insertbackground=ui.ink,
                      selectbackground=ui.selected, selectforeground=ui.accent, borderwidth=0, highlightthickness=0,
                      exportselection=False, show='•' if masked else '', readonlybackground=ui.surface)
-    entry.pack(fill='x', padx=12, pady=10)
+    entry.pack(fill='x', padx=ui.dp(12), pady=ui.dp(10))
     if sample:
         entry.insert(0, value or 'sample-only')
         entry.configure(state='readonly')
@@ -125,14 +126,14 @@ def _choices(ui, body, options):
         row = ttk.Radiobutton(body, text='   ' + label, value=key, variable=ui.selection,
                               image=(ui.radio[0], 'selected', ui.radio[1]), compound='left',
                               style='Dialog.TRadiobutton')
-        row.pack(fill='x', pady=3)
+        row.pack(fill='x', pady=ui.dp(3))
 
 
 def _switch(ui, body, label):
     import tkinter as tk
     ui.flag = tk.BooleanVar(ui.root, False)
     row = tk.Frame(body, bg=ui.surface)
-    row.pack(fill='x', pady=(14, 0))
+    row.pack(fill='x', pady=(ui.dp(14), 0))
     ui.switch = load('desktop_theme').toggle(ui, row, label, None)
     ui.switch.configure(command='')
 
@@ -155,7 +156,7 @@ def build(text, labels, preference=None, dark=None, *, options=None, key=None, s
     root.configure(bg=ui.surface)
     ui.accepted = False
     ui.answer = False
-    width = min(ui.px(478), root.winfo_screenwidth() - 90)
+    width = min(ui.px(478), root.winfo_screenwidth() - ui.dp(90))
     heading, sep, detail = text.partition('\n\n')
     if not sep or len(heading) > 70:
         heading, detail = load('client_dialog').TITLE, text
@@ -164,11 +165,11 @@ def build(text, labels, preference=None, dark=None, *, options=None, key=None, s
     if key:
         heading, detail = 'Set up ' + key, text
     title = tk.Frame(root, bg=ui.surface)
-    title.pack(fill='x', padx=20, pady=16)
+    title.pack(fill='x', padx=ui.dp(20), pady=ui.dp(16))
     ui.text(title, heading, 14, bold=True, wrap=False).configure(wraplength=width)
-    tk.Frame(root, height=1, bg=ui.border, width=width+40).pack(fill='x')
+    tk.Frame(root, height=ui.dp(1), bg=ui.border, width=width + ui.dp(40)).pack(fill='x')
     body = tk.Frame(root, bg=ui.surface)
-    body.pack(fill='x', padx=20, pady=17)
+    body.pack(fill='x', padx=ui.dp(20), pady=ui.dp(17))
     if detail:
         ui.text(body, detail, muted=True, wrap=False).configure(wraplength=width)
     if options:
@@ -180,14 +181,14 @@ def build(text, labels, preference=None, dark=None, *, options=None, key=None, s
     if key or entry:
         ui.entry = _entry(ui, body, key + ' key' if key else entry, sample, value, bool(key) or masked)
     if waiting:
-        bar = tk.Canvas(body, height=5, width=width, highlightthickness=0, bg=ui.secondary)
-        bar.pack(fill='x', pady=(15, 3))
-        track = bar.create_rectangle(0, 0, 0, 5, fill=ui.primary, outline='')
+        bar = tk.Canvas(body, height=ui.dp(5), width=width, highlightthickness=0, bg=ui.secondary)
+        bar.pack(fill='x', pady=(ui.dp(15), ui.dp(3)))
+        track = bar.create_rectangle(0, 0, 0, ui.dp(5), fill=ui.primary, outline='')
 
         def pulse(x=0):
-            bar.coords(track, x-110, 0, x, 5)
-            ui.animation = bar.after(25, pulse, (x+8) % (width+110))
-        pulse(110)
+            bar.coords(track, x - ui.dp(110), 0, x, ui.dp(5))
+            ui.animation = bar.after(25, pulse, (x + ui.dp(8)) % (width + ui.dp(110)))
+        pulse(ui.dp(110))
         bar.bind('<Destroy>', lambda _: bar.after_cancel(ui.animation))
 
     def finish(accepted):
@@ -201,9 +202,9 @@ def build(text, labels, preference=None, dark=None, *, options=None, key=None, s
     ui.send = lambda action: finish(action == 'accept')
     root.protocol('WM_DELETE_WINDOW', lambda: finish(False))
     root.bind('<Escape>', lambda _: finish(False))
-    tk.Frame(root, height=1, bg=ui.border).pack(fill='x')
+    tk.Frame(root, height=ui.dp(1), bg=ui.border).pack(fill='x')
     buttons = tk.Frame(root, bg=ui.surface)
-    buttons.pack(anchor='e', padx=12, pady=12)
+    buttons.pack(anchor='e', padx=ui.dp(12), pady=ui.dp(12))
     if len(labels) == 2:
         ui.button(buttons, labels[1], 'cancel')
     default = ui.button(buttons, labels[0], 'accept', primary=not waiting)

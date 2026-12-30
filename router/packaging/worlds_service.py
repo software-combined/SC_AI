@@ -21,18 +21,26 @@ runtime = load('worlds_runtime')
 startup = loader.load(Path(__file__).with_name('platforms') / 'worlds.py', 'router_platform_worlds')
 ACTIONS = tuple('worlds.' + name for name in (
     'install', 'setup', 'enable', 'disable', 'pair', 'devices', 'update', 'remove'))
-INSTALL = ('Install Worlds?\n\nWorlds lets you see and direct Codex and Claude agents from your phone or another '
-           'device. It downloads about 200\u00a0MB and uses about 700\u00a0MB. '
-           'Worlds stays off until you set it up and turn it on.')
-OFFER = ('Install Softcom AI\n\nWorlds is an optional extra. It lets you see and direct Codex and Claude agents '
-         'from your phone. It downloads about 200\u00a0MB, uses about 700\u00a0MB and stays off until you turn it on. '
+INSTALL = ('Install Worlds?\n\nWorlds is a small 3D office on your phone where you see your Codex and Claude agents, '
+           'give them jobs and answer their questions. They work on this computer.\n\n'
+           'You need a Worlds server, and Codex or Claude Code installed and signed in. '
+           'It downloads about 200\u00a0MB, uses about 700\u00a0MB and stays off until you turn it on.')
+OFFER = ('Install Softcom AI\n\nWorlds is an optional extra: a small 3D office on your phone where you see your Codex '
+         'and Claude agents and give them jobs. It downloads about 200\u00a0MB, uses about 700\u00a0MB and '
+         'stays off until you turn it on. '
          'You can add or remove it later in Services.')
 PROGRESS = 'Installing Worlds\n\nThis can take a few minutes. Cancel stops after the current step finishes.'
 SERVER = ('Worlds server\n\nEnter the address of your server, such as https://worlds.example. '
-          'Ask the person who runs the server if you do not have it.')
+          'Ask the person who runs the server if you do not have it.\n\n'
+          'Use a server that no other computer uses. Sharing one disconnects the other computer '
+          'and removes its paired devices.')
 TOKEN = 'Worlds server\n\nEnter the access token of the same server. It is saved only on this computer.'
+FOLDER = ('Where should your agents work?\n\nChoose one project folder, such as a Git repository. Your agents start '
+          'there, follow its instructions and treat everything inside it as part of the job.\n\n'
+          'A folder that holds several projects also works. Then name the project in each job you give.')
 PAIR = ('Pair a device\n\nScan this code with your phone, or open the link on another device. '
-        'It works once, for 10 minutes. Anyone who opens it can direct your agents.')
+        'It works once, for 10 minutes. Anyone who opens it can direct your agents.\n\n'
+        'Your phone then opens Worlds. Tap an agent there to give it a job.')
 WINDOW = 'Worlds needs the Softcom AI window for this step. Restart Softcom AI, then try again.'
 
 
@@ -173,7 +181,7 @@ def _setup(home):
     part, current = 'both', facts(home)
     if current['server']:
         part = dialog.choose('What would you like to change?', (
-            ('project', 'Project folder'), ('server', 'Server address and access token')))
+            ('project', 'The folder your agents work in'), ('server', 'Server address and access token')))
         if part is None:
             return dict(outcome='cancelled')
     arguments, token = [], None
@@ -184,7 +192,8 @@ def _setup(home):
             return dict(outcome='cancelled')
         arguments += ['--server', address if '://' in address else 'https://' + address, '--token-stdin']
     if part in ('both', 'project'):
-        folder = _question(home, 'Choose the folder your agents start in', folder=str(Path.home()))
+        folder = (_question(home, FOLDER, ('Choose folder', 'Cancel'))
+                  and _question(home, 'Choose the folder your agents work in', folder=str(Path.home())))
         if not folder:
             return dict(outcome='cancelled')
         arguments += ['--project', folder]

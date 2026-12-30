@@ -52,6 +52,9 @@ The server needs the same token as this computer. `node src/cli.ts token` writes
 straight into a secret store. Never paste it into a chat or a file. If the server already has a token, add `--token-stdin`
 to setup and pipe the token in.
 
+For now, give each computer its own server and token. A server works with one connector at a time: two on the same server
+keep replacing each other, commands go unanswered and paired devices lose their pairing.
+
 | Command | What it does |
 | --- | --- |
 | `npm start` | Starts the connector. Ctrl+C stops it and every agent. |

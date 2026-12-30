@@ -36,6 +36,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - name: Give Windows a display that fits a scaled window
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
       - name: Prepare Linux display and font support
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth libxft-dev libxss-dev fonts-dejavu-core zenity dbus-x11 python3-dbus python3-gi gir1.2-dbusmenu-gtk3-0.4

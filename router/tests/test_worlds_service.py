@@ -217,7 +217,7 @@ class WorldsTests(unittest.TestCase):
 
     def test_setup_sends_the_token_through_standard_input_only(self):
         self.apply('install')
-        self.prompt.show.side_effect = ['worlds.example', 'secret-token', '/projects/sample']
+        self.prompt.show.side_effect = ['worlds.example', 'secret-token', True, '/projects/sample']
         with mock.patch.object(self.worlds.subprocess, 'run', return_value=mock.Mock(returncode=0)) as run:
             self.assertEqual(self.apply('setup')['outcome'], 'done')
         self.assertEqual(run.call_args.args[0][2:], [
@@ -229,13 +229,14 @@ class WorldsTests(unittest.TestCase):
     def test_setup_can_be_cancelled_at_each_step_and_shows_the_connectors_reason(self):
         self.apply('install')
         with mock.patch.object(self.worlds.subprocess, 'run') as run:
-            for answers in ([False], ['worlds.example', False], ['worlds.example', 'token', False]):
+            for answers in ([False], ['worlds.example', False], ['worlds.example', 'token', False],
+                            ['worlds.example', 'token', True, False]):
                 self.prompt.show.side_effect = answers
                 self.assertEqual(self.apply('setup')['outcome'], 'cancelled')
             run.assert_not_called()
             for error, shown in (('The access token must have at least 20 characters.\n', 'at least 20'),
                                  ('Error: x\n    at file.ts:1\n', 'could not be saved')):
-                self.prompt.show.side_effect = ['worlds.example', 'token', '/projects/sample']
+                self.prompt.show.side_effect = ['worlds.example', 'token', True, '/projects/sample']
                 run.return_value = mock.Mock(returncode=1, stderr=error)
                 with self.assertRaisesRegex(self.worlds.Notice, shown):
                     self.apply('setup')
@@ -244,7 +245,7 @@ class WorldsTests(unittest.TestCase):
         self.ready()
         self.apply('enable')
         self.dialog.choose.return_value = 'project'
-        self.prompt.show.side_effect = ['/projects/other']
+        self.prompt.show.side_effect = [True, '/projects/other']
         with mock.patch.object(self.worlds.subprocess, 'run', return_value=mock.Mock(returncode=0)) as run:
             self.apply('setup')
         self.assertEqual(run.call_args.args[0][2:], ['setup', '--project', '/projects/other'])
