@@ -6,9 +6,24 @@ from pathlib import Path
 from tests.loading import load
 
 INSTALLER_TESTS = None  # lazy, single owner stays tools/ci_scope.py
+
+
+def _prepare_windows_installer(env):
+    # On hosted ARM runners the first cmdlet lookup can take 22 seconds in
+    # every fresh Windows PowerShell process. Keep all inherited search paths.
+    if env.get('RUNNER_ARCH') != 'ARM64' or not env.get('INSTALLER_SHARD'):
+        return
+    modules = str(Path(env['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/Modules')
+    inherited = env.get('PSModulePath', '')
+    if inherited and inherited.partition(';')[0].casefold() != modules.casefold():
+        env['PSModulePath'] = f'{modules};{inherited}'
+
+
 # Windows always sets SystemRoot. Other hosts run Windows paths against fakes, so they
 # get a stand-in system directory for packaging/windows_shell.py; nothing is created there.
-if os.name != 'nt':
+if os.name == 'nt':
+    _prepare_windows_installer(os.environ)
+else:
     os.environ.setdefault('SystemRoot', '/scg-router-test-windows')
 
 
