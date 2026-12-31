@@ -21,7 +21,7 @@ NATIVE_MODULES = (
 
 def run_suites(selection='all'):
     commands = {
-        'core': ['discover', '--durations', '0', '-s', 'tests', '-t', '.'],
+        'core': ['discover', '--durations', '15', '-s', 'tests', '-t', '.'],
         'native': ['--durations', '15', *NATIVE_MODULES],
         'native-runtime': ['--durations', '15', *NATIVE_MODULES[:-1]],
         'native-shortcuts': ['--durations', '15', *NATIVE_MODULES[-1:]],
@@ -31,7 +31,11 @@ def run_suites(selection='all'):
     for name in names:
         started = time.monotonic()
         worker = {'core-first': 0, 'core-second': 1}.get(name)
-        program = Program([*commands['core' if worker is not None else name], '-v'], worker)
+        if worker is None:
+            program = Program([*commands[name], '-v'], worker)
+        else:
+            # Later Windows modules take longer per case. See docs/release/ci-pipeline.md.
+            program = Program([*commands['core'], '-v'], worker, first_percent=58)
         recorded = program.report()
         durations = []
         if name.startswith('native'):
@@ -56,78 +60,6 @@ def run_suites(selection='all'):
                              cases=recorded['cases'],
                              events=recorded['events'], fixture_skipped=recorded['fixture_skipped']))
     return outcomes
-
-
-def measure_shell():
-    """Temporary branch-only timing after the native tests, inside the standard account."""
-    system = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0'
-    modules = str(system / 'Modules')
-    script = r'''
-$ErrorActionPreference = 'Stop'
-$watch = [Diagnostics.Stopwatch]::StartNew()
-$command = Get-Command ConvertTo-Json
-$lookup = $watch.ElapsedMilliseconds
-$null = @{answer=42} | ConvertTo-Json -Compress
-$encode = $watch.ElapsedMilliseconds - $lookup
-$scheduler = New-Object -ComObject Schedule.Service
-$scheduler.Connect()
-$null = $scheduler.GetFolder('\')
-$connect = $watch.ElapsedMilliseconds - $lookup - $encode
-[Console]::WriteLine("$lookup $encode $connect")
-[Console]::WriteLine($command.ImplementingType.Assembly.FullName)
-[Console]::WriteLine($command.ImplementingType.Assembly.Location)
-[Console]::WriteLine($env:PSModulePath)
-'''
-    def measure(label, path=None):
-        env = os.environ.copy()
-        if path is not None:
-            env['PSMODULEPATH'] = path
-        start = time.monotonic()
-        completed = subprocess.run([str(system / 'powershell.exe'), '-NoLogo', '-NoProfile',
-                                    '-NonInteractive', '-Command', script], env=env, text=True,
-                                   capture_output=True, timeout=90, check=True)
-        elapsed = round(1000 * (time.monotonic() - start))
-        times, assembly, location, effective = completed.stdout.splitlines()
-        lookup, encode, connect = map(int, times.split())
-        print('Shell timing', label, elapsed, lookup, encode, connect, 'ms',
-              'system_first', effective.split(';')[0].casefold() == modules.casefold(), flush=True)
-        return (assembly, location), effective
-
-    reference, original = measure('default')
-    shared = C.create_unicode_buffer(32768)
-    if C.WinDLL('shell32').SHGetFolderPathW(None, 0x26, None, 0, shared) != 0:
-        raise OSError('Program Files folder unavailable')
-    common = str(Path(shared.value) / 'WindowsPowerShell/Modules')
-    for label, path in [('prefix', modules + ';' + original), ('system', modules),
-                        ('system-common', modules + ';' + common), ('default-again', None),
-                        ('prefix-again', modules + ';' + original)]:
-        identity, _ = measure(label, path)
-        print('Same PowerShell assembly', label, identity == reference, flush=True)
-
-
-def measure_imports():
-    """Compare repeated fresh module loads in isolated interpreters."""
-    script = '''
-import sys, time, os
-sys.path.insert(0, os.getcwd())
-from tests.loading import load
-counts = [0]
-def observe(event, args):
-    if event == 'compile':
-        counts[0] += 1
-sys.addaudithook(observe)
-started = time.monotonic()
-for _ in range(20):
-    load('packaging/platforms/windows.py')
-print(counts[0], round(1000 * (time.monotonic() - started)))
-'''
-    cache = Path(os.environ['TEMP']) / 'import-probe'
-    for label, args in [('default', []), ('no-write', ['-B']),
-                        ('private', ['-X', 'pycache_prefix=' + str(cache)]), ('default-again', [])]:
-        start = time.monotonic()
-        output = subprocess.check_output([sys.executable, '-I', *args, '-c', script], timeout=90)
-        count, elapsed = map(int, output.split())
-        print('Import timing', label, count, elapsed, round(1000 * (time.monotonic() - start)), flush=True)
 
 
 def profile():
@@ -181,12 +113,6 @@ def run(expected_sid, report, selection='all'):
     os.environ.pop('SCG_RUN_INSTALLER_TESTS', None)
     print('windows_standard sid=%s elevated=false profile_loaded=true' % sid, flush=True)
     outcomes = run_suites(selection)
-    for row in outcomes:
-        print('Suite elapsed', row['suite'], round(row['elapsed_s'], 3), flush=True)
-    if selection == 'native-runtime' and outcomes[0]['success']:
-        measure_shell()
-    if selection == 'native-shortcuts' and outcomes[0]['success']:
-        measure_imports()
     status = 0 if all(row['success'] for row in outcomes) else 1
     Path(report).write_text(json.dumps(dict(sid=sid, elevated=False, status=status,
                                            suites=outcomes)), encoding='utf-8')

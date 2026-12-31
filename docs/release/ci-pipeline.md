@@ -31,6 +31,25 @@ report positive test counts and success; native contracts permit no skips.
 The launcher keeps its standard-user identity checks and account cleanup.
 Its default child timeout is 20 minutes; tests can request a shorter timeout.
 
+The first core job takes the module boundary nearest 58% of discovered cases.
+[Windows timings](https://github.com/software-combined/SC_AI/actions/runs/52969452039)
+showed that later modules take longer per case. Other two-worker runs still
+split at 50%. If the jobs drift apart, compare both core jobs with
+`--durations 0` on a diagnostic branch. Keep the same ordered cases and
+skip reasons when adjusting `first_percent` in `tools/windows_standard.py`.
+
+The launcher sets `PSModulePath` only for the disposable child. It lists
+Windows PowerShell's built-in modules before the shared modules. Omitting
+the shared directory let Windows put it first and delayed command lookup.
+To roll back, restore the default core split and remove the child override.
+Revert the matching changes in `tests/test_windows_core_partitions.py` and
+`tests/test_windows_standard_ci.py` at the same time. Run the following
+from `router/`, then check all four jobs and the Windows launch tests in CI.
+
+```sh
+python -m unittest tests.test_windows_core_partitions tests.test_windows_standard_ci
+```
+
 Diagnostic runs cannot produce the required `Test` check. The production
 matrix needs no diagnostic native aggregate: the matrix dependency makes `Test`
 wait for all four selections.
