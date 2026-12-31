@@ -33,9 +33,10 @@ class StartupTests(unittest.TestCase):
 
     def test_linux_restarts_only_after_a_failure(self):
         unit = self.user / '.config/systemd/user/softcom-worlds.service'
-        self.startup.turn_on(self.home, *self.programs(), self.run, 'linux')
+        programs = ('/my copy/node', '/my copy/cli.ts', '/python')
+        self.startup.turn_on(self.home, *programs, self.run, 'linux')
         text = unit.read_text()
-        self.assertIn('ExecStart="%s" "%s" run\n' % self.programs()[:2], text)
+        self.assertIn('ExecStart="/my copy/node" "/my copy/cli.ts" run\n', text)
         self.assertIn('Restart=on-failure\n', text)
         self.run.assert_any_call(['systemctl', '--user', 'enable', '--now', unit.name], **self.run.call_args.kwargs)
         self.startup.turn_off(self.home, self.run, 'linux')
@@ -84,6 +85,11 @@ class StartupTests(unittest.TestCase):
             self.startup.turn_off(self.home, self.run, 'win32')
             self.assertIn('Remove-Item', self.run.call_args.args[0][-1])
 
+    def run_launcher(self):
+        launcher = loading.load(self.home / 'worlds_launch.py', 'test_worlds_launch')
+        # The real launcher exits here. Importing it keeps its process lock open.
+        os.close(launcher.lock)
+
     def launch(self, codes, enabled=True):
         (self.home / 'worlds').mkdir(exist_ok=True)
         (self.home / 'worlds/installed.json').write_text(json.dumps(dict(id='copy', enabled=enabled)))
@@ -91,7 +97,7 @@ class StartupTests(unittest.TestCase):
         with mock.patch('subprocess.Popen', side_effect=[
                 mock.Mock(returncode=code, poll=mock.Mock(return_value=code)) for code in codes]) as start, \
                 mock.patch('time.sleep') as sleep:
-            loading.load(self.home / 'worlds_launch.py', 'test_worlds_launch')
+            self.run_launcher()
         return start.call_count, sleep.call_count
 
     def test_windows_launcher_restarts_after_a_failure_and_ends_with_the_service(self):
@@ -113,7 +119,7 @@ class StartupTests(unittest.TestCase):
                 state.write_text(json.dumps(dict(id='copy', enabled=False)))
         with mock.patch('subprocess.Popen', return_value=child), mock.patch('time.sleep', side_effect=tick), \
                 mock.patch('subprocess.run', side_effect=lambda *a, **k: setattr(child.poll, 'return_value', 1)) as end:
-            loading.load(self.home / 'worlds_launch.py', 'test_worlds_launch_end')
+            self.run_launcher()
         self.assertEqual(end.call_args.args[0], ['taskkill', '/PID', '42', '/T', '/F'])
         self.assertGreater(len(seconds), 30)
 
