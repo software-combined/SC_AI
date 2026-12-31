@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+from tests import loopback_dns
 from tests.install_fixtures import install_mod
 
 
@@ -164,7 +165,8 @@ class AnnounceTests(unittest.TestCase):
             def log_message(self, *args):
                 pass
 
-        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), OneShot)
+        with loopback_dns.server_names():
+            server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), OneShot)
         self.addCleanup(server.server_close)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.shutdown)

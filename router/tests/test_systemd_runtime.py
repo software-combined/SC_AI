@@ -1,4 +1,4 @@
-"""Real bundled router processes and unsigned updates; only systemctl is faked."""
+"""Real bundled router processes and unsigned updates with isolated service and client fixtures."""
 import contextlib
 import io
 import os
@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from tests import loopback_dns
 from tests._platform import unix_only
 from tests.install_fixtures import _install_mod, systemd_show
 from tests.test_release import _release_mod
@@ -22,18 +23,24 @@ class SystemdRuntimeTests(unittest.TestCase):
             root, self.process = Path(tmp), None
             self.home = root / 'router'
             self.commands = []
-            env = {'HOME': str(root / 'user'), 'XDG_CONFIG_HOME': str(root / 'config'),
-                   'ROUTER_HOME': str(self.home), 'OPENROUTER_API_KEY': 'test-key',
+            # The installed service gets its home, not the installer's shell
+            # keys. A fresh setup nonce lets it boot offline without a key.
+            self.service_env = {'HOME': str(root / 'user'), 'ROUTER_HOME': str(self.home)}
+            env = {**self.service_env, 'XDG_CONFIG_HOME': str(root / 'config'),
+                   'OPENROUTER_API_KEY': 'test-key',
                    # The restart notice is a GUI side effect; this suite must
                    # never pop dialogs (the child installer inherits this).
                    'ROUTER_NO_NOTICE': '1',
                    'ROUTER_NO_KEY_WINDOW': '1',
-                   # Deliberate live run: HOME is faked hermetic and only
-                   # systemctl is stubbed, so main() may use this home.
+                   # main() may use only this disposable home.
                    'ROUTER_LIVE_RUN': '1'}
-            with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(io.StringIO()):
+            loopback_dns.prepare_service(self.service_env, root)
+            with mock.patch.dict(os.environ, env, clear=True), contextlib.redirect_stdout(io.StringIO()):
                 try:
                     installer = self.prepare(_install_mod())
+                    # Plugin registration must not run the developer's installed clients.
+                    self.enterContext(mock.patch.object(installer._client_choice.client_executable,
+                                                        'resolve', return_value=None))
                     feed_dir = root / 'feed'
                     feed = 'file://' + str(feed_dir / 'latest.json')
                     argv = ['--home', str(self.home), '--python', sys.executable, '--feed', feed]
@@ -50,8 +57,7 @@ class SystemdRuntimeTests(unittest.TestCase):
                     current = self.home / 'current'
                     current.unlink()
                     current.symlink_to(self.home / 'releases' / first)
-                    self.process = subprocess.Popen([sys.executable, '-m', 'ai_router'],
-                        cwd=current, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    self.start('-m', 'ai_router', cwd=current)
                     self.assertTrue(installer.wait_version(state, first))
                     build(2)
                     installer.main(argv)
@@ -85,6 +91,10 @@ class SystemdRuntimeTests(unittest.TestCase):
         installer.run = self.run_command
         return installer
 
+    def start(self, *args, cwd=None):
+        self.process = subprocess.Popen([sys.executable, *args], env=self.service_env, cwd=cwd,
+                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
     def stop(self):
         if self.process is not None:
             self.process.terminate()
@@ -104,8 +114,7 @@ class SystemdRuntimeTests(unittest.TestCase):
                 return answer
             if cmd[2] == 'restart':
                 self.stop()
-                self.process = subprocess.Popen([sys.executable, str(self.home / 'router_launch.py')],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.start(str(self.home / 'router_launch.py'))
             if cmd[2] in ('stop', 'disable') and 'codex-mixed-model-router.service' in cmd:
                 self.stop()
             return subprocess.CompletedProcess(cmd, 0, '', '')

@@ -13,6 +13,21 @@ No push to a branch publishes a router release; publication requires a tag.
 The installer and desktop menu checks cover both Windows x64 and ARM64.
 The ARM64 release package is also built on a native Windows ARM64 runner.
 
+## macOS installer acceptance
+
+Run `python3.14 -m unittest tests.test_loopback_dns tests.test_systemd_runtime`
+from `router/` for a local check. The hosted macOS job still runs the full
+installer list and feeds the required `Test` result.
+
+On GitHub-hosted Macs the first reverse lookup of `127.0.0.1` took 35 seconds
+per Python process. The server fixtures supply `localhost` for that address
+during server construction. The migration test also loads the fixture from a
+temporary directory in each of its five service processes. They use a fresh
+setup nonce and a disposable home. The test still starts the bundled Router,
+checks real loopback responses and exercises update, rollback and removal.
+Set `HOSTED_MAC` to `False` in `tests/loopback_dns.py` to compare with the
+system resolver. Local runs use the system resolver by default.
+
 ## Windows standard-user acceptance
 
 Windows acceptance uses four selections: `core-first`, `core-second`,
