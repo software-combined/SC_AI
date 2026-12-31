@@ -24,12 +24,13 @@ def leaves(suite, *, parallel=False):
         yield suite
 
 
-def partition(cases, worker):
+def partition(cases, worker, first_percent):
     boundaries = [i for i in range(1, len(cases))
                   if type(cases[i - 1]).__module__ != type(cases[i]).__module__]
     if not boundaries:
         raise ValueError('two workers require at least two module runs')
-    cut = min(boundaries, key=lambda i: (abs(len(cases) - 2 * i), i))
+    target = len(cases) * first_percent
+    cut = min(boundaries, key=lambda i: abs(100 * i - target))
     return cases[:cut] if worker == 0 else cases[cut:]
 
 
@@ -100,15 +101,16 @@ class RecordingRunner(unittest.TextTestRunner):
 
 
 class Program(unittest.TestProgram):
-    def __init__(self, args, worker):
+    def __init__(self, args, worker, *, first_percent=50):
         self.worker = worker
+        self.first_percent = first_percent
         super().__init__(module=None, argv=['unittest', *args], exit=False,
                          testRunner=RecordingRunner)
 
     def runTests(self):
         cases = list(leaves(self.test, parallel=self.worker is not None))
         self.inventory = [test.id() for test in cases]
-        selected = cases if self.worker is None else partition(cases, self.worker)
+        selected = cases if self.worker is None else partition(cases, self.worker, self.first_percent)
         self.selected_cases = selected
         self.selected = [test.id() for test in selected]
         if self.worker is not None:

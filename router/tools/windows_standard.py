@@ -31,7 +31,11 @@ def run_suites(selection='all'):
     for name in names:
         started = time.monotonic()
         worker = {'core-first': 0, 'core-second': 1}.get(name)
-        program = Program([*commands['core' if worker is not None else name], '-v'], worker)
+        if worker is None:
+            program = Program([*commands[name], '-v'], worker)
+        else:
+            # Later Windows modules take longer per case. See docs/release/ci-pipeline.md.
+            program = Program([*commands['core'], '-v'], worker, first_percent=58)
         recorded = program.report()
         durations = []
         if name.startswith('native'):
