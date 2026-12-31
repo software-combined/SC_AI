@@ -14,6 +14,7 @@ INSTALLER_PATHS = (
     '.github/actions/setup/',
     '.github/workflows/check.yml',
     '.github/workflows/release.yml',
+    'tests/__init__.py',
     'tests/_platform.py',
     'tests/fakes.py',
     'tests/harness.py',
@@ -310,8 +311,7 @@ ARM_INSTALLER_SHARDS = {
     ),
 }
 
-# Only these release inputs can take the focused ARM path. All other
-# installer changes keep the complete native Task Scheduler matrix.
+# Other installer changes keep the full ARM Task Scheduler matrix.
 CATALOGUE_PATHS = {
     '.claude-plugin/plugin.json', '.codex-plugin/plugin.json',
     'docs/models/adding-a-model.md', 'docs/release/acceptance-ledger.json',

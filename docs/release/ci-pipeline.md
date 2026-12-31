@@ -47,6 +47,21 @@ the installer returns. The tests release each child through a gate file
 after checking its process state.
 The required `Test` check waits for all five jobs. The selector's test compares
 the ARM64 selections with the complete Windows installer inventory.
+
+Windows ARM64 installer tests put the built-in Windows PowerShell modules
+first in `PSModulePath` and keep every inherited directory. The
+[timing probe](https://github.com/software-combined/SC_AI/actions/runs/52952044311/job/163943848282)
+spent 22 seconds on the first command lookup in a fresh process. With the
+system modules first, the complete probe took 0.60 seconds.
+`tests/__init__.py` applies this order only on Windows ARM64 runners when
+the installer step sets `INSTALLER_SHARD`. Each call still starts a fresh
+system PowerShell process. The installed Router and separate packaging
+steps keep their existing environment.
+
+From `router/`, run `python3.14 -m unittest tests.test_ci_scope` to check
+the search order and test selection. For a native comparison, run the
+same selection with `INSTALLER_SHARD` unset to restore the default order.
+
 The Windows notice tests check that a held worker lock prevents a second
 dialog. The live process-ID reuse check covers the macOS and Linux path.
 

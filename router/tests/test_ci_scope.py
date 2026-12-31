@@ -11,6 +11,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+import tests
 from tests.loading import load
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +38,7 @@ class InstallerScopeTests(unittest.TestCase):
                      '.github/actions/setup/action.yml',
                      '.github/workflows/check.yml',
                      '.github/workflows/release.yml',
+                     'tests/__init__.py',
                      'tests/test_install_config.py', 'tests/test_windows_acl.py',
                      'tests/test_client_choice.py',
                      'tests/_platform.py',
@@ -116,6 +118,20 @@ class InstallerScopeTests(unittest.TestCase):
         selected = module.installer_tests(windows=True, shard='catalogue')
         self.assertIn('tests.test_install_catalogue', selected)
         self.assertTrue(set(selected) <= set(module.installer_tests(windows=True)))
+
+    def test_only_arm_installer_processes_prefer_system_powershell_modules(self):
+        root = Path('Windows')
+        modules = root / 'System32/WindowsPowerShell/v1.0/Modules'
+        inherited = f'Other Modules;{modules};Last'
+        for arch, shard in (('ARM64', 'migration'), ('ARM64', 'ownership'),
+                            ('X64', 'all'), ('ARM64', '')):
+            with self.subTest(arch=arch, shard=shard):
+                env = dict(SystemRoot=str(root), PSModulePath=inherited,
+                           RUNNER_ARCH=arch, INSTALLER_SHARD=shard)
+                tests._prepare_windows_installer(env)
+                tests._prepare_windows_installer(env)  # A child can import tests again.
+                expected = f'{modules};{inherited}' if arch == 'ARM64' and shard else inherited
+                self.assertEqual(env['PSModulePath'], expected)
 
     def test_arm64_shards_execute_each_windows_test_occurrence(self):
         module = scope_module()
