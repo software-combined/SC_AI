@@ -54,9 +54,32 @@ Diagnostic runs cannot produce the required `Test` check. The production
 matrix needs no diagnostic native aggregate: the matrix dependency makes `Test`
 wait for all four selections.
 
+## Windows installer acceptance
+
 Both Windows architectures run the real Task Scheduler checks. Windows x64
-runs the full installer selection in one job. Windows ARM64 runs five jobs
-in parallel. The general job runs the remaining installer tests and PowerShell
+runs the full selection in three parallel jobs, including for catalogue changes.
+The [x64 timings](https://github.com/software-combined/SC_AI/actions/runs/52973276155/job/164014310263)
+showed that the two Scheduler modules took about as long as the preceding
+110 modules. The selector keeps whole modules in their original order.
+
+| Windows x64 job | Checks |
+| --- | --- |
+| `install` | All modules before Task Scheduler ownership |
+| `scheduler` | Task ownership and migration, including retry and restart |
+| `recovery` | The remaining modules, then the separate PowerShell packaging, account cleanup and access control checks |
+
+Each job uses its own hosted runner. Keep the account cases together and
+in sequence because they inspect all temporary accounts on that machine.
+The required `Test` gate waits for the entire matrix. If installer checks
+are required, a skipped Windows matrix cannot satisfy the gate.
+
+To compare with one job, run `python tools/ci_scope.py --installer-tests all`
+on Windows and pass the listed modules to `python -m unittest -v`. Run the
+three PowerShell steps afterwards. To restore the previous layout, revert
+the x64 matrix change with its workflow, tests and catalogue helper.
+
+For a full installer change, Windows ARM64 runs five jobs in parallel.
+The general job runs the remaining installer tests and PowerShell
 contracts. Four jobs cover ownership, restart, migration recovery and migration
 retry. Each uses its own runner, task names and child processes.
 The migration and retry fixtures prepare the three independent tasks in
@@ -64,8 +87,8 @@ parallel. Each task keeps its operation order. Setup waits for all workers
 before migration or cleanup. Independent state queries can overlap after
 the installer returns. The tests release each child through a gate file
 after checking its process state.
-The required `Test` check waits for all five jobs. The selector's test compares
-the ARM64 selections with the complete Windows installer inventory.
+The selector tests compare each architecture's full selection with the
+complete Windows installer inventory.
 
 Windows ARM64 installer tests put the built-in Windows PowerShell modules
 first in `PSModulePath` and keep every inherited directory. The

@@ -43,6 +43,8 @@ class AcceptancePipelineTests(unittest.TestCase):
         self.assertIn('unit-suite', needs[1])
         self.assertIn("contains(needs.*.result, 'failure') || "
                       "contains(needs.*.result, 'cancelled')", pipeline['test'])
+        self.assertIn("needs.changes.outputs.installer == 'true' && needs.installer-windows.result != 'success'",
+                      pipeline['test'])
 
     def test_windows_partitions_use_separate_runners_and_all_reach_the_gate(self):
         pipeline = jobs()
@@ -60,7 +62,7 @@ class AcceptancePipelineTests(unittest.TestCase):
         self.assertIn('include: ${{ fromJSON(needs.changes.outputs.windows) }}', job)
         rows = [(row['runner'], row['shard']) for row in
                 scope_module().windows_matrix(['router/packaging/install.py'])]
-        self.assertCountEqual(rows, [('windows-latest', 'all')] + [
+        self.assertCountEqual(rows, [('windows-latest', shard) for shard in ('install', 'scheduler', 'recovery')] + [
             ('windows-11-arm', shard) for shard in ('general', *scope_module().ARM_INSTALLER_SHARDS)
         ])
         self.assertIn('fail-fast: false', job)
@@ -68,8 +70,11 @@ class AcceptancePipelineTests(unittest.TestCase):
         self.assertIn('INSTALLER_SHARD: ${{ matrix.shard }}', job)
         self.assertIn('--installer-tests "$INSTALLER_SHARD"', job)
         self.assertIn('python -m unittest -v "${tests[@]}"', job)
-        contracts = "if: matrix.shard == 'all' || matrix.shard == 'general' || matrix.shard == 'catalogue'"
-        self.assertEqual(job.count(contracts), 3)
+        self.assertEqual(job.count('if: matrix.contracts'), 3)
+        for path, arm in (('router/packaging/install.py', 'general'), ('router/packaging/VERSION', 'catalogue')):
+            contracts = [(row['runner'], row['shard']) for row in scope_module().windows_matrix([path])
+                         if row['contracts']]
+            self.assertEqual(contracts, [('windows-latest', 'recovery'), ('windows-11-arm', arm)])
         self.assertIn('installer-windows', pipeline['test'])
 
     @unittest.skipUnless(os.name == 'posix' and shutil.which('bash'), 'gate runs on Ubuntu')

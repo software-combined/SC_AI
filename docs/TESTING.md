@@ -67,8 +67,9 @@ them as [releasing](release/releasing.md#how-to-test-first) describes.
 For installer-scoped releases limited to the catalogue, version metadata,
 plugin documentation and manifests, Windows ARM runs catalogue, configuration
 and state tests plus the native PowerShell contracts. Windows x64 and macOS
-retain their full installer suites. Any path outside the allowlist in
-`router/tools/ci_scope.py` restores all five Windows ARM groups.
+retain their full installer suites. The [three Windows x64 jobs](release/ci-pipeline.md#windows-installer-acceptance)
+run in parallel. Any path outside the allowlist in `router/tools/ci_catalogue.py`
+restores all five Windows ARM groups.
 
 When all five groups run, the **Change scope** summary records the base and
 candidate commits, the groups selected and a proposal for the same diff.
