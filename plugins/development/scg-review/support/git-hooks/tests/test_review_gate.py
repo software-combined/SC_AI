@@ -32,6 +32,8 @@ LANE_ARGS = [
     "adversarial=model-a",
     "--pass",
     "security=model-s",
+    "--pass",
+    "cicd=model-ci",
 ]
 
 
@@ -46,7 +48,7 @@ class ReviewGateTest(unittest.TestCase):
             json.dumps(
                 {
                     "review_state_ttl_seconds": 86400,
-                    "required_lanes": ["correctness", "quality", "adversarial", "security"],
+                    "required_lanes": ["correctness", "quality", "adversarial", "security", "cicd"],
                 }
             )
         )
@@ -152,6 +154,7 @@ class ReviewGateTest(unittest.TestCase):
                 "quality": "model-q",
                 "adversarial": "model-a",
                 "security": "model-s",
+                "cicd": "model-ci",
             },
         )
         self.assertEqual(state["runner"], "local-cli")
@@ -162,7 +165,7 @@ class ReviewGateTest(unittest.TestCase):
         path = self.home / ".config/scg-agent-git-hooks/config.json"
         config = json.loads(path.read_text())
         choices = {role: ["local/custom-model@unavailable", "vendor/other-model@high"]
-                   for role in ("simplification", "correctness", "quality", "adversarial", "security")}
+                   for role in ("simplification", *config["required_lanes"])}
         other = {role: ["another-provider/reviewer@high"] for role in choices}
         config["review_models"] = {"codex": choices, "claude-code": other}
         path.write_text(json.dumps(config))
@@ -172,6 +175,7 @@ class ReviewGateTest(unittest.TestCase):
         self.assertEqual(json.loads(self.helper("models", "--client", "claude-code").stdout), other)
         self.assertNotEqual(self.helper("models", "--client", "unconfigured").returncode, 0)
         for invalid in ({}, {key: value for key, value in choices.items() if key != 'security'},
+                        {key: value for key, value in choices.items() if key != 'cicd'},
                         {**choices, "extra": ["model@high"]},
                         *({**choices, "quality": value} for value in
                           ([], "model@high", [None], ["model"], ["model@"], ["model@high ::x"]))):
@@ -190,18 +194,23 @@ class ReviewGateTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("SCG pre-commit hook blocked", result.stderr)
 
-    def test_three_lane_receipt_and_missing_security_pass_are_refused(self) -> None:
-        result = self.helper('approve', '--decision', 'ALL_CLEAR', *LANE_ARGS[:-2])
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('security', result.stderr)
+    def test_missing_specialist_pass_or_receipt_entry_is_refused(self) -> None:
         self.assertEqual(self.approve().returncode, 0)
         path = self.state_dir() / f'{self.tree()}.unborn.review.json'
         state = json.loads(path.read_text())
-        del state['passes']['security']
-        path.write_text(json.dumps(state))
-        result = self.helper('pre-commit')
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('recorded review lanes do not match required lanes', result.stderr)
+        for lane in ('security', 'cicd'):
+            with self.subTest(lane=lane):
+                args = LANE_ARGS.copy()
+                index = args.index(f"{lane}={state['passes'][lane]}")
+                del args[index-1:index+1]
+                result = self.helper('approve', '--decision', 'ALL_CLEAR', *args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(lane, result.stderr)
+                passes = {key: value for key, value in state['passes'].items() if key != lane}
+                path.write_text(json.dumps({**state, 'passes': passes}))
+                result = self.helper('pre-commit')
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('recorded review lanes do not match required lanes', result.stderr)
 
     def test_staged_tree_change_rejects_previous_approval(self) -> None:
         self.assertEqual(self.approve().returncode, 0)

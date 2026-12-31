@@ -174,7 +174,8 @@ def _remove(resources, home, dialog, doc):
         dialog.message(str(exc))
         return 0
     if dialog.confirm_result('Remove Softcom AI and restore your assistant settings?\n\n'
-                             'Your key and saved settings will stay on this computer.', home,
+                             'Your key and saved settings will stay on this computer. '
+                             'Worlds is also removed if you installed it, and its agents stop.', home,
                              labels=('Remove Softcom AI', 'Cancel')) is not True:
         return 0
     clients = load('codex_config').read_receipt(home).get('clients', {})
@@ -263,7 +264,7 @@ def _onboard(resources, home, action):
     if package_install and (state := read_json(home / 'mixed-router-state.json')):
         plan = _completion.package_plan(home, state, doc['version'], dialog)
         if plan is None:
-            return 0
+            return None
         flags, progress_args = plan
     else:  # A manual run attaches every assistant it finds; nothing asks which.
         flags = ['--repair'] if existing else []
@@ -304,7 +305,7 @@ def _onboard(resources, home, action):
                             {'version': doc['version'], 'started': time.time(), 'confirmed_clients': []})
     if progress.cancelled:
         load('desktop_menu').start(home, permanent, after_update=True)
-        return 0
+        return None  # Cancelled, so nothing optional follows.
     try:
         milestone('key_step_started')
         key_result = _key(permanent, home, confirm=False)
@@ -350,6 +351,7 @@ def main(argv=None):
     parser.add_argument('--resources', type=Path, required=True)
     parser.add_argument('--home', type=Path, default=Path.home() / '.codex/mixed-model-router')
     parser.add_argument('--status', action='store_true')
+    parser.add_argument('--worlds', choices=('ask', 'add'), help='also install Worlds, or offer it on a first install')
     parser.add_argument('--action', choices=['install', *[key for key, _ in ACTIONS]])
     args = parser.parse_args(argv)
     resources = args.resources.resolve()
@@ -366,7 +368,11 @@ def main(argv=None):
         previous = dialog.desktop_home
         try:
             dialog.desktop_home = args.home
-            return onboard(resources, args.home, args.action)
+            add = args.worlds == 'add' or args.worlds == 'ask' and load('worlds_service').offer(args.home)
+            result = onboard(resources, args.home, args.action)
+            if add and result == 0:
+                load('worlds_service').after_setup(args.home)
+            return result or 0
         finally:
             dialog.desktop_home = previous
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:

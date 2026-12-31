@@ -1,4 +1,4 @@
-"""Security is required by setup and represented in both client packages."""
+"""Required specialist reviews reach both clients through the release bundle."""
 import json
 from pathlib import Path
 import unittest
@@ -11,10 +11,23 @@ setup = load(PLUGIN / 'scripts/setup.py', 'security_review_setup')
 
 
 class SecurityReviewTests(unittest.TestCase):
-    def test_setup_rejects_three_lane_configuration_before_running_scanner(self):
-        self.assertEqual(setup.LANES, ['correctness', 'quality', 'adversarial', 'security'])
-        with self.assertRaisesRegex(ValueError, 'security'):
-            setup.verify_config({'required_lanes': ['correctness', 'quality', 'adversarial']})
+    def test_setup_rejects_missing_lanes_before_running_scanner(self):
+        expected = ['correctness', 'quality', 'adversarial', 'security', 'cicd']
+        self.assertEqual(setup.LANES, expected)
+        for missing in expected:
+            with self.subTest(missing=missing), self.assertRaisesRegex(ValueError, missing):
+                setup.verify_config({'required_lanes': [lane for lane in expected if lane != missing]})
+
+    def test_cicd_agent_and_parent_use_the_installed_optimisation_skill(self):
+        agent = (PLUGIN / 'agents/review-cicd.md').read_text(encoding='utf-8')
+        parent = (PLUGIN / 'skills/pre-commit-review/SKILL.md').read_text(encoding='utf-8')
+        self.assertNotRegex(agent.split('---')[1], r'(?m)^(model|effort):')
+        self.assertIn('scg-review:review-cicd', parent)
+        for text in (agent, parent):
+            self.assertIn('scg-optimise-ci:optimise-ci', text)
+        approval = parent.split('## Step 10:', 1)[1]
+        for lane in setup.LANES:
+            self.assertIn(f'--pass {lane}=', approval)
 
     def test_both_clients_ship_the_same_model_agnostic_security_contract(self):
         skill = PLUGIN / 'skills/security-review/SKILL.md'
@@ -56,10 +69,11 @@ class SecurityReviewTests(unittest.TestCase):
                 self.assertNotIn('full staged-file coverage', text)
                 self.assertRegex(text.lower(), r'coverage(?: gap)? alone never blocks')
 
-    def test_release_bundle_includes_security_agent_skill_and_licence(self):
+    def test_release_bundle_includes_specialist_agents_skills_and_licence(self):
         release = load(ROOT / 'packaging/release.py', 'security_review_release')
         files = release.plugin_files(ROOT)
-        for name in ('agents/review-security.md', 'skills/security-review/SKILL.md',
+        self.assertIn('plugins/development/scg-optimise-ci/skills/optimise-ci/SKILL.md', files)
+        for name in ('agents/review-cicd.md', 'agents/review-security.md', 'skills/security-review/SKILL.md',
                      'support/cloudflare-LICENSE.txt'):
             self.assertIn('plugins/development/scg-review/' + name, files)
 

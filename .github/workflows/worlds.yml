@@ -1,0 +1,43 @@
+name: "Auto: check Worlds connector"
+
+on:
+  pull_request:
+    paths: &scope
+      - 'worlds/**'
+      - '.github/workflows/worlds.yml'
+  push:
+    branches: [development]
+    paths: *scope
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worlds-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check Worlds connector${{ matrix.runner != 'ubuntu-latest' && format(' ({0})', matrix.runner) || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, windows-2025, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: worlds
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 26.15.1  # The version router/packaging/worlds-runtime.json installs.
+          cache: npm
+          cache-dependency-path: worlds/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:agents

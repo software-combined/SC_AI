@@ -1,24 +1,18 @@
 """Shared colours and scalable, keyboard-accessible controls for the desktop."""
+import ctypes
 import tkinter as tk
 from tkinter import ttk
 
+from native_payload import load
 
-def shape(ui, fill, edge, radius=8, *, dot=None):
-    # A small, stretchable image keeps rounded edges on real ttk buttons.
-    size = radius * 2 + 1
-    # ttk tiles the centre and edges on every hover. A 1px centre requires
-    # thousands of image copies on Windows. Only radio dots need a circle.
-    dx, dy = (47, 15) if dot is None else (0, 0)
-    image = tk.PhotoImage(master=ui.root, width=size + dx, height=size + dy)
-    for y in range(size):
-        for x in range(size):
-            d = ((x - radius) ** 2 + (y - radius) ** 2) ** .5
-            if d <= radius + .25:
-                color = edge if d > radius - 1 else fill
-                if dot and d < radius * .45:
-                    color = edge
-                image.put(color, (x + (dx if x > radius else 0), y + (dy if y > radius else 0),
-                                  x + 1 + (dx if x >= radius else 0), y + 1 + (dy if y >= radius else 0)))
+art = load('desktop_art')
+
+
+def shape(ui, fill, edge, radius=8):
+    # A small, stretchable image keeps rounded edges on real ttk buttons. ttk tiles
+    # its centre on every hover, so a 1px centre costs thousands of copies on Windows.
+    size = 2 * ui.dp(radius) + 1
+    image = art.rounded(ui, size + 47, size + 15, ui.dp(radius), fill, edge, ui.dp(1))
     ui.images.append(image)
     return image
 
@@ -52,13 +46,31 @@ def palette(dark):
     return {role: pair[1 if dark else 0] for role, pair in _COLOURS.items()}
 
 
-def window_metrics(system, width, height):
+def sharpen():
+    """Ask Windows for real pixels, before the first window. Otherwise it stretches a small, blurred copy."""
+    libraries = getattr(ctypes, 'windll', None)
+    try:
+        if libraries:
+            libraries.shcore.SetProcessDpiAwareness(1)
+    except (AttributeError, OSError):
+        pass  # The window still works, at the size and sharpness Windows chooses.
+
+
+def density(root, system):
+    """Real pixels for each layout pixel. macOS scales by itself."""
+    return max(1, root.winfo_fpixels('1i') / 96) if system == 'win32' else 1
+
+
+def window_metrics(system, width, height, density=1):
+    """Window width and height, then the scale of text and the scale of everything else."""
     # Pixel fonts bypass Linux desktop scaling. Leave padding at its normal size.
     width, height = width - 32, height - 96
     if system == 'x11':
         scale = min(1.25, 1.25 * width / 1024, 1.25 * height / 570)
-        return min(width, 1024), min(height, 570), max(1, scale)
-    return min(width, 860), min(height, 500), 1
+        return min(width, 1024), min(height, 570), max(1, scale), 1
+    # A display too small for its own scale gets a smaller layout, not a cut-off one.
+    density = max(1, min(density, width / 860, height / 540))
+    return min(width, round(860 * density)), min(height, round(540 * density)), density, density
 
 
 def setup(ui):
@@ -73,23 +85,23 @@ def setup(ui):
         return
     style.theme_create(name, parent='clam')
     style.theme_use(name)
-    ui.radio = [shape(ui, ui.surface, ui.muted, 9, dot=False),
-                shape(ui, ui.selected, ui.accent, 9, dot=True)]
+    ui.radio = [art.dot(ui, ui.dp(9), ui.surface, ui.muted, ui.dp(1.5), False),
+                art.dot(ui, ui.dp(9), ui.selected, ui.accent, ui.dp(1.5), True)]
     ui.radios[name] = ui.radio
     # Classic macOS buttons paint a light bezel over the dark surface.
-    for tag, padding, font in (('Dialog', 11, (ui.family, -ui.px(14))),
-                               ('Connection', (4, 1), (ui.family, -ui.px(15), 'bold'))):
+    for tag, padding, font in (('Dialog', ui.dp(11), (ui.family, -ui.px(14))),
+                               ('Connection', (ui.dp(4), ui.dp(1)), (ui.family, -ui.px(15), 'bold'))):
         radio = tag + '.TRadiobutton'
         style.element_create(tag, 'image', shape(ui, ui.surface, ui.border if tag == 'Dialog' else ui.surface, 4),
                              ('focus', 'selected', shape(ui, ui.selected, ui.ring, 4)),
                              ('focus', shape(ui, ui.surface, ui.ring, 4)),
-                             ('selected', shape(ui, ui.selected, ui.selected, 4)), border=4, sticky='nsew')
+                             ('selected', shape(ui, ui.selected, ui.selected, 4)), border=ui.dp(4), sticky='nsew')
         style.layout(radio, [(tag, {'sticky': 'nsew', 'children': [
             ('Radiobutton.padding', {'sticky': 'nsew', 'children': [('Radiobutton.label', {'sticky': 'nsew'})]})]})])
         style.configure(radio, font=font, foreground=ui.ink, background=ui.surface, anchor='w', padding=padding)
         style.map(radio, foreground=[('disabled', ui.muted), ('selected', ui.accent if tag == 'Dialog' else ui.ink)],
                   background=[('selected', ui.selected), ('active', ui.surface)])
-    style.configure('Compact.Connection.TRadiobutton', wraplength=206)
+    style.configure('Compact.Connection.TRadiobutton', wraplength=ui.dp(206))
     style.layout('Switch.TCheckbutton', [('Checkbutton.focus', {'children': [('Checkbutton.label', {})]})])
     style.configure('Switch.TCheckbutton', background=ui.surface, focuscolor=ui.ring)
     style.map('Switch.TCheckbutton', background=[('active', ui.surface)])
@@ -108,12 +120,13 @@ def setup(ui):
         style.element_create(tag, 'image', shape(ui, bg, edge),
                              ('disabled', shape(ui, ui.bg, ui.border)),
                              ('focus', shape(ui, bg, ui.ring)),
-                             ('active', shape(ui, hover, hover)), border=8, sticky='nsew')
+                             ('active', shape(ui, hover, hover)), border=ui.dp(8), sticky='nsew')
         style.layout(name, [(tag, {'sticky': 'nsew', 'children': [
             ('Button.padding', {'sticky': 'nsew', 'children': [('Button.label', {'sticky': 'nsew'})]})]})])
-        base = ui.rail if tag in ('Nav', 'Selected') else ui.bg if tag.endswith('Outer') else ui.surface
+        rail = tag in ('Nav', 'Selected', 'GoodOuter', 'AttentionOuter')
+        base = ui.rail if rail else ui.bg if tag.endswith('Outer') else ui.surface
         style.configure(name, background=base,
-                        foreground=fg, padding=(8, 5),
+                        foreground=fg, padding=(ui.dp(8), ui.dp(5)),
                         anchor='w', width=0, font=(ui.family, -ui.px(14), 'normal' if tag == 'Nav' else 'bold'))
         style.map(name, background=[('disabled', base), ('active', base)],
                   foreground=[('disabled', ui.muted), ('active', ui.accent if tag.startswith('Base') else fg)])
@@ -123,7 +136,6 @@ def appearance(ui, value):
     if value == ui.appearance:
         return
     if ui.preference:
-        from native_payload import load
         try:
             load('atomic_write').replace_text(ui.preference, value + '\n')
         except (OSError, ValueError):
@@ -137,31 +149,35 @@ def appearance(ui, value):
 
 def toggle(ui, panel, title, action):
     # Keep native keyboard and focus behaviour, including Space to toggle.
-    art = []
-    for active in (False, True):
-        image = tk.PhotoImage(master=ui.root, width=40, height=24)
-        for x in range(40):
-            for y in range(24):
-                if (x - min(28, max(11, x)))**2 + (y - 11.5)**2 <= 121:
-                    color = ui.track if active else ui.input
-                    if (x - (28 if active else 11))**2 + (y - 11.5)**2 <= 64:
-                        color = '#ffffff'
-                    image.put(color, (x, y))
-        art.append(image)
-    button = ttk.Checkbutton(panel, image=(art[0], 'selected', art[1]), variable=ui.flag,
+    images = [art.switch(ui, ui.dp(40), ui.dp(24), ui.track if on else ui.input, '#ffffff', on)
+              for on in (False, True)]
+    button = ttk.Checkbutton(panel, image=(images[0], 'selected', images[1]), variable=ui.flag,
                              style='Switch.TCheckbutton', command=lambda: ui.visit(action))
-    button.images = art
+    button.images = images
     button.flag = ui.flag
-    button.pack(side='right', padx=8)
+    button.pack(side='right', padx=ui.dp(8))
     label = ui.text(panel, title, 12, bold=True, gap=8)
     label.bind('<Button-1>', lambda _: button.invoke())
     return button
 
 
+def pairing_code(ui, parent, rows):
+    """Black on white in both themes, because phone cameras expect that."""
+    size = max(3, ui.px(216) // len(rows))
+    canvas = tk.Canvas(parent, width=size * len(rows), height=size * len(rows), bg='#ffffff', highlightthickness=0)
+    canvas.pack(pady=(ui.dp(14), 0))
+    for y, row in enumerate(rows):
+        for x, cell in enumerate(row):
+            if cell == '1':
+                canvas.create_rectangle(x * size, y * size, (x + 1) * size, (y + 1) * size, fill='#000000', width=0)
+
+
 def selector(ui, title, choices, current, prefix, note=''):
     panel = ui.panel()
     controls = ui.group_right(panel) if not ui.narrow else None
-    ui.text(panel, title, 12, bold=True, gap=6)
+    heading = ui.text(panel, title, 12, bold=True, gap=6)
+    if not note and not ui.narrow:
+        heading.pack_configure(expand=True)  # Level with its buttons.
     if note:
         ui.text(panel, note, 10, muted=True)
     if ui.narrow:
@@ -179,46 +195,28 @@ def selector(ui, title, choices, current, prefix, note=''):
 def panel(ui, parent, pad=20):
     # Canvas only paints the backing. Text and buttons stay accessible widgets.
     box = tk.Canvas(parent, bg=parent['bg'], highlightthickness=0, height=1, width=1)
-    box.pack(fill='x', pady=5, padx=14 if ui.narrow else 24)
+    box.pack(fill='x', pady=ui.dp(5), padx=ui.dp(14 if ui.narrow else 24))
     inner = tk.Frame(box, bg=ui.surface)
-    inner.pack(fill='x', padx=pad, pady=9)
+    inner.pack(fill='x', padx=ui.dp(pad), pady=ui.dp(9))
+    radius, line = ui.dp(10), ui.dp(1)
+    key = radius, ui.surface, ui.border
+    if key not in ui.corners:
+        ui.corners[key] = art.corners(ui, *key, line)
+
     def paint(event):
-        w, h, r = event.width-1, event.height-1, 26
+        w, h, r = event.width, event.height, radius
         box.delete('panel')
-        box.create_polygon(r, 0, w-r, 0, w, 0, w, r, w, h-r, w, h, w-r, h, r, h,
-                           0, h, 0, h-r, 0, r, 0, 0, smooth=True, fill=ui.surface,
-                           outline=ui.border, tags='panel')
+        for inset, colour in ((0, ui.border), (line, ui.surface)):
+            box.create_rectangle(r, inset, w - r, h - inset, fill=colour, width=0, tags='panel')
+            box.create_rectangle(inset, r, w - inset, h - r, fill=colour, width=0, tags='panel')
+        for image, x, y in zip(ui.corners[key], (0, w - r, 0, w - r), (0, 0, h - r, h - r)):
+            box.create_image(x, y, image=image, anchor='nw', tags='panel')
     box.bind('<Configure>', paint)
     return inner
 
 
-def icon(ui, parent, name, color, background):
-    c = tk.Canvas(parent, width=22, height=22, bg=background, highlightthickness=0)
-    def line(*coords):
-        c.create_line(*coords, fill=color, width=2, capstyle='round', joinstyle='round')
-    def circle(x, y, radius):
-        c.create_oval(x-radius, y-radius, x+radius, y+radius, outline=color, width=2, fill=background)
-    if name == 'Harnesses':
-        for x in (3, 12):
-            for y in (3, 12):
-                c.create_rectangle(x, y, x+6, y+6, outline=color, width=2)
-    elif name == 'Providers':
-        line(6, 11, 16, 5)
-        line(6, 11, 16, 17)
-        for x, y in ((5, 11), (16, 5), (16, 17)):
-            circle(x, y, 3)
-    elif name == 'Settings':
-        for x, y in ((8, 6), (14, 16)):
-            line(3, y, 19, y)
-            circle(x, y, 3)
-    elif name == 'Support':
-        circle(11, 11, 9)
-        circle(11, 11, 4)
-        for x in (-1, 1):
-            for y in (-1, 1):
-                line(11+3*x, 11+3*y, 11+6*x, 11+6*y)
-    else:
-        circle(11, 11, 9)
-        line(11, 10, 11, 15)
-        line(11, 6, 11, 7)
-    return c
+def icon(ui, name, color):
+    key = name, color
+    if key not in ui.glyphs:
+        ui.glyphs[key] = art.glyph(ui, name, color, ui.dp(22))
+    return ui.glyphs[key]

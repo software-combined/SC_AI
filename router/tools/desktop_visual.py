@@ -11,6 +11,8 @@ import time
 from PIL import ImageGrab
 from desktop_dialog_capture import popup_shot
 from desktop_preview import ROOT, client, load, sample, work_account
+from desktop_visual_states import scales, updates
+import desktop_visual_worlds
 
 
 def descendants(parent):
@@ -28,10 +30,10 @@ def check_radio_backgrounds(ui, image):
                 if sum(area.convert('L').histogram()[170:]) > area.width * area.height // 2:
                     raise ValueError('Light background behind dark-mode radio label')
 
-def capture(window, facts, path, busy=None):
+def capture(window, facts, path, busy=None, feedback=''):
     root = window.root
     for _ in range(4):
-        window.pump(facts, busy)
+        window.pump(facts, busy, feedback=feedback)
         time.sleep(.06)
     root.update()
     x, y = root.winfo_rootx(), root.winfo_rooty()
@@ -48,13 +50,17 @@ def capture(window, facts, path, busy=None):
     for name, button in window.actions.items():
         if button.winfo_width() < button.winfo_reqwidth() - 3:
             raise ValueError('Clipped button in ' + path.name + ' / ' + name)
-    if not window.narrow and root.winfo_height() >= 500 and window.bar.winfo_ismapped():
+    if not window.narrow and root.winfo_height() >= 500 * window.density and window.bar.winfo_ismapped():
         raise ValueError('Unnecessary scrollbar in ' + path.name)
     if not window.narrow:
+        for widget in descendants(window.shell.winfo_children()[0]):
+            if widget.winfo_ismapped() and (widget.winfo_width() < widget.winfo_reqwidth() - 1
+                                            or widget.winfo_height() < widget.winfo_reqheight() - 1):
+                raise ValueError('Clipped sidebar in ' + path.name + ': ' + str(widget))
         for widget in descendants(root):
             if widget.winfo_class() != 'Label':
                 continue
-            if str(widget.cget('text')).startswith('●  ') and widget.winfo_height() > 25:
+            if str(widget.cget('text')).startswith('●  ') and widget.winfo_height() > 25 * window.density:
                 raise ValueError('Wrapped status label in ' + path.name)
             if widget.cget('text') in ('Desktop app', 'Codex', 'Claude'):
                 if widget.winfo_height() > 1.8 * int(root.tk.call('font', 'metrics', widget['font'], '-linespace')):
@@ -70,8 +76,8 @@ def exercise(out, dark):
     ui.root.geometry('+24+44')
     facts = sample()
 
-    def shot(name, busy=None):
-        capture(ui, facts, out / (('dark-' if dark else 'light-') + name + '.png'), busy)
+    def shot(name, busy=None, feedback=''):
+        capture(ui, facts, out / (('dark-' if dark else 'light-') + name + '.png'), busy, feedback)
         if not ui.narrow and (ui.root.winfo_width(), ui.root.winfo_height()) != window_size:
             raise ValueError('Window resized on ' + name)
 
@@ -177,6 +183,7 @@ def exercise(out, dark):
         ui.actions['channel.beta'].invoke()
         if [a for a in sent if a.startswith('channel.')] != ['channel.beta']:
             raise ValueError('Wrong channel action')
+        desktop_visual_worlds.exercise(ui, facts, sent, shot)
         ui.show('Providers')
         ui.pump(facts)
         ui.actions['app.add'].invoke()
@@ -196,10 +203,7 @@ def exercise(out, dark):
         facts['update'].update(channel='beta', required_action='update', latest_known_version='1.7.1.5')
         ui.show('About')
         shot('beta')
-        facts['update']['retry_pending'] = True
-        ui.pump(facts, feedback='Could not check for updates. Try again later.')
-        if ui.bar.winfo_ismapped() and ui.root.winfo_height() >= 500:
-            raise ValueError('Update retry causes the About page to scroll')
+        updates(ui, facts, shot)
         if 'updates.install' not in ui.actions:
             raise ValueError('Missing beta update')
         facts.update(sample())
@@ -262,6 +266,7 @@ def exercise(out, dark):
 
 def examples():
     from ai_router import key_dialog, provider_defs
+    yield from desktop_visual_worlds.examples()
     connections = load('desktop_connections')
     for name, group in connections.GROUPS.items():
         yield 'disconnect-' + name, *connections.question(group, True), {}
@@ -310,6 +315,7 @@ def prompts(out, dark):
                 ui.actions['cancel'].invoke()
                 if ui.accepted or ui.answer:
                     raise ValueError('Cancel accepted an action')
+            desktop_visual_worlds.fill(ui, fields)
             if 'options' in fields:
                 ui.selection.set(fields['options'][-1][0])
             ui.actions['accept'].invoke()
@@ -317,6 +323,7 @@ def prompts(out, dark):
                 raise ValueError('Incorrect dialog confirmation for ' + name)
             if 'key' in fields and ui.answer != 'synthetic-only':
                 raise ValueError('Wrong key result')
+            desktop_visual_worlds.check(ui, fields)
             if 'options' in fields and ui.answer != fields['options'][-1][0]:
                 raise ValueError('Wrong selection')
         finally:
@@ -376,6 +383,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for dark in (False, True):
         exercise(out, dark)
+        scales(out, dark, capture)
         prompts(out, dark)
     if args.dialogs:
         dialogs(out, args.helper)

@@ -104,6 +104,7 @@ def install(home, resources, python, run=subprocess.run, *, previous=None):
     if helper.is_file():
         startup = load('desktop_startup')
         startup.configure(home, resources, None)
+    load('worlds_service').refresh(home, python)
 
 
 def remove(home, run=subprocess.run):

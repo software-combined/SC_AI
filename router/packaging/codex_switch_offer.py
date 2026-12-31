@@ -153,6 +153,8 @@ def due(home, now=None, platform_name=None, *, include_offered=False):
     current = episode(home)
     if not entry.get('inserted_block') or entry.get('openai_mode') == 'none' or current is None:
         return None
+    if _load('router_offer_worlds', _HERE / 'worlds_service.py').turned_on(home):
+        return None  # Its agents can block the switch, so the offer waits.
     fixed = _version(FIXED_IN)
     if _switch.recorded(entry) != _switch.SWITCHED:
         version = current['version']

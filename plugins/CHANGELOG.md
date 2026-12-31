@@ -1,5 +1,23 @@
 # Changelog
 
+## scg-review 0.8.0 and scg-subagents 0.10.2 (2026-12-31)
+
+- Add a fifth independent reviewer for CI/CD. It uses Optimise CI/CD to
+  flag wasted work and missing test or release evidence before a commit.
+  [Update your hook](development/scg-review/references/setup.md#upgrade-to-five-lanes)
+  with the new `cicd` lane and a model choice for each client.
+
+## scg-optimise-ci 0.4.4 (2026-12-26)
+
+- Releases: pack only the code that a server runs, so that other changes do not replace it. The guide
+  shows how to count the needless swaps first, and what this saved in real releases.
+
+## scg-optimise-ci 0.4.3 (2026-12-26)
+
+- Releases: start the build beside the plan, and pack files with a fast compressor. The guide also
+  names three changes that saved little or nothing, so that you can measure before you try them.
+- Checks: count the processors that the longest suite really uses before you rent a larger machine.
+
 ## scg-optimise-ci 0.4.2 (2026-12-25)
 
 - The skill is now called Optimise CI/CD, because it covers releases too. Its technical name stays

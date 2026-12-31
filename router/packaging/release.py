@@ -43,16 +43,20 @@ PACKAGING_FILES = (
     'packaging/native_launch.py', 'packaging/native_dialog.py',
     'packaging/native_shortcuts.py', 'packaging/native_readiness.py',
     'packaging/desktop_session.py', 'packaging/desktop_providers.py', 'packaging/desktop_theme.py',
+    'packaging/desktop_art.py', 'packaging/desktop_update.py',
     'packaging/desktop_channel.py', 'packaging/desktop_connections.py',
     'packaging/desktop_window.py', 'packaging/desktop_layout.py', 'packaging/desktop_pages.py',
     'packaging/desktop_control.py', 'packaging/desktop_model.py', 'packaging/desktop_harnesses.py',
     'packaging/desktop_menu.py', 'packaging/desktop_launch.py',
+    'packaging/worlds_service.py', 'packaging/worlds_runtime.py', 'packaging/worlds-runtime.json',
+    'packaging/worlds_launch.py', 'packaging/platforms/worlds.py',
     'packaging/desktop_startup.py', 'packaging/desktop_service.py', 'packaging/desktop_prompt.py',
     'packaging/native_resources.py',
     'packaging/download_oauth.py',
     'packaging/control_models.py',
     'packaging/assets/router-icon.png',
-    'packaging/assets/openai.png', 'packaging/assets/anthropic.png', 'packaging/desktop_mesh.py',
+    'packaging/assets/router-mark.png', 'packaging/assets/openai.png', 'packaging/assets/anthropic.png',
+    'packaging/desktop_mesh.py',
     'packaging/assets/signin.html',
     'packaging/assets/inter-400.woff2', 'packaging/assets/inter-OFL.txt',
     'packaging/assets/space-grotesk-400.woff2', 'packaging/assets/space-grotesk-OFL.txt',
@@ -116,7 +120,7 @@ THREAD_SPEND_ASSETS = ('index.html', 'style.css', 'app.mjs')
 def source_file(root, name):
     """Map checkout sources to the unchanged, flat installed bundle layout."""
     repository = root.parent if root.name == 'router' else root
-    shared = ('plugins/', 'docs/', 'skills/', '.codex-plugin/', '.claude-plugin/')
+    shared = ('worlds/', 'plugins/', 'docs/', 'skills/', '.codex-plugin/', '.claude-plugin/')
     if name.startswith(shared) or name in (
             'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'SECURITY.md', 'README.md'):
         return repository / name
@@ -140,6 +144,9 @@ def bundle_files(root):
                  for folder in ('packaging/native', 'packaging/download-page')
                  for p in (root / folder).rglob('*')
                  if p.is_file() and not {'__pycache__', 'target'}.intersection(p.parts) and p.suffix != '.pyc')
+        + sorted('worlds/' + p.relative_to(root.parent / 'worlds').as_posix() for name in (
+            'package.json', 'package-lock.json', 'src/**/*.ts', 'shared/**/*.ts')
+            for p in (root.parent / 'worlds').glob(name))
         + plugin_files(root)
         + list(PACKAGING_FILES)
     )

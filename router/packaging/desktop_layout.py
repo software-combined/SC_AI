@@ -1,17 +1,17 @@
 """Persistent navigation and staged page rendering for the Router window."""
 import tkinter as tk
-from tkinter import ttk
+from tkinter import font, ttk
 from native_payload import load
 
 
 def sidebar(ui, facts):
     ui.nav_buttons = {}
     pages, theme = load('desktop_pages'), load('desktop_theme')
-    rail = tk.Frame(ui.shell, bg=ui.rail, padx=12, pady=16)
+    rail = tk.Frame(ui.shell, bg=ui.rail, padx=ui.dp(12), pady=ui.dp(16))
     rail.pack(side='top' if ui.narrow else 'left', fill='x' if ui.narrow else 'y')
     brand = tk.Label(rail, image=ui.icon, text='  ' + load('client_dialog').TITLE, compound='left',
                      font=(ui.display, -ui.px(17), 'bold'), anchor='w', bg=ui.rail, fg=ui.ink)
-    brand.pack(fill='x', pady=(0, 8 if ui.narrow else 18))
+    brand.pack(fill='x', pady=(0, ui.dp(8 if ui.narrow else 18)))
     current = 'Providers' if ui.page == 'add' else ui.page if ui.page in pages.PAGES else 'Harnesses'
     if ui.narrow:
         nav = ttk.Combobox(rail, values=pages.PAGES, state='readonly')
@@ -20,35 +20,50 @@ def sidebar(ui, facts):
         ui.nav = nav
         nav.bind('<<ComboboxSelected>>', lambda _: ui.navigate(nav.get()))
     else:
+        # One width for every status, so the page does not shift when an action starts.
+        status = font.Font(ui.root, font=(ui.family, -ui.px(14), 'bold'))
+        widest = max(map(status.measure, (
+            '●  Checking for updates', '●  Removing connection', '●  Checking harnesses')))
+        rail.configure(width=widest + ui.dp(56))
+        rail.pack_propagate(False)
+        # These come first, so a short window never cuts off the version or the status.
+        ui.text_at_bottom = tk.Label(rail, text='Version ' + facts.get('version', 'Unknown'),
+                                     bg=ui.rail, fg=ui.muted, anchor='w', font=(ui.family, -ui.px(13)))
+        ui.text_at_bottom.pack(side='bottom', fill='x', padx=ui.dp(10))
+        if facts.get('preview'):
+            sample = tk.Label(rail, text='Preview  ·  Sample data', bg=ui.rail, fg=ui.accent, anchor='w',
+                              font=(ui.family, -ui.px(13), 'bold'))
+            sample.pack(side='bottom', fill='x', padx=ui.dp(10), pady=ui.dp(4))
+        status_button(ui, rail)
         for page in pages.PAGES:
             active = page == current
             button = ttk.Button(rail, text=page, command=lambda p=page: ui.navigate(p),
-                                padding=(38, 6, 12, 6), style='Selected.TButton' if active else 'Nav.TButton')
-            button.pack(fill='x', pady=3)
+                                padding=tuple(map(ui.dp, (38, 5, 12, 5))),
+                                style='Selected.TButton' if active else 'Nav.TButton')
+            button.pack(fill='x', pady=ui.dp(2))
             ui.nav_buttons[page] = button
-            glyph = theme.icon(ui, button, page, ui.accent if active else ui.muted,
-                               ui.selected if active else ui.rail)
-            glyph.place(x=13, rely=.5, anchor='w')
+            glyph = tk.Label(button, image=theme.icon(ui, page, ui.accent if active else ui.muted),
+                             bg=ui.selected if active else ui.rail, bd=0)
+            glyph.place(x=ui.dp(13), rely=.5, anchor='w')
             glyph.bind('<Button-1>', lambda _, b=button: b.invoke())
-            if page == 'Providers':
-                # Separate configuration from the harness and provider lists.
-                tk.Frame(rail, height=1, bg=ui.border).pack(fill='x', pady=9, padx=10)
-        ui.text_at_bottom = tk.Label(rail, text='Version ' + facts.get('version', 'Unknown'),
-                                     bg=ui.rail, fg=ui.muted, anchor='w', font=(ui.family, -ui.px(13)))
-        ui.text_at_bottom.pack(side='bottom', fill='x', padx=10)
-        if facts.get('preview'):
-            tk.Label(rail, text='Preview  ·  Sample data', bg=ui.rail, fg=ui.accent, anchor='w',
-                     font=(ui.family, -ui.px(13), 'bold')).pack(side='bottom', fill='x', padx=10, pady=4)
-        tk.Frame(ui.shell, bg=ui.border, width=1).pack(side='left', fill='y')
-    heading = tk.Frame(ui.shell, bg=ui.bg, padx=14 if ui.narrow else 24)
-    heading.pack(fill='x', pady=(12 if ui.narrow else 18, 6))
-    ui.status = ttk.Button(heading if ui.narrow else rail, command=lambda: ui.navigate('Settings'))
-    ui.status.pack(side='bottom', anchor='w', pady=5)
+            if page == 'Services':
+                # Separate configuration from the harness, provider and service lists.
+                tk.Frame(rail, height=ui.dp(1), bg=ui.border).pack(fill='x', pady=ui.dp(7), padx=ui.dp(10))
+        tk.Frame(ui.shell, bg=ui.border, width=ui.dp(1)).pack(side='left', fill='y')
+    heading = tk.Frame(ui.shell, bg=ui.bg, padx=ui.dp(14 if ui.narrow else 24))
+    heading.pack(fill='x', pady=(ui.dp(12 if ui.narrow else 18), ui.dp(6)))
+    if ui.narrow:
+        status_button(ui, heading)
     ui.title = ui.text(heading, '', 19, bold=True)
     ui.scan = ttk.Button(heading, text='Check again', style='BaseOuter.TButton',
                          command=lambda: ui.visit('harnesses.detect'))
     ui.viewport = tk.Frame(ui.shell, bg=ui.bg)
     ui.viewport.pack(fill='both', expand=True)
+
+
+def status_button(ui, parent):
+    ui.status = ttk.Button(parent, command=lambda: ui.navigate('Settings'))
+    ui.status.pack(side='bottom', fill='none' if ui.narrow else 'x', anchor='w', pady=ui.dp(5))
 
 
 def prepare(ui, facts, busy, feedback):
@@ -76,12 +91,7 @@ def prepare(ui, facts, busy, feedback):
                     button.configure(style=style)
                     glyph = button.winfo_children()[0]
                     bg, fg = (ui.selected, ui.accent) if active else (ui.rail, ui.muted)
-                    glyph.configure(bg=bg)
-                    for part in glyph.find_all():
-                        if glyph.type(part) == 'line':
-                            glyph.itemconfigure(part, fill=fg)
-                        else:
-                            glyph.itemconfigure(part, fill=bg, outline=fg)
+                    glyph.configure(bg=bg, image=load('desktop_theme').icon(ui, page, fg))
     ui.content = tk.Frame(ui.viewport, bg=ui.bg)
     ui.content.place(relwidth=1, relheight=1)
     if old and old.master == ui.viewport:
@@ -117,14 +127,14 @@ def prepare(ui, facts, busy, feedback):
     ui.title.configure(text=title)
     if ui.page == 'Harnesses':
         ui.scan.configure(text='Checking' if busy == 'Checking harnesses…' else 'Check again')
-        ui.scan.pack(before=ui.title, side='right', padx=12)
+        ui.scan.pack(before=ui.title, side='right')
         ui.scan.state(['disabled' if busy else '!disabled'])
         ui.actions['harnesses.detect'] = ui.scan
     else:
         ui.scan.pack_forget()
     if ui.narrow and facts.get('preview'):
         ui.text(ui.body, 'Preview  ·  Sample data', 10, color=ui.accent)
-    if feedback and not busy:
+    if feedback and not (ui.installing and ui.page == 'About'):
         ui.text(ui.body, feedback, 10, color=ui.accent)
     return old
 

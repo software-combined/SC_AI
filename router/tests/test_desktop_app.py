@@ -72,7 +72,7 @@ class DesktopTests(unittest.TestCase):
             rows = pages.tray(facts, checked_update=verified)['menu']
             self.assertEqual([r['label'] for r in rows if r['action'] == 'updates.install'],
                              ['Update to version ' + expected] if expected else [])
-            ui = Mock(narrow=False)
+            ui = Mock(narrow=False, installing='')
             pages.about(ui, facts, verified)
             self.assertEqual(any('updates.install' in c.args for c in ui.row.call_args_list), bool(expected))
 
@@ -97,7 +97,8 @@ class DesktopTests(unittest.TestCase):
             state = dict(desktop=True, busy=None)
             stop = menu._on_event(dict(action=action), None, None, worker, state, control.ACTIONS)
             self.assertFalse(stop)
-            worker.submit.assert_called_once_with(menu._control, None, None, action)
+            self.assertEqual(worker.submit.call_args.args[:4], (menu._control, None, None, action))
+            self.assertEqual(len(worker.submit.call_args.args), 5 if action == 'updates.install' else 4)
             self.assertFalse(menu._on_event(dict(action='menu.quit'), None, None, worker, state, control.ACTIONS))
             worker.submit.assert_called_once()
         state['job'].result.return_value = dict(outcome='quit')

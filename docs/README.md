@@ -27,6 +27,7 @@ models and billing. These pages go deeper.
 | [Setup](start/setup.md) | Staff setup, assistant choices, prerequisites and installation from source |
 | [Repair an installation](start/repair.md) | Public repair without uninstalling, saved choices and the maintainer notice |
 | [Desktop menu and tray](start/desktop-menu.md) | Connection switching, management, sign-in startup and Linux fallback controls |
+| [Worlds](start/worlds.md) | The optional 3D office: set it up, choose a folder and give an agent a job |
 | [Agent install prompt](start/agent-install-prompt.md) | The prompt to hand a coding agent |
 
 ## Clients

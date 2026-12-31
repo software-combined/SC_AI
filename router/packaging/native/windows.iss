@@ -9,6 +9,8 @@ AppVersion={#ProductVersion}
 ; Old installer files must not enter a new version's retained payload.
 DefaultDirName={localappdata}\Programs\SCG Router Installer\{#ProductVersion}@SUFFIX@
 UsePreviousAppDir=no
+; Worlds is a fresh choice each time, never remembered from an earlier run.
+UsePreviousTasks=no
 DefaultGroupName=Softcom AI
 PrivilegesRequired=lowest
 OutputDir={#OutputDir}
@@ -26,6 +28,9 @@ DisableProgramGroupPage=yes
 DisableReadyPage=yes
 DisableFinishedPage=yes
 Uninstallable=no
+
+[Tasks]
+Name: worlds; Description: "Install Worlds, to see and direct Codex and Claude agents from your phone (about 200 MB, stays off until you turn it on)"; GroupDescription: "Optional extras. You can add or remove these later in Services."; Flags: unchecked
 
 [Files]
 ; Keep the probe in front of the solid-compressed runtime.
@@ -45,7 +50,8 @@ Type: dirifempty; Name: "{userprograms}\Softcom Router"
 Name: "{group}\Install Softcom AI"; Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install"
 
 [Run]
-Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install"; Description: "Set up Softcom AI"; Flags: postinstall skipifsilent
+Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install"; Description: "Set up Softcom AI"; Flags: postinstall skipifsilent; Tasks: not worlds
+Filename: "{app}\runtime\python\pythonw.exe"; Parameters: """{app}\router\packaging\native_setup.py"" --resources ""{app}"" --action install --worlds add"; Description: "Set up Softcom AI"; Flags: postinstall skipifsilent; Tasks: worlds
 
 [Code]
 function SetEnvironmentVariable(lpName, lpValue: String): Boolean;

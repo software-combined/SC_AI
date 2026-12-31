@@ -308,7 +308,7 @@ class StartupTests(unittest.TestCase):
                     startup.remove(home, platform_name='darwin', user_home=root / 'user')
             self.assertFalse(startup.enabled(home))
             with startup.load('service').install_lock(home):
-                with self.assertRaisesRegex(RuntimeError, 'Softcom AI is busy'):
+                with self.assertRaisesRegex(RuntimeError, 'finishing another change'):
                     module('desktop_control').execute(home, source, 'startup.toggle')
             self.assertFalse(startup.enabled(home))
 

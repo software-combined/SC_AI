@@ -1,6 +1,6 @@
 # Review lanes
 
-The pre-commit review runs four read-only lanes on the same staged tree. Each lane owns one class of failure. The main agent sends every lane the same brief from the [pre-commit-review skill](../skills/pre-commit-review/SKILL.md) (step 7). Each lane reads this whole guide and applies its own section; the reportability, severity and report-format rules apply to every lane. The main agent uses the same rules when it adjudicates the findings. Route an out-of-lane concern to its owner through the parent; do not silently discard it or report duplicate findings.
+The pre-commit review runs five read-only lanes on the same staged tree. Each lane owns one class of failure. The main agent sends every lane the same brief from the [pre-commit-review skill](../skills/pre-commit-review/SKILL.md) (step 7). Each lane reads this whole guide and applies its own section. The reportability, severity and report-format rules apply to every lane. The main agent uses the same rules when it adjudicates the findings. Route an out-of-lane concern to its owner through the parent.
 
 Before inspection, read the installed `scg-ponytail:ponytail` skill in full at the absolute path supplied by the parent. Confirm that path. A missing Ponytail read invalidates the pass.
 
@@ -60,6 +60,32 @@ needed when there are no candidates. Parent adjudication remains authoritative;
 verify claims against the evidence. Binary assets unrelated to changed
 security paths have their uninspected contents listed as coverage limits only,
 not as residual risks or incomplete required coverage.
+
+## CI/CD lane
+
+Owns changes to the cost, wait and completeness of continuous integration
+and delivery (CI/CD). The hook calls this lane `cicd`. Read the installed
+`scg-optimise-ci:optimise-ci` skill in full at the path in the brief.
+Confirm the path and apply the relevant guides in read-only mode. Use only
+the assigned Git objects and supplied evidence. Never start jobs, run
+scripts, access live systems or edit files.
+
+Trace the change from trigger to final required result. Include indirect
+effects through tests, dependencies, build scripts and release inputs.
+If none apply, cite the paths checked and explain why. Stop there.
+
+- Compare the old and new work. Look for duplicate triggers, repeated setup
+  or builds, unnecessary runner time and independent jobs forced to wait.
+  Check that a faster path still runs every required test and preserves
+  coverage, approvals and release checks for the exact candidate.
+- For skips, caching or reuse, check the inputs and the full-run fallback.
+  A missing, failed, skipped or stale result cannot prove a required pass.
+  Route operational recovery to adversarial and documented controls to security.
+- Cite the affected job and evidence. Use comparable measurements when
+  supplied. Otherwise describe the provable work added, leave savings
+  unquantified and name a check to measure them. Suggest the smallest safe
+  change. Apply the usual severity rules. Speculative savings and missing
+  timing data alone never block.
 
 ## What is reportable
 

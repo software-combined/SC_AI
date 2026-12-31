@@ -103,6 +103,7 @@ If setup is unavailable, open Support and choose **Check setup**.
 
 - **Harnesses** always lists Codex and Claude. Each card shows whether the desktop app is enabled. Terminal tools appear on the same card when detected.
 - **Providers** lists configured providers and masks saved keys. Choose **Add provider** to see the remaining options.
+- **Services** adds, sets up, turns on, turns off and removes [Worlds](worlds.md).
 - **Settings** lets you choose System, Light or Dark appearance. It also controls **Show the menu at sign-in**, Start, Stop, Restart and [removal](../operations/service.md#uninstall).
 - **Support** checks setup, repairs the installation, opens troubleshooting and creates a redacted support bundle.
 - **About** shows the current version and checks for updates when opened. Select **Main** for stable releases or **Beta** for early access, then confirm. Switching channels keeps your installed version until a newer release is available. Custom update sources lock this choice.
@@ -113,6 +114,11 @@ the characters as you type. Choose **Cancel** to keep the existing key.
 Choose **Update** in About to install an available release now. Automatic
 checks run every four hours while the service is enabled.
 
+An update can take a few minutes. About shows each step. The window closes and opens
+again on the new version. If a background update is already running, About says so and
+waits up to 10 minutes for it. If an update cannot finish, About gives the reason and
+the next step. You keep the version you have, and Softcom AI tries again within four hours.
+
 **Repair** restores the service and assistant connections. It can close assistants
 and install a newer version on the current channel. Saved keys and choices stay in place.
 Use **About** for routine updates.
@@ -120,6 +126,11 @@ Use **About** for routine updates.
 Removal restores owned assistant
 settings. After removal, opening Softcom AI shows setup again.
 The Mac Switch Codex and Switch Claude shortcuts remain recovery entry points.
+
+## Optional Worlds service
+
+Worlds is a small 3D office on your phone where you see your Codex and Claude agents and give
+them jobs. See [Worlds](worlds.md).
 
 ## Optional Refuseless access
 

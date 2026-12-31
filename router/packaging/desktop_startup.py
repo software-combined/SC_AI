@@ -37,22 +37,29 @@ def _owned(path, home, kind):
         raise OwnershipConflict('Startup entry belongs to another application')
 
 
-def windows_target(user_home=None):
+def windows_folder(user_home=None):
     base = Path(os.environ.get('APPDATA') or Path(user_home or Path.home()) / 'AppData/Roaming')
-    directory = base / 'Microsoft/Windows/Start Menu/Programs/Startup'
+    return base / 'Microsoft/Windows/Start Menu/Programs/Startup'
+
+
+def windows_target(user_home=None):
+    directory = windows_folder(user_home)
     # An existing entry keeps its older name, so an update never adds a second one.
     return next((path for name in ('SCG Router', 'Softcom Router')
                  if (path := directory / (name + '.lnk')).exists()), directory / 'Softcom AI.lnk')
 
 
 def _windows(home, python, on, user_home, run):
-    target = windows_target(user_home)
-    directory = target.parent
-    directory.mkdir(parents=True, exist_ok=True)
+    windows_link(windows_target(user_home), python, [str(home / 'desktop_launch.py'), '--autostart'],
+                 IDENTITY + ':' + str(home), on, run)
+
+
+def windows_link(target, python, arguments, marker, on, run):
+    """Add or remove one owned sign-in shortcut; another program's shortcut stays."""
+    target.parent.mkdir(parents=True, exist_ok=True)
     shell = load('windows_shell')
     quote = shell.ps_quote
-    arguments = subprocess.list2cmdline([str(home / 'desktop_launch.py'), '--autostart'])
-    marker = IDENTITY + ':' + str(home)
+    arguments = subprocess.list2cmdline(arguments)
     script = ("$ErrorActionPreference='Stop';$w=New-Object -ComObject WScript.Shell;"
               "$s=$w.CreateShortcut(%s);if((Test-Path -LiteralPath %s) -and "
               "$s.Description -ne %s){throw 'ownership'};" %

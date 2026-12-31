@@ -113,7 +113,7 @@ class DesktopManagementTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             home = Path(temporary)
             with service.install_lock(home), mock.patch.object(control, 'load', side_effect=modules.__getitem__):
-                with self.assertRaisesRegex(RuntimeError, 'Softcom AI is busy'):
+                with self.assertRaisesRegex(RuntimeError, 'finishing another change'):
                     control.execute(home, home, 'codex.open')
             owner._platform.open_app.assert_not_called()
 

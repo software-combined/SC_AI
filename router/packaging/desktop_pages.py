@@ -1,7 +1,7 @@
 """Desktop content and navigation. All mutations stay with desktop_control."""
 from native_payload import load
 
-PAGES = ('Harnesses', 'Providers', 'Settings', 'Support', 'About')
+PAGES = ('Harnesses', 'Providers', 'Services', 'Settings', 'Support', 'About')
 
 
 def options(client):
@@ -153,15 +153,90 @@ def providers(ui, facts, adding):
     ui.text(ui.body, 'Saved keys are masked. Providers bill separately from your subscriptions.', 10, muted=True)
 
 
+WORLDS = {
+    'absent': ('Not installed', 'Worlds is a small 3D office that you open on your phone. Your Codex and Claude '
+               'agents are characters in it. Pick one, give it a job and watch it work. It asks you when '
+               'it needs a decision.\nThe work itself happens on this computer.'),
+    'setup': ('Not set up', 'Next, connect Worlds to your server and choose the folder your agents work in.'),
+    'off': ('Off', 'No agents are running. Turn Worlds on, then pair your phone.'),
+    'connected': ('On', 'Connected to {server}'),
+    'waiting': ('Connecting', 'Trying to reach {server}. Agents keep working.'),
+    'refused': ('Needs attention', '{server} refused this computer. Change the set-up and enter its access token.'),
+    'offline': ('Needs attention', 'Worlds is on but not answering. Turn it off and on again.'),
+}
+
+
+def _next_step(devices, detected):
+    """What a person does once Worlds is on. Their first guess is to open Codex or Claude, which shows nothing."""
+    if not devices:
+        return 'Next: pair your phone', 'Choose Pair a device and scan the code with your phone’s camera.'
+    names = [name for name, program in (('Mira (Codex)', 'codex_cli'), ('Theo (Claude)', 'claude_cli'))
+             if detected.get(program) is not False]
+    if not names:
+        return None
+    return 'Give an agent a job', (
+        'Open Worlds on your phone, tap ' + ' or '.join(names) + ' and say what you need. '
+        'You don’t start a chat in Codex or Claude, and the work shows in Worlds, not in those apps.')
+
+
+def services(ui, facts):
+    worlds = facts.get('worlds', {})
+    state = worlds.get('state', 'absent')
+    status, detail = WORLDS[state]
+    panel = ui.panel()
+    heading = ui.group(panel, gap=0)
+    badge = panel if ui.narrow else ui.group_right(heading)
+    ui.text(heading, 'Worlds', 15, bold=True)
+    ui.text(badge, '●  ' + status, 10, bold=True, wrap=False,
+            color=ui.good if status == 'On' else ui.accent if status in ('Needs attention', 'Not set up') else ui.muted)
+    ui.text(panel, detail.format(**worlds), muted=True)
+    if state == 'absent':
+        ui.button(ui.group(panel, gap=3), 'Install', 'worlds.install', True)
+        return
+    on = state not in ('setup', 'off')
+    if worlds.get('project'):
+        devices = worlds.get('devices', 0)
+        paired = '  ·  %s paired' % ('1 device' if devices == 1 else '%d devices' % devices) if on else ''
+        ui.text(panel, 'Agents start in  ·  ' + worlds['project'] + paired, 10, muted=True)
+    detected = facts.get('detected', {})
+    missing = [label for name, label in (('codex', 'Codex'), ('claude', 'Claude Code'))
+               if detected.get(name + '_cli') is False]
+    controls = ui.group(panel, gap=3)
+    if state == 'setup':
+        ui.button(controls, 'Set up', 'worlds.setup', True)
+    elif on:
+        if state == 'connected':  # A new device reaches this computer through the server.
+            ui.button(controls, 'Pair a device', 'worlds.pair', True)
+        if state != 'offline':
+            ui.button(controls, 'Devices', 'worlds.devices')
+        ui.button(controls, 'Turn off', 'worlds.disable')
+    else:
+        ui.button(controls, 'Turn on', 'worlds.enable', True)
+    if state != 'setup':
+        ui.button(controls, 'Change set-up', 'worlds.setup', state == 'refused')
+    ui.button(controls, 'Remove', 'worlds.remove')
+    ui.wrap(controls, 2)
+    if missing:
+        names = ' and '.join(missing)
+        ui.row(names + ' not found', 'Worlds runs the command-line version, not the desktop app. Install '
+               + names + ' on this computer and sign in, so ' + ('its agent' if len(missing) == 1 else 'the agents')
+               + ' can work.')
+    step = _next_step(worlds.get('devices', 0), detected) if state == 'connected' else None
+    if step:
+        ui.row(*step)
+    if worlds.get('update'):
+        ui.row('Worlds update ready', 'This version of Softcom AI includes a newer Worlds.', 'Update', 'worlds.update')
+
+
 def about(ui, facts, checked):
     update = facts.get('update', {})
     version = facts.get('version', 'Unknown')
     channel = update.get('channel', 'stable')
     ui.row('Softcom AI', 'Version ' + version + '   ·   Software Combined Group\n'
-           'One place to manage model connections for Codex and Claude.', 'View on GitHub', 'help.github')
+           'Manage Codex, Claude and Worlds in one place.', 'View on GitHub', 'help.github')
     ui.caption('Software updates')
     latest, available, verified, repair = update_state(facts, checked)
-    last = 'Last checked  ' + (verified['at'] if verified else update.get('last_successful_check', 'Unknown'))
+    last = 'Last checked: ' + (verified['at'] if verified else update.get('last_successful_check', 'Unknown'))
     running = facts.get('running_version')
     if update.get('pinned'):
         ui.row('Update channel', 'Managed by a custom update source.')
@@ -171,8 +246,16 @@ def about(ui, facts, checked):
     if paused(facts):
         ui.row('Automatic updates paused', 'Start the service to resume updates.', 'Settings', 'app.settings')
         return
-    check = 'Softcom AI will retry automatically' if update.get('retry_pending') else 'Automatic checks every 4 hours'
-    ui.row(check, last, 'Check now', 'updates.review')
+    if ui.installing:
+        ui.row('Installing the update', ui.installing)
+        return  # An offer to update again would only confuse.
+    if update.get('retry_pending'):
+        ui.row('Softcom AI has not updated yet', '%s You still have version %s, and it keeps working.\n'
+               'It tries again by itself within 4 hours.   ·   %s' % (
+                   update.get('problem') or 'The last update did not finish.', version, last),
+               'Check now', 'updates.review')
+    else:
+        ui.row('Automatic checks every 4 hours', last, 'Check now', 'updates.review')
     if repair:
         ui.row('Setup needs attention', 'Open Support to repair your installation.', 'Support', 'app.support')
     elif available:
@@ -182,7 +265,7 @@ def about(ui, facts, checked):
         ui.row('Restart to finish updating', 'Start version ' + version + '.', 'Restart', 'router.restart')
     elif latest != 'Unknown' and load('desktop_model')._version(latest) < load('desktop_model')._version(version):
         ui.text(ui.body, 'Your installed version is newer. It will stay installed until the next update.', muted=True)
-    elif latest == version and version != 'Unknown':
+    elif latest == version and version != 'Unknown' and not update.get('retry_pending'):
         ui.text(ui.body, 'You’re up to date.', color=ui.good)
 
 
@@ -191,6 +274,8 @@ def render(ui, facts, page, checked):
         harnesses(ui, facts)
     elif page in ('Providers', 'add'):
         providers(ui, facts, page == 'add')
+    elif page == 'Services':
+        services(ui, facts)
     elif page == 'About':
         about(ui, facts, checked)
     elif page == 'Settings':
