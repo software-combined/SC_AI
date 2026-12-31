@@ -40,14 +40,16 @@ these illustrative identifiers with models available in your client:
     "correctness": ["your-codex-model@high", "your-fallback@unavailable"],
     "quality": ["your-codex-model@high"],
     "adversarial": ["your-codex-model@high"],
-    "security": ["your-security-model@high"]
+    "security": ["your-security-model@high"],
+    "cicd": ["your-cicd-model@low"]
   },
   "claude-code": {
     "simplification": ["your-claude-model@high"],
     "correctness": ["your-claude-model@high"],
     "quality": ["your-claude-model@high"],
     "adversarial": ["your-claude-model@high"],
-    "security": ["your-security-model@high"]
+    "security": ["your-security-model@high"],
+    "cicd": ["your-cicd-model@low"]
   }
 }
 ```
@@ -61,23 +63,26 @@ provider or certify a model's capability; it records the completed lane choices.
 Receipts must contain exactly the current required lanes. An old adapter without `models` needs the refresh
 below before using this release. No plugin update selects models for the owner.
 
-### Upgrade from three lanes
+### Upgrade to five lanes
 
-Version 0.7.0 adds a mandatory security lane. The new setup check refuses a
-three-lane configuration without changing it. With the owner's authorization,
-back up the local config and add `security` after `adversarial` in
-`required_lanes`. Add the owner's ordered `security` choices to every configured
-client profile. Preserve all other choices, scanner pins, interpreter and lifetime.
-No shared model or effort is supplied, and there is no implicit cross-client
-fallback. Select only routes available to that client; a Claude subscription
-does not by itself provide a GPT route.
+Version 0.8.0 adds the CI/CD reviewer. Setup refuses an older lane list
+without changing it. Coordinate the switch across clients using this hook.
 
-Run the new setup check and `models --client codex` and/or
-`models --client claude-code`. Old three-lane receipts no longer satisfy the
-gate. A new genuine four-lane review is required; never rewrite old receipts.
-Claude Code loads the bundled `scg-review:review-security` agent in a fresh
-session. The parent must pass its selected model and effort; the agent omits both.
-Codex uses the bundled `security-review` skill in a fresh child context.
+1. Enable `scg-ponytail` and `scg-optimise-ci` in each client before updating
+   `scg-review`. Finish active reviews with their original versions.
+2. With the owner's approval, back up the local config. Append `cicd` after
+   `security` in `required_lanes`. On a three-lane installation, add
+   `security` after `adversarial` first.
+3. Add the owner's ordered choices for each new lane to every configured
+   client profile. Preserve other settings, scanner pins and receipt files.
+4. Run the setup check and read back `models` for each client. Start a
+   fresh session. Old receipts cannot authorise a commit or merge under
+   the new lane list. Run a genuine five-lane review.
+
+Claude Code loads `scg-review:review-security` and `scg-review:review-cicd`.
+The parent supplies the configured model and effort. Codex uses fresh child
+contexts. Both clients use the bundled `security-review` skill for security
+and the installed `scg-optimise-ci:optimise-ci` skill for CI/CD.
 Verify both clients' actual new-session pickup before claiming local delivery.
 Claude Code's [subagent reference](https://code.claude.com/docs/en/sub-agents#choose-an-effort-level)
 documents per-invocation effort for version 2.1.292 and later. On older clients,
@@ -113,7 +118,7 @@ Shallow history, multiple incoming parents and missing or expired receipts
 require a full review under the defaults. Overlap also prevents automatic
 reuse. For a proven prose-only conflict, follow the lightweight
 [prepared merge procedure](../skills/pre-commit-review/SKILL.md#prepared-merge).
-It still needs a new direct receipt with four genuine independent reports.
+It still needs a new direct receipt with five genuine independent reports.
 A GitHub approval alone does not
 supply the local receipts. If Git starts the merge and commit in one command,
 its early hook requires a direct receipt because the merge parent is not yet
@@ -232,7 +237,7 @@ configuration as UTF-8. Its shape is:
 ```json
 {
   "review_state_ttl_seconds": 86400,
-  "required_lanes": ["correctness", "quality", "adversarial", "security"],
+  "required_lanes": ["correctness", "quality", "adversarial", "security", "cicd"],
   "gitleaks": {
     "binary": "/absolute/path/to/approved/gitleaks",
     "version": "approved-version",
@@ -250,7 +255,7 @@ Windows to accept the router's runtime; set it to override either default:
 {
   "interpreter": "C:/Program Files/Python 3.14/python.exe",
   "review_state_ttl_seconds": 86400,
-  "required_lanes": ["correctness", "quality", "adversarial", "security"],
+  "required_lanes": ["correctness", "quality", "adversarial", "security", "cicd"],
   "gitleaks": { "...": "..." }
 }
 ```
@@ -310,8 +315,8 @@ python3 "<plugin-root>/scripts/setup.py" check --repo /absolute/path/to/repo
 
 Keep `config.json` (including the recorded `interpreter`), the repository's
 effective `core.hooksPath` and review receipts unchanged during an adapter refresh.
-The separately authorized three-to-four-lane configuration migration above is
-the only additional change needed for 0.7.0. The check passing
+For a lane change, follow the separate [upgrade instructions](#upgrade-to-five-lanes).
+The check passing
 is the evidence that the refresh is complete; the installer's exact-match
 refusal for every other difference stays in place.
 

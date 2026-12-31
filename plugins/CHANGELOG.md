@@ -1,5 +1,12 @@
 # Changelog
 
+## scg-review 0.8.0 and scg-subagents 0.10.2 (2026-12-31)
+
+- Add a fifth independent reviewer for CI/CD. It uses Optimise CI/CD to
+  flag wasted work and missing test or release evidence before a commit.
+  [Update your hook](development/scg-review/references/setup.md#upgrade-to-five-lanes)
+  with the new `cicd` lane and a model choice for each client.
+
 ## scg-optimise-ci 0.4.4 (2026-12-26)
 
 - Releases: pack only the code that a server runs, so that other changes do not replace it. The guide

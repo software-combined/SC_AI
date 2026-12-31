@@ -67,7 +67,7 @@
       {
         "icon": "shield",
         "title": "Raise code quality",
-        "body": "Every change passes the same gate before it is committed: a simplification pass, a secret scan, the project's required checks and four independent reviewers."
+        "body": "Before a commit, five independent reviewers check the change after simplification, a secret scan and the project's required checks."
       },
       {
         "icon": "rocket",
@@ -416,7 +416,7 @@
         "items": [
           {
             "name": "Pre-commit review",
-            "body": "Simplification, a secret scan, the required checks and four independent reviewers on the exact change being committed."
+            "body": "Five reviewers check the exact change. One looks for repeated builds, slow checks and missing test results."
           },
           {
             "name": "Ponytail",
@@ -494,7 +494,7 @@
         "domain": "development",
         "plugin": "scg-review",
         "name": "Pre-commit review",
-        "body": "The gate before every commit: simplification, secret scan, required checks and four review lanes."
+        "body": "Runs simplification, a secret scan, the required checks and five independent reviews, including CI/CD."
       },
       {
         "domain": "development",
