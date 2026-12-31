@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.40
+
+- Fix Worlds startup tests on Windows. Each simulated launch releases its lock
+  on exit, and the Linux service test uses Linux paths on every platform.
+
 ## 1.7.39
 
 - Ship scg-review 0.8.0 and scg-subagents 0.10.2. The new CI/CD reviewer
