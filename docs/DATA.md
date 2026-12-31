@@ -18,7 +18,7 @@ settings, keys and logs alone.
 
 ## Worlds
 
-The optional [Worlds service](start/desktop-menu.md#optional-worlds-service) adds `worlds/` to
+The optional [Worlds service](start/worlds.md) adds `worlds/` to
 the state directory. It holds the program files and `installed.json`, which names the copy in use
 and says whether it is on. Settings, the server token, paired devices and the record of commands
 are in `~/.softcom-worlds`, readable only by you. Removing the service leaves that folder.

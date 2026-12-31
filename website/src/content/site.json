@@ -67,7 +67,7 @@
       {
         "icon": "shield",
         "title": "Raise code quality",
-        "body": "Every change passes the same gate before it is committed: a simplification pass, a secret scan, the project's required checks and four independent reviewers."
+        "body": "Before a commit, five independent reviewers check the change after simplification, a secret scan and the project's required checks."
       },
       {
         "icon": "rocket",
@@ -417,7 +417,7 @@
         "items": [
           {
             "name": "Pre-commit review",
-            "body": "Simplification, a secret scan, the required checks and four independent reviewers on the exact change being committed."
+            "body": "Five reviewers check the exact change. One looks for repeated builds, slow checks and missing test results."
           },
           {
             "name": "Ponytail",
@@ -495,7 +495,7 @@
         "domain": "development",
         "plugin": "scg-review",
         "name": "Pre-commit review",
-        "body": "The gate before every commit: simplification, secret scan, required checks and four review lanes."
+        "body": "Runs simplification, a secret scan, the required checks and five independent reviews, including CI/CD."
       },
       {
         "domain": "development",
@@ -746,7 +746,7 @@
           "summary": "The skill marketplace on its own, without Softcom AI.",
           "text": [
             "Install the Software Combined skill marketplace on this computer without Softcom AI. Do not change my model settings, sign-ins or other plugins.",
-            "If you are Codex, run:\ncodex plugin marketplace add software-combined/SC_AI --ref main\nThen add each of these plugins with codex plugin add <name>@scg-agent-plugins, in this order: {pluginList}.",
+            "If you are Codex, run:\ncodex plugin marketplace add software-combined/SC_AI --ref main\nThen add each of these plugins with codex plugin add <name>@scg-agent-plugins: {pluginList}. Add scg-ponytail and scg-optimise-ci before scg-review, because the review needs both.",
             "If you are not Codex, stop and tell me. Other assistants receive these plugins through Softcom AI, which I can download from https://hub.softwarecombined.com/install.",
             "If a command fails, show me the error and what you tried. Do not edit plugin files or register plugins by hand.",
             "When the plugins are installed, ask me to start a new session, then confirm the skills are listed. Remind me to read each plugin's guide before use. A skill does not grant permission to change production systems."

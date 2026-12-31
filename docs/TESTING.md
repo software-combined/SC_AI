@@ -43,7 +43,7 @@ plugins, `plugins/CHANGELOG.md`, and existing paired manifests whose only change
 field is `version`. It runs plugin, package, delivery and public-content contracts.
 Strict Claude manifest validation and skill-creator validation
 ([agent plugins](plugins/agent-plugins.md#plugin-rules)) remain separate
-required gates. Keep the secret scan and all four review lanes.
+required gates. Keep the secret scan and all five review lanes.
 
 Mixed Router changes, executable plugin changes, unknown paths, policy or workflow
 changes, deletions, renames, symlinks, mode changes and uncertain history retain

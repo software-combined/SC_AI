@@ -10,8 +10,8 @@ governs a running review; do not mix policy versions mid-review.
 ## Select each pass
 
 The review procedure does not require a particular model, vendor, provider,
-billing route or effort level. It requires a simplifier and four independent
-first-pass lanes (correctness, quality, adversarial and security) on one
+billing route or effort level. It requires a simplifier and five independent
+first-pass lanes (correctness, quality, adversarial, security and CI/CD, keyed `cicd`) on one
 frozen tree. The pre-commit skill sets the scope for each pass, including
 lightweight prose checks and targeted re-review of changed hunks and direct
 context in affected lanes. Security candidate verification uses the security
@@ -67,7 +67,7 @@ A handoff refusal is a delivery failure, not evidence of model unavailability.
 If no permitted pass can complete, preserve the work and report `❌ Block`.
 
 Stop an active prior pass before transferring its scope. Give every replacement
-the same lane, assigned scope, context, Ponytail dependency and report
+the same lane, assigned scope, context, required skills and report
 contract. The parent cannot replace a lane with self-review.
 
 ## Acceptance and identity

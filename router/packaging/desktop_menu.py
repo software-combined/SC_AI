@@ -34,7 +34,7 @@ def _offer_warning(home):
     return {}
 
 
-def _control(home, resources, action=None):
+def _control(home, resources, action=None, note=None):
     command = [sys.executable, str(Path(__file__).with_name('desktop_control.py')),
                '--home', str(home), '--resources', str(resources)]
     if action:
@@ -43,6 +43,8 @@ def _control(home, resources, action=None):
     timeout = 15 if not action else 960
     if (action or '').startswith(('provider.', 'setup.', 'worlds.')):
         timeout = None
+    if note:
+        return load('desktop_session').follow(command, note)
     result = subprocess.run(command, capture_output=True, text=True, timeout=timeout,
                             **({'creationflags': subprocess.CREATE_NO_WINDOW} if os.name == 'nt' else {}))
     if len(result.stdout) > 65536:
@@ -134,8 +136,7 @@ def _settle(home, resources, worker, state):
                 answer['checked_harnesses'] = time.strftime('%H:%M:%S')
                 state.update(facts=answer, busy=None, feedback='')
             elif state['busy']:
-                state['feedback'] = {'failed': 'Action could not finish. Check setup in Support.',
-                                     'cancelled': 'Cancelled.'}.get(answer.get('outcome'), answer.get('feedback', ''))
+                state['feedback'] = load('desktop_session').closing(answer)
                 if answer.get('service_state') in ('running', 'stopped'):
                     power = answer['service_state']
                     state['facts'].update(service_state=power,
@@ -227,7 +228,7 @@ def _on_event(event, home, resources, worker, state, actions):
     elif action in actions and not state['busy']:
         state['feedback'] = ''
         state['busy'] = load('desktop_session').activity(action)
-        state['job'] = worker.submit(_control, home, resources, action)
+        state['job'] = worker.submit(_control, home, resources, action, *load('desktop_session').notes(action, state))
     return False
 
 
@@ -268,8 +269,7 @@ def run_menu(home, resources, *, autostart=False, after_update=False, offer_warn
                     fallback(home, resources)
             return 0
         try:
-            if time.time() - request.stat().st_mtime > 3:
-                request.unlink(missing_ok=True)
+            load('desktop_session').expire(request, time.time())
         except FileNotFoundError:
             pass
         events = queue.Queue(maxsize=32)
@@ -306,7 +306,7 @@ def run_menu(home, resources, *, autostart=False, after_update=False, offer_warn
                     _push(shell, model, state, request, mac_reopen and not state['desktop'])
                     if _handoff(home, resources, helper, state['job'] is None):
                         if state['window'] and state['window'].root.state() != 'withdrawn':
-                            request.touch(mode=0o600)
+                            request.write_text('updates')
                         state['reload'] = True
                         break
                     if offer_warning and state['job'] is None and not state['busy']:

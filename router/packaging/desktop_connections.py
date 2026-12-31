@@ -41,13 +41,12 @@ def change(home, action, dialog):
     text, labels = question(names, removing)
     if dialog.confirm_result(text, home, labels=labels) is not True:
         return dict(outcome='cancelled')
-    busy = dict(outcome='unavailable', feedback='An update or installation is in progress. Try again shortly.')
     with service.install_lock(home, 'update.lock') as updating:
         if not updating:
-            return busy
+            return dict(outcome='unavailable', feedback=load('desktop_update').busy(home))
         with service.install_lock(home) as installing:
             if not installing:
-                return busy
+                return dict(outcome='unavailable', feedback=load('desktop_update').busy(home))
             if (before != receipts.read_receipt(home).get('clients', {})
                     or any(os.path.lexists(home / marker) for marker in (
                         'codex-switch-pending.json', '.claude-profile-rotation-pending.json',

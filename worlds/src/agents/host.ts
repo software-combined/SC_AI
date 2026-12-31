@@ -43,6 +43,9 @@ export const line = (text: string, limit = 90) => {
   const single = text.replace(/\s+/g, ' ').trim();
   return single.length > limit ? `${single.slice(0, limit - 1)}…` : single;
 };
+/** The last line a program wrote before it ended, without colours, times and log levels. */
+export const lastError = (output: string) => line(output.replace(/\x1b\[[\d;]*m/g, '').trim().split('\n').at(-1)!
+  .replace(/^\s*\d{4}-\d\d-\d\dT\S+\s+/, '').replace(/^\s*(?:error|warn|fatal)\b:?\s*/i, ''), 160);
 export const headlines = {
   command: (command: string) => `Running ${line(command, 60)}`,
   edit: (file: string) => `Editing ${basename(file)}`,

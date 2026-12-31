@@ -16,7 +16,7 @@ import tempfile
 PLUGIN = Path(__file__).resolve().parents[1]
 SHIMS = ("pre-commit", "pre-merge-commit", "commit-msg", "bin/scg-review-state")
 FILES = (*SHIMS, "lib/scg_agent_git_hooks.py", "lib/scg_review_receipts.py", "lib/scg_scan_adjudications.py")
-LANES = ["correctness", "quality", "adversarial", "security"]
+LANES = ["correctness", "quality", "adversarial", "security", "cicd"]
 # The hook helper needs 3.11+ (datetime.UTC). The POSIX shims' historical
 # bare python3 stays unvalidated; anything absolute is probed before install.
 POSIX_INTERPRETER = "python3"
@@ -92,7 +92,7 @@ def effective_config(config, os_name=None):
 
 def verify_config(config, os_name=None):
     if config.get("required_lanes") != LANES:
-        raise ValueError("Configuration must require correctness, quality, adversarial and security lanes.")
+        raise ValueError(f"Configuration must require these lanes in order: {', '.join(LANES)}.")
     ttl = config.get("review_state_ttl_seconds")
     if type(ttl) is not int or not 1 <= ttl <= 86400:
         raise ValueError("Review receipt lifetime must be between 1 and 86400 seconds.")
