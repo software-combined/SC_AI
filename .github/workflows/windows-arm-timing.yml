@@ -1,0 +1,96 @@
+# Temporary comparison on the timing branch only. No release authority.
+name: "Auto: Measure Windows ARM installer overhead"
+on:
+  push:
+    branches: ['cyril/windows-arm-ci-proof-01a2cb41']
+    paths: ['.github/workflows/windows-arm-timing.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  timings:
+    runs-on: windows-11-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Time fresh Windows PowerShell processes
+        shell: bash
+        working-directory: router
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import time
+          from pathlib import Path
+          from tests.loading import load
+
+          shell = load('packaging/windows_shell.py')
+          modules = str(Path(shell.executable()).parent / 'Modules')
+          marks = r'''
+          $clock = [Diagnostics.Stopwatch]::StartNew()
+          function Mark($phase) {
+              [Console]::Out.WriteLine("$phase=$($clock.ElapsedMilliseconds)")
+          }
+          $ErrorActionPreference = 'Stop'
+          Mark 'entry'
+          Set-StrictMode -Version Latest
+          $data = [Console]::In.ReadToEnd()
+          Mark 'input'
+          '''
+          stages = {
+              'decode': '$value = $data | ConvertFrom-Json',
+              'encode': '$null = @{value=42} | ConvertTo-Json -Compress',
+              'connect': r'$s = New-Object -ComObject Schedule.Service; $s.Connect(); $null = $s.GetFolder("\")',
+              'import': 'Import-Module Microsoft.PowerShell.Utility',
+              'lookup': '$null = Get-Command ConvertFrom-Json, ConvertTo-Json',
+          }
+          def measure(label, phases, **env):
+              script = marks + ''.join(f"{stages[name]}\nMark '{name}'\n" for name in phases)
+              start = time.monotonic()
+              result = shell.run_script(script, input='{"value":42}', text=True,
+                                        capture_output=True, timeout=90, env={**os.environ, **env})
+              lines = result.stdout.splitlines()
+              if result.returncode or len(lines) != len(phases) + 2 or not all(
+                      re.fullmatch(f'{phase}=[0-9]+', line)
+                      for phase, line in zip(('entry', 'input', *phases), lines)):
+                  raise SystemExit(f'{label} failed with code {result.returncode}')
+              print(label, 'wall_ms', round(1000 * (time.monotonic() - start)),
+                    'elapsed_ms', *lines, flush=True)
+          normal = ('decode', 'connect', 'encode', 'decode', 'encode')
+          measure('input-only', ())
+          measure('original', normal)
+          measure('encode-first', ('encode', 'decode', 'connect'))
+          measure('system-first', normal, PSMODULEPATH=modules + ';' + os.environ.get('PSMODULEPATH', ''))
+          measure('system-only', normal, PSMODULEPATH=modules)
+          measure('lookup-first', ('lookup', *normal))
+          measure('import-first', ('import', *normal))
+          measure('connect-first', ('connect', 'decode', 'encode'))
+          measure('original-again', normal)
+          PY
+
+  control:
+    name: Native control (${{ matrix.shard }})
+    runs-on: windows-11-arm
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [migration, ownership]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Native installer tests
+        shell: bash
+        working-directory: router
+        env:
+          INSTALLER_SHARD: ${{ matrix.shard }}
+        run: |
+          selection=$(python tools/ci_scope.py --installer-tests "$INSTALLER_SHARD")
+          read -r -a tests <<< "$selection"
+          python -m unittest -v "${tests[@]}"
