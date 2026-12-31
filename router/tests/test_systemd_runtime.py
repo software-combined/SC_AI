@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from tests import loopback_dns
 from tests._platform import unix_only
 from tests.install_fixtures import _install_mod, systemd_show
 from tests.test_release import _release_mod
@@ -33,6 +34,7 @@ class SystemdRuntimeTests(unittest.TestCase):
                    'ROUTER_NO_KEY_WINDOW': '1',
                    # main() may use only this disposable home.
                    'ROUTER_LIVE_RUN': '1'}
+            loopback_dns.prepare_service(self.service_env, root)
             with mock.patch.dict(os.environ, env, clear=True), contextlib.redirect_stdout(io.StringIO()):
                 try:
                     installer = self.prepare(_install_mod())

@@ -19,6 +19,7 @@ INSTALLER_PATHS = (
     'tests/fakes.py',
     'tests/harness.py',
     'tests/install_fixtures.py',
+    'tests/loopback_dns.py',
     'tests/loading.py',
     'tests/windows_native_fixture.py',
     'tests/test_windows_migration_native.py',

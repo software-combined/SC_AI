@@ -41,7 +41,7 @@ class InstallerScopeTests(unittest.TestCase):
                      'tests/__init__.py',
                      'tests/test_install_config.py', 'tests/test_windows_acl.py',
                      'tests/test_client_choice.py',
-                     'tests/_platform.py',
+                     'tests/_platform.py', 'tests/loopback_dns.py',
                      'tests/windows_native_fixture.py',
                      'ai_router/key_dialog.py', 'ai_router/key_prompt.py',
                      'ai_router/winacl.py', 'tools/ci_catalogue.py', 'tools/disable.py'):
