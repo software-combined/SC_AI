@@ -232,6 +232,8 @@ class CurrentModeTests(unittest.TestCase):
         self.assertEqual(self.codex.read_bytes(), self.codex_before)
 
     def test_current_attach_restarts_from_disk_and_admits_native_claude(self):
+        from tests.install_fixtures import measure_startup
+        measure_startup(self)
         self.assert_reload_admits_native_claude()
 
     def test_none_reloads_changed_policy_but_skips_unchanged_service_work(self):

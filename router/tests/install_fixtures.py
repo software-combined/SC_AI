@@ -23,6 +23,33 @@ _ROOT = Path(__file__).resolve().parents[1]
 static_fetch = _static_fetch
 
 
+def measure_startup(test):
+    import socket
+    import sys
+    import time
+
+    origin = time.monotonic()
+
+    def measure(owner, name):
+        original = getattr(owner, name)
+
+        def timed(*args, **kwargs):
+            started = time.monotonic()
+            try:
+                return original(*args, **kwargs)
+            finally:
+                print(f'Mac probe {name} {time.monotonic() - started:.4f}s at {started - origin:.4f}s',
+                      file=sys.stderr, flush=True)
+
+        test.enterContext(mock.patch.object(owner, name, timed))
+
+    if sys.platform == 'darwin':
+        for name in ('bind', 'listen', 'connect'):
+            measure(socket.socket, name)
+        for name in ('getfqdn', 'getaddrinfo'):
+            measure(socket, name)
+
+
 class _StubPopen:
     def wait(self):
         return 2  # No answer in window-launch fixtures.
