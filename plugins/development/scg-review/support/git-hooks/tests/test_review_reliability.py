@@ -201,7 +201,8 @@ class ReviewReliabilityTest(unittest.TestCase):
             "wrong repository": {**data, "repo_id": "different"},
             "missing repository identity": {key: value for key, value in data.items() if key != "git_repository_id"},
             "malformed": [],
-            "missing security": {**data, "passes": {"correctness": "c", "quality": "q", "adversarial": "a"}},
+            "missing security": {**data, "passes": {k: v for k, v in data["passes"].items() if k != "security"}},
+            "missing cicd": {**data, "passes": {k: v for k, v in data["passes"].items() if k != "cicd"}},
         }
         for name, invalid in cases.items():
             with self.subTest(name=name):

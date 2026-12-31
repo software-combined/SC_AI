@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.39
+
+- Ship scg-review 0.8.0 and scg-subagents 0.10.2. The new CI/CD reviewer
+  checks for repeated work and missing test or release results. Existing
+  review hooks need the [five-lane update](../plugins/development/scg-review/references/setup.md#upgrade-to-five-lanes).
+
 ## 1.7.38
 
 - Say in the Worlds set-up window and the guides that each computer needs its own Worlds server for now.

@@ -26,9 +26,9 @@ marketplace:
 ```sh
 codex plugin marketplace add software-combined/SC_AI --ref main
 codex plugin add scg-ponytail@scg-agent-plugins
+codex plugin add scg-optimise-ci@scg-agent-plugins
 codex plugin add scg-review@scg-agent-plugins
 codex plugin add scg-n8n@scg-agent-plugins
-codex plugin add scg-optimise-ci@scg-agent-plugins
 codex plugin add scg-delivery-velocity@scg-agent-plugins
 codex plugin add scg-codebase-readiness@scg-agent-plugins
 codex plugin add scg-security-audit@scg-agent-plugins
@@ -60,13 +60,12 @@ puts the main result, the first fixes and the biggest gap at the top. It also
 shows whether the facts were independently checked.
 The separate pre-commit security lane checks a staged change.
 
-SCG Review uses the single `scg-ponytail:ponytail` skill for its simplifier
-and every review lane. Install Ponytail before Review; a missing, disabled or
-unreadable Ponytail blocks the review. Claude Code users install the same
-dependency with `claude plugin install scg-ponytail@scg-agent-plugins` before
-installing or updating `scg-review`. Client inventories resolve the installed
-skill path, so a cache version is never part of the instructions. Plugin caches
-are delivery copies; the authored skill lives in this repository.
+Install and enable `scg-ponytail` and `scg-optimise-ci` before `scg-review`
+in both clients. Every pass reads Ponytail. The CI/CD reviewer also uses
+`scg-optimise-ci:optimise-ci` to check for wasted work and missing results.
+Review stops if either skill is unavailable. Resolve both paths from the
+active client. For existing hooks, follow the
+[five-lane upgrade](../../plugins/development/scg-review/references/setup.md#upgrade-to-five-lanes).
 
 SCG Review is model agnostic. Each user sets preferred reviewer models and
 fallbacks in their local Git hook configuration; see

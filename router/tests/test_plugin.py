@@ -46,8 +46,10 @@ class PluginTest(unittest.TestCase):
                     _, refused = skills.register(client, root, names, run=run, which=_found)
                     self.assertEqual(refused, 0)
                     ponytail = [client, 'plugin', verb, 'scg-ponytail@scg-agent-plugins']
+                    optimise = [client, 'plugin', verb, 'scg-optimise-ci@scg-agent-plugins']
                     review = [client, 'plugin', verb, 'scg-review@scg-agent-plugins']
                     self.assertLess(run.calls.index(ponytail), run.calls.index(review))
+                    self.assertLess(run.calls.index(optimise), run.calls.index(review))
 
     def test_marketplace_and_bundled_skills_resolve_inside_package(self):
         marketplace = json.loads(
@@ -144,7 +146,8 @@ class PluginTest(unittest.TestCase):
     def test_lane_guide_assigns_distinct_checks_and_requires_evidence(self):
         guide = (PLUGIN / "references/lanes.md").read_text(encoding="utf-8")
         for lane, focus in (("Correctness", "real caller"), ("Quality", "same rule"),
-                            ("Adversarial", "partial failure"), ("Security", "documented controls")):
+                            ("Adversarial", "partial failure"), ("Security", "documented controls"),
+                            ("CI/CD", "scg-optimise-ci:optimise-ci")):
             with self.subTest(lane=lane):
                 section = guide.split(f"## {lane} lane\n", 1)[1].split("\n## ", 1)[0]
                 self.assertIn(focus, section)
