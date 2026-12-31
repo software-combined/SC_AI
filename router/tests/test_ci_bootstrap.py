@@ -21,7 +21,7 @@ class CleanHistoryScopeTests(unittest.TestCase):
         self.component = self.root / 'router'
         for name in ('tools', 'packaging', 'ai_router'):
             (self.component / name).mkdir(parents=True)
-        for tool in ('ci_scope.py', 'ci_skill_report.py', 'plugin_verification.py'):
+        for tool in ('ci_scope.py', 'ci_catalogue.py', 'ci_skill_report.py', 'plugin_verification.py'):
             shutil.copyfile(COMPONENT / 'tools' / tool, self.component / 'tools' / tool)
         (self.component / 'packaging/install.py').write_text('# Synthetic installer fixture.\n')
         (self.component / 'pyproject.toml').write_text('version = "1.2.2"\ndependencies = []\n')
@@ -61,7 +61,8 @@ class CleanHistoryScopeTests(unittest.TestCase):
         self.assertEqual(output.splitlines()[0], 'installer=true')
         rows = json.loads(output.splitlines()[1].removeprefix('windows='))
         self.assertEqual([row['shard'] for row in rows],
-                         ['all', 'general', 'ownership', 'lifecycle', 'migration', 'retry'])
+                         ['install', 'scheduler', 'recovery', 'general',
+                          'ownership', 'lifecycle', 'migration', 'retry'])
 
     def test_catalogue_release_keeps_both_architectures(self):
         (self.component / 'pyproject.toml').write_text('version = "1.2.3"\ndependencies = []\n')
@@ -73,7 +74,9 @@ class CleanHistoryScopeTests(unittest.TestCase):
         self.assertEqual(output.splitlines()[0], 'installer=true')
         rows = json.loads(output.splitlines()[1].removeprefix('windows='))
         self.assertEqual([(row['runner'], row['shard']) for row in rows],
-                         [('windows-latest', 'all'), ('windows-11-arm', 'catalogue')])
+                         [('windows-latest', 'install'), ('windows-latest', 'scheduler'),
+                          ('windows-latest', 'recovery'), ('windows-11-arm', 'catalogue')])
+        self.assertFalse(self.summary.exists(), 'Only the full ARM matrix needs an advisory comparison')
 
     def test_dependency_change_restores_native_scheduler_tests(self):
         (self.component / 'pyproject.toml').write_text('version = "1.2.3"\ndependencies = ["new"]\n')
@@ -121,7 +124,8 @@ class CleanHistoryScopeTests(unittest.TestCase):
         self.assertEqual(len(lines), 2)
         self.assertEqual(lines[0], 'installer=true')
         self.assertEqual([row['shard'] for row in json.loads(lines[1].removeprefix('windows='))],
-                         ['all', 'general', 'ownership', 'lifecycle', 'migration', 'retry'])
+                         ['install', 'scheduler', 'recovery', 'general',
+                          'ownership', 'lifecycle', 'migration', 'retry'])
         self.assertTrue(self.summary.exists(), 'Change scope did not record its prediction')
         report = self.summary.read_text()
         for expected in (self.base, head, 'catalogue', 'migration', '5 → 1'):

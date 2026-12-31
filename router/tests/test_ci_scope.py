@@ -44,7 +44,7 @@ class InstallerScopeTests(unittest.TestCase):
                      'tests/_platform.py',
                      'tests/windows_native_fixture.py',
                      'ai_router/key_dialog.py', 'ai_router/key_prompt.py',
-                     'ai_router/winacl.py', 'tools/disable.py'):
+                     'ai_router/winacl.py', 'tools/ci_catalogue.py', 'tools/disable.py'):
             with self.subTest(path=path):
                 self.assertEqual(self.scope(path), 'installer=true')
 
@@ -109,7 +109,8 @@ class InstallerScopeTests(unittest.TestCase):
     def test_arm_focus_requires_every_path_to_match(self):
         module = scope_module()
         release = ['router/packaging/VERSION', 'plugins/example/SKILL.md']
-        self.assertEqual(module.windows_matrix(release)[1]['shard'], 'catalogue')
+        arm = [row['shard'] for row in module.windows_matrix(release) if row['runner'] == 'windows-11-arm']
+        self.assertEqual(arm, ['catalogue'])
         for extra in ('router/packaging/install.py', '.github/workflows/check.yml',
                       'router/requirements.txt', 'plugins/example/task.py', 'unknown'):
             with self.subTest(extra=extra):
@@ -132,6 +133,24 @@ class InstallerScopeTests(unittest.TestCase):
                 tests._prepare_windows_installer(env)  # A child can import tests again.
                 expected = f'{modules};{inherited}' if arch == 'ARM64' and shard else inherited
                 self.assertEqual(env['PSModulePath'], expected)
+
+    def test_x64_shards_preserve_the_full_ordered_installer_list(self):
+        module = scope_module()
+        for paths in (['router/packaging/install.py'], ['router/packaging/VERSION']):
+            with self.subTest(paths=paths):
+                rows = [row for row in module.windows_matrix(paths) if row['runner'] == 'windows-latest']
+                self.assertEqual([row['shard'] for row in rows], ['install', 'scheduler', 'recovery'])
+                groups = [module.installer_tests(windows=True, shard=row['shard']) for row in rows]
+                self.assertTrue(all(groups))
+                self.assertEqual(groups[1], [module.TASK_OWNERSHIP, module.TASK_MIGRATION])
+                self.assertEqual([name for group in groups for name in group],
+                                 module.installer_tests(windows=True))
+
+    def test_x64_refuses_an_empty_group_instead_of_running_default_discovery(self):
+        module = scope_module()
+        module.WINDOWS_INSTALLER_TESTS = (module.TASK_OWNERSHIP, module.TASK_MIGRATION)
+        with self.assertRaisesRegex(ValueError, 'non-empty'):
+            module.windows_matrix(['router/packaging/install.py'])
 
     def test_arm64_shards_execute_each_windows_test_occurrence(self):
         module = scope_module()

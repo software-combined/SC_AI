@@ -186,7 +186,7 @@ class NativeReleaseWorkflowTests(unittest.TestCase):
             with self.subTest(step=name):
                 verbose = run.replace('python -m unittest ', 'python -m unittest -v ', 1)
                 self.assertEqual(steps.get(name), [
-                    "        if: matrix.shard == 'all' || matrix.shard == 'general' || matrix.shard == 'catalogue'",
+                    '        if: matrix.contracts',
                     '        shell: pwsh', '        run: ' + verbose,
                 ])
 
