@@ -5,8 +5,55 @@ Consumed by catalogue merge (new/merged entries) and the legacy apply path
 capability fields. Pinned exclusions, default reasoning, schema quirks,
 tier, and probe-gated flags are preserved, never promoted.
 """
-from ..capabilities import (advertised_or_pinned, catalogue_patch,
+from ..capabilities import (COMP_HASH, MULTI_AGENT_VERSION, NODE_REPL_DISABLED,
+                            advertised_or_pinned, catalogue_patch,
                             checked_level_entries)
+
+ROW_TEMPLATE = {
+    'shell_type': 'unified_exec',
+    'visibility': 'list',
+    'supported_in_api': True,
+    'additional_speed_tiers': [],
+    'service_tiers': [],
+    'availability_nux': None,
+    'upgrade': None,
+    'model_messages': None,
+    'include_skills_usage_instructions': True,
+    'include_plugin_usage_instructions': True,
+    'include_apps_usage_instructions': True,
+    'default_reasoning_summary': 'none',
+    'support_verbosity': False,
+    'default_verbosity': 'low',
+    'apply_patch_tool_type': None,
+    'web_search_tool_type': 'text_and_image',
+    'truncation_policy': {'mode': 'tokens', 'limit': 10000},
+    'supports_image_detail_original': True,
+    'comp_hash': COMP_HASH,
+    'effective_context_window_percent': 90,
+    'experimental_supported_tools': [],
+    'supports_search_tool': True,
+    'use_responses_lite': False,
+    'node_repl_auto_review_required': False,
+    'node_repl_disabled': NODE_REPL_DISABLED,
+    'tool_mode': None,
+    'multi_agent_version': MULTI_AGENT_VERSION,
+    'multi_agent_reasoning_effort': None,
+    # Codex >=0.153.4 needs these too or chat creation fails without them.
+    'available_in_plans': ['business', 'edu', 'edu_plus', 'edu_pro', 'education',
+                           'enterprise', 'enterprise_cbp_automation', 'enterprise_cbp_trial',
+                           'enterprise_cbp_usage_based', 'finserv', 'free', 'free_workspace',
+                           'go', 'hc', 'k12', 'plus', 'pro', 'prolite', 'quorum', 'sci',
+                           'self_serve_business_prolite', 'self_serve_business_usage_based',
+                           'team'],
+    'prefer_websockets': True,
+    'minimal_client_version': '0.153.0',
+    'supports_parallel_tool_calls': True,
+    'supports_reasoning_summaries': True,
+    'default_service_tier': None,
+    'model_specialty': None,
+    'auto_compact_token_limit': None,
+    'auto_review_model_override': None,
+}
 
 
 def capability_fields(model, live=None, default=None):

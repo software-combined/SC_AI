@@ -169,6 +169,8 @@ handler's injected `log_event`), and nothing else under `ai_router/` does.
   roster comes first, so router models do not appear there. The served roster
   line tells routed sessions which ids they can still pass explicitly; an
   explicit router id routes normally unless company policy rejects it.
+- `model_feed.py` validates the model cache and combines it with the bundled
+  rows. `model_refresh.py` checks the release feed and applies updates.
 - `availability.py` combines the release feed and the current key's model list.
   `model_families.py` validates OpenRouter aliases and selects compatible
   versions for local families from the same list. It publishes one model
