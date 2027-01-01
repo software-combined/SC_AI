@@ -24,6 +24,7 @@ that wait before you choose it.
 | The same on spare capacity (spot) | Only as an extra, beside a way that works without it | The cloud can refuse or take back a machine at any time |
 | Shared pool that scales to zero | Many short jobs that arrive together | Machines that sit idle after each burst |
 | Always on | Steady work, day and night | Idle hours, old state, security |
+| [A computer you own](local.md) | A small team that reviews all code, and one run at a time is enough | It must stay awake, and tests run as your own account |
 
 Rank by total monthly cost and by wait: machines, storage, network, licences, service
 fees and upkeep. Ask who fixes it when it stops at night.

@@ -1,5 +1,11 @@
 # Changelog
 
+## scg-optimise-ci 0.5.0 (2027-01-01)
+
+- New script `ci_local.py` and guide: run the tests of a pull request on a Mac or Linux computer you
+  own. GitHub blocks the merge until that exact commit has passed. An AI agent can use it from start
+  to finish on the command line. The owner keeps an off switch.
+
 ## scg-review 0.8.0 and scg-subagents 0.10.2 (2026-12-31)
 
 - Add a fifth independent reviewer for CI/CD. It uses Optimise CI/CD to

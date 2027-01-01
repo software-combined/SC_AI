@@ -11,6 +11,8 @@ Makes the automatic checks on your pull requests (CI) faster and cheaper, and le
   passed. A machine that sends nothing back counts as a failure.
 - **Your own cloud, if it pays:** a second [script](scripts/ci_cloud.py) starts the machines in your
   AWS or Azure account and brings the results back. Ready files set up everything else.
+- **Your own computer:** a third [script](scripts/ci_local.py) runs the tests of a pull request on a Mac or
+  Linux computer you own. GitHub blocks the merge until that exact commit has passed.
 - **Release:** a guide shows how a push to your release branch goes live by itself, and lets you
   decide which changes still need a person.
 
@@ -38,5 +40,6 @@ Open Claude Code or Codex in your repository and ask:
 > Use the optimise-ci skill to audit this repo's CI. Read only, change nothing yet.
 
 Read more in [the skill](skills/optimise-ci/SKILL.md), [how to split tests](skills/optimise-ci/references/split.md),
-[how to use your own AWS or Azure](skills/optimise-ci/references/connect.md) and
+[how to use your own AWS or Azure](skills/optimise-ci/references/connect.md),
+[how to use your own computer](skills/optimise-ci/references/local.md) and
 [how to release on every push](skills/optimise-ci/references/deploy.md).
