@@ -18,8 +18,8 @@ client versions on this page.
 
 | Client | Version |
 | --- | --- |
-| Codex desktop | Codex desktop `26.1215.61830` (build `46709`, bundled CLI `0.179.0`) |
-| Claude Code | Claude Code `2.1.353` |
+| Codex desktop | Codex desktop `26.1218.102019` (bundled CLI `0.180.0-alpha.5.1`) |
+| Claude Code | Claude Code `2.1.358` |
 
 `tools/check_acceptance_ledger.py` reads the highest backticked version of each
 client on this page. Keep the `Codex desktop` and `Claude Code` labels beside
@@ -27,27 +27,29 @@ each recorded version.
 
 ## Latest release checks
 
-All four checks passed for the Router 1.7.20 skill release. They used the
-same Mac, synthetic prompts and low effort.
+All four checks passed for the Router 1.7.44 candidate on 1 January 2027.
+Each used a synthetic prompt and low effort on the same Mac. No check was retried.
 
 | Client and route | Model requested | Result |
 | --- | --- | --- |
-| Codex through OpenRouter | `deepseek/deepseek-v4.1-flash-1214` | Two upstream calls. Discovery, one tool call and the exact final marker passed. |
+| Codex through OpenRouter | `deepseek/deepseek-v4.1-flash-1214` | Discovery and selection passed. Two upstream calls, one tool call and the exact final marker. Both provider reports matched the requested model. |
 | Codex through ChatGPT | `gpt-6-luna` | The client listed and selected the model. One tool call returned the exact final marker. |
-| Claude Code through OpenRouter | `deepseek/deepseek-v4.1-flash-1214` | Three upstream calls. Both sequential Read calls matched their results and returned both markers. |
-| Claude Code through its subscription | Sonnet | Two turns and one Read. The final marker matched. The client reported `claude-sonnet-5-5`. |
+| Claude Code through OpenRouter | `deepseek/deepseek-v4.1-flash-1214` | Two upstream calls. One Read matched its result and returned the exact marker. Both provider reports matched the requested model. |
+| Claude Code through its subscription | Sonnet | Two turns and one Read. The result ID and exact marker matched. The client reported `claude-sonnet-5-6`. |
 
-The Codex legs used `tools/probe_codex_runtime.py --effort low`. The
-OpenRouter leg used an isolated custom provider. Two runs with the Claude
-probe's lower output limit stopped before any upstream call. One returned
-HTTP 502. The standard bounded Codex probe passed. The ChatGPT leg used
-`--live-home` and passed on the second run. The first failure was not
-classified. The isolated Routers recorded five upstream calls in total.
-Each Claude Code check used a 0.25 USD client limit.
+Both Codex checks used `tools/probe_codex_runtime.py --effort low`.
+The ChatGPT check used the existing subscription with `--live-home`.
+Each Claude Code session allowed only Read and set a US$0.25 budget.
+The OpenRouter checks used isolated Router instances with temporary profiles.
+Each allowed two upstream calls, including the tool result, with a price
+limit and no provider fallback. The output limits were 4,096 tokens per call
+for Codex and 2,048 for Claude Code.
 
-The earlier check of this bundled Codex CLI captured the dynamic tool, model switch and compaction
-scenarios without a model call. The request field names, input item types and
-developer message prefixes matched the previous capture.
+The bundled Codex CLI also ran the dynamic tool, model switch and compaction
+scenarios against a simulated provider. The top-level request fields, input item
+types and developer message prefixes matched the previous capture. The nested
+`x-codex-turn-metadata` now includes `sampling_request_id` and, on some
+requests, `predecessor_response_ids`.
 
 The [acceptance ledger](acceptance-ledger.json) records model onboarding
 results and their Router runtime fingerprints.
