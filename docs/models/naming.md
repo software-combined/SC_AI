@@ -14,24 +14,45 @@ one redundant leading vendor word dropped: `DeepSeek: DeepSeek V4 ...` becomes
 The built-in external provider uses ` · OpenRouter`, from
 `provider_defs.label_for`.
 
-## Pinned rows and aliases
+## Exact versions and family choices
 
 For a family choice, the picker shows the current version, such as
 `Anthropic: Claude Sonnet 5.6 · OpenRouter`. The client keeps a stable family
 ID. Router resolves `~anthropic/claude-sonnet-latest` to the concrete ID in
 OpenRouter's `alias_target` and sends that exact ID on both protocols.
-The provider's [family aliases](https://openrouter.ai/docs/guides/features/latest-resolution)
-determine which version to use. Router never sorts version numbers to guess.
+OpenRouter selects the target for its [published aliases](https://openrouter.ai/docs/guides/features/latest-resolution).
+
+For approved families without a published alias, Router uses a local ID
+such as `scg/qwen-max`. It selects the highest compatible version in the
+current key's model list. A family matches one product and tier, so MiMo
+Flash and MiMo Pro advance independently. Only the concrete model ID goes
+to OpenRouter. A new naming scheme needs a matching rule before it can
+replace the current choice.
 
 Router refreshes the picker files at startup and every five minutes. Reopen
 Codex to load new labels. A chat that selected a family follows its current
 target on the next request. An older chat with an exact ID keeps that version.
 
-Both the alias and target must appear in the current key's model list.
-If the alias is missing or unusable, the picker can still show the approved
+Published aliases require both the alias and its target in the key's list.
+If a family has no compatible target, the picker can still show the approved
 exact version when available. A policy that grants only an exact ID keeps
 that choice. It does not grant automatic upgrades. Other providers and
 subscription choices keep their own IDs.
+
+## Local family rules
+
+Define a stable `scg/` ID in `model_metadata.LOCAL_FAMILIES`. Pair a verified
+exact row with a pattern that matches the full provider and product ID.
+Capture the numeric version and, if needed, a snapshot number. Keep tiers
+and preview status explicit. Test a successor and a similar ID that must
+stay separate.
+
+Router compares numeric versions first, then snapshots within each version.
+It skips versions older than the verified row, ambiguous matches, retired
+IDs and separate registry entries. The exact row can use its verified
+reasoning settings if the catalogue omits them. A local upgrade must support
+the release's input types and default reasoning setting. Its context window
+must exceed any configured automatic compaction threshold.
 
 ## Checks
 
