@@ -11,7 +11,8 @@ from .clients import client_ids, models_for
 from .model_instructions import (SUBAGENT_MODEL_PLACEHOLDER,
                                  SUBSCRIBER_INSTRUCTIONS, instructions_for,
                                  is_routed_text)
-from .clients.registry import available_for_picker
+from .clients.registry import available_for_picker, prefer_families
+from .model_metadata import FAMILIES
 from .registry import MODELS, picker_key
 from .retired_slugs import EXTERNAL as RETIRED_SLUGS
 from .retired_slugs import SUBSCRIPTION as RETIRED_SUBSCRIPTION_SLUGS
@@ -172,6 +173,7 @@ def _visible_rows(client, allowed, include_twins=False, available=None):
                if provider_defs.is_external(m.provider)
                and (allowset is None or m.slug in allowset)
                and available_for_picker(m, avail)]
+    visible = prefer_families(visible)
     shown = {m.slug for m in visible}
     hidden = [m for m in MODELS
               if provider_defs.is_external(m.provider) and m.slug not in shown]
@@ -210,7 +212,8 @@ def merge(catalog, roster=(), client='codex', allowed=None, include_twins=False,
     hidden = {m.slug for m in hidden_rows}
     active = {m.slug for m in MODELS}
     models = [m for m in catalog.get('models', [])
-              if (m['slug'] not in RETIRED_SLUGS or m['slug'] in active)
+              if m['slug'] not in FAMILIES
+              and (m['slug'] not in RETIRED_SLUGS or m['slug'] in active)
               and m['slug'] not in hidden]
     entries = {}
     for model in models:

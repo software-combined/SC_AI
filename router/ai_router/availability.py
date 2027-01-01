@@ -13,12 +13,8 @@ region it was fetched with:
   (a fresh key may route briefly); the picker merge path hides rows of a
   keyed provider until that provider's snapshot lands.
 
-Live list ids are upstream ids: they map to registry slugs through the
-rows owned by that provider, so availability never adds rows. Visibility
-is approved roster intersect available ids intersect local policy
-intersect client rules. Malformed payloads fail closed and keep the last
-good snapshot. The registry is never pruned from availability data;
-unavailable rows simply hide.
+An approved OpenRouter family also needs a concrete target in the same
+key's list. Exact routes remain available independently of picker choices.
 """
 import hashlib
 import json
@@ -29,7 +25,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import key_store, provider_defs, registry, routed_models, snapshot_store
+from . import key_store, model_families, provider_defs, registry, routed_models, snapshot_store
+from .model_metadata import FAMILIES
 
 LOG = logging.getLogger('codex_router')
 REFRESH_INTERVAL_S = 300
@@ -64,16 +61,29 @@ def validate(payload):
 
 
 def _slugs_for(provider_id, upstream_ids):
-    """Registry slugs one provider's live upstream ids name.
-
-    Availability never adds rows: an id with no row owned by that
-    provider is ignored, and a row is named by its upstream id,
-    falling back to its slug.
-    """
+    """Match exact routes independently of any previous alias resolution."""
     wanted = set(upstream_ids)
     return frozenset(row.slug for row in registry.MODELS
-                     if row.provider == provider_id
+                     if row.provider == provider_id and row.slug not in FAMILIES
                      and registry.upstream_id_for(row) in wanted)
+
+
+def apply_feed(models):
+    """Keep key-specific bindings through the hourly release feed swap."""
+    with _LOCK:
+        snap = _SNAPSHOTS.get(provider_defs.OPENROUTER.id, {})
+        model_families.apply(models, snap.get('targets', {}))
+
+
+def _install(snap):
+    with _LOCK:
+        provider_id = snap['provider']
+        if provider_id == provider_defs.OPENROUTER.id:
+            aliases = model_families.apply(registry.MODELS, snap['targets'])
+            snap['models'] = snap['models'].difference(FAMILIES) | aliases
+        _SNAPSHOTS[provider_id] = dict(snap)
+        _HAD_SNAPSHOT.add(provider_id)
+    return dict(snap)
 
 
 def fetch(provider_id, host, key, _urlopen=None):
@@ -156,33 +166,25 @@ def combined_ids():
 
 
 def refresh(provider_id, host, key, home, region='global', _urlopen=None):
-    """One availability pass for one provider; never raises.
-
-    Returns that provider's snapshot (or None). Temporary failures keep
-    the last good snapshot for the same provider and key; an
-    authentication rejection clears only this provider. A snapshot
-    fetched for another key or region is never served for this pair.
-    """
+    """Keep the last good list only for the same provider, key and region."""
     fingerprint = key_fingerprint(key)
     try:
         _status, doc, rejected = fetch(provider_id, host, key, _urlopen)
         if not rejected:
             ids = _slugs_for(provider_id, validate(doc))
+            targets = model_families.targets(doc['data']) if provider_id == provider_defs.OPENROUTER.id else {}
     except Exception as exc:  # noqa: BLE001 - any fetch failure keeps current
         LOG.info(json.dumps({'event': 'models_availability_failed',
                              'provider': provider_id,
                              'reason': exc.__class__.__name__}))
-        # A rotated key must never ride the old key's snapshot through a
-        # transient failure: drop a snapshot fetched for another key and
-        # serve nothing until this key succeeds. Same-key retention stays.
-        # The store write and catalogue sync run outside _LOCK: both can
-        # call back into this module's readers.
         dropped = False
         with _LOCK:
             snap = _SNAPSHOTS.get(provider_id)
-            if snap is not None and snap.get('key') != fingerprint:
+            if snap is not None and (snap.get('key') != fingerprint or snap.get('region') != region):
                 _SNAPSHOTS.pop(provider_id, None)
                 _HAD_SNAPSHOT.add(provider_id)
+                if provider_id == provider_defs.OPENROUTER.id:
+                    model_families.apply(registry.MODELS, {})
                 dropped = True
         if dropped:
             snapshot_store.clear(home, provider_id)
@@ -191,20 +193,17 @@ def refresh(provider_id, host, key, home, region='global', _urlopen=None):
     if rejected:
         with _LOCK:
             _SNAPSHOTS.pop(provider_id, None)
-            # A rejected key has spoken: its rows hide, they do not
-            # return to the ungated "no snapshot yet" behaviour.
             _HAD_SNAPSHOT.add(provider_id)
+            if provider_id == provider_defs.OPENROUTER.id:
+                model_families.apply(registry.MODELS, {})
         snapshot_store.clear(home, provider_id)
         sync_catalogue(home)
         LOG.info(json.dumps({'event': 'models_availability_cleared',
                              'provider': provider_id, 'reason': 'auth_rejected'}))
         return None
-    snap = {'provider': provider_id, 'key': fingerprint, 'region': region,
-            'models': ids, 'fetched_at': time.time()}
-    with _LOCK:
-        _SNAPSHOTS[provider_id] = dict(snap)
-        _HAD_SNAPSHOT.add(provider_id)
-    snapshot_store.write(home, provider_id, fingerprint, region, ids)
+    snap = _install({'provider': provider_id, 'key': fingerprint, 'region': region,
+                     'models': ids, 'targets': targets, 'fetched_at': time.time()})
+    snapshot_store.write(home, provider_id, fingerprint, region, snap['models'], targets)
     sync_catalogue(home)
     return dict(snap)
 
@@ -240,12 +239,8 @@ def restore(home, provider_id, key, region='global'):
     if (doc is None or doc.get('key') != fingerprint
             or doc.get('region') != region):
         return None
-    snap = {'provider': provider_id, 'key': fingerprint, 'region': region,
-            'models': frozenset(doc['models']), 'fetched_at': doc['fetched_at']}
-    with _LOCK:
-        _SNAPSHOTS[provider_id] = dict(snap)
-        _HAD_SNAPSHOT.add(provider_id)
-    return dict(snap)
+    targets = {k: v for k, v in doc['targets'].items() if k in doc['models']}
+    return _install({**doc, 'targets': targets, 'provider': provider_id})
 
 
 def effective_ids(home, key=None, region='global', provider_id=None):
@@ -337,9 +332,8 @@ def start(provider_id, host_fn, key_fn, home, region_fn=None, _urlopen=None):
         key = key_fn()
     except (LookupError, PermissionError, ValueError, OSError):
         key = None
-    if key and host_fn():
-        region = region_fn() if region_fn is not None else 'global'
-        restore(home, provider_id, key, region)
+    # __main__ already restored the cache before the first live refresh.
+    # Reading it again here could replace newer results after a failed write.
 
     def loop():
         definition = provider_defs.get(provider_id)

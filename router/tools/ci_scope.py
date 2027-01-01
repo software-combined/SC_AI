@@ -5,7 +5,7 @@
 """
 import json
 import os
-import subprocess
+from pathlib import Path
 import sys
 
 INSTALLER_PATHS = (
@@ -14,10 +14,12 @@ INSTALLER_PATHS = (
     '.github/actions/setup/',
     '.github/workflows/check.yml',
     '.github/workflows/release.yml',
+    'tests/__init__.py',
     'tests/_platform.py',
     'tests/fakes.py',
     'tests/harness.py',
     'tests/install_fixtures.py',
+    'tests/loopback_dns.py',
     'tests/loading.py',
     'tests/windows_native_fixture.py',
     'tests/test_windows_migration_native.py',
@@ -123,6 +125,7 @@ INSTALLER_PATHS = (
     'tools/disable.py',
     'tools/global_instructions.py',
     'tools/ci_scope.py',
+    'tools/ci_catalogue.py',
     'tools/verify_runtime_pins.py',
     'tools/run_windows_standard.ps1',
     'tools/windows_standard.py',
@@ -297,6 +300,20 @@ MACOS_ONLY_TESTS = frozenset((
 ))
 
 
+WINDOWS_INSTALLER_TESTS = tuple(name for name in INSTALLER_TESTS if name not in MACOS_ONLY_TESTS)
+
+
+def x64_installer_shards():
+    # The two Scheduler modules take about as long as all preceding modules.
+    # The last group also runs the separate PowerShell and account checks.
+    modules = WINDOWS_INSTALLER_TESTS
+    start = modules.index(TASK_OWNERSHIP)
+    end = modules.index(TASK_MIGRATION) + 1
+    if not 0 < start < end < len(modules):
+        raise ValueError('Windows x64 installer groups must be non-empty and ordered')
+    return {'install': modules[:start], 'scheduler': modules[start:end], 'recovery': modules[end:]}
+
+
 ARM_INSTALLER_SHARDS = {
     'ownership': (
         TASK_OWNERSHIP + '.NativeTaskTests.test_registration_restore_and_foreign_identity',
@@ -310,52 +327,33 @@ ARM_INSTALLER_SHARDS = {
     ),
 }
 
-# Only these release inputs can take the focused ARM path. All other
-# installer changes keep the complete native Task Scheduler matrix.
-CATALOGUE_PATHS = {
-    '.claude-plugin/plugin.json', '.codex-plugin/plugin.json',
-    'docs/models/adding-a-model.md', 'docs/release/acceptance-ledger.json',
-    'router/CHANGELOG.md', 'router/packaging/VERSION', 'router/pyproject.toml',
-    'router/ai_router/models.json', 'router/ai_router/retired_slugs.py',
-    'router/tests/test_catalogue.py', 'router/tests/test_codex_route_refusal.py',
-    'router/tests/test_install_catalogue.py', 'router/tests/test_registry.py',
-    'router/tests/test_routed_models.py', 'router/tests/test_setup.py',
-    'router/tests/test_plugin.py', 'router/tests/test_security_review.py',
-}
-
-
-def version_only(base):
-    if not base:
-        return False
-    return subprocess.run([
-        'git', 'diff', '--quiet', '-I', r'^version = "[0-9]+\.[0-9]+\.[0-9]+"$',
-        base + '...HEAD', '--', 'pyproject.toml',
-    ]).returncode == 0
-
 
 def windows_matrix(paths, base=None):
-    focused = bool(paths) and all(
-        path in CATALOGUE_PATHS or
-        (path.startswith('plugins/') and path.endswith(('.md', '/plugin.json')))
-        for path in paths)
-    if focused and 'router/pyproject.toml' in paths:
-        focused = version_only(base)
-    shards = ('catalogue',) if focused else ('general', *ARM_INSTALLER_SHARDS)
-    return [{'runner': 'windows-latest', 'shard': 'all', 'timeout': 15}] + [
-        {'runner': 'windows-11-arm', 'shard': shard, 'timeout': 35} for shard in shards]
+    from tools.ci_catalogue import catalogue_only
+    focused = catalogue_only(paths, base)
+    arm = ('catalogue',) if focused else ('general', *ARM_INSTALLER_SHARDS)
+    return [
+        {'runner': 'windows-latest', 'shard': shard, 'timeout': 15, 'contracts': shard == 'recovery'}
+        for shard in x64_installer_shards()
+    ] + [
+        {'runner': 'windows-11-arm', 'shard': shard, 'timeout': 35, 'contracts': shard in ('retry', 'catalogue')}
+        for shard in arm
+    ]
 
 
 def installer_tests(windows=os.name == 'nt', shard='all'):
-    modules = [name for name in INSTALLER_TESTS if not (windows and name in MACOS_ONLY_TESTS)]
     if shard == 'all':
-        return modules
+        return list(WINDOWS_INSTALLER_TESTS if windows else INSTALLER_TESTS)
     if not windows:
         raise ValueError('installer shards require Windows')
+    x64 = x64_installer_shards()
+    if shard in x64:
+        return list(x64[shard])
     if shard == 'catalogue':
         return ['tests.test_install_catalogue', 'tests.test_install_config',
                 'tests.test_install_state']
     if shard == 'general':
-        return [name for name in modules if name not in (TASK_OWNERSHIP, TASK_MIGRATION)] + [
+        return [name for name in WINDOWS_INSTALLER_TESTS if name not in (TASK_OWNERSHIP, TASK_MIGRATION)] + [
             TASK_OWNERSHIP + '.OwnershipTests', TASK_OWNERSHIP + '.ExplicitStopTests',
         ]
     if shard not in ARM_INSTALLER_SHARDS:
@@ -385,7 +383,7 @@ def main(argv):
             base = os.getenv('VERIFICATION_BASE')
             matrix = windows_matrix(paths, base)
             print('windows=' + json.dumps(matrix))
-            if installer and os.getenv('GITHUB_STEP_SUMMARY') and len(matrix) > 2:
+            if installer and os.getenv('GITHUB_STEP_SUMMARY') and any(row['shard'] == 'general' for row in matrix):
                 try:
                     from ci_skill_report import report
                     report(base, paths, matrix)
@@ -397,4 +395,5 @@ def main(argv):
 
 
 if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     sys.exit(main(sys.argv[1:]))

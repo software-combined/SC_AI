@@ -38,6 +38,7 @@ from unittest import mock
 from ai_router import router as _router_mod, transport as _transport
 from ai_router.discovered import _MEMORY
 from ai_router.router import Router
+from tests import loopback_dns
 
 
 class StubCredentials:
@@ -64,9 +65,12 @@ def start_server(state, credentials=None):
     # Isolate tests from the machine's installed router: without an explicit
     # credential object the real openrouter.key would win the ordered lookup
     # and every contract test would see the operator's live key.
-    server = Router(state, credentials=(credentials if credentials is not None
-                                        else StubCredentials('test-key')))
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    with loopback_dns.server_names():
+        server = Router(state, credentials=(credentials if credentials is not None
+                                            else StubCredentials('test-key')))
+    # shutdown() waits for the next poll. Keep the half-second production
+    # interval out of short-lived test servers without changing request timeouts.
+    threading.Thread(target=server.serve_forever, kwargs={'poll_interval': 0.01}, daemon=True).start()
     return server
 
 

@@ -12,6 +12,28 @@ from . import provider_defs
 # Codex input vocabulary: change this one line if Codex widens InputModality.
 CODEX_MODALITIES = ('text', 'image', 'audio')
 
+# Only published family aliases may replace these picker choices. Keep the
+# release's exact routes for saved chats and policies that only grant a pin.
+FAMILIES = {
+    '~anthropic/claude-opus-latest': 'anthropic/claude-opus-5.6',
+    '~anthropic/claude-sonnet-latest': 'anthropic/claude-sonnet-5.6',
+    '~anthropic/claude-fable-latest': 'anthropic/claude-fable-5.2',
+    '~anthropic/claude-haiku-latest': 'anthropic/claude-haiku-5.5',
+    '~deepseek/deepseek-flash-latest': 'deepseek/deepseek-v4.1-flash-1214',
+    '~deepseek/deepseek-pro-latest': 'deepseek/deepseek-v4-pro-0813',
+    '~google/gemini-carbon-latest': 'google/gemini-4-carbon',
+    '~google/gemini-neon-latest': 'google/gemini-4-neon',
+    '~google/gemini-flash-latest': 'google/gemini-helium',
+    '~moonshotai/kimi-pro-latest': 'moonshotai/kimi-k3.1-pro',
+    '~openai/gpt-astra-latest': 'openai/gpt-6.3-astra',
+    '~openai/gpt-sol-latest': 'openai/gpt-6.2-sol',
+    '~openai/gpt-terra-latest': 'openai/gpt-6.1-terra',
+    '~openai/gpt-luna-latest': 'openai/gpt-6-luna',
+    '~x-ai/grok-latest': 'x-ai/grok-4.7',
+    '~z-ai/glm-latest': 'z-ai/glm-5.4',
+    '~z-ai/glm-flash-latest': 'z-ai/glm-5.3-flash',
+}
+
 VENDOR_BY_SLUG_PREFIX = {
     'anthropic': 'Anthropic', 'deepseek': 'DeepSeek', 'google': 'Google',
     'meta': 'Meta', 'moonshotai': 'MoonshotAI', 'openai': 'OpenAI',
@@ -27,7 +49,9 @@ def qualify_name(slug, live):
     ("DeepSeek: DeepSeek V4 ..." -> "DeepSeek: V4 ..."). A live name without
     a vendor prefix falls back to the registry VENDOR_BY_SLUG_PREFIX map.
     """
-    name = live.get('name', slug)
+    target = live.get('alias_target')
+    name = target.get('name') if isinstance(target, dict) else None
+    name = name or live.get('name', slug)
     vendor, sep, short = name.partition(':')
     if sep:
         vendor, short = vendor.strip(), short.strip()
@@ -51,23 +75,17 @@ def project_modalities(live_modalities):
 
 
 def refresh_display_name(row, live):
-    """Qualified label for a refresh; alias rows keep their tracking name.
-
-    A tilde alias (e.g. ~deepseek/...-latest) must keep the row's pinned
-    tracking label ("... Latest") and never adopt the alias target's
-    snapshot name ("... 0731"), so refreshes cannot reintroduce dated
-    labels. Plain rows re-qualify from live metadata, keeping any version
-    or snapshot token they advertise, but the vendor prefix stays pinned to
-    the row: an upstream rebrand must not rewrite the label out from under
-    the row's vendor field (such a rename is a registry edit, not a refresh).
-    The provider suffix is the row's own provider label, so a refresh never
-    relabels another provider's rows.
-    """
-    alias = live.get('alias_target')
-    alias = alias.get('name') if isinstance(alias, dict) else None
+    """Use the resolved model name, retaining the release vendor and provider."""
+    target = live.get('alias_target')
+    name = target.get('name') if isinstance(target, dict) else None
     if row['slug'].startswith('~'):
-        return row.get('display_name')
-    name = alias or live.get('name')
+        if not isinstance(name, str) or not name.strip() or 'latest' in name.casefold():
+            return row.get('display_name')
+        vendor, qualified = qualify_name(row['slug'], {'name': name})
+        short = qualified.removeprefix(vendor + ': ')
+        label = provider_defs.label_for(row.get('provider') or provider_defs.DEFAULT_EXTERNAL)
+        return f"{row.get('vendor') or vendor}: {short} · {label}"
+    name = name or live.get('name')
     if name:
         vendor, qualified = qualify_name(row['slug'], {'name': name})
         if vendor == row.get('vendor'):

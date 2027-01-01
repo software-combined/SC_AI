@@ -16,8 +16,17 @@ Each part removes one kind of waste. Start with the largest row of the audit.
   first. Count the jobs that failed in each, and the minutes from the first failure to the end.
   In one repository each of 11 red runs had only one failed job. The others ran on for two
   minutes on average and four at most, and told nobody anything new.
+- Start the tests nearest to the change first, for example those that reach a changed file in
+  the fewest imports. In a replay of one real failure, it came after 2 minutes, not 10. Check
+  that the stop works: one test tool's own fail-fast option still loaded every other file for
+  about 6 more minutes, and an interrupted run of it ended with exit code 0. A stopped run must
+  end as a failure.
 - Put cheap rules (text, format, generated files) in a small job of their own, before
   the expensive jobs. An [edit to the text](#when-only-the-text-changes) must not restart the tests.
+- Keep line numbers and other moving details out of generated files that you commit. Otherwise
+  a moved line makes the file out of date and starts checks of parts that did not change. In one
+  project 16 of 58 updates of such a file only moved line numbers. Use a stable name instead,
+  such as the function and the target.
 - Group local edits before a push. Count how often agents run the full set.
 - A schedule needs an owner, a named revision and a failure report someone reads. An
   old pass never proves a newer commit.
@@ -78,7 +87,9 @@ Change a line that a check reads, change the target, and cancel a run.
   the tests and never reach that build.
 - Share loading. If start-up is most of a test's time, run many test files in one
   process. Keep apart only the files that change shared state. Prove it: same tests,
-  same results, in more than one order.
+  same results, in more than one order. In one mobile app, 150 test files took 68 seconds
+  one by one and 17 in groups of ten. But other groups made other files fail, so one good
+  run with one grouping proves nothing.
 - Load less where files must stay apart. Join a large shared package into one file before
   the tests start, as Vitest does with `deps.optimizer`. Turn that on in CI only, because its
   store does not notice a changed source. Leave out packages whose classes the tests compare.
@@ -142,7 +153,7 @@ splits by measured time, if its gate does the same.
 
 First find what a full run costs after the split. If it is fast and cheap enough, run
 everything: that needs no selection rules and cannot leave out the wrong test. If the
-repository already selects by area:
+repository already selects by area or by imports:
 
 - Use the same policy locally and in CI. Print what was selected and why.
 - Add up the areas of every change: staged, unstaged, untracked, moved and deleted.
@@ -150,6 +161,18 @@ repository already selects by area:
   or missing history. Narrow a dependency change only when the resolved graph proves
   which parts use it, including install scripts and generated files.
 - Include readers that no import shows: templates, fixtures, migrations, packaging.
+- Cut import loops. If files import each other in a loop, a change to one counts as a change
+  to all. Start with the cheapest links: import the small file you need, not a collection
+  file. Then add a small check that refuses a new or larger loop. In one app the largest loop
+  went from 220 to 109 files. Calculated from its imports, a change to one file then selected
+  a median of 565 test files, not 1,072.
+- Look for a few files that read the disk, the clock or the network and are connected to
+  almost all code. Put them behind a small interface. In a replay of 25 earlier changes to the
+  same app, a typical change then selected 624 of 1,351 test files, not 1,157.
+- Prove the choice once, before you run it [beside the full set](reuse.md#introduce-it-in-stages).
+  In one full run, record which files each test really loads. A change to any of them must
+  select that test. Accept no miss. Start from an empty compiler cache, because a cached one
+  can report files of other tests. The same app had no miss in 1,351 test files.
 - For a content-only change to a plugin or document, keep its format, package, public
   content and link checks.
 

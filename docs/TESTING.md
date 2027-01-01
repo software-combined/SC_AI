@@ -67,8 +67,9 @@ them as [releasing](release/releasing.md#how-to-test-first) describes.
 For installer-scoped releases limited to the catalogue, version metadata,
 plugin documentation and manifests, Windows ARM runs catalogue, configuration
 and state tests plus the native PowerShell contracts. Windows x64 and macOS
-retain their full installer suites. Any path outside the allowlist in
-`router/tools/ci_scope.py` restores all five Windows ARM groups.
+retain their full installer suites. The [three Windows x64 jobs](release/ci-pipeline.md#windows-installer-acceptance)
+run in parallel. Any path outside the allowlist in `router/tools/ci_catalogue.py`
+restores all five Windows ARM groups.
 
 When all five groups run, the **Change scope** summary records the base and
 candidate commits, the groups selected and a proposal for the same diff.
@@ -85,6 +86,9 @@ time. A smaller proposed list alone cannot establish time saved.
 Development continuous integration (CI) runs fast static checks. Main
 acceptance runs on pull requests into `main`, uses the same selector and
 retains full remote regression outside the narrow plugin documentation path.
+Static checks run in parallel with the selected suites. The required `Test`
+gate verifies each result. See the [CI pipeline](release/ci-pipeline.md)
+for the worker layout and serial comparison commands.
 A push to `main` runs no second copy. The tag gates that reuse these runs are in
 [releasing](release/releasing.md#how-to-ship). Local pre-commit requirements
 still apply.

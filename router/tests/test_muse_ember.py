@@ -1,4 +1,4 @@
-"""Muse Ember is discoverable and routed without replacing other Muse models."""
+"""Only Ember 1.1 appears in the picker. Older chats retain their exact route."""
 import unittest
 from unittest import mock
 
@@ -14,18 +14,22 @@ class MuseEmberTests(unittest.TestCase):
         self.assertEqual(upstream_id_for(model), slug)
         self.assertFalse(model.web_search)
 
-        entries = {row['slug']: row for row in catalogue.merge({'models': []})['models']}
-        self.assertIn('meta/muse-ember', entries)
+        stale = {'models': [{'slug': 'meta/muse-ember'}, {'slug': 'z-ai/glm-5.3'}]}
+        entries = {row['slug']: row for row in catalogue.merge(stale)['models']}
+        self.assertNotIn('meta/muse-ember', entries)
+        self.assertNotIn('z-ai/glm-5.3', entries)
+        self.assertIn('z-ai/glm-5.3-flash', entries)
         self.assertEqual(entries[slug]['display_name'], 'Meta: Muse Ember 1.1 · OpenRouter')
         with mock.patch.object(availability, 'combined_ids', return_value={slug}):
             self.assertIn(slug, {claude.resolve(row['id']) for row in claude.models_listing()['data']})
 
-    def test_picker_listing_and_routes_respect_availability_and_policy(self):
+    def test_old_route_is_hidden_and_still_respects_policy(self):
         slug = 'meta/muse-ember'
         model = by_slug(slug)
         self.assertIsNotNone(model)
         self.assertEqual(model.display_name, 'Meta: Muse Ember · OpenRouter')
-        self.assertEqual((model.tier, model.listed), ('verified', True))
+        self.assertEqual((model.tier, model.listed), ('verified', False))
+        self.assertIn(slug, catalogue.RETIRED_SLUGS)
         self.assertEqual(model.default_reasoning, 'low')
         self.assertEqual(model.modalities, ('text', 'image', 'audio'))
         self.assertEqual((model.context_window, model.max_output_tokens), (1048576, 943718))
@@ -33,14 +37,13 @@ class MuseEmberTests(unittest.TestCase):
             self.assertIsNotNone(by_slug(other))
 
         entries = {row['slug']: row for row in catalogue.merge({'models': []})['models']}
-        self.assertIn(slug, entries)
-        self.assertEqual(entries[slug]['display_name'], model.display_name)
+        self.assertNotIn(slug, entries)
         self.assertNotIn(slug, {row['slug'] for row in
                                 catalogue.merge({'models': []}, allowed=())['models']})
         self.assertNotIn(slug, {row['slug'] for row in
                                 catalogue.merge({'models': []}, available=())['models']})
         with mock.patch.object(availability, 'combined_ids', return_value={slug}):
-            self.assertIn(slug, {claude.resolve(row['id']) for row in claude.models_listing()['data']})
+            self.assertNotIn(slug, {claude.resolve(row['id']) for row in claude.models_listing()['data']})
             self.assertNotIn(slug, {claude.resolve(row['id']) for row in claude.models_listing(allowed=())['data']})
         with mock.patch.object(availability, 'combined_ids', return_value=set()):
             self.assertNotIn(slug, {claude.resolve(row['id']) for row in claude.models_listing()['data']})

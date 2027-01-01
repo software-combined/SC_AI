@@ -170,7 +170,7 @@ class ClaudeIngressTests(unittest.TestCase):
         listed = {row['id']: row['display_name'] for row in body['data']}
         self.assertEqual(
             listed[claude_mod.claude_alias('z-ai/glm-5.3-flash')], 'Z.ai: GLM 5.3 Flash \u00b7 OpenRouter')
-        self.assertIn('anthropic/claude-sonnet-5.5', listed)
+        self.assertIn('anthropic/claude-sonnet-5.6', listed)
 
     def test_models_listing_drops_unlisted_rows_but_still_routes_them(self):
         # The alias path resolves through the import-time BY_SLUG, so patch
@@ -205,8 +205,8 @@ class ClaudeIngressTests(unittest.TestCase):
                  if 'anthropic_family_tier' in row}
         self.assertTrue(tiers)
         self.assertTrue(all(t in claude_mod.FAMILY_TIERS for t in tiers.values()))
-        self.assertEqual(tiers['anthropic/claude-sonnet-5.5'], 'sonnet')
-        self.assertEqual(tiers['anthropic/claude-opus-5.5'], 'opus')
+        self.assertEqual(tiers['anthropic/claude-sonnet-5.6'], 'sonnet')
+        self.assertEqual(tiers['anthropic/claude-opus-5.6'], 'opus')
         self.assertEqual(tiers['anthropic/claude-haiku-5.5'], 'haiku')
         self.assertEqual(tiers['anthropic/claude-fable-5.2'], 'fable')
         for row_id, tier in tiers.items():

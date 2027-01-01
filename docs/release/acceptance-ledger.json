@@ -7739,5 +7739,731 @@
       "result": "pass"
     }
   ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2027-01-01T02:29:25.366054+00:00",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "openrouter",
+  "capability_fingerprint": "98c0f213e30f7210c8b818e386c672d77d91549b9fb158e66feecc4a2420f34a",
+  "runtime_fingerprint": "c3c03d2d6a7c0f012389c32858887e04a80657a833727c0f132b37545c6bb1bf",
+  "router_version": "1.7.41",
+  "router_revision": "3f009d042a517c08f6ec5953a2b1c622d52e7d98",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.180.0-alpha.5.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.358",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2027-01-01T02:29:21.772845+00:00",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "openrouter",
+  "capability_fingerprint": "04ee766d112fbcb40e8a8e869c30027506ee3e65a779a6895bc5dc2621cd7bcb",
+  "runtime_fingerprint": "c3c03d2d6a7c0f012389c32858887e04a80657a833727c0f132b37545c6bb1bf",
+  "router_version": "1.7.41",
+  "router_revision": "3f009d042a517c08f6ec5953a2b1c622d52e7d98",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.180.0-alpha.5.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.358",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2027-01-01T02:29:24.299810+00:00",
+  "model": "google/gemini-helium",
+  "provider": "openrouter",
+  "capability_fingerprint": "c0ddd05e72d5042ceaed0166be97ea224de13a896781a9dbceecd6bb6a71ccfb",
+  "runtime_fingerprint": "c3c03d2d6a7c0f012389c32858887e04a80657a833727c0f132b37545c6bb1bf",
+  "router_version": "1.7.41",
+  "router_revision": "3f009d042a517c08f6ec5953a2b1c622d52e7d98",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.180.0-alpha.5.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "google/gemini-helium",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.358",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "google/gemini-helium",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2027-01-01T03:05:41.429434+00:00",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "openrouter",
+  "capability_fingerprint": "98c0f213e30f7210c8b818e386c672d77d91549b9fb158e66feecc4a2420f34a",
+  "runtime_fingerprint": "190e686097730ca9a47ecbc77028482c219ee231c90052812e6d805ee1763674",
+  "router_version": "1.7.41",
+  "router_revision": "2df55579e1ee40a3e2c0ecc7a472643e47ed671d",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.180.0-alpha.5.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.358",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "anthropic/claude-opus-5.6",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2027-01-01T03:05:40.181174+00:00",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "openrouter",
+  "capability_fingerprint": "04ee766d112fbcb40e8a8e869c30027506ee3e65a779a6895bc5dc2621cd7bcb",
+  "runtime_fingerprint": "190e686097730ca9a47ecbc77028482c219ee231c90052812e6d805ee1763674",
+  "router_version": "1.7.41",
+  "router_revision": "2df55579e1ee40a3e2c0ecc7a472643e47ed671d",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.180.0-alpha.5.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.358",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "anthropic/claude-sonnet-5.6",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2027-01-01T03:05:50.218509+00:00",
+  "model": "google/gemini-helium",
+  "provider": "openrouter",
+  "capability_fingerprint": "c0ddd05e72d5042ceaed0166be97ea224de13a896781a9dbceecd6bb6a71ccfb",
+  "runtime_fingerprint": "190e686097730ca9a47ecbc77028482c219ee231c90052812e6d805ee1763674",
+  "router_version": "1.7.41",
+  "router_revision": "2df55579e1ee40a3e2c0ecc7a472643e47ed671d",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.180.0-alpha.5.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "google/gemini-helium",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.358",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "google/gemini-helium",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "google/gemini-helium",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
 }
 ]

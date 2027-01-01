@@ -242,10 +242,7 @@ class RegistryTests(unittest.TestCase):
 
     def test_display_names_follow_qualified_naming_convention(self):
         # Picker labels must read '<Vendor>: <Model> <Version?>'; the vendor
-        # prefix always equals the row's vendor field, pinned rows keep any
-        # version/snapshot token verbatim, and a tilde alias row (none in the
-        # roster today) tracks with 'Latest' instead of a pinned snapshot
-        # (docs/models/naming.md).
+        # prefix always equals the row's vendor field. Labels show versions.
         for model in MODELS:
             if model.provider != 'openrouter':
                 continue
@@ -257,11 +254,7 @@ class RegistryTests(unittest.TestCase):
                 if re.search(r'\d{4}', short):
                     self.assertNotRegex(short, r'^\S+: \d{4}$',
                                         f'{model.slug}: snapshots keep model context')
-        alias_labels = {m.slug: m.display_name for m in MODELS
-                        if m.slug.startswith('~')}
-        for slug, label in alias_labels.items():
-            with self.subTest(slug=slug):
-                self.assertIn('Latest', label)
+                self.assertNotIn('Latest', short)
         pinned = {m.slug: m.display_name for m in MODELS
                   if not m.slug.startswith('~')}
         self.assertTrue(any(re.search(r'\(0902\)|0423|0813', label)
@@ -279,7 +272,9 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual({m.slug for m in MODELS if m.provider == 'openrouter' and
                           not visible_for(m, 'codex')}, unlisted)
         self.assertEqual({m.slug for m in MODELS if m.provider == 'openrouter' and
-                          not visible_for(m, 'claude')}, unlisted | {'anthropic/claude-sonnet-5.5', 'anthropic/claude-fable-5.2', 'anthropic/claude-haiku-5.5', 'anthropic/claude-opus-5.5'})
+                          not visible_for(m, 'claude')}, unlisted | {
+                              'anthropic/claude-sonnet-5.6', 'anthropic/claude-fable-5.2',
+                              'anthropic/claude-haiku-5.5', 'anthropic/claude-opus-5.6'})
 
     def test_visibility_keeps_subscription_and_other_vendor_rows(self):
         openai_sub = Model(slug='gpt-6-astra', provider='openai', display_name='G',
@@ -289,7 +284,7 @@ class RegistryTests(unittest.TestCase):
         self.assertTrue(visible_for(by_slug('moonshotai/kimi-k3.1-pro'), 'codex'))
         self.assertTrue(visible_for(by_slug('moonshotai/kimi-k3.1-pro'), 'claude'))
         self.assertTrue(visible_for(by_slug('openai/gpt-6.3-astra'), 'claude'))
-        self.assertTrue(visible_for(by_slug('anthropic/claude-sonnet-5.5'), 'codex'))
+        self.assertTrue(visible_for(by_slug('anthropic/claude-sonnet-5.6'), 'codex'))
 
     def test_visibility_tilde_and_plain_prefixes_both_hide(self):
         # The roster pins exact ids; the tilde normalization branch is kept

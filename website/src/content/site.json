@@ -287,6 +287,7 @@
       "nav": [
         "Harnesses",
         "Providers",
+        "Services",
         "Settings",
         "Support",
         "About"
@@ -443,7 +444,7 @@
             "body": "Chooses a suitable model for each task and coordinates delegation, with a second opinion before high-impact fixes."
           },
           {
-            "name": "Optimise CI",
+            "name": "Optimise CI/CD",
             "body": "Diagnoses slow, failing, flaky or costly pipelines and lets each push to the release branch go live by itself, while protecting regression tests and coverage. A person still decides on changes that are hard to undo."
           }
         ]
@@ -541,7 +542,7 @@
       {
         "domain": "development",
         "plugin": "scg-optimise-ci",
-        "name": "Optimise CI",
+        "name": "Optimise CI/CD",
         "body": "Diagnoses CI failures, cuts cost and waiting, releases on every push and protects test coverage."
       },
       {
@@ -745,7 +746,7 @@
           "summary": "The skill marketplace on its own, without Softcom AI.",
           "text": [
             "Install the Software Combined skill marketplace on this computer without Softcom AI. Do not change my model settings, sign-ins or other plugins.",
-            "If you are Codex, run:\ncodex plugin marketplace add software-combined/SC_AI --ref main\nThen add each of these plugins with codex plugin add <name>@scg-agent-plugins, in this order: {pluginList}.",
+            "If you are Codex, run:\ncodex plugin marketplace add software-combined/SC_AI --ref main\nThen add each of these plugins with codex plugin add <name>@scg-agent-plugins: {pluginList}. Add scg-ponytail and scg-optimise-ci before scg-review, because the review needs both.",
             "If you are not Codex, stop and tell me. Other assistants receive these plugins through Softcom AI, which I can download from https://hub.softwarecombined.com/install.",
             "If a command fails, show me the error and what you tried. Do not edit plugin files or register plugins by hand.",
             "When the plugins are installed, ask me to start a new session, then confirm the skills are listed. Remind me to read each plugin's guide before use. A skill does not grant permission to change production systems."

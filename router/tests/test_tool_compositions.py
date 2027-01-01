@@ -5,13 +5,14 @@ import json
 import unittest
 
 from ai_router import model_refresh, outbound, provider_defs, registry, upstream
+from ai_router.model_metadata import FAMILIES
 from ai_router.providers import ExternalResponsesProvider, SubscriptionProvider
 from ai_router.tool_adapter import ToolEvents
 from tests.test_agent_handoffs import KEY
 
 
-MODELS = ('anthropic/claude-haiku-5.5', 'anthropic/claude-opus-5.5',
-          'anthropic/claude-sonnet-5.5', 'anthropic/claude-fable-5.2')
+MODELS = tuple(FAMILIES[f'~anthropic/claude-{name}-latest']
+               for name in ('haiku', 'opus', 'sonnet', 'fable'))
 BRANCHES = [
     {'type': 'object', 'properties': {'code': {'type': 'string'}},
      'required': ['code'], 'additionalProperties': False},
@@ -116,6 +117,15 @@ class ToolCompositionTests(unittest.TestCase):
                 moved = replace(stale, upstream_id='synthetic/different-target')
                 effective, = model_refresh.overlay((shipped,), (moved,))
                 self.assertEqual(effective.schema_mode, 'native')
+
+    def test_retired_claude_chats_keep_their_exact_target_and_schema(self):
+        for slug in ('anthropic/claude-opus-5.5', 'anthropic/claude-sonnet-5.5'):
+            shipped = registry.by_slug(slug)
+            moved = replace(shipped, upstream_id='synthetic/another', schema_mode='native', listed=True)
+            effective, = model_refresh.overlay((shipped,), (moved,))
+            self.assertEqual(registry.upstream_id_for(effective), slug)
+            self.assertEqual(effective.schema_mode, 'json_text_composition')
+            self.assertFalse(effective.listed)
 
     def test_nested_provider_errors_identify_schema_rejection_without_raw_prose(self):
         message = ('tools.0.custom.input_schema: input_schema does not support '

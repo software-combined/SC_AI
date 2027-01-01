@@ -134,7 +134,7 @@ class StandardUserLaunchFailureTests(unittest.TestCase):
                 script = root / 'tools/run_windows_standard.ps1'
                 shutil.copyfile(source / 'tools/run_windows_standard.ps1', script)
                 (root / 'tools/windows_standard.py').write_text('''
-import argparse, ctypes, importlib.util, json, pathlib, subprocess, sys, time
+import argparse, ctypes, importlib.util, json, os, pathlib, subprocess, sys, time
 parser = argparse.ArgumentParser()
 parser.add_argument('--sid'); parser.add_argument('--report'); parser.add_argument('--suite')
 parser.add_argument('--cleanup', action='store_true')
@@ -146,9 +146,11 @@ if args.cleanup:
     spec.loader.exec_module(owner)
     owner.cleanup(args.sid)
     sys.exit(0)
-sid = subprocess.check_output(['powershell.exe', '-NoProfile', '-Command',
-    '[Security.Principal.WindowsIdentity]::GetCurrent().User.Value'], text=True).strip()
+sid, first_module = subprocess.check_output(['powershell.exe', '-NoProfile', '-Command',
+    '[Security.Principal.WindowsIdentity]::GetCurrent().User.Value; ($env:PSModulePath -split ";")[0]'],
+    text=True).splitlines()
 assert sid == args.sid and not ctypes.windll.shell32.IsUserAnAdmin()
+assert pathlib.Path(first_module) == pathlib.Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/Modules'
 assert args.suite == SELECTION
 if MODE == 'timeout':
     code = 'import pathlib,sys,time\\nwhile True:\\n pathlib.Path(sys.argv[1]).write_text(str(time.monotonic())); time.sleep(0.1)'

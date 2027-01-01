@@ -16,6 +16,11 @@ running programs, scheduled jobs or saved integrations. A later install
 rechecks those copies. Cleanup skips pending recovery and leaves your
 settings, keys and logs alone.
 
+The OpenRouter availability snapshot (`models-availability.json`) also holds
+the resolved family targets for that key and region. It stores each target's
+ID, name, token limits, input types and reasoning levels. Older snapshots
+have no targets. Router uses the exact release entries until it can refresh.
+
 ## Worlds
 
 The optional [Worlds service](start/worlds.md) adds `worlds/` to

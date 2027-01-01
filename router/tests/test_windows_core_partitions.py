@@ -90,6 +90,16 @@ class Suppressed(unittest.TestCase):
         self.assertEqual(len(whole['events']), 7)
         self.assertEqual(len(whole['fixture_skipped']), 2)
 
+    def test_core_split_moves_whole_module_runs_to_the_faster_first_job(self):
+        first, middle = self.modules
+        cases = [first] * 50 + [middle] * 8 + [first] * 42
+        self.discovery.side_effect = lambda *_a, **_k: unittest.TestSuite(
+            module.Cases('test_case') for module in cases)
+        whole = self.record('core')
+        parts = [self.record(name) for name in ('core-first', 'core-second')]
+        self.compare(whole, parts)
+        self.assertEqual([part['tests'] for part in parts], [58, 42])
+
     def test_module_fixture_skips_account_for_each_suppressed_occurrence(self):
         self.flags['module_skip'] = 'synthetic_core_a'
         whole = self.record('core')

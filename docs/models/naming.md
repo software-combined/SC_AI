@@ -16,14 +16,22 @@ The built-in external provider uses ` · OpenRouter`, from
 
 ## Pinned rows and aliases
 
-The roster pins exact upstream ids, such as `anthropic/claude-opus-5.5` and
-`google/gemini-3.8-flash`. A new version is a registry edit: add the new pinned
-row and retire the superseded slug through `RETIRED_SLUGS`. Pinned rows keep any
-version or snapshot token exactly as upstream writes it.
+For a family choice, the picker shows the current version, such as
+`Anthropic: Claude Sonnet 5.6 · OpenRouter`. The client keeps a stable family
+ID. Router resolves `~anthropic/claude-sonnet-latest` to the concrete ID in
+OpenRouter's `alias_target` and sends that exact ID on both protocols.
+The provider's [family aliases](https://openrouter.ai/docs/guides/features/latest-resolution)
+determine which version to use. Router never sorts version numbers to guess.
 
-Add a tilde alias row only when the roster deliberately tracks upstream. It
-tracks with `Latest`, never a pinned snapshot. Merge dated snapshots into a
-tracking alias only when upstream actually serves the `~` id; never invent one.
+Router refreshes the picker files at startup and every five minutes. Reopen
+Codex to load new labels. A chat that selected a family follows its current
+target on the next request. An older chat with an exact ID keeps that version.
+
+Both the alias and target must appear in the current key's model list.
+If the alias is missing or unusable, the picker can still show the approved
+exact version when available. A policy that grants only an exact ID keeps
+that choice. It does not grant automatic upgrades. Other providers and
+subscription choices keep their own IDs.
 
 ## Checks
 

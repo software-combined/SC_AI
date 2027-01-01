@@ -100,6 +100,11 @@ If the repository selects affected checks, count how often the full set runs and
 which file caused it. A selector that falls back to everything most of the time
 saves little. Fix the most frequent cause first.
 
+Then find what makes a small change select everything. For each source file, count the test
+files that a change to it selects, and look at the files with the highest count. Two common
+causes are import loops and a few files that read the disk, the clock or the network.
+[Fix them](fixes.md#5-choose-affected-checks-carefully) one at a time.
+
 ## 6. Judge reuse last
 
 The report shows what repeated runs of the same source tree cost. That is a first

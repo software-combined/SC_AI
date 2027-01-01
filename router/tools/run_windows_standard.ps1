@@ -84,6 +84,8 @@ try {
     $start.EnvironmentVariables['TEMP'] = $temporary
     $start.EnvironmentVariables['TMP'] = $temporary
     $start.EnvironmentVariables['PATH'] = (Split-Path $Python) + ';' + $gitBin + ';' + $gitUnix + ';' + (Split-Path $git) + ';' + $env:SystemRoot + '\System32;' + $env:SystemRoot + '\System32\WindowsPowerShell\v1.0'
+    # Windows PowerShell puts the slow shared directory first if we omit it.
+    $start.EnvironmentVariables['PSModulePath'] = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\Modules;$env:ProgramFiles\WindowsPowerShell\Modules"
     $start.EnvironmentVariables['PYTHONIOENCODING'] = 'utf-8'
     $process = [Diagnostics.Process]::new()
     $process.StartInfo = $start

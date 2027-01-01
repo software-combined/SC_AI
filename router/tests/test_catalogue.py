@@ -190,12 +190,11 @@ class CatalogueFlagTests(unittest.TestCase):
         self.assertEqual(again, merged)  # idempotent
 
     def test_alias_display_name_keeps_own_prefix(self):
-        # catalog_name is a pure provider-suffix strip; a synthetic alias row
-        # keeps its tracking label until the row itself is re-qualified.
+        # The resolved name and the backend alias are independent.
         alias = replace(by_slug('x-ai/grok-4.7'),
                           slug='~x-ai/grok-latest',
-                          display_name='SpaceXAI: Grok Latest \xb7 OpenRouter')
-        self.assertEqual(catalog_name(alias), 'SpaceXAI: Grok Latest')
+                          display_name='SpaceXAI: Grok 4.7 \xb7 OpenRouter')
+        self.assertEqual(catalog_name(alias), 'SpaceXAI: Grok 4.7')
         plain = replace(by_slug('z-ai/glm-5.3-flash'))
         self.assertTrue(catalog_name(plain).startswith(plain.vendor + ': '))
         self.assertEqual(alias.slug, '~x-ai/grok-latest')
@@ -230,9 +229,9 @@ class CatalogueFlagTests(unittest.TestCase):
         slugs = {m['slug'] for m in merged['models']}
         self.assertTrue({'openai/gpt-6.3-astra', 'openai/gpt-6.2-sol'} <= slugs)
         self.assertFalse(set(retired) & slugs)
-        hid = dict(external_entry(by_slug('anthropic/claude-sonnet-5.5')),
+        hid = dict(external_entry(by_slug('anthropic/claude-sonnet-5.6')),
                    description='stale-install')
-        self.assertNotIn('anthropic/claude-sonnet-5.5',
+        self.assertNotIn('anthropic/claude-sonnet-5.6',
                          {m['slug'] for m in merge({'models': [hid]},
                                                    client='claude')['models']})
 
@@ -248,7 +247,7 @@ class CatalogueFlagTests(unittest.TestCase):
                              {m['slug'] for m in merged['models']})
 
     def test_check_rejects_hidden_rows_left_in_catalogue(self):
-        stale = dict(external_entry(by_slug('anthropic/claude-sonnet-5.5')),
+        stale = dict(external_entry(by_slug('anthropic/claude-sonnet-5.6')),
                      description='stale-install')
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'stale.json'
@@ -270,12 +269,12 @@ class CatalogueFlagTests(unittest.TestCase):
                          'openai/gpt-6.1-terra',
                          'openai/gpt-6-luna'} <= codex_slugs)
         self.assertNotIn('openai/gpt-5.6-terra', codex_slugs)  # retired from the picker
-        self.assertFalse(claude_slugs & {'anthropic/claude-sonnet-5.5',
+        self.assertFalse(claude_slugs & {'anthropic/claude-sonnet-5.6',
                                          'anthropic/claude-fable-5.2',
                                          'anthropic/claude-haiku-5.5',
-                                         'anthropic/claude-opus-5.5'})
+                                         'anthropic/claude-opus-5.6'})
         self.assertTrue({'openai/gpt-6.3-astra', 'openai/gpt-6.2-sol'} <= claude_slugs)
-        self.assertIn('anthropic/claude-sonnet-5.5', codex_slugs)
+        self.assertIn('anthropic/claude-sonnet-5.6', codex_slugs)
         with tempfile.TemporaryDirectory() as tmp:
             for client, merged in (('codex', codex), ('claude', claude)):
                 path = Path(tmp) / f'{client}.json'
@@ -284,7 +283,7 @@ class CatalogueFlagTests(unittest.TestCase):
 
     def test_client_flag_round_trip_on_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
-            for client, other_row in (('codex', 'anthropic/claude-sonnet-5.5'),
+            for client, other_row in (('codex', 'anthropic/claude-sonnet-5.6'),
                                       ('claude', 'openai/gpt-6.3-astra')):
                 target = Path(tmp) / f'{client}.json'
                 proc = subprocess.run(

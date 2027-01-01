@@ -75,7 +75,6 @@
     "tests/test_prototypes_publish.py": 5,
     "tests/test_providers.py": 1,
     "tests/test_publication.py": 1,
-    "tests/test_registry.py": 1,
     "tests/test_removal_recovery.py": 1,
     "tests/test_review_export.py": 1,
     "tests/test_review_handoff_probe.py": 2,

@@ -104,9 +104,11 @@ Standing product decisions the code keeps. Screen and dialog rules are in
 
 The router has no request cap (`tools/check_policy_scans.py` keeps one from
 returning); request size limits still apply. Compaction runs through a billable
-summariser call. The catalogue is a generated snapshot from the registry, and
-live model metadata refreshes weekly into the registry. Model rows are data;
-new behaviour is always code.
+summariser call. The picker combines the release registry with the model list
+for the current key. At startup and every five minutes, Router checks which
+versions the [OpenRouter family aliases](models/naming.md) select. A request
+uses the exact target captured when it starts. A family choice follows later
+changes. A saved exact ID stays on that version.
 
 The picker lists every subscription row with its OpenRouter twin beside it.
 An exhausted subscription row answers with the refusal message instead of
