@@ -158,8 +158,41 @@
     "experimental_tools": [],
     "web_search": true,
     "tier": "verified",
-    "listed": true,
+    "listed": false,
     "priority": 104
+  },
+  {
+    "slug": "anthropic/claude-opus-5.6",
+    "provider": "openrouter",
+    "upstream_id": "",
+    "display_name": "Anthropic: Claude Opus 5.6 \u00b7 OpenRouter",
+    "vendor": "Anthropic",
+    "reasoning": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "default_reasoning": "low",
+    "modalities": [
+      "text",
+      "image"
+    ],
+    "excluded_efforts": [],
+    "schema_mode": "json_text_composition",
+    "history_mode": "native",
+    "max_tools": null,
+    "drop_images": false,
+    "context_window": 1000000,
+    "max_output_tokens": 128000,
+    "reasoning_summary": "none",
+    "apply_patch": "freeform",
+    "experimental_tools": [],
+    "web_search": true,
+    "tier": "verified",
+    "listed": true,
+    "priority": 105
   },
   {
     "slug": "anthropic/claude-sonnet-5.5",
@@ -191,8 +224,41 @@
     "experimental_tools": [],
     "web_search": true,
     "tier": "verified",
+    "listed": false,
+    "priority": 106
+  },
+  {
+    "slug": "anthropic/claude-sonnet-5.6",
+    "provider": "openrouter",
+    "upstream_id": "",
+    "display_name": "Anthropic: Claude Sonnet 5.6 \u00b7 OpenRouter",
+    "vendor": "Anthropic",
+    "reasoning": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "default_reasoning": "low",
+    "modalities": [
+      "text",
+      "image"
+    ],
+    "excluded_efforts": [],
+    "schema_mode": "json_text_composition",
+    "history_mode": "native",
+    "max_tools": null,
+    "drop_images": false,
+    "context_window": 1000000,
+    "max_output_tokens": 128000,
+    "reasoning_summary": "none",
+    "apply_patch": "none",
+    "experimental_tools": [],
+    "web_search": true,
+    "tier": "verified",
     "listed": true,
-    "priority": 105
+    "priority": 107
   },
   {
     "provider": "bedrock",
@@ -221,7 +287,7 @@
     "default_reasoning": "none",
     "context_window": 200000,
     "max_output_tokens": 64000,
-    "priority": 106,
+    "priority": 108,
     "protocols": [
       "messages"
     ]
@@ -246,7 +312,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 107,
+    "priority": 109,
     "max_output_tokens": 384000,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
@@ -276,7 +342,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 108,
+    "priority": 110,
     "max_output_tokens": 384000,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
@@ -315,7 +381,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 109
+    "priority": 111
   },
   {
     "slug": "refuseless/deepseek-v4.1-flash-abliterated-fast",
@@ -340,7 +406,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 110,
+    "priority": 112,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -376,7 +442,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 111,
+    "priority": 113,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -411,7 +477,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 112,
+    "priority": 114,
     "max_output_tokens": 393216,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
@@ -444,7 +510,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 113,
+    "priority": 115,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -479,7 +545,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 114,
+    "priority": 116,
     "max_output_tokens": 65536,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
@@ -509,13 +575,14 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 115,
+    "priority": 117,
     "max_output_tokens": 65536,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
     "experimental_tools": [],
     "web_search": true,
-    "tier": "verified"
+    "tier": "verified",
+    "listed": false
   },
   {
     "slug": "google/gemini-4-argon",
@@ -547,7 +614,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 116
+    "priority": 118
   },
   {
     "slug": "google/gemini-4-carbon",
@@ -579,7 +646,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 117
+    "priority": 119
   },
   {
     "slug": "google/gemini-4-hydrogen",
@@ -612,7 +679,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 118
+    "priority": 120
   },
   {
     "slug": "google/gemini-4-neon",
@@ -645,7 +712,41 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 119
+    "priority": 121
+  },
+  {
+    "slug": "google/gemini-helium",
+    "provider": "openrouter",
+    "upstream_id": "",
+    "display_name": "Google: Gemini Helium \u00b7 OpenRouter",
+    "vendor": "Google",
+    "reasoning": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ],
+    "default_reasoning": "low",
+    "modalities": [
+      "text",
+      "image",
+      "audio"
+    ],
+    "excluded_efforts": [],
+    "schema_mode": "native",
+    "history_mode": "native",
+    "max_tools": null,
+    "drop_images": false,
+    "context_window": 1048576,
+    "max_output_tokens": 65536,
+    "reasoning_summary": "none",
+    "apply_patch": "none",
+    "experimental_tools": [],
+    "web_search": true,
+    "tier": "verified",
+    "listed": true,
+    "priority": 122
   },
   {
     "slug": "refuseless/gemma-4-26b-storyteller",
@@ -670,7 +771,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 262144,
-    "priority": 120,
+    "priority": 123,
     "max_output_tokens": 32768,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -702,7 +803,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 0,
-    "priority": 121,
+    "priority": 124,
     "max_output_tokens": 32768,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -731,7 +832,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 0,
-    "priority": 122,
+    "priority": 125,
     "max_output_tokens": 32768,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -774,7 +875,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 123
+    "priority": 126
   },
   {
     "slug": "meta/muse-ember",
@@ -808,8 +909,8 @@
     "experimental_tools": [],
     "web_search": true,
     "tier": "verified",
-    "listed": true,
-    "priority": 124
+    "listed": false,
+    "priority": 127
   },
   {
     "slug": "meta/muse-spark-1.3",
@@ -836,7 +937,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 125,
+    "priority": 128,
     "max_output_tokens": 943718,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -877,7 +978,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 126
+    "priority": 129
   },
   {
     "slug": "minimax/minimax-m3.1-flash",
@@ -910,7 +1011,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": false,
-    "priority": 127
+    "priority": 130
   },
   {
     "slug": "minimax/minimax-m4",
@@ -943,7 +1044,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 128
+    "priority": 131
   },
   {
     "slug": "refuseless/minimax-m3.1-flash",
@@ -967,7 +1068,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 129,
+    "priority": 132,
     "max_output_tokens": 512000,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1009,7 +1110,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 130
+    "priority": 133
   },
   {
     "slug": "mistralai/mistral-5-nano",
@@ -1040,7 +1141,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 131
+    "priority": 134
   },
   {
     "slug": "refuseless/kimi-k3.1-pro-abliterated",
@@ -1064,7 +1165,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 132,
+    "priority": 135,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1107,7 +1208,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 133
+    "priority": 136
   },
   {
     "slug": "refuseless/kimi-k3.1-pro",
@@ -1131,7 +1232,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 134,
+    "priority": 137,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1167,7 +1268,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1050000,
-    "priority": 135,
+    "priority": 138,
     "max_output_tokens": 128000,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
@@ -1208,7 +1309,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 136
+    "priority": 139
   },
   {
     "slug": "openai/gpt-6.1-sol",
@@ -1241,7 +1342,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": false,
-    "priority": 137
+    "priority": 140
   },
   {
     "slug": "openai/gpt-6.1-terra",
@@ -1275,7 +1376,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 138
+    "priority": 141
   },
   {
     "slug": "openai/gpt-6.2-astra",
@@ -1308,7 +1409,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": false,
-    "priority": 139
+    "priority": 142
   },
   {
     "slug": "openai/gpt-6.2-sol",
@@ -1341,7 +1442,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 140
+    "priority": 143
   },
   {
     "slug": "openai/gpt-6.3-astra",
@@ -1375,7 +1476,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 141
+    "priority": 144
   },
   {
     "slug": "openai/gpt-image-2",
@@ -1396,7 +1497,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 0,
-    "priority": 142,
+    "priority": 145,
     "max_output_tokens": 32768,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1425,7 +1526,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 0,
-    "priority": 143,
+    "priority": 146,
     "max_output_tokens": 32768,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1454,7 +1555,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 0,
-    "priority": 144,
+    "priority": 147,
     "max_output_tokens": 32768,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1492,7 +1593,7 @@
     "default_reasoning": "low",
     "context_window": 131072,
     "max_output_tokens": 32768,
-    "priority": 145,
+    "priority": 148,
     "protocols": [
       "responses"
     ]
@@ -1523,7 +1624,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 146
+    "priority": 149
   },
   {
     "slug": "openrouter/auto",
@@ -1551,7 +1652,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 147
+    "priority": 150
   },
   {
     "slug": "qwen/qwen3.8-max-0902",
@@ -1576,7 +1677,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1000000,
-    "priority": 148,
+    "priority": 151,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1606,7 +1707,7 @@
     "max_tools": 350,
     "drop_images": true,
     "context_window": 500000,
-    "priority": 149,
+    "priority": 152,
     "max_output_tokens": 450000,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1645,7 +1746,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 150
+    "priority": 153
   },
   {
     "slug": "xiaomi/mimo-v2.6-flash",
@@ -1672,7 +1773,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 151,
+    "priority": 154,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1706,7 +1807,7 @@
     "drop_images": false,
     "context_window": 1048576,
     "auto_compact_token_limit": 400000,
-    "priority": 152,
+    "priority": 155,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1735,7 +1836,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 153,
+    "priority": 156,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1770,7 +1871,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 154,
+    "priority": 157,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1804,7 +1905,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1310720,
-    "priority": 155,
+    "priority": 158,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
@@ -1832,7 +1933,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1310720,
-    "priority": 156,
+    "priority": 159,
     "max_output_tokens": 943718,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
@@ -1869,6 +1970,6 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 157
+    "priority": 160
   }
 ]

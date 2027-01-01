@@ -5,10 +5,10 @@ protocols the router already serves, the predicate its picker applies, and the
 predicate its own discovery listing applies. Both Claude projections read
 here, so "what does Claude Code see" has one owner.
 
-It imports the provider table, the model registry (for the one row-level
-protocol rule) and the id roster, and nothing else.
+It uses the provider table, registry, model families and client id roster.
 """
 from .. import provider_defs, registry as _registry
+from ..model_metadata import FAMILIES
 from .roster import CLIENT_IDS
 
 
@@ -38,6 +38,12 @@ def available_for_picker(row, available):
     if definition.kind != provider_defs.EXTERNAL:
         return True
     return definition.required if available is None else row.slug in available
+
+
+def prefer_families(rows):
+    """Replace a pin only when the same picker actually offers its family."""
+    hidden = {FAMILIES[row.slug] for row in rows if row.slug in FAMILIES}
+    return [row for row in rows if row.slug not in hidden]
 
 
 def _listed(model, include_twins=False):

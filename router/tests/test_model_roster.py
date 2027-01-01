@@ -14,7 +14,7 @@ from ai_router.providers import ExternalResponsesProvider, PreparationError, sel
 from ai_router.registry import MODELS, by_slug
 
 PINNED_CLAUDE = ('anthropic/claude-fable-5.2', 'anthropic/claude-haiku-5.5',
-                 'anthropic/claude-opus-5.5', 'anthropic/claude-sonnet-5.5')
+                 'anthropic/claude-opus-5.6', 'anthropic/claude-sonnet-5.6')
 RETIRED_LATEST = ('~anthropic/claude-sonnet-latest', '~anthropic/claude-fable-latest',
                   '~anthropic/claude-haiku-latest', '~anthropic/claude-opus-latest',
                   '~google/gemini-flash-latest', '~google/gemini-pro-latest',
@@ -34,8 +34,7 @@ RETIRED_DEEPSEEK = ('deepseek/deepseek-v4-pro', 'deepseek/deepseek-v4-flash',
 # superseded pin retires the way a superseded alias does.
 PINNED_GROK = 'x-ai/grok-4.7'
 RETIRED_GROK = 'x-ai/grok-4.6'
-# Sonnet follows the same rule: 5.5 replaces 5 by exact id.
-PINNED_SONNET = 'anthropic/claude-sonnet-5.5'
+PINNED_SONNET = 'anthropic/claude-sonnet-5.6'
 RETIRED_SONNET = 'anthropic/claude-sonnet-5'
 # Terra leaves the OpenRouter picker with no replacement; the ChatGPT
 # subscription row keeps its place.
@@ -154,16 +153,12 @@ class ModelRosterTests(unittest.TestCase):
                 self.assertIsInstance(select(slug, '/responses', []), ExternalResponsesProvider)
                 self.assertIn('Anthropic', entries[slug]['description'])
 
-    def test_roster_pins_exact_ids_and_retires_every_latest_alias(self):
-        # docs/models/naming.md: no row is a tilde alias today; the retired
-        # latest ids stay in RETIRED_SLUGS so upgrades drop them from the
-        # picker, and a stale catalogue cannot bring them back.
+    def test_stale_aliases_cannot_appear_without_live_targets(self):
         self.assertEqual([m.slug for m in MODELS if m.slug.startswith('~')], [])
         stale = [{'slug': slug} for slug in RETIRED_LATEST]
         merged = {m['slug'] for m in merge({'models': stale})['models']}
         for slug in RETIRED_LATEST:
             with self.subTest(slug=slug):
-                self.assertIn(slug, RETIRED_SLUGS)
                 self.assertIsNone(by_slug(slug))
                 self.assertNotIn(slug, merged)
         for slug in PINNED_CLAUDE:
@@ -212,16 +207,25 @@ class ModelRosterTests(unittest.TestCase):
         self.assertIn(PINNED_GROK, merged)
 
     def test_superseded_pinned_sonnet_id_retires_on_upgrade(self):
-        # A picker file that still lists Sonnet 5 drops it at the next merge,
-        # and the verified 5.5 row takes its place under the naming rule.
         sonnet = by_slug(PINNED_SONNET)
         self.assertEqual((sonnet.tier, sonnet.listed), ('verified', True))
-        self.assertEqual(sonnet.display_name, 'Anthropic: Claude Sonnet 5.5 · OpenRouter')
+        self.assertEqual(sonnet.display_name, 'Anthropic: Claude Sonnet 5.6 · OpenRouter')
         self.assertIsNone(by_slug(RETIRED_SONNET))
         self.assertIn(RETIRED_SONNET, RETIRED_SLUGS)
         merged = {m['slug'] for m in merge({'models': [{'slug': RETIRED_SONNET}]})['models']}
         self.assertNotIn(RETIRED_SONNET, merged)
         self.assertIn(PINNED_SONNET, merged)
+
+    def test_superseded_pins_stay_routable_but_cannot_return_from_an_old_feed(self):
+        old = ('anthropic/claude-opus-5.5', 'anthropic/claude-sonnet-5.5',
+               'google/gemini-3.8-flash', 'meta/muse-ember', 'z-ai/glm-5.3')
+        from ai_router import model_refresh
+        stale = [replace(by_slug(slug), listed=True) for slug in old]
+        merged = {r.slug: r for r in model_refresh.overlay(MODELS, stale)}
+        for slug in old:
+            self.assertIn(slug, RETIRED_SLUGS)
+            self.assertFalse(merged[slug].listed)
+            self.assertEqual(registry.upstream_id_for(merged[slug]), slug)
 
     def test_retired_openrouter_terra_drops_on_upgrade_and_the_subscription_row_stays(self):
         # A picker file that still lists the OpenRouter row drops it at the next

@@ -14,6 +14,7 @@ HELPER_SOURCES = frozenset({'thread_title', 'thread_description',
 METADATA_HEADER = 'x-codex-turn-metadata'
 MAX_METADATA_BYTES = 8192
 LUNA_TWIN = 'openai/gpt-6-luna'
+LUNA_CHOICES = {LUNA_TWIN, '~openai/gpt-luna-latest'}
 ALIASES = subscription_roster.HELPER_SLUGS | {
     LUNA_TWIN.removeprefix(subscription_roster.TWIN_PREFIX)}
 
@@ -45,7 +46,7 @@ def routed_slug(model, path, headers, mode):
 
 def aliases(models):
     """Hidden client IDs only when the filtered catalogue already admits Luna."""
-    luna = next((row for row in models if row.get('slug') == LUNA_TWIN), None)
+    luna = next((row for row in models if row.get('slug') in LUNA_CHOICES), None)
     return ([dict(luna, slug=slug, visibility='hide') for slug in sorted(ALIASES)]
             if luna is not None else [])
 

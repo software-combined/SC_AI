@@ -28,7 +28,9 @@ def sync(home, available, allowed):
                              available=available)
     if not merged['models']:
         return False
-    merged['models'].extend(codex_helpers.aliases(merged['models']))
+    helper = codex_helpers.LUNA_TWIN
+    if helper in available and (allowed is None or helper in allowed):
+        merged['models'].extend(codex_helpers.aliases(merged['models']))
     replace_json(Path(home) / NAME, merged)
     return True
 

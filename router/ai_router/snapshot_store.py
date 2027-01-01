@@ -39,16 +39,19 @@ def read(home, provider_id=None):
         ids = frozenset(doc['models'])
     except (TypeError, ValueError):
         return None
-    return {'key': doc['key'], 'region': doc['region'],
+    targets = doc.get('targets', {})
+    if not isinstance(targets, dict):
+        return None
+    return {'key': doc['key'], 'region': doc['region'], 'targets': targets,
             'models': ids, 'fetched_at': float(doc['fetched_at'])}
 
 
-def write(home, provider_id, fingerprint, region, ids):
+def write(home, provider_id, fingerprint, region, ids, targets=None):
     """Persist one provider snapshot; False when the home is unwritable."""
     try:
         replace_json(path(home, provider_id),
                      {'key': fingerprint, 'region': region,
-                      'models': sorted(ids), 'fetched_at': time.time()})
+                      'models': sorted(ids), 'targets': targets or {}, 'fetched_at': time.time()})
     except OSError:
         return False
     return True

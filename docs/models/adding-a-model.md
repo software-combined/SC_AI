@@ -110,27 +110,30 @@ To preview a per-portco subset in CI without touching runtime policy:
 followed by the same `--allowed` with `--check`. Runtime enforcement
 reads `<home>/model-policy.json` alone; the flag never widens it.
 
-Gemini 4 Hydrogen (`google/gemini-4-hydrogen`) is listed after both isolated
-client checks passed; its route evidence is in the acceptance ledger. Its
-published file and video inputs do not widen the existing Codex projection,
-which supports text, image and audio.
+Codex accepts text, image and audio. Ignore extra input types, such as
+the files and video that Gemini Hydrogen advertises.
 
-GPT-6.3 Astra and GPT-6.2 Sol are the current OpenRouter choices in their
-families. GPT-6 Astra, GPT-6.2 Astra and GPT-6.1 Sol remain routable for saved
-chats. GPT-6.3 Astra passed both isolated client checks.
+## Tracking an OpenRouter family
 
-The current roster pins exact ids from the
-[OpenRouter model list](https://openrouter.ai/api/v1/models): Claude Opus 5.5,
-Sonnet 5.5, Fable 5.2 and Haiku 5.5; Gemini 4 Carbon, Argon, Hydrogen and Neon, Gemini 3.8 Flash and
-Gemini 3.1 Pro Preview; Grok 4.7; the Xiaomi MiMo 2.6 Pro and Flash rows; and the DeepSeek
-V4.1 Flash 1214 (image-capable) and V4 Pro 0813 (text-only) rows.
-Saved Flash 1017 chats keep their pinned model. The undated Flash
-compatibility route now uses 1214. Other pins include Kimi K3.1 Pro, paid Muse Ember 1.1,
-MiniMax M4, text-only GLM 5.4, StepFun Step 5 and Mistral 5 Flash and Nano.
-The Codex image check uses a 256×256 red square. When a new version ships, add its
-pinned row, probe it, and put the superseded slug in `RETIRED_SLUGS` so
-upgrades drop it from the picker. Rows land as `preview` until the isolated
-`--probe` route checks pass and the run is recorded in the acceptance ledger.
+Use `model_metadata.FAMILIES` to pair a published alias with a verified
+exact row. Check the [OpenRouter model list](https://openrouter.ai/api/v1/models)
+and the key's model list. Use the specific family where several aliases
+resolve to the same target. Never invent an alias. Keep the same exact
+row in `models.json` as a fallback for [the picker](naming.md).
+
+The normal availability refresh resolves each family. It requires a matching
+product, a concrete name, tool support, text input, token limits and the
+default reasoning level. Gemini Flash also accepts Gemini Helium. The
+family keeps the release's adapter settings and can narrow the supported
+inputs, efforts and limits. A changed target does not inherit measured wire
+shapes, experimental tools, freeform patches or reasoning summaries.
+Automatic resolution does not run paid probes or certify a new exact row.
+
+## Updating an exact row
+
+The Codex image check uses a 256×256 red square. For a new exact version,
+probe its preview row and record the run in the acceptance ledger.
+Put the superseded ID in `RETIRED_SLUGS` to remove it from cached pickers.
 Prepare retirement rules before the final probe. Any Python runtime edit
 invalidates the fingerprint. Keep a predecessor visible until its replacement
 passes. An unlisted retired row such as Fable 5.1 can serve saved chats while
@@ -143,10 +146,6 @@ must first be authored as unlisted preview. Then
 that row implies and prints the structured proof. Save that record in the
 ledger and check it against the unchanged candidate before reviewing a manual
 tier promotion. The standalone command never changes the registry.
-A tilde alias slug is used only when the roster deliberately tracks upstream
-and upstream actually serves the `~`-prefixed id; never invent one, and an
-alias keeps the `Latest` label. New entries are Preview, not
-runtime-verified.
 
 A row may pin or steer its serving endpoints with `provider_prefs`,
 using OpenRouter's documented `provider` object. Set it only from a recorded
@@ -177,19 +176,18 @@ conforming rows automatically. A hyphenated upstream version
 
 Two ids, one model
 
-`slug` is the id clients send: it is the routing key and it must stay unique
-across the registry. `upstream_id` is the id the provider expects on the
-wire, and it is optional: leave it out (or empty) when the provider serves
-the slug itself, which every current row does. Set it, or pass
-`models add --upstream-id`, when a provider names the model differently, for
-example a direct Anthropic key serving `claude-opus-5.5` under the client id
-`acme/claude-opus-5.5`.
+`slug` is the unique ID that clients send to Router. `upstream_id` is the
+ID the provider expects. Omit it when the provider accepts the slug.
+For family choices, Router sets it to the resolved model ID at refresh.
+For exact rows, set it with `models add --upstream-id` when a provider uses
+a different ID. For example, the client might send `acme/claude-opus-5.6`
+and the provider might expect `claude-opus-5.6`.
 
 One upstream model may appear on several providers. Each row keeps its own
-host, key and label, so the picker shows `Anthropic: Claude Opus 5.5 ·
-OpenRouter` beside `Anthropic: Opus 5.5 · Acme`; two rows that share an
+host, key and label, so the picker shows `Anthropic: Claude Opus 5.6 ·
+OpenRouter` beside `Anthropic: Opus 5.6 · Acme`. Two rows that share an
 `upstream_id` must not share a `display_name`, and the loader refuses the
-pair if they do. `models check` also refuses two rows on one provider with
+pair if they do. `models check` refuses two exact rows on one provider with
 the same upstream id.
 
 Models with optional reasoning but no advertised effort controls use

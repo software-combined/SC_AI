@@ -7,8 +7,10 @@ def main(home, release):
     # Use the serving release's registry, including when control is newer.
     sys.path.insert(0, str(release))
     from ai_router import availability, catalogue, model_policy
-    available = availability.effective_ids(
-        home, availability.current_key(home), availability.current_region(home))
+    key, region = availability.current_key(home), availability.current_region(home)
+    if key:
+        availability.restore(home, 'openrouter', key, region)
+    available = availability.effective_ids(home, key, region)
     return 0 if catalogue.check(
         home / 'mixed-models.json', allowed=model_policy.load(home)[2],
         available=available) else 1

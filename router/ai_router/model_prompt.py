@@ -15,7 +15,8 @@ import secrets
 import time
 from pathlib import Path
 
-from . import catalogue, model_policy
+from . import catalogue, model_policy, registry
+from .model_metadata import FAMILIES
 from .atomic_write import replace_json
 
 SNAPSHOT_FILE = 'model-prompt.json'
@@ -44,13 +45,15 @@ def _scope(home):
     return f'{portco}/{department or "-"}', allowed
 
 
-def _visible(client, allowed, available=None):
+def _visible(client, allowed, available=None, *, for_notice=False):
     visible, _hidden = catalogue._visible_rows(client, allowed,
                                                available=available)
     # The picker label, not the stored display name: the `· OpenRouter`
     # suffix belongs to the picker's own route column, and an approval
     # page or dialog that repeats it reads as noise.
-    return [(model.slug, catalogue.catalog_name(model)) for model in visible]
+    # Bind the notice's hidden form field to the same release as its label.
+    return [(_notice_id(model) if for_notice else model.slug, catalogue.catalog_name(model))
+            for model in visible]
 
 
 def _available(home):
@@ -132,10 +135,16 @@ def _rejected(scope, allowed):
     return scope == 'none' and allowed == ()
 
 
+def _notice_id(model):
+    return registry.upstream_id_for(model) if model.slug in FAMILIES else model.slug
+
+
 def _in_policy(seen, allowed):
     """Drop seen slugs the current allowlist no longer covers."""
-    allowset = None if allowed is None else frozenset(allowed)
-    return [slug for slug in seen if allowset is None or slug in allowset]
+    if allowed is None:
+        return seen
+    allowset = {_notice_id(row) if (row := registry.by_slug(slug)) else slug for slug in allowed}
+    return [slug for slug in seen if slug in allowset]
 
 
 def pending(home, client='codex'):
@@ -149,7 +158,7 @@ def pending(home, client='codex'):
     scope, allowed = _scope(home)
     if _rejected(scope, allowed):
         return []
-    visible = _visible(client, allowed, _available(home))
+    visible = _visible(client, allowed, _available(home), for_notice=True)
     seen = _read_seen(home, scope, client)
     if seen is None:
         _remember(home, scope, client, [slug for slug, _ in visible])
@@ -215,11 +224,10 @@ def acknowledge(home, client='codex', displayed=None):
     scope, allowed = _scope(home)
     if _rejected(scope, allowed):
         return []
-    visible = _visible(client, allowed, _available(home))
     if displayed is None:
         shown = pending(home, client)  # seeds an unseen scope and returns []
     else:
-        names = dict(visible)
+        names = dict(_visible(client, allowed, _available(home), for_notice=True))
         shown = [(slug, names[slug]) for slug in displayed if slug in names]
     seen = _read_seen(home, scope, client) or []
     union = list(dict.fromkeys(
