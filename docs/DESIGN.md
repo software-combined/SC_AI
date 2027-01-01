@@ -105,8 +105,8 @@ Standing product decisions the code keeps. Screen and dialog rules are in
 The router has no request cap (`tools/check_policy_scans.py` keeps one from
 returning); request size limits still apply. Compaction runs through a billable
 summariser call. The picker combines the release registry with the model list
-for the current key. At startup and every five minutes, Router checks which
-versions the [OpenRouter family aliases](models/naming.md) select. A request
+for the current key. At startup and every five minutes, Router resolves
+[published aliases and local families](models/naming.md). A request
 uses the exact target captured when it starts. A family choice follows later
 changes. A saved exact ID stays on that version.
 

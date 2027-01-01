@@ -12,9 +12,8 @@ from . import provider_defs
 # Codex input vocabulary: change this one line if Codex widens InputModality.
 CODEX_MODALITIES = ('text', 'image', 'audio')
 
-# Only published family aliases may replace these picker choices. Keep the
-# release's exact routes for saved chats and policies that only grant a pin.
-FAMILIES = {
+# OpenRouter owns these choices. Its alias names the concrete target.
+PUBLISHED_FAMILIES = {
     '~anthropic/claude-opus-latest': 'anthropic/claude-opus-5.6',
     '~anthropic/claude-sonnet-latest': 'anthropic/claude-sonnet-5.6',
     '~anthropic/claude-fable-latest': 'anthropic/claude-fable-5.2',
@@ -33,6 +32,29 @@ FAMILIES = {
     '~z-ai/glm-latest': 'z-ai/glm-5.4',
     '~z-ai/glm-flash-latest': 'z-ai/glm-5.3-flash',
 }
+
+# Router owns the scg/ IDs. Only a matching concrete ID goes upstream.
+# Each pattern describes one product, including its tier and preview status.
+_V = r'([0-9]{1,3}(?:\.[0-9]{1,3}){0,2})'
+LOCAL_FAMILIES = {
+    'scg/amazon-ergo': ('amazon/ergo-1.0', rf'amazon/ergo-{_V}'),
+    'scg/gemini-pro-preview': ('google/gemini-3.1-pro-preview', rf'google/gemini-{_V}-pro-preview'),
+    'scg/gemini-argon': ('google/gemini-4-argon', rf'google/gemini-{_V}-argon'),
+    'scg/gemini-hydrogen': ('google/gemini-4-hydrogen', rf'google/gemini-{_V}-hydrogen'),
+    'scg/muse-ember': ('meta/muse-ember-1.1', rf'meta/muse-ember-{_V}'),
+    'scg/muse-spark': ('meta/muse-spark-1.3', rf'meta/muse-spark-{_V}'),
+    'scg/muse-wonder': ('meta/muse-wonder', rf'meta/muse-wonder(?:-{_V})?'),
+    'scg/minimax-m': ('minimax/minimax-m4', rf'minimax/minimax-m{_V}'),
+    'scg/mistral-flash': ('mistralai/mistral-5-flash', rf'mistralai/mistral-{_V}-flash'),
+    'scg/mistral-nano': ('mistralai/mistral-5-nano', rf'mistralai/mistral-{_V}-nano'),
+    'scg/qwen-max': ('qwen/qwen3.8-max-0902', rf'qwen/qwen{_V}-max(?:-([0-9]{{4}}))?'),
+    'scg/step': ('stepfun/step-5', rf'stepfun/step-{_V}'),
+    'scg/mimo-flash': ('xiaomi/mimo-v2.6-flash', rf'xiaomi/mimo-v{_V}-flash'),
+    'scg/mimo-pro': ('xiaomi/mimo-v2.6-pro', rf'xiaomi/mimo-v{_V}-pro'),
+}
+
+# Keep each original ID for saved chats and exact-only policies.
+FAMILIES = {**PUBLISHED_FAMILIES, **{key: pin for key, (pin, _) in LOCAL_FAMILIES.items()}}
 
 VENDOR_BY_SLUG_PREFIX = {
     'anthropic': 'Anthropic', 'deepseek': 'DeepSeek', 'google': 'Google',
@@ -78,10 +100,10 @@ def refresh_display_name(row, live):
     """Use the resolved model name, retaining the release vendor and provider."""
     target = live.get('alias_target')
     name = target.get('name') if isinstance(target, dict) else None
-    if row['slug'].startswith('~'):
+    if row['slug'].startswith('~') or row['slug'] in LOCAL_FAMILIES:
         if not isinstance(name, str) or not name.strip() or 'latest' in name.casefold():
             return row.get('display_name')
-        vendor, qualified = qualify_name(row['slug'], {'name': name})
+        vendor, qualified = qualify_name(target.get('slug') or row['slug'], {'name': name})
         short = qualified.removeprefix(vendor + ': ')
         label = provider_defs.label_for(row.get('provider') or provider_defs.DEFAULT_EXTERNAL)
         return f"{row.get('vendor') or vendor}: {short} · {label}"

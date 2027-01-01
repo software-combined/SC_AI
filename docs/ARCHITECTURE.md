@@ -170,7 +170,8 @@ handler's injected `log_event`), and nothing else under `ai_router/` does.
   line tells routed sessions which ids they can still pass explicitly; an
   explicit router id routes normally unless company policy rejects it.
 - `availability.py` combines the release feed and the current key's model list.
-  `model_families.py` validates alias targets and publishes the same model
+  `model_families.py` validates OpenRouter aliases and selects compatible
+  versions for local families from the same list. It publishes one model
   generation to the registry, picker and capability maps. The existing request
   snapshot binds each turn to its concrete upstream ID.
 - Client activation lives in `packaging/codex_config.py`: the Codex block
