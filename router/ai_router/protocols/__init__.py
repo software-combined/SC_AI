@@ -10,7 +10,7 @@ native service paths and `claude` owns the Messages paths, so a path added
 there is routable here without a second edit.
 """
 from .. import claude, codex_helpers, image_provider, provider_defs, providers
-from . import images, messages, responses
+from . import custom, images, messages, responses
 
 POST = 'POST'
 GET = 'GET'
@@ -45,7 +45,7 @@ def owned_paths():
     return frozenset(paths)
 
 
-def listing(method, path, allowed=None):
+def listing(method, path, allowed=None, credentials=None):
     """Discovery payload for a GET row this table owns, else None.
 
     The owning policy supplies the shape; the allowlist rides along so a
@@ -54,7 +54,7 @@ def listing(method, path, allowed=None):
     policy = select(method, path)
     if policy is None or policy.listing is None:
         return None
-    return policy.listing(allowed)
+    return policy.listing(allowed, credentials)
 
 
 def select(method, path):
@@ -69,13 +69,14 @@ def select(method, path):
     return None
 
 
-def route(policy, model, path, state, mode, payload, headers, turns, native_models):
+def route(policy, model, path, state, mode, payload, headers, turns, native_models, credentials=None):
     """Resolve once; the Images policy also checks the originating chat turn."""
     if policy is responses.POLICY:
         model = codex_helpers.routed_slug(model, path, headers, mode)
     context = policy.resolve(model)
     if policy is images.POLICY:
         return policy.origin_route(model, path, state, mode, payload, headers, turns, context)
+    context = custom.extend(context, policy.name, credentials, state.get('allowed_models'))
     provider = policy.select_provider(model, path, state, mode,
         catalogue=context.catalogue, headers=headers, openai_models=native_models(context))
     return context, provider

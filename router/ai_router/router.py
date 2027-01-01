@@ -7,7 +7,7 @@ import time
 from dataclasses import replace
 from compression import zstd
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from . import (auto_routing, client_close, errors, ingress, local_services, model_prompt_page,
+from . import (auto_routing, client_close, errors, ingress, local_services,
                media_origin, provider_defs, relay, setup, subscription_recovery,
                subscription_fallback, thread_spend, transport, turn_budget, request_evidence, request_lease)
 from .credentials import Credentials
@@ -155,12 +155,7 @@ class Handler(BaseHTTPRequestHandler):
             threading.Thread(target=self.server.drain_and_exit, daemon=False).start()
             return self.send_json(200, {'status': 'draining'})
         if select_protocol(self.command, path) is None:
-            if path.startswith('/setup/'):
-                return setup.serve(self, path[len('/setup/'):], True)
-            if path.startswith('/model-prompt/'):
-                return model_prompt_page.handle_page(
-                    self, path[len('/model-prompt/'):], True)
-            return self.error(errors.unsupported_route())
+            return ingress.local_control(self, path, via_path, True)
         if (self.headers.get('Content-Type') or '').split(';', 1)[0].strip().lower() \
                 != 'application/json':
             return self.error(errors.unsupported_media_type())
@@ -218,7 +213,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.error(errors.unsupported_route())
             context, provider = resolve_route(policy, model, path, self.server.state, mode,
                 payload, self.headers, self.server.media_turns,
-                lambda ctx: subscription_recovery.request_models(self, ctx.slug, path, ctx.catalogue))
+                lambda ctx: subscription_recovery.request_models(self, ctx.slug, path, ctx.catalogue),
+                self.server.credentials)
             request_id = self.lease_facts['request_id']
             record_spend = thread_spend.compaction_recorder(self, request_id, provider.name, log_event)
             context = replace(context, request_id=request_id, record_compaction_spend=record_spend)

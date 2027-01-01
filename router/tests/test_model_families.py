@@ -33,6 +33,7 @@ def release(slug, name, efforts=('low', 'high'), **changes):
 class FamilyTests(unittest.TestCase):
     def setUp(self):
         self.home = tmp_home(self)
+        self.enterContext(mock.patch.object(availability, 'current_key', return_value='synthetic'))
         self.enterContext(mock.patch.object(availability, '_SNAPSHOTS', {}))
         self.enterContext(mock.patch.object(availability, '_HAD_SNAPSHOT', set()))
         self.addCleanup(model_refresh.apply, registry.MODELS)

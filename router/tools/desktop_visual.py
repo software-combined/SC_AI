@@ -11,7 +11,7 @@ import time
 from PIL import ImageGrab
 from desktop_dialog_capture import popup_shot
 from desktop_preview import ROOT, client, load, sample, work_account
-from desktop_visual_states import scales, updates
+from desktop_visual_states import narrow_picker, picker, scales, updates
 import desktop_visual_worlds
 
 
@@ -125,6 +125,7 @@ def exercise(out, dark):
         shot('not-enabled')
         if 'claude.connect' not in ui.actions or 'claude.open' in ui.actions:
             raise ValueError('Incorrect disabled harness controls')
+        picker(ui, facts, shot)
         facts['clients'].append(client('claude'))
         facts['checked_harnesses'] = '12:34:56'
         shot('two-harnesses')
@@ -256,6 +257,7 @@ def exercise(out, dark):
         shot('narrow')
         if not ui.narrow or not ui.nav.winfo_ismapped():
             raise ValueError('Small window needs compact navigation')
+        narrow_picker(ui, facts, shot)
         ui.show('codex')
         shot('narrow-switch')
         if errors:

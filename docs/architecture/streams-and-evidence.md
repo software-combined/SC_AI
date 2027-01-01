@@ -148,12 +148,29 @@ Codex at: the rows no-subscription mode shows, under the mixed list's key and
 portco filters, plus hidden bare Luna aliases only when Luna is admitted.
 Those aliases prevent the client from selecting its first chat model when its
 requested helper ID is missing. Readiness checks bind them to the real Luna row.
-`availability.sync_catalogue` rewrites it after the mixed list,
-never empty and never without a live snapshot, since Codex rejects an empty
-list and a stale one offers models the key cannot use. `codex_route.ready`
-answers whether Switch Codex may use it, reading "current" through
-`availability.effective_ids`; it sits in `codex_route` because `availability`
-imports the writer, so a check beside it would import `availability` back.
+`availability.py` orders setup and timer refreshes for each provider before
+looking up the key. It discards older replies and serialises updates to the
+cache and both lists. Requests can still read the current snapshot during file
+writes. Both the startup policy and the latest policy on disk apply to the
+saved lists and Codex discovery. A later refresh retries a failed write.
+After a rejection before the first routed write, an empty cache with an
+invalid key fingerprint keeps the installer and offline restarts filtered.
+
+`availability_scope.py` checks which saved IDs belong to the current provider,
+key and region. On a cold start, the installer and Switch Codex resolve saved
+family targets with the same validation as a live refresh. They leave the running
+registry alone. Switch Codex also checks the resolved family label and capabilities
+against the routed file. A failed write must not leave a stale version ready to
+select. The installer checks for changed access and a concurrent file
+write before it seeds the mixed list. It checks access again after replacing
+the file. If anything changed, it rereads both and retries once.
+
+Codex rejects a saved catalogue with zero rows. When no model is available,
+`catalogue.py` writes one non-selectable entry. It has no API support, eligible
+plan or provider. The served list omits that entry. Before switching,
+`codex_route.ready` requires a visible choice and checks each ID against client
+visibility, the current key, region and company policy.
+
 `usage_episodes.py` owns `codex-usage-limit.json`, the record of ChatGPT
 usage-limit episodes the Switch Codex offer reads. `subscription_fallback.refused`
 answers every ChatGPT 429, so it hands each one over with the drained error

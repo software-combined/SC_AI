@@ -99,7 +99,7 @@ class ExternalResponsesProvider(ExternalProvider):
         # Context size stays the provider's call: a chars-per-token estimate
         # refused long turns the client still had room for.
         headers = dict(self.defn.request_headers)
-        headers.update({'Authorization': 'Bearer ' + credentials.key_for(self.defn.id),
+        headers.update({'Authorization': 'Bearer ' + availability.request_key(self, entry, credentials),
                         'Content-Type': 'application/json',
                         'Accept-Encoding': 'identity'})
         body = json.dumps(payload).encode()

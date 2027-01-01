@@ -2,10 +2,9 @@
 
 The switched route runs Codex without ChatGPT sign-in, so its picker may list
 only models the router can serve for this key: the rows no-subscription mode
-shows, filtered exactly like the mixed list. Every availability sync rewrites
-the file, never empty and never without a current snapshot, and
-`codex_route.ready` tells Switch Codex whether the file matches the installed
-key's current snapshot.
+shows, filtered exactly like the mixed list. A connection that loses all
+access must still load without listing a model. A new switch needs a
+current snapshot and at least one visible, permitted model.
 """
 import json
 import unittest
@@ -99,9 +98,16 @@ class RoutedModelsTests(unittest.TestCase):
         self.assertEqual((with_routed / 'mixed-models.json').read_bytes(),
                          (without / 'mixed-models.json').read_bytes())
 
-    def test_losing_the_snapshot_keeps_the_previous_list(self):
-        # A rejected key, and a rotated key whose first refresh fails, both
-        # clear the snapshot; the mixed list follows, the routed list stays.
+    def _not_selectable(self, home):
+        rows = routed_models.rows(home)
+        self.assertEqual(len(rows), 1)  # Codex rejects an empty catalogue.
+        self.assertEqual(rows[0]['visibility'], 'none')
+        self.assertFalse(rows[0]['supported_in_api'])
+        self.assertFalse(rows[0]['available_in_plans'])
+        self.assertNotIn(rows[0]['slug'], external_slugs() | set(SUBSCRIPTION_SLUGS) | codex_helpers.ALIASES)
+        self.assertFalse(self._ready(home))
+
+    def test_lost_snapshot_replaces_the_previous_list_until_access_returns(self):
         for key, opener in ((KEY, _denied), ('rotated-key', _down)):
             with self.subTest(key=key):
                 home = self._home()
@@ -109,30 +115,60 @@ class RoutedModelsTests(unittest.TestCase):
                 before = (home / routed_models.NAME).read_bytes()
                 self._refresh(home, key=key, opener=opener)
                 self.assertIsNone(availability.current())
-                self.assertEqual((home / routed_models.NAME).read_bytes(), before)
+                self._not_selectable(home)
                 self.assertFalse(external_slugs() & self._slugs(home / 'mixed-models.json'))
+                self._refresh(home, *external_slugs(), key=key)
+                self.assertEqual((home / routed_models.NAME).read_bytes(), before)
 
-    def test_a_list_with_no_rows_is_never_written(self):
+    def test_no_choices_cannot_start_a_switch_or_leave_old_rows_on_disk(self):
         # A key that can use no approved row, a policy that allows none, and
         # no snapshot at all each leave nothing to show.
         for home, ids in ((self._home(), ('nobody/none',)),
                           (self._home(policy=['nobody/none']), tuple(external_slugs()))):
             with self.subTest(policy=(home / 'model-policy.json').exists()):
                 self._refresh(home, *ids)
-                self.assertFalse((home / routed_models.NAME).exists())
+                self._not_selectable(home)
         home = self._home()
         self.assertFalse(routed_models.sync(home, None, None))
         self._refresh(home, *external_slugs())
-        before = (home / routed_models.NAME).read_bytes()
         self._refresh(home, 'nobody/none')
-        self.assertEqual((home / routed_models.NAME).read_bytes(), before)
+        self._not_selectable(home)
+
+    def test_ready_rechecks_policy_before_the_next_refresh_including_hidden_aliases(self):
+        home = self._home()
+        self._refresh(home, *external_slugs())
+        self.assertTrue(self._ready(home))
+        path = _write_policy(home, [FLASH])
+        self.assertFalse(self._ready(home))
+        availability.sync_catalogue(home)
+        self.assertEqual(self._slugs(home / routed_models.NAME), {FLASH})
+        self.assertTrue(self._ready(home))
+        path.write_text('{')
+        self.assertFalse(self._ready(home))
+        availability.sync_catalogue(home)
+        self._not_selectable(home)
+        _write_policy(home, [codex_helpers.LUNA_TWIN])
+        availability.sync_catalogue(home)
+        self.assertTrue(self._ready(home))
+        self.assertEqual(self._slugs(home / routed_models.NAME), {codex_helpers.LUNA_TWIN} | codex_helpers.ALIASES)
+
+    def test_hidden_only_file_cannot_be_used_to_switch(self):
+        home = self._home()
+        self._refresh(home, FLASH)
+        path = home / routed_models.NAME
+        row, = routed_models.rows(home)
+        path.write_text(json.dumps({'models': [dict(row, visibility='hide')]}))
+        self.assertFalse(self._ready(home))
 
     def test_ready_needs_rows_and_a_current_snapshot_for_the_installed_key(self):
         home = self._home()
         self.assertFalse(self._ready(home))  # no list yet
         self._refresh(home, *external_slugs())
         self.assertTrue(self._ready(home))  # inside the router: its live snapshot
+        self.assertFalse(self._ready(home, key='another-key'))
+        self.assertFalse(self._ready(home, key=None))
         availability._SNAPSHOTS.clear()  # Switch Codex asks from its own process
+        availability._HAD_SNAPSHOT.clear()
         self.assertTrue(self._ready(home))
         self.assertFalse(self._ready(home, key='another-key'))
         self.assertFalse(self._ready(home, key=None))
@@ -143,6 +179,7 @@ class RoutedModelsTests(unittest.TestCase):
         home = self._home()
         self._refresh(home, *external_slugs())
         availability._SNAPSHOTS.clear()
+        availability._HAD_SNAPSHOT.clear()
         self.assertTrue(self._ready(home))
         # The key lost a model and no sync has rewritten the list yet.
         snapshot_store.write(home, 'openrouter', availability.key_fingerprint(KEY), 'global',
@@ -157,6 +194,14 @@ class RoutedModelsTests(unittest.TestCase):
             with self.subTest(text=text):
                 (home / routed_models.NAME).write_text(text)
                 self.assertFalse(self._ready(home))
+
+    def test_switch_rechecks_client_visibility_even_for_an_id_the_key_allows(self):
+        home = self._home()
+        self._refresh(home, *external_slugs())
+        hidden = next(m for m in MODELS if m.provider == 'openrouter' and not m.listed)
+        row = dict(routed_models.rows(home)[0], slug=hidden.slug)
+        (home / routed_models.NAME).write_text(json.dumps({'models': [row]}))
+        self.assertFalse(self._ready(home))
 
 
 if __name__ == '__main__':

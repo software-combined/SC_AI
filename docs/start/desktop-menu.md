@@ -54,6 +54,33 @@ Softcom AI checks the system Claude Desktop package separately from Claude Code.
 Choose **Connect Codex** or **Connect Claude** to review the affected apps.
 If a saved connection needs attention, choose **Support → Check setup**.
 
+## Choose models for Claude or Codex
+
+1. Open **Harnesses**. Choose **Models** beside Claude or Codex.
+2. Keep **Crafted** for the recommended models. Router follows the current version of each supported family.
+3. Choose **Custom** to start with those versions ticked. Search by name, provider or model ID.
+4. Tick or untick models. Changing the search or page keeps your choices.
+5. Select **Save**. Reopen the assistant when you are ready to refresh its menu.
+
+If nothing matches, choose **Clear search** to see the list again.
+**Untick all** clears your selection. If some models are unavailable,
+**Untick available** keeps the saved choices for those models.
+
+The two lists are independent. Claude Code and Claude desktop share the Claude
+list when connected to Router. The Claude desktop subscription keeps its own
+menu. Saving does not change a connection, restart a chat or switch its model.
+Check the provider beside each model to see who bills the request.
+If you untick a model available only through Custom, choose another model
+before continuing a chat that used it. Router declines the old selection
+until you restore the tick. It never sends that chat to another provider.
+
+Custom keeps exact versions. A model must be available to your key, support
+the client's protocol and meet company policy. Preview models can have limited
+tool support. If you change a key, allow up to five minutes for a refresh.
+Saved choices return when the matching provider offers them again.
+Choose **Crafted** and save to restore recommendations. Your Custom ticks remain
+available. **Cancel** discards edits.
+
 ## Remove a connection
 
 Finish active tasks and quit the affected apps first. If Codex is switched to
@@ -142,8 +169,7 @@ the key and keeps it separately on this computer. Cancel leaves access
 unchanged. A saved key is never overwritten by this command.
 
 Allow up to five minutes for the model list to refresh, then reopen your
-assistant. Only approved models supported by the provider and allowed
-by your organisation appear. Check the provider label before choosing
+assistant. Crafted shows approved models that your provider supports and your organisation allows. Check the provider label before choosing
 a model. Refuseless processes and bills requests sent to its models.
 Adding the key does not switch your current model.
 

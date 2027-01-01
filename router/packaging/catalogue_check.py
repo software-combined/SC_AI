@@ -7,6 +7,11 @@ def main(home, release):
     # Use the serving release's registry, including when control is newer.
     sys.path.insert(0, str(release))
     from ai_router import availability, catalogue, model_policy
+    if hasattr(catalogue, 'installed_scope'):
+        allowed, available, rows = catalogue.installed_scope(home)
+        return 0 if catalogue.check(home / 'mixed-models.json', allowed=allowed,
+                                    available=available, source=rows) else 1
+    # Older serving releases restore their own in-memory model list.
     key, region = availability.current_key(home), availability.current_region(home)
     if key:
         availability.restore(home, 'openrouter', key, region)

@@ -31,6 +31,7 @@ The token is unique to each installation and lives in the state file that
 | `POST` Codex service paths (`providers.NATIVE_SERVICE_PATHS`) | Codex search, notes and safety checks | Passed to OpenAI or answered locally |
 | `GET /models` | Codex model list | Codex catalogue |
 | `GET /v1/models` | Claude model list | Anthropic listing |
+| `GET` or `POST /picker/{codex,claude}` | Softcom AI desktop | Private external model choices |
 | `GET /health` | Installer, updater, desktop menu | Router JSON: version, in-flight count, draining, served models, regions |
 | `POST /shutdown` | Installer and updater | Drains, then exits so the service manager restarts it |
 | `/setup/...`, `/model-prompt...` | Local setup and model access pages | HTML pages with their own token and same-origin check |
@@ -39,12 +40,31 @@ The token is unique to each installation and lives in the state file that
 provider, the two model listings, and the policy each uses. `ingress.do_get`
 dispatches every `GET` route by hand; only `/v1/models` takes its listing from
 the table. `router.py` handles `POST /shutdown` first, then the table, then
-the setup and model access pages when no row matches.
+the local setup, picker and model access routes when no row matches.
 A path the router does not serve gets 404
 `UNSUPPORTED_ROUTE`. A WebSocket upgrade gets 426 `WEBSOCKET_REJECTED`, which
 makes Codex fall back to ordinary HTTP streaming. A `POST` body must be
 `application/json`. The `/backend-api/codex` prefix that Codex adds is removed
 before routing.
+
+### Personal model choices
+
+The picker accepts the local bearer header only. It rejects path tokens and
+browser origins. A read returns the selected mode, current choices, unavailable
+count, damaged-file flag and a revision. The reply never includes provider
+keys or their fingerprints. Search runs in the desktop app.
+
+A save sends `revision`, `custom` and `selected` as JSON. The selected IDs
+must come from this client's current list. The server preserves previous
+choices that are temporarily unavailable. A changed list returns HTTP 409.
+Reload before editing again. A successful save returns `saved` and `applied`.
+If `applied` is false, Router will retry the Codex files on the next refresh.
+Neither operation changes the connection or calls a model.
+
+Only selected models outside the release registry get a private route.
+The route belongs to one external provider and one client. After removal
+or loss of access, requests to that private ID fail locally. Router has
+no subscription fallback for these IDs.
 
 ## Errors
 

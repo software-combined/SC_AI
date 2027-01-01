@@ -81,8 +81,9 @@ def qualify_name(slug, live):
         prefix = slug.split('/')[0].lstrip('~')
         vendor = VENDOR_BY_SLUG_PREFIX.get(prefix, prefix.replace('-', ' ').title())
         short = name
+    vendor = vendor.strip() or 'Model'
     first, _, rest = short.strip().partition(' ')
-    if rest and first.rstrip('s').lower() == vendor.rstrip('s').lower().split()[-1]:
+    if rest and first.rstrip('s').lower() == vendor.split()[-1].rstrip('s').lower():
         short = rest
     # Upstream joins a model to its version with hyphens (MiMo-V2.6-Flash).
     # The picker reads <Model> <Version>, so a hyphen before a new word

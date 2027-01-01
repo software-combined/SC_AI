@@ -1,6 +1,7 @@
 """Redacted desktop status and allowlisted actions; configuration stays with its owners."""
 import argparse
 import contextlib
+import http.client
 import io
 import json
 import os
@@ -108,6 +109,32 @@ def snapshot(home):
                 terminal=raw.get('clients', {}).get('claude', {}).get('attached') is True,
                 autostart=load('desktop_startup').enabled(home),
                 menu_delivery=delivery, key_status=key_status)
+
+
+def picker(home, client, change=None):
+    """Use the running Router's key-scoped view. Never follow redirects or send provider keys."""
+    if client not in DESTINATIONS:
+        raise ValueError('Unknown client')
+    service = load('service')
+    state = service._state.read(service._state.path(home))
+    if not state or type(state.get('port')) is not int or not isinstance(state.get('token'), str):
+        raise Notice('Check setup in Support, then try again.')
+    conn = http.client.HTTPConnection('127.0.0.1', state['port'], timeout=10)
+    try:
+        body = json.dumps(change) if change is not None else None
+        conn.request('POST' if change is not None else 'GET', '/picker/' + client, body,
+                     {'Authorization': 'Bearer ' + state['token'], 'Content-Type': 'application/json'})
+        with conn.getresponse() as reply:
+            if reply.status == 409:
+                raise Notice('The list changed. Reload it and check your choices.')
+            if reply.status == 503:
+                raise Notice('Router can’t read or save your choices. Check file access and free space. '
+                             'If a newer Router saved them, use that version.')
+            if reply.status != 200:
+                raise Notice('Couldn’t open the model list. Check setup in Support.')
+            return json.loads(reply.read(16 * 1024 * 1024))
+    finally:
+        conn.close()
 
 
 def _installer(home, flags, run):

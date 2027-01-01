@@ -19,6 +19,7 @@ from . import (errors, model_prompt_page, protocols, setup, sse, subscription_di
                transport)
 from .errors import InvalidSize, OversizeBusy
 from .runtime import VERSION
+from .picker import control as picker
 
 
 def send_json(handler, status, obj, headers=None):
@@ -167,20 +168,27 @@ def send_failed_stream(handler, err):
         handler.close_connection = True
 
 
+def local_control(handler, path, via_path, post=False):
+    if path.startswith('/picker/'):
+        return picker.serve(handler, path.removeprefix('/picker/'), via_path)
+    if path.startswith('/setup/'):
+        return setup.serve(handler, path.removeprefix('/setup/'), post)
+    if path.startswith('/model-prompt/'):
+        return model_prompt_page.handle_page(handler, path.removeprefix('/model-prompt/'), post)
+    return handler.error(errors.unsupported_route())
+
+
 def do_get(handler):
-    path, _ = handler.authorized_path()
+    path, via_path = handler.authorized_path()
     if path is None:
         return handler.error(errors.forbidden())
     path, _, query = path.partition('?')
     if path == '/models':
         return subscription_discovery.serve(handler, query)
-    if path.startswith('/setup/'):
-        return setup.serve(handler, path[len('/setup/'):], False)
+    if path.startswith(('/setup/', '/model-prompt/', '/picker/')):
+        return local_control(handler, path, via_path)
     if path == '/model-prompt':
         return model_prompt_page.handle_check(handler)
-    if path.startswith('/model-prompt/'):
-        return model_prompt_page.handle_page(
-            handler, path[len('/model-prompt/'):], False)
     if path == '/health':
         from . import availability as _availability
         from . import provider_defs as _defs
@@ -212,7 +220,7 @@ def do_get(handler):
                                                'fetched_at': bedrock_snap.get('fetched_at')})})
     if path == '/v1/models':
         listing = protocols.listing('GET', path,
-                                    handler.server.state.get('allowed_models'))
+                                    handler.server.state.get('allowed_models'), handler.server.credentials)
         return handler.send_json(200, listing)
     if handler.server.draining:
         return handler.drain_reject()

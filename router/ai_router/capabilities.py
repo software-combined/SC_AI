@@ -109,6 +109,11 @@ def _refuse_unlisted(slug, levels, effort):
 def catalogue_patch(slug):
     if slug not in EXTERNAL_MODELS:
         raise KeyError('Unknown external model: ' + slug)
+    return client_fields(slug)
+
+
+def client_fields(slug):
+    """Shared Codex fields for a registered model or a private Preview."""
     return {
         'multi_agent_version': MULTI_AGENT_VERSION,
         'multi_agent_reasoning_effort': None,

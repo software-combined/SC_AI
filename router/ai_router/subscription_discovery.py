@@ -7,7 +7,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import availability, catalogue, errors, provider_defs, subscription_catalogue
+from . import availability, catalogue, errors, model_policy, provider_defs, subscription_catalogue
+from .picker import selection
 from .key_store import _open_without_redirects
 from .transport import HOP_HEADERS
 
@@ -197,16 +198,10 @@ def serve(handler, query=''):
     try:
         rows = fetch_native(handler.headers, client_version,
                             server.state.get('token'))
-    except urllib.error.HTTPError as exc:
-        if exc.code in (401, 403):
+    except Exception as exc:
+        if isinstance(exc, urllib.error.HTTPError) and exc.code in (401, 403):
             _drop_scope(server, handler.headers)
             return handler.error(errors.subscription_auth_rejected())
-        fallback = _fallback_snapshot(server, identity)
-        if fallback is None:
-            return handler.error(errors.upstream_unavailable(
-                'The model list is temporarily unavailable. Try again shortly.'))
-        rows, roster = fallback
-    except Exception:
         fallback = _fallback_snapshot(server, identity)
         if fallback is None:
             return handler.error(errors.upstream_unavailable(
@@ -221,10 +216,14 @@ def serve(handler, query=''):
             preferences,
             [row['slug'] for row in rows])
     avail = availability.combined_ids()
+    credentials = getattr(server, 'credentials', None)
+    home = getattr(credentials, 'home', None)
     try:
+        allowed = model_policy.restrict_picker(home, server.state.get('allowed_models'))
+        custom = selection.projection(home, 'codex', allowed, availability.current, credentials)
         merged = catalogue.merge(
             {'models': []}, roster=roster, subscription_rows=rows,
-            allowed=server.state.get('allowed_models'),
+            allowed=allowed, custom=custom,
             include_twins=server.state.get('openai_mode', 'subscription') == 'none',
             available=avail)
     except (AttributeError, KeyError, TypeError, ValueError):

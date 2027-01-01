@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.7.44
+
+- Choose **Models** in Harnesses to customise Claude and Codex separately.
+  Keep the Crafted recommendations or search and tick the exact versions
+  available to your keys in Custom. Save without changing your connection.
+- Router hides unavailable models and keeps your Custom ticks until access returns.
+  Router checks the provider key, region and company policy before switching
+  Codex to an external model.
 
 ## 1.7.43
 
