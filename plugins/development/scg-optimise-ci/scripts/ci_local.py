@@ -37,7 +37,7 @@ SETTINGS = "ci-local.json"
 STATE = pathlib.Path.home() / ".local/state/ci-local"
 FIELDS = "number,title,state,isDraft,isCrossRepository,baseRefName,mergeable,headRefOid"
 SIGN_INS = re.compile("GH_|GITHUB_|AWS_|AZURE_|ARM_|GOOGLE_|CLOUDSDK_")
-PASSED_ON = {"PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "LC_CTYPE", "TERM", "TMPDIR", "TZ"}
+PASSED_ON = {"PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "LC_CTYPE", "TERM", "TZ"}
 
 
 class Refused(Exception):
@@ -178,11 +178,12 @@ def report(job, base, name, state):
                       f"which looks first and tests again only if no pass is there ({problem})") from None
 
 
-def clean(settings, empty):
+def clean(settings, empty, temp):
     """An environment without sign-ins. Programs that look for one find an empty place, or a key that opens nothing."""
     names = PASSED_ON | set(settings.get("keep", []))
     # Without a token here, gh would ask the key store of the computer for one.
     return {**{name: value for name, value in os.environ.items() if name in names}, "CI": "true",
+            "TMPDIR": temp, "TMP": temp, "TEMP": temp,
             "GH_CONFIG_DIR": empty, "GH_TOKEN": "removed", "GH_ENTERPRISE_TOKEN": "removed",
             "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "",
             "AWS_CONFIG_FILE": os.devnull, "AWS_SHARED_CREDENTIALS_FILE": os.devnull, "AZURE_CONFIG_DIR": empty,
@@ -220,21 +221,39 @@ def execute(job, settings, code, env):
     return "" if ended == 0 else "it needed too long" if late else f"it ended with code {ended}"
 
 
+def remove(record):
+    """Remove the box that this link names, and then the link. Until the box is gone, each new run tries again."""
+    box = os.readlink(record)
+    shutil.rmtree(box, ignore_errors=True)
+    try:
+        if os.path.lexists(box):  # tests can leave read-only folders, which cannot be emptied as they are
+            for *_, folder in os.fwalk(box):  # follows no link
+                os.fchmod(folder, 0o700)
+            shutil.rmtree(box)
+        record.unlink()
+    except OSError as problem:
+        print(f"Could not remove {box} ({problem}): the next run tries again", flush=True)
+
+
 def test(job):
     """Test, check everything again, and report. Only this function can lead to a pass."""
     base, settings = check(job)
     name = settings["check"]
     if shown(job, base, name, "success"):
         return "GitHub already has a pass for this commit, so nothing ran."
-    box = os.path.realpath(tempfile.mkdtemp(prefix="ci-local-"))
+    box = tempfile.mkdtemp(prefix="ci-")
+    record = STATE / f"{os.path.basename(box)}.box"
+    record.symlink_to(box)  # only this names a box as ours, also after a forced end
     try:
-        code, empty = os.path.join(box, "code"), os.path.join(box, "empty")
+        # Tests put sockets in the temporary folder "t", and macOS allows a socket only about 104 characters of path.
+        code, empty, temp = os.path.join(os.path.realpath(box), "code"), f"{box}/empty", f"{box}/t"
         os.mkdir(empty)
-        env = clean(settings, empty)
+        os.mkdir(temp)
+        env = clean(settings, empty, temp)
         fetch(job, base, settings, code, env)
         wrong = execute(job, settings, code, env)
     finally:
-        shutil.rmtree(box, ignore_errors=True)
+        remove(record)
     if check(job)[0] != base:
         raise Refused(f"{job['branch']} moved during the run: use `plan`, then run the commit that it names")
     with hold("switch.lock", fcntl.LOCK_EX):  # "off" waits for this, so nothing is reported after it returns
@@ -317,6 +336,8 @@ def work(args):
         # A background shell ignores these. The tests may need them, and this process must stop its tests.
         signal.signal(name, lambda *_: sys.exit(2))
     job = json.loads((STATE / f"{args.name}.json").read_text())
+    for record in STATE.glob("*.box"):  # no other run is active, so nobody needs these
+        remove(record)
     try:
         passed, text = True, test(job)
     except Refused as problem:
