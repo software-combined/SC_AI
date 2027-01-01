@@ -1,5 +1,18 @@
 # Changelog
 
+## scg-review 0.8.1 (2027-01-01)
+
+- Take the required checks from the repository's own CI configuration, and name each CI check that did
+  not run. The CI/CD reviewer compares both lists, so that a missed check shows before the push.
+- The CI/CD reviewer also asks if later small changes will need more test time.
+
+## scg-optimise-ci 0.5.1 (2027-01-01)
+
+- Checks: start the tests nearest to the change first, and make sure that a stopped run ends as a
+  failure. Keep line numbers out of generated files, so that a moved line starts no needless checks.
+- Affected checks: find the files that make a small change select everything, cut import loops, and
+  prove the choice once against the files that each test really loads.
+
 ## scg-optimise-ci 0.5.0 (2027-01-01)
 
 - New script `ci_local.py` and guide: run the tests of a pull request on a Mac or Linux computer you
