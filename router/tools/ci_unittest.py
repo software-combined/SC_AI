@@ -1,4 +1,4 @@
-"""Run the offline suite in one process or two bounded, isolated CI workers."""
+"""Run the offline suite in one process or bounded, isolated CI workers."""
 import argparse
 from collections import Counter
 import json
@@ -24,14 +24,21 @@ def leaves(suite, *, parallel=False):
         yield suite
 
 
-def partition(cases, worker, first_percent):
+def partition(cases, worker, percentages):
     boundaries = [i for i in range(1, len(cases))
                   if type(cases[i - 1]).__module__ != type(cases[i]).__module__]
-    if not boundaries:
-        raise ValueError('two workers require at least two module runs')
-    target = len(cases) * first_percent
-    cut = min(boundaries, key=lambda i: abs(100 * i - target))
-    return cases[:cut] if worker == 0 else cases[cut:]
+    if len(boundaries) < len(percentages):
+        raise ValueError('each worker needs at least one module run')
+    cuts = [0]
+    for index, percent in enumerate(percentages):
+        # Leave at least one whole module for each remaining worker.
+        available = len(boundaries) - len(percentages) + index + 1
+        target = len(cases) * percent
+        cut = min(boundaries[:available], key=lambda i: abs(100 * i - target))
+        cuts.append(cut)
+        boundaries = boundaries[boundaries.index(cut) + 1:]
+    cuts.append(len(cases))
+    return cases[cuts[worker]:cuts[worker + 1]]
 
 
 class RecordingResult(unittest.TextTestResult):
@@ -101,16 +108,17 @@ class RecordingRunner(unittest.TextTestRunner):
 
 
 class Program(unittest.TestProgram):
-    def __init__(self, args, worker, *, first_percent=50):
+    def __init__(self, args, worker, *, first_percent=50, workers=2):
         self.worker = worker
-        self.first_percent = first_percent
+        # The plugin tests after the midpoint start many subprocesses.
+        self.percentages = (35, 60, 75) if workers == 4 else (first_percent,)
         super().__init__(module=None, argv=['unittest', *args], exit=False,
                          testRunner=RecordingRunner)
 
     def runTests(self):
         cases = list(leaves(self.test, parallel=self.worker is not None))
         self.inventory = [test.id() for test in cases]
-        selected = cases if self.worker is None else partition(cases, self.worker, self.first_percent)
+        selected = cases if self.worker is None else partition(cases, self.worker, self.percentages)
         self.selected_cases = selected
         self.selected = [test.id() for test in selected]
         if self.worker is not None:
@@ -182,10 +190,11 @@ def run_workers(args):
         with tempfile.TemporaryDirectory(prefix='ci-unittest-') as temporary:
             root = Path(temporary)
             try:
-                for index in range(2):
+                for index in range(args.workers):
                     stream = (root / f'{index}.log').open('w+', encoding='utf-8')
                     streams.append(stream)
-                    command = [sys.executable, str(Path(__file__).resolve()), '--worker', str(index),
+                    command = [sys.executable, str(Path(__file__).resolve()),
+                               '--workers', str(args.workers), '--worker', str(index),
                                '--report', str(root / f'{index}.json'), '--', *args.tests]
                     processes.append(subprocess.Popen(command, stdout=stream, stderr=stream,
                                                       start_new_session=True))
@@ -203,12 +212,12 @@ def run_workers(args):
                     path = root / f'{index}.json'
                     if path.exists():
                         reports.append(json.loads(path.read_text(encoding='utf-8')))
-            complete = (not interrupted and len(reports) == 2
+            complete = (not interrupted and len(reports) == args.workers
                         and all(process.returncode == 0 for process in processes)
                         and all(report['complete'] for report in reports)
-                        and reports[0]['inventory'] == reports[1]['inventory']
-                        and Counter(item for report in reports for item in report['selected'])
-                        == Counter(reports[0]['inventory']))
+                        and all(report['inventory'] == reports[0]['inventory'] for report in reports)
+                        and [item for report in reports for item in report['selected']]
+                        == reports[0]['inventory'])
             return {'complete': complete, 'interrupted': interrupted,
                     'exit_codes': [process.returncode for process in processes],
                     'inventory': reports[0]['inventory'] if reports else [],
@@ -224,19 +233,21 @@ def run_workers(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--workers', type=int, choices=(1, 2), default=1)
-    parser.add_argument('--worker', type=int, choices=(0, 1), help=argparse.SUPPRESS)
+    parser.add_argument('--workers', type=int, choices=(1, 2, 4), default=1)
+    parser.add_argument('--worker', type=int, help='run one zero-based partition on this runner')
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('tests', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     if args.tests[:1] == ['--']:
         args.tests.pop(0)
-    if args.workers == 2 and os.name != 'posix':
-        parser.error('two workers require POSIX process groups')
-    if args.workers == 2:
+    if args.worker is not None and (args.workers == 1 or not 0 <= args.worker < args.workers):
+        parser.error('--worker must name a partition of --workers 2 or 4')
+    if args.workers > 1 and args.worker is None:
+        if os.name != 'posix':
+            parser.error('local parallel workers require POSIX process groups')
         report = run_workers(args)
     else:
-        report = Program(args.tests, args.worker).report()
+        report = Program(args.tests, args.worker, workers=args.workers).report()
     report.update({'python': sys.version, 'platform': sys.platform})
     write_report(args.report, report)
     print('CI unittest:', json.dumps({'complete': report['complete'], **report['summary']}))

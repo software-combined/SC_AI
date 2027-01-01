@@ -1,5 +1,4 @@
 """The bounded CI runner preserves cases and cannot hide failed workers."""
-import collections
 import json
 import os
 import runpy
@@ -38,7 +37,7 @@ class CiUnittestTests(unittest.TestCase):
     def report(self):
         return json.loads((self.root / 'report.json').read_text(encoding='utf-8'))
 
-    @unittest.skipUnless(os.name == 'posix', 'two CI workers use POSIX process groups')
+    @unittest.skipUnless(os.name == 'posix', 'CI workers use POSIX process groups')
     def test_duplicate_cases_fixtures_skips_and_subtests_match_one_worker(self):
         self.module('a', '''
 events = []
@@ -62,17 +61,45 @@ class B(unittest.TestCase):
     @unittest.skip('synthetic skip')
     def test_skip(self): pass
 ''')
+        for name in ('c', 'd'):
+            self.module(name, '''
+class Case(unittest.TestCase):
+    def test_pass(self): pass
+''')
         reports = []
-        for workers in (1, 2):
+        for workers in (1, 2, 4):
             run = self.run_suite(workers)
             self.assertEqual(run.returncode, 0, run.stderr + run.stdout)
             reports.append(self.report())
-        for key in ('inventory', 'cases', 'events'):
-            canonical = lambda rows: collections.Counter(json.dumps(r, sort_keys=True) for r in rows)
-            self.assertEqual(canonical(reports[0][key]), canonical(reports[1][key]))
-        self.assertEqual(len(reports[1]['cases']), 4)
-        self.assertEqual(reports[1]['summary']['skipped'], 1)
-        self.assertEqual(len(reports[1]['events']), 2)
+        for workers, report in zip((2, 4), reports[1:]):
+            self.assertEqual(len(report['workers']), workers)
+            for key in ('inventory', 'cases', 'events'):
+                self.assertEqual(reports[0][key], report[key])
+            self.assertEqual(len(report['cases']), 6)
+            self.assertEqual(report['summary']['skipped'], 1)
+            self.assertEqual(len(report['events']), 2)
+
+    @unittest.skipUnless(os.name == 'posix', 'workers use POSIX process groups')
+    def test_last_worker_cannot_hide_a_failure_or_a_different_discovery(self):
+        for name in ('a', 'b', 'c'):
+            self.module(name, 'class Case(unittest.TestCase):\n    def test_pass(self): pass\n')
+        self.module('d', 'class Case(unittest.TestCase):\n    def test_fail(self): self.fail("last")\n')
+        self.assertNotEqual(self.run_suite(4).returncode, 0)
+        self.assertFalse(self.report()['complete'])
+        # Same selected cases, but the last worker sees a different first module.
+        self.module('a', '''
+import sys
+class Case(unittest.TestCase):
+    if sys.argv[sys.argv.index('--worker') + 1] == '3':
+        def test_different(self): pass
+    else:
+        def test_pass(self): pass
+''')
+        self.module('d', 'class Case(unittest.TestCase):\n    def test_pass(self): pass\n')
+        self.assertNotEqual(self.run_suite(4).returncode, 0)
+        report = self.report()
+        self.assertEqual(report['exit_codes'], [0] * 4)
+        self.assertFalse(report['complete'])
 
     @unittest.skipUnless(os.name == 'posix', 'two CI workers use POSIX process groups')
     def test_failure_propagates_from_either_worker_in_either_completion_order(self):

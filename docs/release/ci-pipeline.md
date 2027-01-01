@@ -1,9 +1,10 @@
 # Router verification pipeline
 
-Main acceptance runs the full offline unit suite alongside native checks.
-The required `Test` job waits for all of them before running static checks.
-A failed or cancelled prerequisite fails that gate. Development keeps static
-checks, with local verification still required before each commit.
+The **Auto: verify pull requests and development** workflow runs static checks
+alongside the offline suite and native checks during main acceptance.
+The required `Test` job checks their results. Missing results, failures,
+cancellations and unexpected skips fail the gate. Development requires only
+the static checks. Local verification is still required before each commit.
 
 Main acceptance runs only on pull requests into `main`; a stable tag reuses
 that run (see [releasing](releasing.md)).
@@ -12,6 +13,24 @@ No push to a branch publishes a router release; publication requires a tag.
 
 The installer and desktop menu checks cover both Windows x64 and ARM64.
 The ARM64 release package is also built on a native Windows ARM64 runner.
+
+## Offline and hook tests
+
+Run `python3.14 -m unittest tests.test_ci_unittest tests.test_ci_pipeline`
+from `router/` to check the split and the gate. The
+[full run before the split](https://github.com/software-combined/SC_AI/actions/runs/53073330590)
+spent 266 and 361 seconds in two Ubuntu workers. The later plugin tests start
+many subprocesses. Four workers on the same runner now split discovery at
+the module boundaries nearest 35%, 60% and 75%. Their inventories must agree.
+Their selections must reproduce the original order, including duplicates.
+For a serial comparison, use `--workers 1` with the same selector and report.
+
+The shared HTTP test servers check for shutdown every 10 milliseconds.
+This shortens teardown without changing application behaviour or timeouts.
+The Windows hook tests spend most of their time starting Git and Python.
+Two runners split the same discovery at the module boundary nearest 50%.
+Ubuntu runs the entire hook suite. For a serial Windows comparison, remove
+both worker arguments and use one Windows entry in the hook matrix.
 
 ## macOS installer acceptance
 
@@ -94,9 +113,13 @@ three PowerShell steps afterwards. To restore the previous layout, revert
 the x64 matrix change with its workflow, tests and catalogue helper.
 
 For a full installer change, Windows ARM64 runs five jobs in parallel.
-The general job runs the remaining installer tests and PowerShell
-contracts. Four jobs cover ownership, restart, migration recovery and migration
-retry. Each uses its own runner, task names and child processes.
+The general job runs the remaining installer tests. Four jobs cover
+ownership, restart, migration recovery and migration retry. The shorter retry
+job runs the three PowerShell checks in sequence after its migration tests.
+Catalogue-only changes keep these checks on the catalogue job. To restore
+the previous placement, move the checks from retry to general in
+`tools/ci_scope.py` and update the matrix test in `tests/test_ci_pipeline.py`.
+Each job uses its own runner, task names and child processes.
 The migration and retry fixtures prepare the three independent tasks in
 parallel. Each task keeps its operation order. Setup waits for all workers
 before migration or cleanup. Independent state queries can overlap after
@@ -124,10 +147,10 @@ dialog. The live process-ID reuse check covers the macOS and Linux path.
 
 ## Why overlap these jobs
 
-The offline suite and the native checks consume no shared generated output,
-so they run together. This adds one Ubuntu job setup. It targets elapsed
-waiting time; it does not claim lower aggregate runner use or faster
-individual tests.
+The static checks, offline suite and native checks consume no shared
+generated output. Running them together leaves only the result check at the
+end. The additional Ubuntu gate and Windows hook runner each have a setup
+cost. Compare total runner time separately from elapsed time.
 
 ## Diagnostic source comparisons
 

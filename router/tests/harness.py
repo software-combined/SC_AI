@@ -68,7 +68,9 @@ def start_server(state, credentials=None):
     with loopback_dns.server_names():
         server = Router(state, credentials=(credentials if credentials is not None
                                             else StubCredentials('test-key')))
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    # shutdown() waits for the next poll. Keep the half-second production
+    # interval out of short-lived test servers without changing request timeouts.
+    threading.Thread(target=server.serve_forever, kwargs={'poll_interval': 0.01}, daemon=True).start()
     return server
 
 
