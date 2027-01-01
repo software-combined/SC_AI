@@ -70,8 +70,13 @@ Confirm the path and apply the relevant guides in read-only mode. Use only
 the assigned Git objects and supplied evidence. Never start jobs, run
 scripts, access live systems or edit files.
 
+First compare the checks that the reviewed tree's CI configuration runs on this
+change with the parent's verification record. Put each one without a result or
+a recorded reason under `Coverage gaps`, with its command and `file:line`, for
+the parent to run. It is a finding only if you can show that it will fail.
+
 Trace the change from trigger to final required result. Include indirect
-effects through tests, dependencies, build scripts and release inputs.
+effects through tests, imports, dependencies, build scripts and release inputs.
 If none apply, cite the paths checked and explain why. Stop there.
 
 - Compare the old and new work. Look for duplicate triggers, repeated setup
@@ -81,8 +86,11 @@ If none apply, cite the paths checked and explain why. Stop there.
 - For skips, caching or reuse, check the inputs and the full-run fallback.
   A missing, failed, skipped or stale result cannot prove a required pass.
   Route operational recovery to adversarial and documented controls to security.
+- Check if later small changes will need more test time: a wider trigger, a slow
+  new test or, where CI selects tests, a new import loop or a file that most code
+  now depends on. Report only proven growth, with its file and reason.
 - Cite the affected job and evidence. Use comparable measurements when
-  supplied. Otherwise describe the provable work added, leave savings
+  supplied. Otherwise describe the provable work added, leave time and savings
   unquantified and name a check to measure them. Suggest the smallest safe
   change. Apply the usual severity rules. Speculative savings and missing
   timing data alone never block.

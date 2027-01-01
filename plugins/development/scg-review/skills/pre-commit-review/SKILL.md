@@ -237,11 +237,11 @@ The scan checks the pinned Gitleaks binary (absolute path, version and SHA-256 i
 
 Run the required checks yourself, once, on the frozen tree. This comes after Pass 1 because Pass 1 edits the tree; an earlier run would describe a tree that no longer exists.
 
-- **Required:** documented pre-commit checks, targeted tests for changed behaviour, new or changed tests, and the typecheck, lint, build, contract and snapshot checks that normally gate the repo. Expect exit code 0 unless the repo documents stricter output.
+- **Required:** documented pre-commit checks, targeted tests for changed behaviour, new or changed tests, and the typecheck, lint, build, contract and snapshot checks that normally gate the repo. Take these from the CI configuration in the reviewed tree, not from memory. Expect exit code 0 unless the repo documents stricter output.
 - **Optional:** broad, slow, destructive, production-impacting or unrelated commands. Never run destructive or production-impacting commands without explicit approval.
 - If no required command exists, record a verification gap.
 
-Record the exact commands, their results and the reviewed tree id. Every lane receives this record and does not repeat the checks. A failed required check is `❌ Block`: fix the cause, re-freeze the tree, repeat the secret scan and rerun the affected checks.
+Record the exact commands, their results and the reviewed tree id. Name each check that CI runs on this change and you did not, with the reason. Every lane receives this record and does not repeat the checks. A failed required check is `❌ Block`: fix the cause, re-freeze the tree, repeat the secret scan and rerun the affected checks.
 
 Right before spawning reviewers, confirm `git write-tree` still prints the reviewed tree id. If it does not, isolate the change, recapture the scope, rescan and rerun the affected checks.
 
@@ -249,7 +249,7 @@ Right before spawning reviewers, confirm `git write-tree` still prints the revie
 
 Run correctness, quality, adversarial, security and CI/CD (`cicd`) after Pass 1 is finished and staged. Use independent contexts and the same frozen tree. Launch all five lanes together where capacity permits. Queue the rest as slots open. On retries, launch only the lanes selected in Step 9. Scheduling does not make a lane optional. Each lane owns one failure class in the [lane guide](../../references/lanes.md).
 
-Name the direct context for the assigned scope. Include relevant callers, tests, contracts, configuration and decisions. Include affected build and release definitions and any existing run measurements for CI/CD. Report unread material under coverage gaps.
+Name the direct context for the assigned scope. Include relevant callers, tests, contracts, configuration and decisions. Include the CI configuration, affected build and release definitions and any existing run measurements for CI/CD. Report unread material under coverage gaps.
 
 Collect recorded decisions and evidence before the brief. Include relevant design decisions, task notes, earlier adjudications for this commit and retained lane evidence. Lanes check these first and do not reopen a settled point without new evidence.
 
