@@ -280,6 +280,9 @@ def merge_file(path, client='codex', allowed=None, openai_mode=None,
         if scope(path.parent) != (allowed, available, source):
             raise ConcurrentChange('Picker access changed during installation.')
         replace_json(path, document, expected=before)
+        # A running release can publish between the comparison and the rename.
+        if scope(path.parent) != (allowed, available, source):
+            raise ConcurrentChange('Picker access changed during publication.')
     else:
         replace_json(path, document)
     return document

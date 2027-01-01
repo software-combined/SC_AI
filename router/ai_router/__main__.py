@@ -46,6 +46,7 @@ def main():
     log_event('router_started', version=VERSION, port=state['port'],
               external_models=len(external_slugs()), openrouter_region=region)
     server = Router(state, fileno=activation.inherited_listener())
+    allowed = state.get('allowed_models')
     # Key-filtered availability behind `/models/user`: startup restore,
     # one immediate refresh, then every five minutes. Temporary failures
     # keep the last good snapshot; auth rejection clears it. Subscription
@@ -69,14 +70,14 @@ def main():
             availability.restore(ROUTER_HOME, defn.id, key,
                                  _provider_region(state, defn.id))
             availability.refresh(defn.id, host, key, ROUTER_HOME,
-                                 _provider_region(state, defn.id))
+                                 _provider_region(state, defn.id), allowed=allowed)
         availability.start(
             defn.id,
             lambda pid=defn.id: provider_defs.host_for(
                 pid, _provider_region(server.state, pid)),
             lambda pid=defn.id: server.credentials.key_for(pid),
             ROUTER_HOME,
-            lambda pid=defn.id: _provider_region(server.state, pid))
+            lambda pid=defn.id: _provider_region(server.state, pid), allowed=allowed)
     signal.signal(signal.SIGTERM, lambda signum, frame: _start_drain_thread(server))
     server.serve_forever()
 

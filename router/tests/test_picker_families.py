@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from ai_router import (availability, catalogue, codex_route, model_prompt, model_refresh, registry,
-                       snapshot_store, state)
+                       routed_models, snapshot_store, state)
 from tests.harness import tmp_home
 from tests.test_availability import _Resp, _ok
 from tests.test_model_refresh import _row
@@ -29,8 +29,9 @@ class SavedFamilyTests(unittest.TestCase):
         self.live = self.path.read_bytes()
         self.cold()
 
-    def publish(self, version):
+    def publish(self, version, context=450000):
         rows = [{'id': PIN}, *family(GROK, 'x-ai/grok-' + version, 'SpaceXAI: Grok ' + version)]
+        rows[-1]['context_length'] = context
         blob = json.dumps({'data': rows}).encode()
         availability.refresh('openrouter', 'provider.invalid', 'fixture', self.home,
                              _urlopen=lambda *a, **k: _Resp(200, blob))
@@ -92,6 +93,28 @@ print(codex_route.ready(sys.argv[1]), registry.by_slug(sys.argv[2]) is None)
         file.write_text(json.dumps(cache))
         self.assertFalse(codex_route.ready(self.home))
         self.assertEqual([m['slug'] for m in catalogue.seed_installed(self.path)['models']], [PIN])
+
+    def test_switch_waits_for_the_external_file_to_catch_up_with_the_family(self):
+        state.path(self.home).write_text(json.dumps({'openai_mode': 'subscription', 'openai_models': []}))
+        for version, context in [('5.1', 450000), ('5.1', 32000)]:
+            with mock.patch.object(routed_models, 'sync', side_effect=OSError('busy')):
+                self.publish(version, context)
+            self.assertFalse(codex_route.ready(self.home))
+            self.cold()
+            self.assertFalse(codex_route.ready(self.home))
+            with mock.patch.object(catalogue, 'merge_file', side_effect=OSError('busy')):
+                self.publish(version, context)
+            self.assertTrue(codex_route.ready(self.home))
+            self.cold()
+            self.assertTrue(codex_route.ready(self.home))
+
+    def test_switch_ignores_unrelated_catalogue_text_and_order(self):
+        path = self.home / routed_models.NAME
+        doc = json.loads(path.read_bytes())
+        row, = doc['models']
+        row.update(priority=999, model_messages={'instructions_template': 'One client only'})
+        path.write_text(json.dumps(doc))
+        self.assertTrue(codex_route.ready(self.home))
 
     def test_same_alias_new_version_invalidates_an_install_in_progress(self):
         first = snapshot_store.path(self.home).read_bytes()

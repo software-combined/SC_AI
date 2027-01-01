@@ -7,7 +7,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import availability, catalogue, errors, provider_defs, subscription_catalogue
+from . import availability, catalogue, errors, model_policy, provider_defs, subscription_catalogue
 from .key_store import _open_without_redirects
 from .transport import HOP_HEADERS
 
@@ -221,10 +221,11 @@ def serve(handler, query=''):
             preferences,
             [row['slug'] for row in rows])
     avail = availability.combined_ids()
+    home = getattr(getattr(server, 'credentials', None), 'home', None)
     try:
         merged = catalogue.merge(
             {'models': []}, roster=roster, subscription_rows=rows,
-            allowed=server.state.get('allowed_models'),
+            allowed=model_policy.restrict_picker(home, server.state.get('allowed_models')),
             include_twins=server.state.get('openai_mode', 'subscription') == 'none',
             available=avail)
     except (AttributeError, KeyError, TypeError, ValueError):

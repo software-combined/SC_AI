@@ -24,9 +24,10 @@ routed-only list (`routed_models`). The check lives here rather than beside
 the list's writer because the availability sync imports that writer, and the
 check reads availability back: side by side they would import each other.
 """
-from . import (availability, codex_helpers, errors, local_services, model_policy,
+from . import (availability, catalogue, codex_helpers, errors, local_services, model_policy,
                provider_defs, registry, routed_models, subscription_roster)
 from .clients import visible_for
+from .model_metadata import FAMILIES
 
 HEADER = codex_helpers.ROUTE_HEADER
 
@@ -78,6 +79,17 @@ def refuse(path, payload, context, twin=None):
                   f'switched Codex route: {context.slug}, twin {row.slug if row else None}')
 
 
+def _family_current(row, model):
+    """A family can keep its ID while its version or capabilities change."""
+    projected = catalogue.external_entry(model, instructions='')
+    for window in (row.get('context_window'), row.get('max_context_window')):
+        if type(window) is not int or not 0 < window <= model.context_window:
+            return False
+    return all(row.get(key) == projected[key] for key in (
+        'display_name', 'input_modalities', 'supported_reasoning_levels', 'default_reasoning_level',
+        'apply_patch_tool_type', 'default_reasoning_summary', 'experimental_supported_tools'))
+
+
 def ready(home):
     """True when the routed-only list has choices the current key and policy allow.
 
@@ -89,7 +101,8 @@ def ready(home):
     if not allowed:
         return False
     allowed = model_policy.restrict_picker(home, allowed)
-    allowed = {row.slug for row in (source or registry.MODELS) if row.slug in allowed and visible_for(row, 'codex')}
+    current = {row.slug: row for row in (source or registry.MODELS)
+               if row.slug in allowed and visible_for(row, 'codex')}
     listed = routed_models.rows(home)
     if not any(row.get('visibility') == 'list' for row in listed):
         return False
@@ -97,6 +110,7 @@ def ready(home):
         return False
     slugs = {row['slug'] for row in listed}
     return len(slugs) == len(listed) and all(
-        codex_helpers.served_slug(row) in allowed
+        codex_helpers.served_slug(row) in current
+        and (row['slug'] not in FAMILIES or _family_current(row, current[row['slug']]))
         and (row.get('slug') not in codex_helpers.ALIASES
              or not codex_helpers.LUNA_CHOICES.isdisjoint(slugs)) for row in listed)

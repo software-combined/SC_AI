@@ -15,7 +15,6 @@ import sys
 import time
 from contextlib import nullcontext
 from http.client import HTTPException
-from pathlib import Path
 from urllib.parse import parse_qsl
 
 from . import atomic_write, key_prompt, key_store, provider_defs, setup_page, state as state_mod
@@ -257,32 +256,28 @@ def _finish_setup(state, home, mode=None, claude_mode=None):
             doc['anthropic_mode'] = claude_mode
 
     try:
-        from . import catalogue
         doc = state_mod.read(state_mod.path(home))
         if doc is None:
             return False
         from . import availability as _availability
         from . import provider_defs as _defs
+        allowed = state.get('allowed_models') if isinstance(state, dict) else None
         # A fresh key changes what its provider allows: refresh every
         # provider whose key now resolves, so a provider that was keyless
         # at startup joins availability without a service restart.
-        _refreshed = False
         for _defn in _defs.external_defs():
+            _ticket = _availability.begin_refresh(_defn.id)
             _key = _availability.current_key(home, _defn.id)
             _region = (_availability.current_bedrock_region(home)
                        if _defn.regional
                        else _availability.current_region(home))
             _host = _defs.host_for(_defn.id, _region)
-            if _key and _host:
-                _refreshed = (_availability.refresh(
-                    _defn.id, _host, _key, home, _region) is not None
-                    or _refreshed)
-        # No successful refresh: keep today's file rather than hiding
-        # every row behind an empty set.
-        _avail = _availability.combined_ids() if _refreshed else None
-        catalogue.merge_file(Path(home) / 'mixed-models.json',
-                             openai_mode=mode or doc.get('openai_mode', 'subscription'),
-                             available=_avail)
+            if not _key:
+                _availability.key_missing(home, _defn.id, _ticket, allowed=allowed)
+            elif _host:
+                _availability.refresh(_defn.id, _host, _key, home, _region, ticket=_ticket, allowed=allowed)
+        if not _availability.sync_catalogue(home, mode or doc.get('openai_mode', 'subscription'), allowed=allowed):
+            return False
         if _update_state(home, finish) is None:
             return False
     except (OSError, ValueError):

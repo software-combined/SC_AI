@@ -1,4 +1,4 @@
-"""Publish the routed-only Codex list beside the mixed list.
+"""Publish the mixed Codex list and the routed-only list beside it.
 
 Switch Codex uses `routed-models.json` on external-only connections.
 Both files use the same provider results and company policy. When access
@@ -10,9 +10,26 @@ back to the first chat model. Only recognised helpers use the external alias.
 import json
 from pathlib import Path
 
-from . import catalogue, codex_helpers
+from . import catalogue, codex_helpers, model_policy
 from .atomic_write import replace_json
 from .availability_scope import ROUTED_NAME as NAME
+from .events import log_event
+
+
+def refresh_files(home, available, openai_mode=None, *, allowed=None):
+    """Give each file a chance to drop stale models even if the other write fails."""
+    # The running service cannot route a newly granted model until its next start.
+    allowed = model_policy.restrict_picker(home, allowed)
+    try:
+        sync(home, available, allowed)
+    except Exception:  # noqa: BLE001 - an independent mixed write must still run
+        log_event('models_catalogue_sync_failed', catalogue='routed')
+        routed_ok = False
+    else:
+        routed_ok = True
+    catalogue.merge_file(Path(home) / 'mixed-models.json', openai_mode=openai_mode,
+                         available=available, allowed=allowed)
+    return routed_ok
 
 
 def sync(home, available, allowed):

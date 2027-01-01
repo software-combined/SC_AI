@@ -34,6 +34,9 @@ LOG = logging.getLogger('codex_router')
 REFRESH_INTERVAL_S = 300
 
 _LOCK = threading.Lock()
+catalogue_lock = threading.RLock()
+_RETRY_HOME = None
+_LATEST = {}
 _SNAPSHOTS = {}
 # Providers that have held a snapshot in this process. Once one has, a
 # cleared snapshot means "show nothing of that provider", not "no gate".
@@ -171,67 +174,99 @@ def combined_ids():
     return frozenset(ids)
 
 
-def refresh(provider_id, host, key, home, region='global', _urlopen=None):
-    """Keep the last good list only for the same provider, key and region."""
-    fingerprint = key_fingerprint(key)
+def begin_refresh(provider_id):
+    """Order overlapping setup and timer passes before they look up the key."""
+    ticket = object()
+    with catalogue_lock:
+        _LATEST[provider_id] = ticket
+    return ticket
+
+
+def _clear(home, provider_id):
+    with _LOCK:
+        _SNAPSHOTS.pop(provider_id, None)
+        _HAD_SNAPSHOT.add(provider_id)
+        if provider_id == provider_defs.OPENROUTER.id:
+            apply_models(registry.MODELS, {})
+    # Before the first routed write, keep a non-matching cache so a restart remembers the denial.
+    if (Path(home) / routed_models.NAME).is_file() or not snapshot_store.write(home, provider_id, '', '', ()):
+        snapshot_store.clear(home, provider_id)
+
+
+def key_missing(home, provider_id, ticket, *, allowed=None):
+    """Forget earlier results without gating other providers on a first install."""
+    with catalogue_lock:
+        if _LATEST.get(provider_id) is not ticket:
+            return
+        with _LOCK:
+            initial = provider_id not in _HAD_SNAPSHOT
+        known_home = (initial and provider_id == provider_defs.DEFAULT_EXTERNAL
+                      and availability_scope.previously_filtered(home, provider_id))
+        if known_home or current(provider_id) is not None or snapshot_store.path(home, provider_id).is_file():
+            _clear(home, provider_id)
+        elif _RETRY_HOME != home:
+            return
+        sync_catalogue(home, allowed=allowed)
+
+
+def refresh(provider_id, host, key, home, region='global', _urlopen=None, *, ticket=None, allowed=None):
+    """One availability pass for one provider; never raises.
+
+    Return this provider's snapshot or None. Temporary failures retain
+    only a matching key and region. Rejection clears just this provider.
+    """
+    ticket = ticket or begin_refresh(provider_id)
+    with catalogue_lock:
+        if _LATEST.get(provider_id) is not ticket:
+            return None
     try:
         _status, doc, rejected = fetch(provider_id, host, key, _urlopen)
-        if not rejected:
-            ids = _slugs_for(provider_id, validate(doc))
-            targets = model_families.targets(doc['data']) if provider_id == provider_defs.OPENROUTER.id else {}
+        ids = None if rejected else _slugs_for(provider_id, validate(doc))
+        rows = [] if rejected else doc['data']
+        targets = model_families.targets(rows) if provider_id == provider_defs.OPENROUTER.id else {}
     except Exception as exc:  # noqa: BLE001 - any fetch failure keeps current
         LOG.info(json.dumps({'event': 'models_availability_failed',
                              'provider': provider_id,
                              'reason': exc.__class__.__name__}))
-        dropped = False
-        with _LOCK:
-            snap = _SNAPSHOTS.get(provider_id)
-            if snap is not None and not availability_scope.matches(snap, key, region):
-                _SNAPSHOTS.pop(provider_id, None)
-                _HAD_SNAPSHOT.add(provider_id)
-                if provider_id == provider_defs.OPENROUTER.id:
-                    apply_models(registry.MODELS, {})
-                dropped = True
-        if dropped:
-            snapshot_store.clear(home, provider_id)
-            sync_catalogue(home)
+        ids, rejected, targets = None, False, {}
+    with catalogue_lock:
+        if _LATEST.get(provider_id) is not ticket:
+            return None
+        _publish(home, provider_id, key_fingerprint(key), region, ids, rejected, targets)
+        sync_catalogue(home, allowed=allowed)
         return current(provider_id)
+
+
+def _publish(home, provider_id, fingerprint, region, ids, rejected, targets):
+    """Keep the live result and its cache in the same order as the picker writes."""
     if rejected:
-        with _LOCK:
-            _SNAPSHOTS.pop(provider_id, None)
-            _HAD_SNAPSHOT.add(provider_id)
-            if provider_id == provider_defs.OPENROUTER.id:
-                apply_models(registry.MODELS, {})
-        snapshot_store.clear(home, provider_id)
-        sync_catalogue(home)
+        _clear(home, provider_id)
         LOG.info(json.dumps({'event': 'models_availability_cleared',
                              'provider': provider_id, 'reason': 'auth_rejected'}))
-        return None
+        return
+    if ids is None:
+        snap = current(provider_id)
+        if snap and (snap['key'] != fingerprint or snap['region'] != region):
+            _clear(home, provider_id)
+        return
     snap = _install({'provider': provider_id, 'key': fingerprint, 'region': region,
                      'models': ids, 'targets': targets, 'fetched_at': time.time()})
     if not snapshot_store.write(home, provider_id, fingerprint, region, snap['models'], targets):
         snapshot_store.clear(home, provider_id)
-    sync_catalogue(home)
-    return dict(snap)
 
 
-def sync_catalogue(home):
-    """Re-merge the picker catalogues against the combined provider gate.
-
-    The combined set is the union of provider snapshots; None preserves
-    today's files. Never raises: a catalogue write failure must not
-    break a refresh loop.
-    """
-    try:
-        from . import catalogue as _catalogue
-        from . import model_policy as _policy
-        available = combined_ids()
-        _portco, _department, _allowed = _policy.load(home)
-        _catalogue.merge_file(Path(home) / 'mixed-models.json',
-                              allowed=_allowed, available=available)
-        routed_models.sync(home, available, _allowed)  # Switch Codex's picker file
-    except Exception:  # noqa: BLE001 - picker sync must never break refresh
-        LOG.info(json.dumps({'event': 'models_catalogue_sync_failed'}))
+def sync_catalogue(home, openai_mode=None, *, allowed=None):
+    """Serialize the read and both file writes, without blocking request readers."""
+    global _RETRY_HOME
+    with catalogue_lock:
+        try:
+            synced = routed_models.refresh_files(home, combined_ids(), openai_mode, allowed=allowed)
+        except Exception:  # noqa: BLE001 - catalogue trouble must not stop the worker
+            LOG.info(json.dumps({'event': 'models_catalogue_sync_failed'}))
+            synced = False
+        # After the last key disappears, no further provider response can repair a failed write.
+        _RETRY_HOME = None if synced else home
+        return synced
 
 
 def restore(home, provider_id, key, region='global'):
@@ -274,14 +309,15 @@ def _effective(home, key, region, provider_id, rows=None):
     return availability_scope.saved_scope(home, key, region, provider_id, rows)
 
 
-def start(provider_id, host_fn, key_fn, home, region_fn=None, _urlopen=None):
+def start(provider_id, host_fn, key_fn, home, region_fn=None, _urlopen=None, *, allowed=None):
     """Refresh every five minutes. Check locally for the first optional key sooner."""
     try:
         key = key_fn()
     except (LookupError, PermissionError, ValueError, OSError):
         key = None
-    # __main__ already restored the cache before the first live refresh.
-    # Reading it again here could replace newer results after a failed write.
+    # Startup already restored the cache before the first live refresh.
+    if not key:
+        key_missing(home, provider_id, begin_refresh(provider_id), allowed=allowed)
 
     def loop():
         definition = provider_defs.get(provider_id)
@@ -290,23 +326,21 @@ def start(provider_id, host_fn, key_fn, home, region_fn=None, _urlopen=None):
         while True:
             # Watch for a first local key without making any network requests.
             time.sleep(5 if waiting else REFRESH_INTERVAL_S)
+            ticket = begin_refresh(provider_id)
             try:
                 live_key = key_fn()
             except (LookupError, PermissionError, ValueError, OSError):
                 live_key = None
             waiting = optional and not live_key
             if not live_key:
-                if optional and current(provider_id) is not None:
-                    with _LOCK:
-                        _SNAPSHOTS.pop(provider_id, None)
-                    snapshot_store.clear(home, provider_id)
-                    sync_catalogue(home)
+                key_missing(home, provider_id, ticket, allowed=allowed)
                 continue
             live_host, live_region = host_fn(), (
                 region_fn() if region_fn is not None else 'global')
             if not live_host:
                 continue
-            refresh(provider_id, live_host, live_key, home, live_region, _urlopen)
+            refresh(provider_id, live_host, live_key, home, live_region, _urlopen,
+                    ticket=ticket, allowed=allowed)
 
     thread = threading.Thread(target=loop, daemon=True,
                               name='model-availability-' + provider_id)
