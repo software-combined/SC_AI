@@ -16,10 +16,36 @@ running programs, scheduled jobs or saved integrations. A later install
 rechecks those copies. Cleanup skips pending recovery and leaves your
 settings, keys and logs alone.
 
+## Provider model lists
+
+Router refreshes the provider lists on startup, after key setup and every five
+minutes. It stores each list in a private `models-availability` file in the
+Router home. Each file contains a key fingerprint, region, timestamp, known
+model IDs and limited chat metadata. Router keeps only the model ID, name,
+context size, output limit, input types and protocols for Custom. It discards
+other provider fields. An authentication rejection clears that provider's list.
+A temporary outage can reuse a list for the same key and region.
+
 The OpenRouter availability snapshot (`models-availability.json`) also holds
 the resolved family targets for that key and region. It stores each target's
 ID, name, token limits, input types and reasoning levels. Older snapshots
 have no targets. Router uses the exact release entries until it can refresh.
+
+## Personal model choices
+
+Router saves picks separately in `picker-claude.json` and `picker-codex.json`
+in the Router home. Each private file contains the Custom setting and model
+identifiers derived from the provider and exact model ID. It contains no key,
+account details or chat content. A missing file means Crafted. A damaged file
+keeps external choices hidden until the user saves a replacement. Returning
+to Crafted preserves the last Custom selection.
+
+Router can replace malformed choices when you save. It leaves linked,
+unreadable or oversized files (over 1 MiB) untouched and hides Custom choices.
+It also protects files with unfamiliar fields. Open them with the Router
+version that saved them.
+Check permissions and free space. If necessary, move the affected picker file
+to a private backup, then reopen Models to start again with Crafted.
 
 ## Saved Codex lists
 

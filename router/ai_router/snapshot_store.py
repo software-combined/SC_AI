@@ -14,6 +14,7 @@ from pathlib import Path
 from . import provider_defs
 from .atomic_write import replace_json
 from .events import log_event
+from .picker import offers
 
 SNAPSHOT_NAME = 'models-availability.json'
 
@@ -45,15 +46,17 @@ def read(home, provider_id=None):
     if not isinstance(targets, dict) or not math.isfinite(fetched):
         return None
     return {'targets': targets, 'key': doc['key'], 'region': doc['region'],
-            'models': frozenset(doc['models']), 'fetched_at': fetched}
+            'models': frozenset(doc['models']), 'fetched_at': fetched,
+            'offers': offers.parse(doc.get('offers'))}
 
 
-def write(home, provider_id, fingerprint, region, ids, targets=None):
+def write(home, provider_id, fingerprint, region, ids, targets=None, choices=()):
     """Persist one provider snapshot; False when the home is unwritable."""
     try:
         replace_json(path(home, provider_id),
                      {'key': fingerprint, 'region': region,
-                      'targets': targets or {}, 'models': sorted(ids), 'fetched_at': time.time()})
+                      'targets': targets or {}, 'models': sorted(ids), 'fetched_at': time.time(),
+                      'offers': [vars(item) for item in choices]})
     except OSError:
         return False
     return True

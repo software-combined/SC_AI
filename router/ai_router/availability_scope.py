@@ -60,6 +60,14 @@ def owned_ids(provider_id, snapshot, models=None):
                      if row.provider == provider_id and row.slug in snapshot['models'])
 
 
+def saved_families(rows, snapshot):
+    """Apply only validated OpenRouter targets from a matching snapshot."""
+    if not snapshot or not snapshot.get('targets'):
+        return rows
+    bindings = {k: v for k, v in snapshot['targets'].items() if k in snapshot['models']}
+    return model_families.resolve(rows, bindings)
+
+
 def saved_scope(home, key, region, provider_id, rows=None):
     """Cold starts need the validated family rows as well as their IDs."""
     snapshot = snapshot_store.read(home, provider_id)
@@ -67,9 +75,8 @@ def saved_scope(home, key, region, provider_id, rows=None):
         return (frozenset() if previously_filtered(home, provider_id) else None), None
     if rows is None:
         rows = model_feed.installed(home)
-    if provider_id == provider_defs.OPENROUTER.id and snapshot.get('targets'):
-        bindings = {k: v for k, v in snapshot['targets'].items() if k in snapshot['models']}
-        rows = model_families.resolve(rows, bindings)
+    if provider_id == provider_defs.OPENROUTER.id:
+        rows = saved_families(rows, snapshot)
     return owned_ids(provider_id, snapshot, rows), rows
 
 

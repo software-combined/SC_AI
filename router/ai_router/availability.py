@@ -15,6 +15,7 @@ region it was fetched with:
 
 An approved OpenRouter family also needs a concrete target in the same
 key's list. Exact routes remain available independently of picker choices.
+Custom chat metadata stays separate from the shared registry.
 """
 import json
 import logging
@@ -26,6 +27,7 @@ from pathlib import Path
 
 from . import (availability_scope, capabilities, catalogue, key_store, model_families,
                provider_defs, registry, routed_models, snapshot_store)
+from .picker import offers
 from .model_metadata import FAMILIES
 from .availability_scope import (current_bedrock_region as current_bedrock_region, current_key as current_key,
                                  current_region as current_region, key_fingerprint)
@@ -224,20 +226,21 @@ def refresh(provider_id, host, key, home, region='global', _urlopen=None, *, tic
         ids = None if rejected else _slugs_for(provider_id, validate(doc))
         rows = [] if rejected else doc['data']
         targets = model_families.targets(rows) if provider_id == provider_defs.OPENROUTER.id else {}
+        choices = offers.parse(rows)
     except Exception as exc:  # noqa: BLE001 - any fetch failure keeps current
         LOG.info(json.dumps({'event': 'models_availability_failed',
                              'provider': provider_id,
                              'reason': exc.__class__.__name__}))
-        ids, rejected, targets = None, False, {}
+        ids, rejected, choices, targets = None, False, (), {}
     with catalogue_lock:
         if _LATEST.get(provider_id) is not ticket:
             return None
-        _publish(home, provider_id, key_fingerprint(key), region, ids, rejected, targets)
+        _publish(home, provider_id, key_fingerprint(key), region, ids, rejected, choices, targets)
         sync_catalogue(home, allowed=allowed)
         return current(provider_id)
 
 
-def _publish(home, provider_id, fingerprint, region, ids, rejected, targets):
+def _publish(home, provider_id, fingerprint, region, ids, rejected, choices, targets):
     """Keep the live result and its cache in the same order as the picker writes."""
     if rejected:
         _clear(home, provider_id)
@@ -250,8 +253,8 @@ def _publish(home, provider_id, fingerprint, region, ids, rejected, targets):
             _clear(home, provider_id)
         return
     snap = _install({'provider': provider_id, 'key': fingerprint, 'region': region,
-                     'models': ids, 'targets': targets, 'fetched_at': time.time()})
-    if not snapshot_store.write(home, provider_id, fingerprint, region, snap['models'], targets):
+                     'models': ids, 'offers': choices, 'targets': targets, 'fetched_at': time.time()})
+    if not snapshot_store.write(home, provider_id, fingerprint, region, snap['models'], targets, choices):
         snapshot_store.clear(home, provider_id)
 
 
