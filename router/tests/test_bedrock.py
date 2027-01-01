@@ -125,7 +125,7 @@ class BedrockRouteTests(unittest.TestCase):
 class BedrockStartupTests(unittest.TestCase):
     def test_keyless_boot_starts_the_provider_workers(self):
         from ai_router import __main__ as main
-        state = {'port': 0}
+        state = {'port': 0, 'allowed_models': []}
         server = mock.Mock(state=state)
         server.credentials.key_for.return_value = None
         with mock.patch.object(main, 'configure_logging'), \
@@ -141,6 +141,8 @@ class BedrockStartupTests(unittest.TestCase):
             main.main()
         self.assertEqual({call.args[0] for call in start.call_args_list},
                          {'openrouter', 'bedrock', 'refuseless'})
+        for call in start.call_args_list:
+            self.assertEqual(call.kwargs['allowed'], [])
         refresh.assert_not_called()
 
     def test_worker_refreshes_after_its_first_key_is_saved(self):
@@ -153,13 +155,13 @@ class BedrockStartupTests(unittest.TestCase):
                 mock.patch.object(availability, 'restore') as restore, \
                 mock.patch.object(availability, 'refresh') as refresh:
             worker = availability.start('bedrock', lambda: MANTLE, key,
-                                        home, lambda: 'us-east-1', opener)
+                                        home, lambda: 'us-east-1', opener, allowed=[])
             self.assertIsNotNone(worker)
             restore.assert_not_called()
             with self.assertRaises(StopIteration):
                 thread.call_args.kwargs['target']()
             refresh.assert_called_once_with(
-                'bedrock', MANTLE, 'new-key', home, 'us-east-1', opener)
+                'bedrock', MANTLE, 'new-key', home, 'us-east-1', opener, ticket=mock.ANY, allowed=[])
 
 
 class BedrockSetupTests(unittest.TestCase):
@@ -177,7 +179,7 @@ class BedrockSetupTests(unittest.TestCase):
                            side_effect=lambda home, pid=None: (
                                'bedrock-key' if pid == 'bedrock' else None)), \
                 mock.patch('ai_router.availability.refresh',
-                           side_effect=lambda pid, host, key, home, region:
+                           side_effect=lambda pid, host, key, home, region, ticket, allowed:
                            refreshed.append((pid, host, region)) or
                            {'provider': pid, 'models': frozenset()}):
             self.assertTrue(setup_mod._finish_setup(state, home))

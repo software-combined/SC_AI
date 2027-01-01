@@ -117,9 +117,14 @@ def harnesses(ui, facts):
                 ui.button(controls, 'Open ' + label, name + '.open', primary=True)
                 if len(choices) > 1:
                     ui.button(controls, 'Change connection', 'app.' + name)
+            ui.button(controls, 'Models', 'app.models_' + name)
             ui.button(controls, 'Remove connection', name + '.disconnect')
+            ui.wrap(controls, 1)
         if (desktop and not client) or (cli and not terminal_enabled):
-            ui.button(ui.group(panel, gap=3), 'Connect ' + label, name + '.connect', primary=True)
+            actions = ui.group(panel, gap=3)
+            ui.button(actions, 'Connect ' + label, name + '.connect', primary=True)
+            if not (client or terminal_enabled):
+                ui.button(actions, 'Models', 'app.models_' + name)
 
 
 def providers(ui, facts, adding):
@@ -272,6 +277,8 @@ def about(ui, facts, checked):
 def render(ui, facts, page, checked):
     if page == 'Harnesses':
         harnesses(ui, facts)
+    elif page in ('Codex models', 'Claude models'):
+        load('desktop_picker').render(ui, facts, 'codex' if page == 'Codex models' else 'claude')
     elif page in ('Providers', 'add'):
         providers(ui, facts, page == 'add')
     elif page == 'Services':

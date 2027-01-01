@@ -1,4 +1,5 @@
 """The check runner splits work evenly, and every machine runs its share."""
+import itertools
 import json
 import os
 from pathlib import Path
@@ -36,7 +37,10 @@ class SplitTests(CheckRunnerCase):
         plan = self.tool('plan', '--setup', 5)[1]
         self.assertRegex(plan, r'\n +1 +24 +29 +29\n +2 +12 +22 +39\n +3 +9 +19 +44\nUse 3 parts, .* 66% of the wait')
         self.assertIn('Keep one part', self.tool('plan', '--setup', 60)[1])
-        self.gate(0, 1, 2, of=3)
+        # The report says 0.5 s per file. Keep command time below it on slow hosts too.
+        with mock.patch.object(ci_checks, 'time', wraps=ci_checks.time) as clock:
+            clock.monotonic.side_effect = itertools.count(step=0.1)
+            self.gate(0, 1, 2, of=3)
         self.assertIn('Saved the times of 6 checks', self.tool('gate', '--results', self.results, '--learn')[1])
         learned = json.loads(Path('ci-times.json').read_text())
         self.assertEqual(learned['seconds'], dict.fromkeys(seconds, 0.5))
@@ -51,6 +55,15 @@ class SplitTests(CheckRunnerCase):
         checks = ci_checks.Checks(mock.Mock(config='ci-checks.json', suites=None))
         part = checks.split(4, checks.cost)[1]
         self.assertEqual(part['checks'], list(checks.all)[20:40], 'short neighbours stay together')
+
+    def test_time_outside_the_report_is_shared_between_files(self):
+        files = ['a/x_test.txt', 'b/x_test.txt']
+        self.commit(dict.fromkeys(files, 'pass'))
+        checks = ci_checks.Checks(mock.Mock(config='ci-checks.json', suites=None))
+        with mock.patch.object(ci_checks, 'time', wraps=ci_checks.time) as clock:
+            clock.monotonic.side_effect = (0, 1.204)
+            results = ci_checks.execute(checks, UNIT, files)
+        self.assertEqual(results, {f'unit:{file}': ['', 0, 1, 0.602] for file in files})
 
     def test_a_part_needs_at_least_the_time_of_its_longest_check(self):
         """Four files at once take 80 seconds of work to 20, but a file of 40 seconds still needs its 40."""

@@ -2,7 +2,8 @@
 import re
 from dataclasses import replace
 
-from . import capabilities, catalogue, provider_defs, registry
+from . import provider_defs, registry
+from .retired_slugs import EXTERNAL as RETIRED_SLUGS
 from .model_metadata import FAMILIES, LOCAL_FAMILIES, PUBLISHED_FAMILIES, refresh_display_name
 
 
@@ -133,7 +134,7 @@ def valid(alias, facts):
         return False
     slug, name = facts.get('slug'), facts.get('name')
     if (not isinstance(slug, str) or not re.fullmatch(r'[\w-]{1,40}/[\w.-]{1,100}', slug, re.ASCII)
-            or slug in catalogue.RETIRED_SLUGS
+            or slug in RETIRED_SLUGS
             or not isinstance(name, str) or not name.strip() or len(name) > 120
             or not name.isprintable() or 'latest' in name.casefold() or '·' in name
             or not all(part.strip() for part in name.split(':'))):
@@ -171,8 +172,8 @@ def _resolved(row, alias, facts):
                    observed_item_types=row.observed_item_types if same else ())
 
 
-def apply(models, bindings):
-    """Publish one generation for the registry, picker, and both protocol adapters."""
+def resolve(models, bindings):
+    """Validate live and cached bindings without changing the running registry."""
     base = {m.slug: m for m in models if m.slug not in FAMILIES}
     aliases = {}
     for alias, pin in FAMILIES.items():
@@ -188,8 +189,4 @@ def apply(models, bindings):
         row = _resolved(base[pin], alias, facts)
         if row is not None:
             aliases[alias] = row
-    rows = (*base.values(), *aliases.values())
-    registry.MODELS = catalogue.MODELS = rows
-    registry.BY_SLUG = {**base, **aliases}
-    capabilities.rebuild(rows)
-    return frozenset(aliases)
+    return (*base.values(), *aliases.values())

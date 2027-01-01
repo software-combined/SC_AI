@@ -18,8 +18,9 @@ import sys
 
 from . import claude_compat, messages_events, outbound, provider_defs, request_context, transport
 from .errors import ClaudeSubscriptionRequired, PreparationError, UnknownModel, unsupported_route
-from . import registry
+from . import model_policy, registry
 from .model_metadata import FAMILIES
+from .picker import selection
 from .clients import registry as client_table
 from .registry import by_slug, row_serves, upstream_id_for
 from .retired_slugs import EXTERNAL as RETIRED_EXTERNAL
@@ -63,7 +64,7 @@ def family_tier(alias):
     return None
 
 
-def models_listing(allowed=None):
+def models_listing(allowed=None, credentials=None):
     """Anthropic-style {data: [{id, display_name, anthropic_family_tier}]}.
 
     Verified rows first A-Z by display name, then preview rows A-Z.
@@ -73,19 +74,23 @@ def models_listing(allowed=None):
     a managed install without a policy announces nothing external.
     """
     from . import availability as _availability
+    home = getattr(credentials, 'home', None)
+    allowed = model_policy.restrict_picker(home, allowed)
+    custom = selection.projection(home, 'claude', allowed, _availability.current, credentials)
     avail = _availability.combined_ids()
     allowset = None if allowed is None else frozenset(allowed)
     defn = client_table.get('claude')
-    ordered = sorted(registry.MODELS, key=lambda m: (m.tier != 'verified',
-                                            m.display_name.casefold()))
-    visible = [entry for entry in ordered if defn.discovery_visible(entry)
-               and (allowset is None or not provider_defs.is_external(entry.provider) or entry.slug in allowset)
-               and client_table.available_for_picker(entry, avail)]
+    visible = [row for row in registry.MODELS if defn.discovery_visible(row)
+               and (not provider_defs.is_external(row.provider)
+                    or (custom is None and (allowset is None or row.slug in allowset)
+                        and client_table.available_for_picker(row, avail)))]
+    source = client_table.prefer_families(visible) if custom is None else [*visible, *custom]
     rows = []
-    for entry in client_table.prefer_families(visible):
-        alias = claude_alias(entry.slug)
+    for entry in sorted(source, key=lambda m: (m.tier != 'verified', m.display_name.casefold())):
+        alias = row_alias(entry)
         if alias is not None:
-            row = {'id': alias, 'display_name': entry.display_name}
+            preview = custom is not None and entry.tier == 'preview'
+            row = {'id': alias, 'display_name': entry.display_name + (' · Preview' if preview else '')}
             tier = family_tier(alias)
             if tier is not None:
                 row['anthropic_family_tier'] = tier
@@ -149,16 +154,18 @@ class ExternalMessagesProvider:
         # leaves decoded because these fresh headers omit Content-Encoding.
         if projected is not payload or transport.encoded(headers):
             body = json.dumps(projected).encode()
+        from . import availability
+        key = availability.request_key(self, entry, credentials)
         if self.defn.regional:
             # Bedrock Mantle Messages: the API key travels as x-api-key
             # with the Anthropic version header (AWS Messages guide).
-            headers = {'x-api-key': credentials.key_for(self.defn.id),
+            headers = {'x-api-key': key,
                        'anthropic-version': '2023-06-01',
                        'Content-Type': 'application/json',
                        'Accept-Encoding': 'identity'}
             headers.update(dict(self.defn.request_headers))
         else:
-            headers = {'Authorization': 'Bearer ' + credentials.key_for(self.defn.id),
+            headers = {'Authorization': 'Bearer ' + key,
                        'Content-Type': 'application/json',
                        'Accept-Encoding': 'identity'}
         return transport.Prepared(

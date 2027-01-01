@@ -13,9 +13,9 @@ from .. import claude, provider_defs, request_context
 class _Policy:
     name = provider_defs.MESSAGES
 
-    def listing(self, allowed=None):
+    def listing(self, allowed=None, credentials=None):
         """The discovery payload this family serves for a GET."""
-        return claude.models_listing(allowed)
+        return claude.models_listing(allowed, credentials)
 
     def resolve(self, model):
         """This request's snapshot, with a discovery alias already unaliased."""

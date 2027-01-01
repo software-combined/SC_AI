@@ -49,17 +49,20 @@ def load(home, enforced=None):
     try:
         raw = path.read_text()
     except FileNotFoundError:
+        if path.is_symlink():
+            log_event('model_policy_rejected', reason='unreadable')
+            return None, None, ()
         if enforced:
             log_event('model_policy_rejected',
                       reason='enforced_without_policy')
             return None, None, ()
         return None, None, None
-    except OSError:
+    except (OSError, UnicodeError):
         log_event('model_policy_rejected', reason='unreadable')
         return None, None, ()
     try:
         doc = json.loads(raw)
-    except ValueError:
+    except (ValueError, RecursionError):
         log_event('model_policy_rejected', reason='invalid_json')
         return None, None, ()
     if (not isinstance(doc, dict)
@@ -82,3 +85,13 @@ def load(home, enforced=None):
         return None, None, ()
     return (doc['portco'], doc.get('department'),
             tuple(doc['allowed_models']))
+
+
+def restrict_picker(home, allowed):
+    """Apply a tighter on-disk policy without widening an existing restriction."""
+    policy = load(home)[2] if home is not None else None
+    if policy is None:
+        return allowed
+    if allowed is None:
+        return policy
+    return frozenset(allowed).intersection(policy)

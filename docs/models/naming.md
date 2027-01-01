@@ -54,6 +54,15 @@ reasoning settings if the catalogue omits them. A local upgrade must support
 the release's input types and default reasoning setting. Its context window
 must exceed any configured automatic compaction threshold.
 
+## Custom versions
+
+Custom starts with the concrete versions in Crafted. Ticking a model keeps
+that exact version on the selected provider. Router shows an unverified
+choice as Preview. Each provider gets a separate tick if two keys return
+the same model ID. If names on one provider match, Router also shows the
+model ID in brackets. A provider alias cannot replace a ticked version.
+A grant for a family alone does not grant a separate exact route.
+
 ## Checks
 
 `models add` and `live_refresh` must produce conforming rows. The registry

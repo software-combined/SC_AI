@@ -11,7 +11,7 @@ import unittest
 import urllib.error
 from pathlib import Path
 
-from ai_router import (capabilities, catalogue, claude, model_refresh, registry)
+from ai_router import (capabilities, catalogue, claude, model_feed, model_refresh, registry)
 
 
 def _row(slug='z-ai/glm-5.3'):
@@ -129,6 +129,19 @@ class ModelRefreshTests(unittest.TestCase):
         bad = _row('no-slash-here!')
         with self.assertRaises(SystemExit):
             model_refresh.validate(json.dumps([bad]))
+
+    def test_installed_feed_extends_the_bundle_without_changing_the_registry(self):
+        before = registry.MODELS
+        added = 'example/feed-only'
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / model_refresh.CACHE_NAME
+            path.write_text(json.dumps([_row(added)]))
+            self.assertIn(added, {row.slug for row in model_feed.installed(tmp)})
+            self.assertIs(registry.MODELS, before)
+            self.assertIsNone(registry.by_slug(added))
+            for data in (b'\xff', b'[', b'[null]', json.dumps([_row([])]).encode()):
+                path.write_bytes(data)
+                self.assertEqual(model_feed.installed(tmp), model_refresh.BUNDLED)
 
     def test_valid_cache_overlays_at_startup(self):
         with tempfile.TemporaryDirectory() as tmp:
