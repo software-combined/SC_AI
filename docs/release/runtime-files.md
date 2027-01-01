@@ -15,7 +15,7 @@ are never copied between machines.
 `ai_router/external_provider.py`,
 `ai_router/image_provider.py`, `ai_router/protocols/images.py`,
 `ai_router/claude_compat.py`,
-`ai_router/availability.py`, `ai_router/snapshot_store.py`,
+`ai_router/availability.py`, `ai_router/availability_scope.py`, `ai_router/snapshot_store.py`,
 `ai_router/registry.py`, `ai_router/credentials.py`,
 `ai_router/request_context.py`, `ai_router/request_lease.py`, `ai_router/outbound.py`,
 `ai_router/tool_adapter.py`, `ai_router/tool_history.py`, `ai_router/tool_aliases.py`,

@@ -173,9 +173,9 @@ handler's injected `log_event`), and nothing else under `ai_router/` does.
   rows. `model_refresh.py` checks the release feed and applies updates.
 - `availability.py` combines the release feed and the current key's model list.
   `model_families.py` validates OpenRouter aliases and selects compatible
-  versions for local families from the same list. It publishes one model
-  generation to the registry, picker and capability maps. The existing request
-  snapshot binds each turn to its concrete upstream ID.
+  versions for local families from the same list. It checks saved targets too.
+  Only `availability.py` publishes the resolved rows to the registry, picker
+  and capability maps. The request snapshot binds each turn to its upstream ID.
 - Client activation lives in `packaging/codex_config.py`: the Codex block
   (its Switch Codex variants in `codex_switch_config.py`), picker
   preservation, the seeded startup model, the managed `[desktop]`

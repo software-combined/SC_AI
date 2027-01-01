@@ -18,7 +18,7 @@ import urllib.request
 from pathlib import Path
 from .atomic_write import replace_text
 
-from . import availability, model_families, model_prompt
+from . import availability, model_prompt
 from .model_feed import BUNDLED, CACHE_NAME, _read as _read, cached_models, overlay, validate
 
 LOG = logging.getLogger('codex_router')
@@ -77,7 +77,7 @@ def apply(models):
     without a rebuild would serve new slugs with stale gates, so the swap and
     the rebuild travel together in capabilities.rebuild (Plan 125).
     """
-    model_families.apply(models, {})
+    availability.apply_models(models, {})
 
 
 def check_pending(home):

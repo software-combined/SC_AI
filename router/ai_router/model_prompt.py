@@ -36,18 +36,14 @@ def _scope(home):
         portco, department, allowed = model_policy.load(home)
     except OSError:  # vanished between read and stat: reject, never widen
         return 'none', ()
-    if allowed is None and (Path(home) / model_policy.POLICY_FILE).is_symlink():
-        # A dangling link reads as "no policy"; a policy that cannot be
-        # resolved must never widen the announced set.
-        return 'none', ()
     if portco is None:
         return 'none', allowed
     return f'{portco}/{department or "-"}', allowed
 
 
-def _visible(client, allowed, available=None, *, for_notice=False):
+def _visible(client, allowed, available=None, source=None, *, for_notice=False):
     visible, _hidden = catalogue._visible_rows(client, allowed,
-                                               available=available)
+                                               available=available, source=source)
     # The picker label, not the stored display name: the `· OpenRouter`
     # suffix belongs to the picker's own route column, and an approval
     # page or dialog that repeats it reads as noise.
@@ -61,8 +57,7 @@ def _available(home):
     # success. Routing and the prompt share this read so the announced
     # set never widens the routable set.
     from . import availability as _availability
-    return _availability.effective_ids(
-        home, _availability.current_key(home), _availability.current_region(home))
+    return _availability.picker_scope(home)
 
 
 def visible_models(home, client='codex'):
@@ -77,7 +72,7 @@ def visible_models(home, client='codex'):
     dialog, the approval page and the picker name a model the same way.
     """
     _scope_key, allowed = _scope(home)
-    return _visible(_client(client), allowed, _available(home))
+    return _visible(_client(client), allowed, *_available(home))
 
 
 def _read_doc(home, scope, client):
@@ -158,7 +153,7 @@ def pending(home, client='codex'):
     scope, allowed = _scope(home)
     if _rejected(scope, allowed):
         return []
-    visible = _visible(client, allowed, _available(home), for_notice=True)
+    visible = _visible(client, allowed, *_available(home), for_notice=True)
     seen = _read_seen(home, scope, client)
     if seen is None:
         _remember(home, scope, client, [slug for slug, _ in visible])
@@ -227,7 +222,7 @@ def acknowledge(home, client='codex', displayed=None):
     if displayed is None:
         shown = pending(home, client)  # seeds an unseen scope and returns []
     else:
-        names = dict(_visible(client, allowed, _available(home), for_notice=True))
+        names = dict(_visible(client, allowed, *_available(home), for_notice=True))
         shown = [(slug, names[slug]) for slug in displayed if slug in names]
     seen = _read_seen(home, scope, client) or []
     union = list(dict.fromkeys(

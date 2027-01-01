@@ -148,12 +148,19 @@ Codex at: the rows no-subscription mode shows, under the mixed list's key and
 portco filters, plus hidden bare Luna aliases only when Luna is admitted.
 Those aliases prevent the client from selecting its first chat model when its
 requested helper ID is missing. Readiness checks bind them to the real Luna row.
-`availability.sync_catalogue` rewrites it after the mixed list,
-never empty and never without a live snapshot, since Codex rejects an empty
-list and a stale one offers models the key cannot use. `codex_route.ready`
-answers whether Switch Codex may use it, reading "current" through
-`availability.effective_ids`; it sits in `codex_route` because `availability`
-imports the writer, so a check beside it would import `availability` back.
+`availability_scope.py` checks which saved IDs belong to the current provider,
+key and region. A fresh process uses the same validated release feed as the
+running service. It checks the saved list without changing the registry.
+The installer checks for changed access and a concurrent file
+write before it seeds the mixed list. If either changed, it reads both again
+and retries once.
+
+Codex rejects a saved catalogue with zero rows. When no model is available,
+`catalogue.py` writes one non-selectable entry. It has no API support, eligible
+plan or provider. The served list omits that entry. Before switching,
+`codex_route.ready` requires a visible choice and checks each ID against client
+visibility, the current key, region and company policy.
+
 `usage_episodes.py` owns `codex-usage-limit.json`, the record of ChatGPT
 usage-limit episodes the Switch Codex offer reads. `subscription_fallback.refused`
 answers every ChatGPT 429, so it hands each one over with the drained error

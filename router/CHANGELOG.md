@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Clear unavailable choices from saved Codex lists. Check the provider key,
+  region and company policy before switching to external models.
+
 ## 1.7.43
 
 - Follow compatible releases for 14 more model families, including Qwen Max,

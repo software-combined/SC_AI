@@ -16,7 +16,6 @@ region it was fetched with:
 An approved OpenRouter family also needs a concrete target in the same
 key's list. Exact routes remain available independently of picker choices.
 """
-import hashlib
 import json
 import logging
 import threading
@@ -25,8 +24,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import key_store, model_families, provider_defs, registry, routed_models, snapshot_store
+from . import (availability_scope, capabilities, catalogue, key_store, model_families,
+               provider_defs, registry, routed_models, snapshot_store)
 from .model_metadata import FAMILIES
+from .availability_scope import (current_bedrock_region as current_bedrock_region, current_key as current_key,
+                                 current_region as current_region, key_fingerprint)
 
 LOG = logging.getLogger('codex_router')
 REFRESH_INTERVAL_S = 300
@@ -36,11 +38,6 @@ _SNAPSHOTS = {}
 # Providers that have held a snapshot in this process. Once one has, a
 # cleared snapshot means "show nothing of that provider", not "no gate".
 _HAD_SNAPSHOT = set()
-
-
-def key_fingerprint(key):
-    """Stable non-secret identity for one credential value."""
-    return hashlib.sha256(key.encode('utf-8')).hexdigest()[:16]
 
 
 def validate(payload):
@@ -68,18 +65,27 @@ def _slugs_for(provider_id, upstream_ids):
                      and registry.upstream_id_for(row) in wanted)
 
 
+def apply_models(models, bindings):
+    """Publish one generation for the registry, picker, and both protocol adapters."""
+    rows = model_families.resolve(models, bindings)
+    registry.MODELS = catalogue.MODELS = rows
+    registry.BY_SLUG = {row.slug: row for row in rows}
+    capabilities.rebuild(rows)
+    return frozenset(FAMILIES.keys() & registry.BY_SLUG.keys())
+
+
 def apply_feed(models):
     """Keep key-specific bindings through the hourly release feed swap."""
     with _LOCK:
         snap = _SNAPSHOTS.get(provider_defs.OPENROUTER.id, {})
-        model_families.apply(models, snap.get('targets', {}))
+        apply_models(models, snap.get('targets', {}))
 
 
 def _install(snap):
     with _LOCK:
         provider_id = snap['provider']
         if provider_id == provider_defs.OPENROUTER.id:
-            aliases = model_families.apply(registry.MODELS, snap['targets'])
+            aliases = apply_models(registry.MODELS, snap['targets'])
             snap['models'] = snap['models'].difference(FAMILIES) | aliases
         _SNAPSHOTS[provider_id] = dict(snap)
         _HAD_SNAPSHOT.add(provider_id)
@@ -160,8 +166,8 @@ def combined_ids():
     if not had_any and not any(pid in snaps for pid in rowed):
         return None
     ids = set()
-    for snap in snaps.values():
-        ids |= (snap.get('models') or frozenset())
+    for pid, snap in snaps.items():
+        ids.update(availability_scope.owned_ids(pid, snap))
     return frozenset(ids)
 
 
@@ -180,11 +186,11 @@ def refresh(provider_id, host, key, home, region='global', _urlopen=None):
         dropped = False
         with _LOCK:
             snap = _SNAPSHOTS.get(provider_id)
-            if snap is not None and (snap.get('key') != fingerprint or snap.get('region') != region):
+            if snap is not None and not availability_scope.matches(snap, key, region):
                 _SNAPSHOTS.pop(provider_id, None)
                 _HAD_SNAPSHOT.add(provider_id)
                 if provider_id == provider_defs.OPENROUTER.id:
-                    model_families.apply(registry.MODELS, {})
+                    apply_models(registry.MODELS, {})
                 dropped = True
         if dropped:
             snapshot_store.clear(home, provider_id)
@@ -195,7 +201,7 @@ def refresh(provider_id, host, key, home, region='global', _urlopen=None):
             _SNAPSHOTS.pop(provider_id, None)
             _HAD_SNAPSHOT.add(provider_id)
             if provider_id == provider_defs.OPENROUTER.id:
-                model_families.apply(registry.MODELS, {})
+                apply_models(registry.MODELS, {})
         snapshot_store.clear(home, provider_id)
         sync_catalogue(home)
         LOG.info(json.dumps({'event': 'models_availability_cleared',
@@ -203,7 +209,8 @@ def refresh(provider_id, host, key, home, region='global', _urlopen=None):
         return None
     snap = _install({'provider': provider_id, 'key': fingerprint, 'region': region,
                      'models': ids, 'targets': targets, 'fetched_at': time.time()})
-    snapshot_store.write(home, provider_id, fingerprint, region, snap['models'], targets)
+    if not snapshot_store.write(home, provider_id, fingerprint, region, snap['models'], targets):
+        snapshot_store.clear(home, provider_id)
     sync_catalogue(home)
     return dict(snap)
 
@@ -234,96 +241,37 @@ def restore(home, provider_id, key, region='global'):
     another credential or region. Called at startup so a restart keeps
     the last good visibility until the first live refresh lands.
     """
-    fingerprint = key_fingerprint(key)
     doc = snapshot_store.read(home, provider_id)
-    if (doc is None or doc.get('key') != fingerprint
-            or doc.get('region') != region):
+    if not availability_scope.matches(doc, key, region):
+        if availability_scope.previously_filtered(home, provider_id):
+            with _LOCK:
+                _HAD_SNAPSHOT.add(provider_id)
         return None
     targets = {k: v for k, v in doc['targets'].items() if k in doc['models']}
-    return _install({**doc, 'targets': targets, 'provider': provider_id})
+    return _install(dict(doc, provider=provider_id, targets=targets,
+                         models=availability_scope.owned_ids(provider_id, doc)))
 
 
 def effective_ids(home, key=None, region='global', provider_id=None):
-    # Id set the prompt, Switch Codex readiness and catalogue merges
-    # announce. Scoped to one provider when named; otherwise the union
-    # across providers, each read live-first then persisted for the
-    # installed key. None only when no provider can answer yet.
+    """Resolve picker access from live results first, then saved key and region data."""
     if provider_id is None:
-        # The caller supplied one key/region pair; it belongs to the
-        # default provider. Other providers add their own persisted set
-        # only when their key resolves from this home's credentials.
-        sets = []
-        scoped = effective_ids(home, key, region,
-                               provider_defs.DEFAULT_EXTERNAL)
-        if scoped is not None:
-            sets.append(scoped)
-        for defn in provider_defs.external_defs():
-            if defn.id == provider_defs.DEFAULT_EXTERNAL:
-                continue
-            if not any(r.provider == defn.id for r in registry.MODELS):
-                continue
-            other_key = current_key(home, defn.id)
-            if other_key is None:
-                continue
-            other_region = (current_bedrock_region(home)
-                            if defn.regional else current_region(home))
-            ids = effective_ids(home, other_key, other_region, defn.id)
-            if ids is not None:
-                sets.append(ids)
-        if not sets:
-            return None
-        merged = set()
-        for ids in sets:
-            merged |= ids
-        return frozenset(merged)
-    snap = current(provider_id)
-    if snap is not None:
-        return snap.get('models')
-    # A provider that held a snapshot in this process and lost it has
-    # spoken only for this process: its live gate is empty here, while
-    # another process still reads the persisted snapshot below.
+        return availability_scope.combined(home, key, region, _effective)[0]
+    return _effective(home, key, region, provider_id)[0]
+
+
+def picker_scope(home):
+    return availability_scope.combined(home, current_key(home), current_region(home), _effective)
+
+
+def _effective(home, key, region, provider_id, rows=None):
     with _LOCK:
+        snap = _SNAPSHOTS.get(provider_id)
         had = provider_id in _HAD_SNAPSHOT
-    if had and snapshot_store.read(home, provider_id) is None:
-        return frozenset()
-    persisted = snapshot_store.read(home, provider_id)
-    if persisted is None or key is None:
-        return None
-    if (persisted.get('key') == key_fingerprint(key)
-            and persisted.get('region') == region):
-        return persisted.get('models')
-    return None
-
-
-def current_key(home, provider_id=None):
-    # Local imports: callers already import this module, so the
-    # credential helpers resolve lazily like the rest of the tree.
-    from . import credentials, state as state_mod
-    # Installed inference key for one provider, or None while keyless.
-    state = state_mod.read(state_mod.path(home))
-    if state is None:
-        return None
-    try:
-        return credentials.Credentials(state, home).key_for(
-            provider_id or provider_defs.DEFAULT_EXTERNAL)
-    except (LookupError, PermissionError, ValueError, OSError):
-        return None
-
-
-def current_region(home):
-    from . import provider_defs, state as state_mod
-    # OpenRouter region profile for one home; unknown names fail to global.
-    state = state_mod.read(state_mod.path(home))
-    region = state.get('openrouter_region') if state is not None else None
-    return region if provider_defs.valid_region(region) else 'global'
-
-
-def current_bedrock_region(home):
-    from . import state as state_mod
-    # AWS region for one home; invalid or absent means the default.
-    state = state_mod.read(state_mod.path(home))
-    region = state.get('bedrock_region') if state is not None else None
-    return region if provider_defs.valid_bedrock_region(region) else 'us-east-1'
+    if availability_scope.matches(snap, key, region):
+        return availability_scope.owned_ids(provider_id, snap), registry.MODELS
+    if had or snap is not None:
+        return frozenset(), None
+    return availability_scope.saved_scope(home, key, region, provider_id, rows)
 
 
 def start(provider_id, host_fn, key_fn, home, region_fn=None, _urlopen=None):

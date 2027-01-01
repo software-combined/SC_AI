@@ -21,6 +21,13 @@ the resolved family targets for that key and region. It stores each target's
 ID, name, token limits, input types and reasoning levels. Older snapshots
 have no targets. Router uses the exact release entries until it can refresh.
 
+## Saved Codex lists
+
+Router builds `mixed-models.json` and `routed-models.json` from the models the
+user can access. When no model is available, a saved list has one entry that
+Codex can load but the user cannot select. See
+[how Router refreshes the lists](architecture/streams-and-evidence.md).
+
 ## Worlds
 
 The optional [Worlds service](start/worlds.md) adds `worlds/` to

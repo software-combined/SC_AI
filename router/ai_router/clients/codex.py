@@ -6,7 +6,7 @@ capability fields. Pinned exclusions, default reasoning, schema quirks,
 tier, and probe-gated flags are preserved, never promoted.
 """
 from ..capabilities import (COMP_HASH, MULTI_AGENT_VERSION, NODE_REPL_DISABLED,
-                            advertised_or_pinned, catalogue_patch,
+                            advertised_or_pinned, client_fields,
                             checked_level_entries)
 
 ROW_TEMPLATE = {
@@ -66,9 +66,9 @@ def capability_fields(model, live=None, default=None):
     dict applied onto catalogue rows by both merge and apply paths.
     """
     slug = model.slug
-    patch = catalogue_patch(slug)
+    patch = client_fields(slug)
     advertised = advertised_or_pinned(
-        slug, ((live or {}).get('reasoning') or {}).get('supported_efforts'))
+        slug, ((live or {}).get('reasoning') or {}).get('supported_efforts')) or model.reasoning
     patch['supported_reasoning_levels'] = checked_level_entries(
         slug, advertised, model.default_reasoning if default is None else default)
     arch = ((live or {}).get('architecture') or {})

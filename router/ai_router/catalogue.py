@@ -3,8 +3,9 @@ import json
 import sys
 from pathlib import Path
 from . import context_recovery, provider_defs, state as state_mod
-from .atomic_write import replace_json
-from .capabilities import catalogue_patch, describe
+from .atomic_write import ConcurrentChange, replace_json
+from .availability_scope import installed_scope
+from .capabilities import describe
 from .clients.codex import ROW_TEMPLATE, capability_fields as codex_projection
 from .clients import client_ids, models_for
 from .model_instructions import (SUBAGENT_MODEL_PLACEHOLDER,
@@ -17,6 +18,8 @@ from .retired_slugs import EXTERNAL as RETIRED_SLUGS
 from .retired_slugs import SUBSCRIPTION as RETIRED_SUBSCRIPTION_SLUGS
 from .subscription_roster import SUBSCRIPTION_SLUGS, replace_successors
 from .subscription_catalogue import managed_entry
+
+EMPTY_SLUG = 'scg-no-models-available'
 
 # Native reasoning levels per subscription slug; Max is the top served effort.
 _M = ('low', 'medium', 'high', 'xhigh', 'max')
@@ -97,14 +100,12 @@ def external_entry(model, instructions=None):
                             + f'{label} billing. Switch to this model mid-thread; '
                             + f'history carries over. {label}: ' + catalog_name(model)),
             'default_reasoning_level': model.default_reasoning,
-            'supported_reasoning_levels': projected['supported_reasoning_levels'],
             'priority': model.priority,
             'context_window': None if model.media_kind else model.context_window,
             'max_context_window': None if model.media_kind else model.context_window,
             'auto_compact_token_limit': model.auto_compact_token_limit,
             'model_messages': {'instructions_template': instructions},
-            **catalogue_patch(model.slug),
-            'input_modalities': projected['input_modalities'],
+            **projected,
             'default_reasoning_summary': model.reasoning_summary,
             'supports_reasoning_summary_parameter': model.reasoning_summary == 'auto',
             'apply_patch_tool_type': 'freeform' if model.apply_patch == 'freeform' else None,
@@ -112,7 +113,7 @@ def external_entry(model, instructions=None):
             'web_search_tool_type': 'text_and_image' if model.web_search else 'text'}
 
 
-def _visible_rows(client, allowed, include_twins=False, available=None):
+def _visible_rows(client, allowed, include_twins=False, available=None, source=None):
     """(visible, hidden) external registry rows for one client and allowlist.
 
     `allowed` is the optional portco allowlist (Plan 068); `available` is
@@ -120,15 +121,16 @@ def _visible_rows(client, allowed, include_twins=False, available=None):
     None keeps required providers visible. Optional providers need a match.
     The registry is never pruned: hidden rows return with the next merge.
     """
+    rows = MODELS if source is None else source
     allowset = None if allowed is None else frozenset(allowed)
     avail = None if available is None else frozenset(available)
-    visible = [m for m in models_for(MODELS, client, include_twins=include_twins)
+    visible = [m for m in models_for(rows, client, include_twins=include_twins)
                if provider_defs.is_external(m.provider)
                and (allowset is None or m.slug in allowset)
                and available_for_picker(m, avail)]
     visible = prefer_families(visible)
     shown = {m.slug for m in visible}
-    hidden = [m for m in MODELS
+    hidden = [m for m in rows
               if provider_defs.is_external(m.provider) and m.slug not in shown]
     return visible, hidden
 
@@ -147,7 +149,7 @@ def drop_ultra(row):
 
 
 def merge(catalog, roster=(), client='codex', allowed=None, include_twins=False,
-          available=None, subscription_rows=()):
+          available=None, subscription_rows=(), source=None):
     """Merge registry OpenRouter entries into one client catalogue.
 
     Emits models_for(client) rows only; see _visible_rows for the
@@ -157,7 +159,7 @@ def merge(catalog, roster=(), client='codex', allowed=None, include_twins=False,
     native = {row['slug']: row for row in subscription_rows}
     roster = roster if native else replace_successors(roster)
     visible, hidden_rows = _visible_rows(client, allowed, include_twins,
-                                         available=available)
+                                         available=available, source=source)
     instructions = instructions_for(visible, client)
     sub_instructions = instructions_for(visible, client,
                                         base=SUBSCRIBER_INSTRUCTIONS)
@@ -167,7 +169,9 @@ def merge(catalog, roster=(), client='codex', allowed=None, include_twins=False,
     models = [m for m in catalog.get('models', [])
               if m['slug'] not in FAMILIES
               and (m['slug'] not in RETIRED_SLUGS or m['slug'] in active)
-              and m['slug'] not in hidden]
+              and m['slug'] not in hidden and m['slug'] != EMPTY_SLUG
+              and (m['slug'] in native or m['slug'] in roster or m['slug'] in SUBSCRIPTION_SLUGS
+                   or not is_routed_text((m.get('model_messages') or {}).get('instructions_template')))]
     entries = {}
     for model in models:
         stub = subscription_stub(model['slug'], instructions)
@@ -235,17 +239,50 @@ def read_openai_mode(catalog_path):
     return mode if mode in ('none', 'subscription') else 'subscription'
 
 
+def _empty_row():
+    # Codex rejects an empty file. This schema-only row cannot be picked,
+    # is absent from every plan and has no provider or billing route.
+    return dict(subscription_stub(EMPTY_SLUG, instructions=''), visibility='none',
+                supported_in_api=False, available_in_plans=[], display_name='No models available',
+                description='No models are available on this connection.')
+
+
+def for_file(merged, client='codex'):
+    """Keep the non-selectable row confined to saved Codex files."""
+    if client == 'codex' and not merged['models']:
+        return dict(merged, models=[_empty_row()])
+    return merged
+
+
+def seed_installed(path):
+    """Retry once from current access if the live service refreshed during installation."""
+    try:
+        return merge_file(path, scope=installed_scope)
+    except ConcurrentChange:
+        return merge_file(path, scope=installed_scope)
+
+
 def merge_file(path, client='codex', allowed=None, openai_mode=None,
-               available=None):
+               available=None, *, scope=None):
     """Merge the catalogue file for the install's openai_mode and write it atomically."""
     path = Path(path)
+    before = path.read_bytes() if path.exists() else None
+    source = None
+    if scope:
+        allowed, available, source = scope(path.parent)
     mode = openai_mode if openai_mode is not None else read_openai_mode(path)
-    base = json.loads(path.read_text()) if path.exists() else {'models': []}
+    base = json.loads(before) if before is not None else {'models': []}
     roster = read_roster(path)
     merged = merge(base, roster, client, allowed,
-                   include_twins=(mode == 'none'), available=available)
-    replace_json(path, merged)
-    return merged
+                   include_twins=(mode == 'none'), available=available, source=source)
+    document = for_file(merged, client)
+    if scope:
+        if scope(path.parent) != (allowed, available, source):
+            raise ConcurrentChange('Picker access changed during installation.')
+        replace_json(path, document, expected=before)
+    else:
+        replace_json(path, document)
+    return document
 
 
 def _same(old, new, key):
@@ -256,11 +293,14 @@ def _same(old, new, key):
 
 
 def check(path, client='codex', allowed=None, include_twins=None,
-          available=None):
+          available=None, source=None):
     path = Path(path)
     include_twins = read_openai_mode(path) == 'none' if include_twins is None else include_twins
     catalog = json.loads(Path(path).read_text())
     existing = {m['slug']: m for m in catalog.get('models', [])}
+    if client == 'codex' and (not existing or EMPTY_SLUG in existing and catalog['models'] != [_empty_row()]):
+        print('Invalid empty Codex catalogue')
+        return False
     roster = read_roster(path)
     for slug in roster:
         if include_twins == (slug in existing):
@@ -276,19 +316,21 @@ def check(path, client='codex', allowed=None, include_twins=None,
             print(f'{slug}: unrendered model roster placeholder')
             return False
     visible, hidden = _visible_rows(client, allowed, include_twins,
-                                    available=available)
+                                    available=available, source=source)
+    shown = {model.slug for model in visible}
+    if (existing.keys() & FAMILIES.keys()) - shown:
+        print('Catalogue contains an unavailable model family')
+        return False
     identical, total = 0, 0
     for model in hidden:
         if model.slug in existing:
             print(f'{model.slug}: hidden from the {client} picker but present')
             return False
     instructions = instructions_for(visible, client)
-    sub_instructions = instructions_for(visible, client,
-                                        base=SUBSCRIBER_INSTRUCTIONS)
-    for slug in SUBSCRIPTION_SLUGS:
-        row = existing.get(slug) or {}
+    for slug in existing.keys() - shown:
+        row = existing[slug]
         if is_routed_text((row.get('model_messages') or {}).get('instructions_template')):
-            print(f'{slug}: subscription row carries the routed instructions')
+            print(f'{slug}: unexpected routed instructions in saved row')
             return False
     for model in visible:
         total += 1
@@ -332,11 +374,14 @@ if __name__ == '__main__':
     # Tool/CI-only pins; never widen the stored file policy at runtime.
     allowed, args = _take_set(args, '--allowed')
     available, args = _take_set(args, '--available')
-    if args[:1] == ['--merge'] and len(args) == 2:
-        merged = merge_file(Path(args[1]), client, allowed, available=available)
-        print(f'rows={len(merged.get("models", []))} bytes={Path(args[1]).stat().st_size}')
-    elif args[:1] == ['--check'] and len(args) == 2:
-        sys.exit(0 if check(args[1], client, allowed,
-                            available=available) else 1)
-    else:
+    if len(args) != 2 or args[0] not in ('--merge', '--check'):
         raise SystemExit(USAGE)
+    path = Path(args[1])
+    installed = client == 'codex' and allowed is None and available is None
+    if args[0] == '--check':
+        source = None
+        if installed:
+            allowed, available, source = installed_scope(path.parent)
+        sys.exit(0 if check(path, client, allowed, available=available, source=source) else 1)
+    merged = seed_installed(path) if installed else merge_file(path, client, allowed, available=available)
+    print(f'rows={len(merged.get("models", []))} bytes={path.stat().st_size}')

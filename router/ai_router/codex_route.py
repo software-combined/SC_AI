@@ -24,8 +24,8 @@ routed-only list (`routed_models`). The check lives here rather than beside
 the list's writer because the availability sync imports that writer, and the
 check reads availability back: side by side they would import each other.
 """
-from . import (availability, codex_helpers, errors, local_services, provider_defs, routed_models,
-               subscription_roster)
+from . import (availability, codex_helpers, errors, local_services, model_policy,
+               provider_defs, registry, routed_models, subscription_roster)
 from .clients import visible_for
 
 HEADER = codex_helpers.ROUTE_HEADER
@@ -79,17 +79,24 @@ def refuse(path, payload, context, twin=None):
 
 
 def ready(home):
-    """True when the routed-only list has rows the key's current snapshot allows.
+    """True when the routed-only list has choices the current key and policy allow.
 
-    "Current" is the id set the picker merge reads (`availability.effective_ids`
+    "Current" is the id set the picker merge reads (`availability.picker_scope`
     for the installed key and region). A list that still names a model that
     snapshot no longer allows fails until the next sync rewrites it.
     """
-    allowed = availability.effective_ids(
-        home, availability.current_key(home), availability.current_region(home))
+    allowed, source = availability.picker_scope(home)
+    if not allowed:
+        return False
+    allowed = model_policy.restrict_picker(home, allowed)
+    allowed = {row.slug for row in (source or registry.MODELS) if row.slug in allowed and visible_for(row, 'codex')}
     listed = routed_models.rows(home)
-    slugs = {row.get('slug') for row in listed}
-    return bool(listed) and allowed is not None and all(
+    if not any(row.get('visibility') == 'list' for row in listed):
+        return False
+    if not all(isinstance(row.get('slug'), str) for row in listed):
+        return False
+    slugs = {row['slug'] for row in listed}
+    return len(slugs) == len(listed) and all(
         codex_helpers.served_slug(row) in allowed
         and (row.get('slug') not in codex_helpers.ALIASES
              or not codex_helpers.LUNA_CHOICES.isdisjoint(slugs)) for row in listed)

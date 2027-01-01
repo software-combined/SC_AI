@@ -11,7 +11,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
-from ai_router import catalogue, model_prompt, provider_defs
+from ai_router import catalogue, model_policy, model_prompt, provider_defs
 from ai_router.clients import models_for
 from ai_router.registry import MODELS, by_slug
 from tests._platform import unix_only
@@ -55,7 +55,7 @@ class VisibleModelsTests(unittest.TestCase):
         external = [m.slug for m in MODELS
                     if provider_defs.is_external(m.provider) and m.listed]
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
-                model_prompt, '_available', return_value=set(external)):
+                model_prompt, '_available', return_value=(set(external), None)):
             rows = model_prompt.visible_models(tmp)
         self.assertEqual([slug for slug, _ in rows], external)
 
@@ -178,6 +178,7 @@ class SnapshotTests(unittest.TestCase):
     def test_broken_policy_symlink_is_rejected_not_unfiltered(self):
         (self.home / 'model-policy.json').symlink_to(
             Path(self._tmp.name) / 'missing.json')
+        self.assertEqual(model_policy.restrict_picker(self.home, None), ())
         self.assertEqual(model_prompt.visible_models(self.home), [])
         self.assertEqual(model_prompt.pending(self.home), [])
         self.assertFalse((self.home / 'model-prompt.json').exists())
