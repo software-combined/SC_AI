@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.45
+
+- Ship scg-optimise-ci 0.5.2. Local test runs remove their temporary files
+  when they finish. The next run cleans up after a forced stop.
+- The website explains how to keep recommended models or choose exact
+  versions for each assistant.
+
 ## 1.7.44
 
 - Choose **Models** in Harnesses to customise Claude and Codex separately.
