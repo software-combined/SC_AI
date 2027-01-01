@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.7.43
+
 - Follow compatible releases for 14 more model families, including Qwen Max,
   Muse and MiMo. The picker shows the selected version. Saved chats with
   an exact model ID keep that version while it remains available.
