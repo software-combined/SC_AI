@@ -145,7 +145,8 @@ def _settle(home, resources, worker, state):
                 if (window and answer.get('outcome') == 'done' and state['busy'] == 'Switching…'
                         and window.page in ('codex', 'claude') and window.root.state() == 'normal'):
                     window.show()
-                if answer.get('show') == 'overview' and answer.get('outcome') == 'done':
+                if (not state.get('window_failed') and answer.get('show') == 'overview'
+                        and answer.get('outcome') == 'done'):
                     state['show'] = 'overview'
                 elif (window and window.page == 'add' and window.root.state() == 'normal'
                       and answer.get('outcome') == 'done'):
@@ -172,8 +173,10 @@ def _settle(home, resources, worker, state):
 
 def _push(shell, model, state, request, mac_reopen):
     """Send the menu document when it changed or when macOS asked to open the menu."""
-    builder = load('desktop_pages').tray if state.get('desktop') else model.menu
+    builder = load('desktop_pages').tray if state.get('desktop') and not state.get('window_failed') else model.menu
     document = builder(state['facts'], busy=state['busy'], checked_update=state['checked_update'])
+    if state.get('window_failed'):
+        document['menu'].insert(1, model.item('Open Softcom AI', 'app.overview'))
     if mac_reopen:
         try:
             request.unlink()
@@ -222,7 +225,7 @@ def _on_event(event, home, resources, worker, state, actions):
     elif action == 'harnesses.detect' and not state['busy']:
         state.update(scanning=True, busy='Checking harnesses…',
                      job=state.get('job') or worker.submit(_control, home, resources))
-    elif action == 'menu.quit' and not state.get('desktop') and not state['busy']:
+    elif action == 'menu.quit' and not state['busy'] and (not state.get('desktop') or state.get('window_failed')):
         state['quit'] = True
         return True
     elif action in actions and not state['busy']:
@@ -268,10 +271,7 @@ def run_menu(home, resources, *, autostart=False, after_update=False, offer_warn
                 else:
                     fallback(home, resources)
             return 0
-        try:
-            load('desktop_session').expire(request, time.time())
-        except FileNotFoundError:
-            pass
+        load('desktop_session').expire(request, time.time())
         events = queue.Queue(maxsize=32)
         icon = resources / 'router/packaging/assets/router-icon.png'
         try:

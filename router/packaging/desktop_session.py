@@ -33,8 +33,11 @@ def notes(action, state):
 
 def expire(request, now):
     """Drop an old request to open the window. A reload names its page, and can start slowly after an update."""
-    if now - request.stat().st_mtime > (120 if request.read_text() else 3):
-        request.unlink(missing_ok=True)
+    try:
+        if now - request.stat().st_mtime > (120 if request.read_text() else 3):
+            request.unlink(missing_ok=True)
+    except FileNotFoundError:
+        pass
 
 
 def follow(command, note):
@@ -53,6 +56,12 @@ def follow(command, note):
     return doc
 
 
+def _failed(state, home, stage, error):
+    # Keep the controller listening for an explicit open. Never retry from the idle loop.
+    state.update(window=None, window_failed=True, needs_fallback=True)
+    load('update_reconcile').log(home, 'desktop', 'window_failed', stage=stage, error=type(error).__name__)
+
+
 def tick(state, request, send):
     try:
         updated = request.read_text() == 'updates'
@@ -67,17 +76,24 @@ def tick(state, request, send):
         route, state['show'] = state['show'], None
         try:
             import tkinter as tk
-        except ImportError:
-            state.update(desktop=False, needs_fallback=True)
-            return
+        except (ImportError, OSError, RuntimeError) as exc:
+            return _failed(state, request.parent, 'import', exc)
+        stage = 'load'
         try:
             module = load('desktop_window')
             if not state['window']:
+                stage = 'create'
                 state['window'] = module.Window(send, preference=request.parent / 'desktop-appearance')
+            stage = 'show'
             state['window'].show(module.ROUTES.get(route, 'Harnesses'))
-        except (OSError, RuntimeError, tk.TclError):
-            state.update(desktop=False, needs_fallback=True)
-            return
+        except (ImportError, OSError, RuntimeError, tk.TclError) as exc:
+            if state['window']:
+                try:
+                    state['window'].root.destroy()
+                except (RuntimeError, tk.TclError):
+                    pass  # The window may already have gone away.
+            return _failed(state, request.parent, stage, exc)
+        state.update(window_failed=False, needs_fallback=False)
     if state['window']:
         window = state['window']
         window.pump(state['facts'], state['busy'], state['checked_update'], state.get('feedback', ''))

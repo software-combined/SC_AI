@@ -37,7 +37,15 @@ class Window:
     def __init__(self, send, dark=None, preference=None):
         self.send = send
         theme.sharpen()
-        self.root = root = tk.Tk(className='SCGRouter')
+        self.root = tk.Tk(className='SCGRouter')
+        try:
+            self._configure(dark, preference)
+        except Exception:
+            self.root.destroy()
+            raise
+
+    def _configure(self, dark, preference):
+        root = self.root
         root.withdraw()
         root.title(dialog.TITLE)
         root.protocol('WM_DELETE_WINDOW', root.withdraw)

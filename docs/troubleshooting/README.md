@@ -37,6 +37,10 @@ If no dialog is available, the notice stays pending.
 The content-free `logs/maintenance.jsonl` records regular and Express check outcomes.
 It also records tray helper exits, retry decisions and controller exception types.
 An unexpected tray exit gets one retry. Quit keeps the current controller closed.
+If the desktop window cannot open, the menu keeps the earlier controls.
+Close the action chooser and choose **Open Softcom AI** to try again.
+The `window_failed` event records the failed step and exception type.
+It excludes the error message, file paths and settings.
 New resource updates launch the menu quietly, including when sign-in startup is Off.
 On Windows, missing or invalid preferences default to On. A valid saved Off stays Off.
 Installs and updates reconcile the startup shortcut without saving a preference.
