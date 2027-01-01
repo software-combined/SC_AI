@@ -86,6 +86,28 @@ reports nothing. `off` also stops the tests. A later `on` does not bring that ru
 If the answer to a report is lost, it looks at GitHub and never sends the report again blindly. A pass
 for the same commit and target does not run twice.
 
+## What it removes
+
+Each run has one folder of its own. It holds the fresh copy and a temporary folder for the tests, to
+which `TMPDIR`, `TMP` and `TEMP` point. The run removes it all when it ends: after a pass, a failure,
+the time limit, `off` or a normal stop signal. After a forced end, such as `kill -9` or a power cut,
+the next run removes it first. If that fails, the log says so, the result of the tests stays the
+same, and the next run tries again.
+
+These files stay:
+
+- **The logs** of the newest 20 or so runs, in `~/.local/state/ci-local`. They explain a failure.
+- **Download caches in your home folder**, such as those of npm, pip and Gradle. They save time. Put
+  a cache there too if the next run must find it.
+- **Files that the tests put somewhere else.** Some programs ignore `TMPDIR`, such as Java, and
+  `mktemp` on a Mac. Name the folder for them: `-Djava.io.tmpdir="$TMPDIR"` or
+  `mktemp "$TMPDIR/x.XXXXXX"`.
+
+**If the repository has its own local runner instead of this script**, look for the same leak. First
+measure what old runs left in the temporary folder, such as the cache of a test tool. Then give each
+run its own temporary folder and cache folder inside its checkout, and delete them together with it.
+Keep their paths short, because macOS limits the path of a socket to about 104 characters.
+
 ## What it cannot do
 
 - **Stop a dishonest colleague.** Anybody with write access can post the same status by hand. This
@@ -97,5 +119,6 @@ for the same commit and target does not run twice.
 - **Hide your computer.** It removes sign-ins from the environment only. A program that searches your
   files or your key store can still find them.
 - **Stop its tests after a forced end.** If somebody ends its process with `kill -9`, the tests go on.
-  They report nothing, but end them before the next run.
+  They report nothing, but end them before the next run. That run removes their folder even while they
+  use it, and what they write later can stay.
 - **Fetch Git submodules.** The command must do that, without your sign-in.

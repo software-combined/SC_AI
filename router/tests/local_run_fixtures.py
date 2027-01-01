@@ -50,7 +50,9 @@ elif path.startswith("statuses/") and "POST" in words:
 else:
     sys.exit(f"gh: the tool must not ask for {words}")
 '''
-ACT = 'import os, pathlib\nhub = pathlib.Path(os.environ["HUB"])\nexec((hub / "act.py").read_text())\n'
+# Like most tests, it leaves a file in its temporary folder.
+ACT = ('import os, pathlib, tempfile\nhub = pathlib.Path(os.environ["HUB"])\ntempfile.mkstemp()\n'
+       'exec((hub / "act.py").read_text())\n')
 PULL = {'from': 'work', 'title': 'A change', 'state': 'OPEN', 'isDraft': False, 'isCrossRepository': False,
         'baseRefName': 'main', 'mergeable': 'MERGEABLE'}
 
@@ -81,6 +83,12 @@ class LocalRunCase(unittest.TestCase):
         self.pull()
         self.act('')
         self.tool('on')
+
+    def tearDown(self):
+        self.assertEqual(self.left(), [], 'however a run ends, nothing of it stays in the temporary folder')
+
+    def left(self):
+        return list((self.hub / 'tmp').iterdir())
 
     def git(self, *args, at=None):
         return subprocess.run(['git', *args], cwd=at or self.hub / 'clone', env=self.env, check=True,

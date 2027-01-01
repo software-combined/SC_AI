@@ -42,6 +42,9 @@ class LocalRunTests(LocalRunCase):
         self.assertEqual((typed, head, main), ('', self.head, self.git('rev-parse', 'main')))
         self.assertTrue(Path(place).is_relative_to(self.hub / 'tmp'), 'a copy of its own')
         self.assertFalse(Path(place).exists())
+        temp, = {env[name] for name in ('TMPDIR', 'TMP', 'TEMP')}
+        self.assertTrue(Path(temp).is_relative_to(self.hub / 'tmp'), 'a temporary folder of its own')
+        self.assertLess(len(temp) - len(self.env['TMPDIR']), 15, 'sockets go here, and macOS limits their path to 104')
         self.assertNotIn('made-up', env.values())
         self.assertNotIn('GIT_DIR', env)
         for words in (('run', 7, self.head), ('wait', 7, self.head)):
@@ -153,7 +156,7 @@ class LocalRunTests(LocalRunCase):
 
     def test_one_run_at_a_time_and_it_outlives_its_terminal(self):
         self.act('import signal, time\nassert signal.getsignal(signal.SIGINT) != signal.SIG_IGN\n'
-                 '(hub / "busy").touch()\nwhile not (hub / "go").exists():\n    time.sleep(0.02)')
+                 '(hub / "busy").touch()\nwhile hub.exists() and not (hub / "go").exists():\n    time.sleep(0.02)')
         self.addCleanup(signal.signal, signal.SIGINT, signal.signal(signal.SIGINT, signal.SIG_IGN))
         terminal = self.start('run', 7, self.head)  # as a background shell starts it, with interrupts ignored
         self.until('busy')
@@ -170,13 +173,18 @@ class LocalRunTests(LocalRunCase):
         (self.hub / 'go').unlink()
         (self.hub / 'busy').unlink()
         self.head = self.save('work', {'code.txt': 'newer'})
+        alike = self.hub / 'tmp/ci-abcd1234'  # somebody else's
+        alike.mkdir()
         terminal = self.start('run', 7, self.head)
         self.until('busy')
         os.kill(self.worker(), signal.SIGKILL)
         self.assertIn('stopped before it had a result', terminal.communicate(timeout=60)[0])
         self.refused('stopped before it had a result', 'wait', 7, self.head)
-        (self.hub / 'go').touch()
+        self.assertEqual(len(self.left()), 2, 'nobody could remove the folder of the killed run')
+        self.act('')  # the tests of the killed run still go on
         self.assertEqual(self.tool('run', 7, self.head)[0], 0, 'the lock ended with its process')
+        self.assertEqual(self.left(), [alike], 'the next run removed it, and nothing else')
+        alike.rmdir()
 
     def test_a_run_that_is_ended_takes_its_tests_with_it(self):
         self.act('import time\n(hub / "busy").write_text(str(os.getpid()))\ntime.sleep(60)')
@@ -186,7 +194,7 @@ class LocalRunTests(LocalRunCase):
         self.assertIn('stopped before it had a result', terminal.communicate(timeout=30)[0])
         with self.assertRaises(ProcessLookupError):
             os.kill(int((self.hub / 'busy').read_text()), 0)
-        self.assertEqual(list((self.hub / 'tmp').iterdir()), [])
+        self.assertEqual(self.left(), [])
         (self.hub / 'busy').unlink()
         self.head = self.save('work', {'code.txt': 'newer'})
         terminal = self.start('run', 7, self.head)
@@ -195,6 +203,32 @@ class LocalRunTests(LocalRunCase):
         self.tool('off')
         self.assertIn('switched off during the run', terminal.communicate(timeout=30)[0])
         self.assertEqual(self.sent(), [])
+
+    def test_what_the_tests_leave_is_gone_after_a_pass_and_after_a_failure(self):
+        mine = self.hub / 'mine'
+        mine.mkdir(0o555)
+        for end, state in (('', 'success'), ('raise SystemExit(1)', 'failure')):
+            with self.subTest(state):  # a read-only folder cannot be emptied as it is
+                self.act('folder = pathlib.Path(tempfile.mkdtemp())\n(folder / "link").symlink_to(hub / "mine")\n'
+                         f'folder.chmod(0o555)\n{end}')
+                self.head = self.save('work', {'code.txt': state})
+                self.tool('run', 7, self.head)
+                self.assertEqual((self.sent()[-1], self.left()), ((self.head, state), []))
+                self.assertEqual(mine.stat().st_mode & 0o777, 0o555, 'nothing behind a link changes')
+
+    @unittest.skipIf(os.name == 'nt' or os.geteuid() == 0, 'POSIX directory permissions')
+    def test_a_failed_removal_is_in_the_log_and_changes_no_result(self):
+        self.act('folder = pathlib.Path(tempfile.mkdtemp())\n(folder / "file").touch()\nfolder.chmod(0)\n'
+                 '(hub / "locked").write_text(str(folder))')
+        code, text = self.tool('run', 7, self.head)
+        self.assertEqual((code, self.sent()), (0, [(self.head, 'success')]), text)
+        box, = self.left()
+        log = Path(self.tool('status')[1].split('Log: ')[1].strip())
+        self.assertRegex(log.read_text(), f'Could not remove .*{box.name}')
+        Path((self.hub / 'locked').read_text()).chmod(0o700)
+        self.act('')
+        self.head = self.save('work', {'code.txt': 'newer'})
+        self.assertEqual((self.tool('run', 7, self.head)[0], self.left()), (0, []), 'the next run tries again')
 
     def test_off_during_the_fetch_starts_no_test(self):
         git = self.hub / 'bin/git'
