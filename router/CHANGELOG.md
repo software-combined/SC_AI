@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.46
+
+- If the desktop window fails to open, choose **Open Softcom AI** from the
+  menu or open the app again. You can retry without restarting Router or
+  closing your assistants.
+
 ## 1.7.45
 
 - Ship scg-optimise-ci 0.5.2. Local test runs remove their temporary files

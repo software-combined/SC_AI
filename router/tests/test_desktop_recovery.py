@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import sys
 import tempfile
 import threading
 import unittest
@@ -138,6 +139,102 @@ class DesktopRecoveryTests(unittest.TestCase):
                     SimpleNamespace(offer=offer) if name == 'update_warning' else original(name)):
             self.assertEqual(self.menu.main(self.args + ['--autostart']), 0)
         offer.assert_not_called()
+
+
+class WindowRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.request = self.home / 'reopen'
+        self.menu = module('desktop_menu')
+        self.session = self.menu.load('desktop_session')
+        self.state = dict(desktop=True, show='overview', busy=None, window=None, needs_fallback=False,
+                          facts=dict(status='Running', clients=[]), checked_update=None, last_doc=None)
+        self.view = mock.Mock(ROUTES={'overview': 'Harnesses'})
+        original = self.session.load
+        self.enterContext(mock.patch.object(self.session, 'load', side_effect=lambda name:
+                          self.view if name == 'desktop_window' else original(name)))
+        self.enterContext(mock.patch.dict(sys.modules, tkinter=SimpleNamespace(TclError=ValueError)))
+
+    def tick(self):
+        if self.state['desktop']:
+            self.session.tick(self.state, self.request, self.fail)
+
+    def actions(self):
+        shell = SimpleNamespace(stdin=io.StringIO())
+        self.menu._push(shell, self.menu.load('desktop_model'), self.state, self.request, False)
+        rows = json.loads(shell.stdin.getvalue())['menu']
+        items = rows + [child for row in rows for child in row['children']]
+        return {item['action']: item['label'] for item in items if item['enabled']}
+
+    def test_failed_window_retries_only_on_explicit_open_without_replaying_work(self):
+        window = mock.Mock(refresh_harnesses=False)
+        self.view.Window.side_effect = [OSError('private-path'), window]
+        job = self.state['job'] = mock.Mock()
+        self.tick()
+        self.assertTrue(self.state['needs_fallback'])
+        self.tick()
+        self.view.Window.assert_called_once()
+        actions = self.actions()
+        self.assertEqual(actions.get('app.overview'), 'Open Softcom AI')
+        self.assertIn('setup.status', actions)
+        self.request.touch()
+        self.tick()
+        self.assertFalse(self.request.exists())
+        self.assertFalse(self.state['needs_fallback'])
+        window.show.assert_called_once_with('Harnesses')
+        self.assertIn('app.updates', self.actions())
+        self.assertIs(job, self.state['job'])
+        self.assertEqual(job.mock_calls, [])
+        log = (self.home / 'logs/maintenance.jsonl').read_text()
+        self.assertNotIn('private-path', log)
+        row = json.loads(log.splitlines()[0])
+        self.assertEqual((row['event'], row['stage'], row['error']), ('window_failed', 'create', 'OSError'))
+
+    def test_restart_from_fallback_waits_for_explicit_reopen(self):
+        self.view.Window.side_effect = [OSError(), mock.Mock(refresh_harnesses=False)]
+        self.tick()
+        worker = mock.Mock()
+        self.state.update(job=None, next_check=float('inf'))
+        self.menu._settle(self.home, self.home, worker, self.state)
+        worker.submit.assert_called_once_with(self.menu.fallback, self.home, self.home)
+        job = self.state['job']
+        job.done.return_value = True
+        job.result.return_value = dict(outcome='done', service_state='running', show='overview')
+        self.menu._settle(self.home, self.home, worker, self.state)
+        self.tick()
+        self.view.Window.assert_called_once()
+        self.assertFalse(self.state['needs_fallback'])
+        self.assertEqual(self.state['facts']['service_state'], 'running')
+        self.request.touch()
+        self.tick()
+        self.state['window'].show.assert_called_once_with('Harnesses')
+
+    def test_menu_can_retry_after_missing_tk_and_a_failed_show(self):
+        with mock.patch.dict(sys.modules, tkinter=None):
+            self.tick()
+        self.assertIn('app.overview', self.actions())
+        bad, good = mock.Mock(), mock.Mock(refresh_harnesses=False)
+        bad.show.side_effect = RuntimeError('private detail')
+        self.view.Window.side_effect = [bad, good]
+        worker = mock.Mock()
+        for _ in range(2):
+            self.menu._on_event({'action': 'app.overview'}, self.home, self.home, worker, self.state, ())
+            self.tick()
+        bad.root.destroy.assert_called_once_with()
+        bad.pump.assert_not_called()
+        good.show.assert_called_once_with('Harnesses')
+        worker.submit.assert_not_called()
+        rows = (self.home / 'logs/maintenance.jsonl').read_text().splitlines()
+        self.assertEqual([json.loads(row)['stage'] for row in rows], ['import', 'show'])
+
+    def test_partial_window_releases_its_root_if_artwork_cannot_load(self):
+        tk = mock.Mock(TclError=ValueError)
+        tk.PhotoImage.side_effect = ValueError('missing artwork')
+        with mock.patch.dict(sys.modules, tkinter=tk):
+            desktop = module('desktop_window')
+            with self.assertRaisesRegex(ValueError, 'missing artwork'):
+                desktop.Window(self.fail)
+        tk.Tk.return_value.destroy.assert_called_once_with()
 
 
 if __name__ == '__main__':
