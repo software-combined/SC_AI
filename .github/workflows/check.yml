@@ -1,4 +1,4 @@
-name: Check
+name: "Auto: verify pull requests and development"
 
 on:
   pull_request:
@@ -70,7 +70,11 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Native installer tests
         shell: bash
-        run: python -m unittest -v $(python tools/ci_scope.py --installer-tests)
+        run: |
+          selection=$(python tools/ci_scope.py --installer-tests)
+          read -r -a tests <<< "$selection"
+          test "${#tests[@]}" -gt 0
+          python -m unittest -v "${tests[@]}"
 
   installer-windows:
     name: Installer (Windows, ${{ matrix.runner }}, ${{ matrix.shard }})
@@ -144,7 +148,7 @@ jobs:
         env:
           SCG_RUN_INSTALLER_TESTS: '1'
           VERIFICATION_BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
-        run: python tools/plugin_verification.py --base "$VERIFICATION_BASE" --run --workers 2 --report "$RUNNER_TEMP/unit-results.json"
+        run: python tools/plugin_verification.py --base "$VERIFICATION_BASE" --run --workers 4 --report "$RUNNER_TEMP/unit-results.json"
 
   test:
     # The rulesets require a check named Test. A skipped job reports success
@@ -153,27 +157,41 @@ jobs:
     # the code carries the name. GitHub currently shows a skipped job's name
     # as this raw expression, which is not Test either.
     name: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'cyril/windows-arm-ci-proof-')) && 'Diagnostic acceptance (Windows ARM64)' || ((github.event.action != 'edited' || github.event.changes.base) && 'Test' || 'Skipped for a title or body edit') }}
-    # The required gate fails when a prerequisite fails or is cancelled.
-    # Installer jobs may be skipped when scope finds no installer paths;
-    # release-only prerequisites are skipped on development runs.
-    # !cancelled() lets the failure guard run after a failed prerequisite.
-    needs: [changes, installer-macos, installer-windows, desktop-menus, plugin-schedulers, hook-adapter, unit-suite, windows-standard]
+    # !cancelled() runs the gate after failed or intentionally skipped jobs.
+    needs: [changes, installer-macos, installer-windows, desktop-menus, plugin-schedulers, hook-adapter, unit-suite, windows-standard, static]
     if: ${{ !cancelled() && (github.event.action != 'edited' || github.event.changes.base) }}
-    # Development keeps the fast static checks. Main acceptance waits for
-    # the selected offline suite and native checks running in parallel.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Required jobs
+        working-directory: .
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          ACCEPTANCE: ${{ (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'push' && startsWith(github.ref_name, 'cyril/windows-arm-ci-proof-')) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          needs = json.loads(os.environ['NEEDS'])
+          required = {'static'}
+          if os.environ['ACCEPTANCE'] == 'true':
+              required.update({'changes', 'unit-suite', 'hook-adapter', 'plugin-schedulers', 'windows-standard'})
+              installer = needs['changes']['outputs']['installer']
+              if installer == 'true':
+                  required.update({'installer-windows', 'installer-macos', 'desktop-menus'})
+              elif installer != 'false':
+                  raise SystemExit('Missing installer scope')
+          for name in required | needs.keys():
+              expected = 'success' if name in required else 'skipped'
+              if needs[name]['result'] != expected:
+                  raise SystemExit(f"{name} expected {expected}, got {needs[name]['result']}")
+          PY
+
+  static:
+    name: Static checks
+    if: github.event.action != 'edited' || github.event.changes.base
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Required jobs
-        # Failed or cancelled prerequisites must fail this required check,
-        # not disappear behind a green gate.
-        if: >-
-          contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') ||
-          (needs.changes.outputs.installer == 'true' && needs.installer-windows.result != 'success')
-        working-directory: .
-        run: |
-          echo "a required job did not succeed: ${{ join(needs.*.result, ', ') }}"
-          exit 1
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
@@ -312,8 +330,12 @@ jobs:
     # only, like the scheduler job above.
     if: *acceptance
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          - {os: ubuntu-latest, args: ''}
+          - {os: windows-latest, args: '--workers 2 --worker 0'}
+          - {os: windows-latest, args: '--workers 2 --worker 1'}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -325,4 +347,4 @@ jobs:
         # The receipt gate, the interpreter selection and the shims run on
         # both platforms. Tests needing a POSIX scanner stub stay
         # POSIX-only; the portability module covers the scanner here.
-        run: python -m unittest discover -s "${{ github.workspace }}/plugins/development/scg-review/support/git-hooks/tests" -v
+        run: python tools/ci_unittest.py ${{ matrix.args }} --report "${{ runner.temp }}/hook-results.json" -- discover -s "${{ github.workspace }}/plugins/development/scg-review/support/git-hooks/tests" -v

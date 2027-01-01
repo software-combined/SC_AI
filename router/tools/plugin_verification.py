@@ -158,11 +158,11 @@ def main():
                         help='intended integration base; missing or uncertain history runs full tests')
     parser.add_argument('--full', action='store_true')
     parser.add_argument('--run', action='store_true')
-    parser.add_argument('--workers', type=int, choices=(1, 2), default=1)
+    parser.add_argument('--workers', type=int, choices=(1, 2, 4), default=1)
     parser.add_argument('--report', type=Path)
     args = parser.parse_args()
     if args.workers != 1 and args.report is None:
-        parser.error('--workers 2 requires --report for the existing CI runner')
+        parser.error('parallel workers require --report for the existing CI runner')
     try:
         selected = plan(ROOT.parent if ROOT.name == 'router' else ROOT, args.base, args.full)
     except ValueError as error:

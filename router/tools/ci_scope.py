@@ -336,7 +336,7 @@ def windows_matrix(paths, base=None):
         {'runner': 'windows-latest', 'shard': shard, 'timeout': 15, 'contracts': shard == 'recovery'}
         for shard in x64_installer_shards()
     ] + [
-        {'runner': 'windows-11-arm', 'shard': shard, 'timeout': 35, 'contracts': shard in ('general', 'catalogue')}
+        {'runner': 'windows-11-arm', 'shard': shard, 'timeout': 35, 'contracts': shard in ('retry', 'catalogue')}
         for shard in arm
     ]
 

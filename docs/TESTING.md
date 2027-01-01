@@ -86,6 +86,9 @@ time. A smaller proposed list alone cannot establish time saved.
 Development continuous integration (CI) runs fast static checks. Main
 acceptance runs on pull requests into `main`, uses the same selector and
 retains full remote regression outside the narrow plugin documentation path.
+Static checks run in parallel with the selected suites. The required `Test`
+gate verifies each result. See the [CI pipeline](release/ci-pipeline.md)
+for the worker layout and serial comparison commands.
 A push to `main` runs no second copy. The tag gates that reuse these runs are in
 [releasing](release/releasing.md#how-to-ship). Local pre-commit requirements
 still apply.

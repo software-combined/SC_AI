@@ -133,12 +133,10 @@ class InstallerCiGateTests(unittest.TestCase):
 
     def test_required_gate_waits_for_all_scoped_jobs(self):
         self.assertIn(
-            'needs: [changes, installer-macos, installer-windows, desktop-menus, plugin-schedulers, hook-adapter, unit-suite, windows-standard]',
+            'needs: [changes, installer-macos, installer-windows, desktop-menus, plugin-schedulers, hook-adapter, unit-suite, windows-standard, static]',
             self.CHECK)
         self.assertIn('if: ${{ !cancelled() && ' + NOT_A_TEXT_EDIT + ' }}', self.CHECK)
-        self.assertIn(
-            "contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')",
-            self.CHECK)
+        self.assertIn('NEEDS: ${{ toJSON(needs) }}', self.CHECK)
 
     def test_standard_user_job_runs_the_account_launcher_during_main_acceptance(self):
         job = self.CHECK.split('\n  windows-standard:', 1)[1].split('\n  unit-suite:', 1)[0]
@@ -149,10 +147,12 @@ class InstallerCiGateTests(unittest.TestCase):
         self.assertIn('./tools/run_windows_standard.ps1 -Python (Get-Command python).Source', job)
 
     def test_the_hook_adapter_tests_run_on_windows_and_posix(self):
-        # Scope the wiring check here; another job uses the same matrix.
-        self.assertIn('hook-adapter:', self.CHECK)
         job = self.CHECK.split('hook-adapter:', 1)[1]
-        self.assertIn('os: [ubuntu-latest, windows-latest]', job)
+        self.assertIn('fail-fast: false', job)
+        self.assertIn("          - {os: ubuntu-latest, args: ''}", job)
+        for index in (0, 1):
+            self.assertIn("          - {os: windows-latest, args: '--workers 2 --worker %s'}" % index, job)
+        self.assertIn('run: python tools/ci_unittest.py ${{ matrix.args }} --report', job)
         self.assertIn('support/git-hooks/tests', job)
 
     @unittest.skipUnless(os.name == 'posix' and shutil.which('bash'),
@@ -227,6 +227,7 @@ class InstallerCiGateTests(unittest.TestCase):
 
     def test_release_acceptance_runs_only_for_pull_requests_into_main(self):
         proof = "github.event_name == 'push' && startsWith(github.ref_name, 'cyril/windows-arm-ci-proof-')"
+        self.assertIn('ACCEPTANCE: ${{ (' + MAIN_ACCEPTANCE + ') || (' + proof + ') }}', self.CHECK)
         self.assertIn("    branches: [development, 'cyril/windows-arm-ci-proof-*']\n",
                       self.CHECK.split('  push:\n', 1)[1])
         self.assertIn(f'if: &acceptance {NOT_A_TEXT_EDIT} && (({MAIN_ACCEPTANCE}) || ({proof}))',
