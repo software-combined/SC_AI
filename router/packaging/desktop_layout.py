@@ -102,12 +102,19 @@ def prepare(ui, facts, busy, feedback):
     canvas.configure(yscrollcommand=ui.bar.set)
     ui.body = tk.Canvas(canvas, bg=ui.bg, height=1, width=1, highlightthickness=0)
     win = canvas.create_window(0, 0, anchor='nw', window=ui.body)
-    def fit(event):
+    # Content can request a different height without a Configure on the fixed canvas item.
+    height = None
+
+    def fit(event=None):
+        nonlocal height
         if ui.canvas != canvas:
             return
-        if event.widget == canvas:
+        if event and event.widget == canvas:
             canvas.itemconfigure(win, width=event.width)
-        height = ui.body.winfo_reqheight()
+        requested = ui.body.winfo_reqheight()
+        if event is None and requested == height:
+            return
+        height = requested
         body_height = max(height, canvas.winfo_height())
         canvas.itemconfigure(win, height=body_height)
         canvas.configure(scrollregion=(0, 0, canvas.winfo_width(), body_height))
@@ -116,6 +123,8 @@ def prepare(ui, facts, busy, feedback):
                 ui.bar.pack(side='right', fill='y', before=canvas)
         elif ui.bar.winfo_manager():
             ui.bar.pack_forget()
+
+    ui.fit_body = fit
     canvas.bind('<Configure>', fit)
     ui.body.bind('<Configure>', fit)
     ui.draw_mesh = load('desktop_mesh').paint(ui, canvas, ui.body)
@@ -148,6 +157,7 @@ def _queue_text(widget):
 
 def present(ui, old):
     ui.root.update_idletasks()
+    ui.fit_body()
     if old:
         view = ui.content if old.master == ui.viewport else ui.shell
         # X11 waits until the page is raised to request a repaint. Queue its

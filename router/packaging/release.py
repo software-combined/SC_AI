@@ -47,7 +47,7 @@ PACKAGING_FILES = (
     'packaging/desktop_channel.py', 'packaging/desktop_connections.py',
     'packaging/desktop_window.py', 'packaging/desktop_layout.py', 'packaging/desktop_pages.py',
     'packaging/desktop_control.py', 'packaging/desktop_model.py', 'packaging/desktop_harnesses.py',
-    'packaging/desktop_menu.py', 'packaging/desktop_launch.py',
+    'packaging/desktop_menu.py', 'packaging/desktop_launch.py', 'packaging/desktop_picker.py',
     'packaging/worlds_service.py', 'packaging/worlds_runtime.py', 'packaging/worlds-runtime.json',
     'packaging/worlds_launch.py', 'packaging/platforms/worlds.py',
     'packaging/desktop_startup.py', 'packaging/desktop_service.py', 'packaging/desktop_prompt.py',

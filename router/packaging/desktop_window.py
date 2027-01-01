@@ -9,7 +9,7 @@ from native_payload import load
 pages = load('desktop_pages')
 dialog = load('client_dialog')
 ROUTES = dict(zip(('overview', 'access', 'services', 'settings', 'support', 'updates'), pages.PAGES))
-ROUTES.update(codex='codex', claude='claude', add='add')
+ROUTES.update(codex='codex', claude='claude', add='add', models_codex='Codex models', models_claude='Claude models')
 theme = load('desktop_theme')
 MARK = dialog.ICON.with_name('router-mark.png')
 
@@ -71,7 +71,7 @@ class Window:
         self.display = 'Space Grotesk' if 'Space Grotesk' in families else self.family
         theme.setup(self)
         self.auto_check = self.refresh_harnesses = False
-        self.shell = self.content = None
+        self.shell = self.content = self.picker = None
         self.page, self.previous = 'Harnesses', None
         self.narrow = False
         self.busy = self.installing = False
@@ -108,6 +108,8 @@ class Window:
     def navigate(self, page):
         self.auto_check = page == 'About'
         self.refresh_harnesses = page == 'Harnesses'
+        if self.page != page:
+            self.picker = None
         self.page = page
         if page not in pages.PAGES:
             self.previous = None
@@ -171,6 +173,8 @@ class Window:
     def wrap(self, controls, last):
         """Move the last buttons to a second row when a wide font leaves no room for them."""
         buttons = controls.winfo_children()
+        if self.viewport.winfo_width() <= 1:
+            self.root.update_idletasks()
         room = self.viewport.winfo_width() - self.dp(24 * 2 + 16 * 2 + 4)
         if self.narrow or room <= 0 or sum(b.winfo_reqwidth() + self.dp(6) for b in buttons) <= room:
             return
@@ -266,8 +270,13 @@ class Window:
             self.send('updates.review')
         # On macOS a queued Configure event can describe an earlier window size.
         self.narrow = self.root.winfo_width() < 800 * self.density
-        data = (self.page, self.narrow, repr(facts), busy, checked, feedback)
+        if self.picker and self.picker.finish():
+            self.previous = None
+        status = facts.get('status') if self.picker else repr(facts)
+        data = (self.page, self.narrow, status, busy, checked, feedback)
         if self.previous == data:
+            if self.picker:
+                self.fit_body()
             self.draw_mesh()
             return
         self.previous = data

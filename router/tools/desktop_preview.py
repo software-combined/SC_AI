@@ -33,11 +33,20 @@ def sample_code():
     return rows
 
 
+def picker_sample():
+    """A synthetic list for both window previews and offline visual checks."""
+    examples = [('River', 'OpenRouter'), ('Fern', 'OpenRouter'), ('River', 'AWS Bedrock'),
+                ('Atlas', 'Refuseless'), ('Echo', 'OpenRouter')]
+    return dict(custom=False, revision='sample', unavailable=0, models=[
+        dict(id=str(i), name='Example: ' + name + ' · ' + provider, upstream='example/' + name.lower(),
+             checked=i < 2, preview=i >= 2) for i, (name, provider) in enumerate(examples)])
+
+
 def sample():
     return dict(service_state='running', status='Running', version='1.7.0', running_version='1.7.0', key_status='saved',
                 providers=load('desktop_providers').inventory({}, 'saved'),
                 clients=[client('codex')], detected=dict(codex=True, claude=False), autostart=True,
-                worlds=dict(state='absent'),
+                worlds=dict(state='absent'), picker_sample=picker_sample(),
                 update=dict(channel='stable',
                 latest_known_version='1.7.0', last_successful_check='Today'))
 
@@ -192,7 +201,7 @@ def standalone(preview, home):
     ui = load('desktop_window').Window(lambda action: preview.control(home, home, action),
                                        preference=home / 'desktop-appearance')
     ui.root.protocol('WM_DELETE_WINDOW', ui.root.quit)
-    ui.root.bind('<Escape>', lambda _: ui.show() if ui.page in ('codex', 'claude') else ui.root.quit())
+    ui.root.bind('<Escape>', lambda _: ui.show() if ui.page not in load('desktop_pages').PAGES else ui.root.quit())
     def draw():
         ui.pump(preview.facts)
         ui.root.after(70, draw)

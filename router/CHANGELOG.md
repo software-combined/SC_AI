@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Choose **Models** in Harnesses to customise Claude and Codex separately.
+  Keep the Crafted recommendations or search and tick the exact versions
+  available to your keys in Custom. Save without changing your connection.
 - Clear unavailable choices from saved Codex lists. Check the provider key,
   region and company policy before switching to external models.
 

@@ -101,6 +101,14 @@ def setup(ui):
         style.configure(radio, font=font, foreground=ui.ink, background=ui.surface, anchor='w', padding=padding)
         style.map(radio, foreground=[('disabled', ui.muted), ('selected', ui.accent if tag == 'Dialog' else ui.ink)],
                   background=[('selected', ui.selected), ('active', ui.surface)])
+    style.configure('Picker.TCheckbutton', font=(ui.family, -ui.px(14)), background=ui.surface,
+                    foreground=ui.ink, focuscolor=ui.ring, indicatorbackground=ui.surface,
+                    indicatorforeground=ui.ink, indicatorsize=ui.dp(16), padding=ui.dp(3))
+    style.map('Picker.TCheckbutton', background=[('active', ui.secondary)],
+              indicatorbackground=[('selected', ui.primary)], indicatorforeground=[('selected', ui.on_primary)])
+    style.configure('Picker.TEntry', foreground=ui.ink, fieldbackground=ui.surface,
+                    bordercolor=ui.input, insertcolor=ui.ink, padding=ui.dp(7))
+    style.map('Picker.TEntry', bordercolor=[('focus', ui.ring)])
     style.configure('Compact.Connection.TRadiobutton', wraplength=ui.dp(206))
     style.layout('Switch.TCheckbutton', [('Checkbutton.focus', {'children': [('Checkbutton.label', {})]})])
     style.configure('Switch.TCheckbutton', background=ui.surface, focuscolor=ui.ring)
