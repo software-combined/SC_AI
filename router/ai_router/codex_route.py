@@ -28,6 +28,7 @@ from . import (availability, catalogue, codex_helpers, errors, local_services, m
                provider_defs, registry, routed_models, subscription_roster)
 from .clients import visible_for
 from .model_metadata import FAMILIES
+from .picker import selection
 
 HEADER = codex_helpers.ROUTE_HEADER
 
@@ -98,11 +99,16 @@ def ready(home):
     snapshot no longer allows fails until the next sync rewrites it.
     """
     allowed, source = availability.picker_scope(home)
-    if not allowed:
-        return False
-    allowed = model_policy.restrict_picker(home, allowed)
-    current = {row.slug: row for row in (source or registry.MODELS)
-               if row.slug in allowed and visible_for(row, 'codex')}
+    custom = selection.projection(home, 'codex', None, lambda pid: availability.effective_snapshot(home, pid),
+                                  models=source)
+    if custom is None:
+        if not allowed:
+            return False
+        allowed = model_policy.restrict_picker(home, allowed)
+        current = {row.slug: row for row in (source or registry.MODELS)
+                   if row.slug in allowed and visible_for(row, 'codex')}
+    else:
+        current = {row.slug: row for row in custom}
     listed = routed_models.rows(home)
     if not any(row.get('visibility') == 'list' for row in listed):
         return False

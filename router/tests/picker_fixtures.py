@@ -1,13 +1,14 @@
 """Synthetic provider keys backed only by test responses and temporary homes."""
+import http.client
 import json
 import os
 import unittest
 from unittest import mock
 
-from ai_router import availability, provider_defs, registry, state
+from ai_router import availability, protocols, provider_defs, registry, state, subscription_discovery
 from ai_router.credentials import Credentials
 from ai_router.picker import offers, preferences, selection
-from tests.harness import tmp_home
+from tests.harness import start_server, tmp_home
 from tests.test_availability import _ok
 
 CHAT = 'example/new-chat'
@@ -37,3 +38,32 @@ class PickerFixture(unittest.TestCase):
         selected = [] if provider is None else [offers.identifier(provider, CHAT)]
         preferences.save(self.home, client, view.preference, custom, selected)
         self.assertTrue(availability.sync_catalogue(self.home))
+
+    def models(self):
+        return json.loads((self.home / 'mixed-models.json').read_bytes())['models']
+
+    def route(self, client, model):
+        path = '/responses' if client == 'codex' else '/v1/messages'
+        policy = protocols.select('POST', path)
+        return protocols.route(policy, model, path, self.state, 'subscription', {}, {}, None,
+                               lambda _: [model], self.credentials)
+
+    def serve(self):
+        self.server = start_server(dict(self.state, port=0, token='test'), self.credentials)
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.enterContext(mock.patch.object(subscription_discovery, 'fetch_native', return_value=()))
+
+    def call(self, path, data=None, status=200, **headers):
+        conn = http.client.HTTPConnection('127.0.0.1', self.server.server_port, timeout=5)
+        try:
+            body = None if data is None else json.dumps(data)
+            conn.request('GET' if data is None else 'POST', path, body,
+                         {'Authorization': 'Bearer test', 'Content-Type': 'application/json', **headers})
+            with conn.getresponse() as response:
+                if status is None:
+                    return response.status, json.load(response)
+                self.assertEqual(response.status, status)
+                return json.load(response)
+        finally:
+            conn.close()

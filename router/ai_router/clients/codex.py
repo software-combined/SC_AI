@@ -8,6 +8,7 @@ tier, and probe-gated flags are preserved, never promoted.
 from ..capabilities import (COMP_HASH, MULTI_AGENT_VERSION, NODE_REPL_DISABLED,
                             advertised_or_pinned, client_fields,
                             checked_level_entries)
+from ..registry import picker_key
 
 ROW_TEMPLATE = {
     'shell_type': 'unified_exec',
@@ -78,3 +79,20 @@ def capability_fields(model, live=None, default=None):
     else:
         patch['input_modalities'] = list(model.modalities)
     return patch
+
+
+def external_priorities(rows, subscription_count, custom):
+    """Custom can mix registry rows with previews that all start at priority 100."""
+    ordered = sorted(rows, key=lambda row: picker_key(row.vendor, row.tier, row.display_name, row.slug))
+    start = max(100, subscription_count + 1)
+    return {row.slug: rank if custom else row.priority for rank, row in enumerate(ordered, start)}
+
+
+def picker_rows(entries, subscriptions, visible, custom):
+    """Align file order and Codex priority without changing the registry."""
+    for index, slug in enumerate(subscriptions, 1):
+        entries[slug]['priority'] = index
+    priorities = external_priorities(visible, len(subscriptions), custom)
+    for slug, priority in priorities.items():
+        entries[slug]['priority'] = priority
+    return [entries[slug] for slug in (*subscriptions, *priorities)]

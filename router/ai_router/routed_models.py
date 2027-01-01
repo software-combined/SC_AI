@@ -14,33 +14,35 @@ from . import catalogue, codex_helpers, model_policy
 from .atomic_write import replace_json
 from .availability_scope import ROUTED_NAME as NAME
 from .events import log_event
+from .picker import selection
 
 
-def refresh_files(home, available, openai_mode=None, *, allowed=None):
+def refresh_files(home, available, openai_mode=None, *, allowed=None, lookup=None):
     """Give each file a chance to drop stale models even if the other write fails."""
     # The running service cannot route a newly granted model until its next start.
     allowed = model_policy.restrict_picker(home, allowed)
+    custom = selection.projection(home, 'codex', allowed, lookup)
     try:
-        sync(home, available, allowed)
+        sync(home, available, allowed, custom)
     except Exception:  # noqa: BLE001 - an independent mixed write must still run
         log_event('models_catalogue_sync_failed', catalogue='routed')
         routed_ok = False
     else:
         routed_ok = True
     catalogue.merge_file(Path(home) / 'mixed-models.json', openai_mode=openai_mode,
-                         available=available, allowed=allowed)
+                         available=available, allowed=allowed, custom=custom)
     return routed_ok
 
 
-def sync(home, available, allowed):
+def sync(home, available, allowed, custom=None):
     """Rewrite the list from `available`, a live snapshot's id set; True when written."""
-    if available is None:
+    if available is None and custom is None:
         return False
     path = Path(home) / NAME
     merged = catalogue.merge({'models': []}, include_twins=True, allowed=allowed,
-                             available=available)
+                             available=available, custom=custom)
     helper = codex_helpers.LUNA_TWIN
-    if helper in available and (allowed is None or helper in allowed):
+    if helper in (available or ()) and (allowed is None or helper in allowed):
         merged['models'].extend(codex_helpers.aliases(merged['models']))
     replace_json(path, catalogue.for_file(merged))
     return True

@@ -17,6 +17,7 @@ from pathlib import Path
 
 from . import catalogue, model_policy, registry
 from .model_metadata import FAMILIES
+from .picker import selection
 from .atomic_write import replace_json
 
 SNAPSHOT_FILE = 'model-prompt.json'
@@ -41,23 +42,26 @@ def _scope(home):
     return f'{portco}/{department or "-"}', allowed
 
 
-def _visible(client, allowed, available=None, source=None, *, for_notice=False):
+def _visible(client, allowed, available=None, source=None, custom=None, *, for_notice=False):
     visible, _hidden = catalogue._visible_rows(client, allowed,
-                                               available=available, source=source)
+                                               available=available, source=source, custom=custom)
     # The picker label, not the stored display name: the `· OpenRouter`
     # suffix belongs to the picker's own route column, and an approval
     # page or dialog that repeats it reads as noise.
     # Bind the notice's hidden form field to the same release as its label.
     return [(_notice_id(model) if for_notice else model.slug, catalogue.catalog_name(model))
-            for model in visible]
+            for model in visible if custom is None or (model.listed and model.tier == 'verified')]
 
 
-def _available(home):
+def _available(home, allowed):
     # Key-filtered id set, or None before the first `/models/user`
     # success. Routing and the prompt share this read so the announced
     # set never widens the routable set.
     from . import availability as _availability
-    return _availability.picker_scope(home)
+    available, source = _availability.picker_scope(home)
+    custom = selection.projection(home, 'codex', allowed, lambda pid: _availability.effective_snapshot(home, pid),
+                                  models=source)
+    return available, source, custom
 
 
 def visible_models(home, client='codex'):
@@ -72,7 +76,7 @@ def visible_models(home, client='codex'):
     dialog, the approval page and the picker name a model the same way.
     """
     _scope_key, allowed = _scope(home)
-    return _visible(_client(client), allowed, *_available(home))
+    return _visible(_client(client), allowed, *_available(home, allowed))
 
 
 def _read_doc(home, scope, client):
@@ -153,7 +157,7 @@ def pending(home, client='codex'):
     scope, allowed = _scope(home)
     if _rejected(scope, allowed):
         return []
-    visible = _visible(client, allowed, *_available(home), for_notice=True)
+    visible = _visible(client, allowed, *_available(home, allowed), for_notice=True)
     seen = _read_seen(home, scope, client)
     if seen is None:
         _remember(home, scope, client, [slug for slug, _ in visible])
@@ -222,7 +226,7 @@ def acknowledge(home, client='codex', displayed=None):
     if displayed is None:
         shown = pending(home, client)  # seeds an unseen scope and returns []
     else:
-        names = dict(_visible(client, allowed, *_available(home), for_notice=True))
+        names = dict(_visible(client, allowed, *_available(home, allowed), for_notice=True))
         shown = [(slug, names[slug]) for slug in displayed if slug in names]
     seen = _read_seen(home, scope, client) or []
     union = list(dict.fromkeys(

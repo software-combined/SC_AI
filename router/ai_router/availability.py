@@ -151,7 +151,21 @@ def permitted(slug, snapshot=None, provider_id=None):
         row = registry.by_slug(slug)
         provider_id = row.provider if row is not None else provider_defs.DEFAULT_EXTERNAL
     snap = current(provider_id)
+    if offers.reserved(slug):
+        return bool(snap and any(offers.identifier(provider_id, row.id) == slug for row in snap.get('offers', ())))
     return snap is None or slug in (snap.get('models') or frozenset())
+
+
+def request_key(provider, row, credentials):
+    """Refuse a private model if the provider key changed during request preparation."""
+    key = credentials.key_for(provider.defn.id)
+    if row is not None and offers.reserved(row.slug):
+        from .errors import UnknownModel
+        snap = current(provider.defn.id)
+        if (not availability_scope.matches(snap, key, provider.region)
+                or not permitted(row.slug, provider_id=provider.defn.id)):
+            raise UnknownModel(row.slug, ())
+    return key
 
 
 def combined_ids():
@@ -263,7 +277,8 @@ def sync_catalogue(home, openai_mode=None, *, allowed=None):
     global _RETRY_HOME
     with catalogue_lock:
         try:
-            synced = routed_models.refresh_files(home, combined_ids(), openai_mode, allowed=allowed)
+            synced = routed_models.refresh_files(home, combined_ids(), openai_mode,
+                                                  allowed=allowed, lookup=current)
         except Exception:  # noqa: BLE001 - catalogue trouble must not stop the worker
             LOG.info(json.dumps({'event': 'models_catalogue_sync_failed'}))
             synced = False
@@ -288,6 +303,14 @@ def restore(home, provider_id, key, region='global'):
     targets = {k: v for k, v in doc['targets'].items() if k in doc['models']}
     return _install(dict(doc, provider=provider_id, targets=targets,
                          models=availability_scope.owned_ids(provider_id, doc)))
+
+
+def effective_snapshot(home, provider_id):
+    """Only consult a cache offline, never after losing a live result."""
+    with _LOCK:
+        if provider_id in _HAD_SNAPSHOT or provider_id in _SNAPSHOTS:
+            return _SNAPSHOTS.get(provider_id)
+    return snapshot_store.read(home, provider_id)
 
 
 def effective_ids(home, key=None, region='global', provider_id=None):

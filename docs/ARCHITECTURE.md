@@ -176,6 +176,13 @@ handler's injected `log_event`), and nothing else under `ai_router/` does.
   versions for local families from the same list. It checks saved targets too.
   Only `availability.py` publishes the resolved rows to the registry, picker
   and capability maps. The request snapshot binds each turn to its upstream ID.
+- `picker/offers.py` keeps just the chat fields from each provider's model
+  list. `picker/selection.py` intersects those choices with the client's
+  protocol, current key, region and company policy. `picker/preferences.py`
+  stores each client's choices. `picker/control.py` handles the app's local
+  requests. `protocols/custom.py` resolves a selected Preview for one request
+  without adding a model to the shared registry. The separate providers
+  keep their own credentials, host and wire format.
 - Client activation lives in `packaging/codex_config.py`: the Codex block
   (its Switch Codex variants in `codex_switch_config.py`), picker
   preservation, the seeded startup model, the managed `[desktop]`

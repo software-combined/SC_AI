@@ -6,14 +6,15 @@ from . import context_recovery, provider_defs, state as state_mod
 from .atomic_write import ConcurrentChange, replace_json
 from .availability_scope import installed_scope
 from .capabilities import describe
-from .clients.codex import ROW_TEMPLATE, capability_fields as codex_projection
+from .picker import offers, selection
+from .clients.codex import ROW_TEMPLATE, capability_fields as codex_projection, external_priorities, picker_rows
 from .clients import client_ids, models_for
 from .model_instructions import (SUBAGENT_MODEL_PLACEHOLDER,
                                  SUBSCRIBER_INSTRUCTIONS, instructions_for,
                                  is_routed_text)
 from .clients.registry import available_for_picker, prefer_families
 from .model_metadata import FAMILIES
-from .registry import MODELS, picker_key
+from .registry import MODELS
 from .retired_slugs import EXTERNAL as RETIRED_SLUGS
 from .retired_slugs import SUBSCRIPTION as RETIRED_SUBSCRIPTION_SLUGS
 from .subscription_roster import SUBSCRIPTION_SLUGS, replace_successors
@@ -100,6 +101,7 @@ def external_entry(model, instructions=None):
                             + f'{label} billing. Switch to this model mid-thread; '
                             + f'history carries over. {label}: ' + catalog_name(model)),
             'default_reasoning_level': model.default_reasoning,
+            'supported_reasoning_levels': projected.pop('supported_reasoning_levels'),
             'priority': model.priority,
             'context_window': None if model.media_kind else model.context_window,
             'max_context_window': None if model.media_kind else model.context_window,
@@ -113,7 +115,7 @@ def external_entry(model, instructions=None):
             'web_search_tool_type': 'text_and_image' if model.web_search else 'text'}
 
 
-def _visible_rows(client, allowed, include_twins=False, available=None, source=None):
+def _visible_rows(client, allowed, include_twins=False, available=None, custom=None, source=None):
     """(visible, hidden) external registry rows for one client and allowlist.
 
     `allowed` is the optional portco allowlist (Plan 068); `available` is
@@ -124,11 +126,13 @@ def _visible_rows(client, allowed, include_twins=False, available=None, source=N
     rows = MODELS if source is None else source
     allowset = None if allowed is None else frozenset(allowed)
     avail = None if available is None else frozenset(available)
-    visible = [m for m in models_for(rows, client, include_twins=include_twins)
-               if provider_defs.is_external(m.provider)
-               and (allowset is None or m.slug in allowset)
-               and available_for_picker(m, avail)]
-    visible = prefer_families(visible)
+    visible = custom
+    if visible is None:
+        crafted = [m for m in models_for(rows, client, include_twins=include_twins)
+                   if provider_defs.is_external(m.provider)
+                   and (allowset is None or m.slug in allowset)
+                   and available_for_picker(m, avail)]
+        visible = prefer_families(crafted)
     shown = {m.slug for m in visible}
     hidden = [m for m in rows
               if provider_defs.is_external(m.provider) and m.slug not in shown]
@@ -149,17 +153,14 @@ def drop_ultra(row):
 
 
 def merge(catalog, roster=(), client='codex', allowed=None, include_twins=False,
-          available=None, subscription_rows=(), source=None):
-    """Merge registry OpenRouter entries into one client catalogue.
-
-    Emits models_for(client) rows only; see _visible_rows for the
-    allowlist and key filters. Static roster stubs follow local retirement;
-    live subscription rows keep the ids OpenAI advertises.
+          available=None, subscription_rows=(), custom=None, source=None):
+    """Combine subscriptions with the scoped Crafted or Custom list.
+    Live subscription rows keep advertised IDs. Static stubs follow local retirement.
     """
     native = {row['slug']: row for row in subscription_rows}
     roster = roster if native else replace_successors(roster)
     visible, hidden_rows = _visible_rows(client, allowed, include_twins,
-                                         available=available, source=source)
+                                         available=available, custom=custom, source=source)
     instructions = instructions_for(visible, client)
     sub_instructions = instructions_for(visible, client,
                                         base=SUBSCRIBER_INSTRUCTIONS)
@@ -169,6 +170,7 @@ def merge(catalog, roster=(), client='codex', allowed=None, include_twins=False,
     models = [m for m in catalog.get('models', [])
               if m['slug'] not in FAMILIES
               and (m['slug'] not in RETIRED_SLUGS or m['slug'] in active)
+              and not offers.reserved(m['slug'])
               and m['slug'] not in hidden and m['slug'] != EMPTY_SLUG
               and (m['slug'] in native or m['slug'] in roster or m['slug'] in SUBSCRIPTION_SLUGS
                    or not is_routed_text((m.get('model_messages') or {}).get('instructions_template')))]
@@ -201,7 +203,7 @@ def merge(catalog, roster=(), client='codex', allowed=None, include_twins=False,
         entries.pop(slug, None)
     for slug in roster:
         # A roster stub repairs a fresh file only, never a hidden row.
-        if slug not in entries and slug not in hidden and (
+        if not offers.reserved(slug) and slug not in entries and slug not in hidden and (
                 slug in native or slug not in RETIRED_SUBSCRIPTION_SLUGS):
             stub = subscription_stub(slug, sub_instructions)
             entries[slug] = (managed_entry(native[slug], None, stub)
@@ -214,11 +216,7 @@ def merge(catalog, roster=(), client='codex', allowed=None, include_twins=False,
         subs = [s for s in dict.fromkeys(roster) if s in entries]
         subs += [m['slug'] for m in models if m['slug'] in entries
                  and m['slug'] not in shown and m['slug'] not in subs]
-    for index, slug in enumerate(subs, 1): entries[slug]['priority'] = index
-    def rank(slug):
-        model = next(m for m in visible if m.slug == slug)
-        return picker_key(model.vendor, model.tier, model.display_name, model.slug)
-    catalog['models'] = [entries[s] for s in subs + sorted(shown, key=rank)]
+    catalog['models'] = picker_rows(entries, subs, visible, custom is not None)
     return catalog
 
 
@@ -263,25 +261,28 @@ def seed_installed(path):
 
 
 def merge_file(path, client='codex', allowed=None, openai_mode=None,
-               available=None, *, scope=None):
+               available=None, *, scope=None, custom=None):
     """Merge the catalogue file for the install's openai_mode and write it atomically."""
     path = Path(path)
     before = path.read_bytes() if path.exists() else None
     source = None
     if scope:
         allowed, available, source = scope(path.parent)
+        custom = selection.projection(path.parent, client, allowed, models=source)
     mode = openai_mode if openai_mode is not None else read_openai_mode(path)
     base = json.loads(before) if before is not None else {'models': []}
     roster = read_roster(path)
     merged = merge(base, roster, client, allowed,
-                   include_twins=(mode == 'none'), available=available, source=source)
+                   include_twins=(mode == 'none'), available=available, custom=custom, source=source)
     document = for_file(merged, client)
     if scope:
-        if scope(path.parent) != (allowed, available, source):
+        if (scope(path.parent) != (allowed, available, source)
+                or selection.projection(path.parent, client, allowed, models=source) != custom):
             raise ConcurrentChange('Picker access changed during installation.')
         replace_json(path, document, expected=before)
         # A running release can publish between the comparison and the rename.
-        if scope(path.parent) != (allowed, available, source):
+        if (scope(path.parent) != (allowed, available, source)
+                or selection.projection(path.parent, client, allowed, models=source) != custom):
             raise ConcurrentChange('Picker access changed during publication.')
     else:
         replace_json(path, document)
@@ -296,7 +297,7 @@ def _same(old, new, key):
 
 
 def check(path, client='codex', allowed=None, include_twins=None,
-          available=None, source=None):
+          available=None, source=None, *, use_picker=True):
     path = Path(path)
     include_twins = read_openai_mode(path) == 'none' if include_twins is None else include_twins
     catalog = json.loads(Path(path).read_text())
@@ -318,13 +319,14 @@ def check(path, client='codex', allowed=None, include_twins=None,
         if SUBAGENT_MODEL_PLACEHOLDER in template:
             print(f'{slug}: unrendered model roster placeholder')
             return False
-    visible, hidden = _visible_rows(client, allowed, include_twins,
-                                    available=available, source=source)
+    custom = selection.projection(path.parent, client, allowed, models=source) if use_picker else None
+    visible, hidden = _visible_rows(client, allowed, include_twins, available, custom, source)
+    managed = {slug for slug in existing if slug in FAMILIES or offers.reserved(slug)}
     shown = {model.slug for model in visible}
-    if (existing.keys() & FAMILIES.keys()) - shown:
-        print('Catalogue contains an unavailable model family')
+    if managed - shown:
+        print('Catalogue contains an unavailable family or custom model')
         return False
-    identical, total = 0, 0
+    identical = 0
     for model in hidden:
         if model.slug in existing:
             print(f'{model.slug}: hidden from the {client} picker but present')
@@ -335,20 +337,21 @@ def check(path, client='codex', allowed=None, include_twins=None,
         if is_routed_text((row.get('model_messages') or {}).get('instructions_template')):
             print(f'{slug}: unexpected routed instructions in saved row')
             return False
+    priorities = external_priorities(visible, len(existing) - len(visible), custom is not None)
     for model in visible:
-        total += 1
         old = existing.get(model.slug)
         if old is None:
             print(f'{model.slug}: missing from catalogue')
             continue
         new = external_entry(model, instructions)
+        new['priority'] = priorities[model.slug]
         diff = [k for k in set(old) | set(new) if not _same(old, new, k)]
         if diff:
             print(f'{model.slug}: differs in {", ".join(sorted(diff))}')
         else:
             identical += 1
     print(f'identical: {identical} entries')
-    return identical == total
+    return identical == len(visible)
 
 
 def _take_set(args, flag):
@@ -385,6 +388,6 @@ if __name__ == '__main__':
         source = None
         if installed:
             allowed, available, source = installed_scope(path.parent)
-        sys.exit(0 if check(path, client, allowed, available=available, source=source) else 1)
+        sys.exit(0 if check(path, client, allowed, available=available, source=source, use_picker=installed) else 1)
     merged = seed_installed(path) if installed else merge_file(path, client, allowed, available=available)
     print(f'rows={len(merged.get("models", []))} bytes={path.stat().st_size}')

@@ -17,6 +17,7 @@ are never copied between machines.
 `ai_router/claude_compat.py`,
 `ai_router/picker/__init__.py`, `ai_router/picker/offers.py`,
 `ai_router/picker/preferences.py`, `ai_router/picker/selection.py`,
+`ai_router/picker/control.py`, `ai_router/protocols/custom.py`,
 `ai_router/availability.py`, `ai_router/availability_scope.py`, `ai_router/snapshot_store.py`,
 `ai_router/registry.py`, `ai_router/credentials.py`,
 `ai_router/request_context.py`, `ai_router/request_lease.py`, `ai_router/outbound.py`,

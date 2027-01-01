@@ -107,7 +107,6 @@
   },
   "multi_statement": {
     "ai_router/attempt_policy.py": 6,
-    "ai_router/catalogue.py": 1,
     "ai_router/inspect_requests.py": 9,
     "ai_router/relay.py": 11,
     "ai_router/router.py": 1,
