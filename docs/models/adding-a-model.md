@@ -115,11 +115,13 @@ the files and video that Gemini Hydrogen advertises.
 
 ## Tracking an OpenRouter family
 
-Use `model_metadata.FAMILIES` to pair a published alias with a verified
+Use `model_metadata.PUBLISHED_FAMILIES` to pair a published alias with a verified
 exact row. Check the [OpenRouter model list](https://openrouter.ai/api/v1/models)
 and the key's model list. Use the specific family where several aliases
 resolve to the same target. Never invent an alias. Keep the same exact
 row in `models.json` as a fallback for [the picker](naming.md).
+
+If there is no suitable alias, use a [local family](naming.md#local-family-rules).
 
 The normal availability refresh resolves each family. It requires a matching
 product, a concrete name, tool support, text input, token limits and the

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+## 1.7.43
+
+- Follow compatible releases for 14 more model families, including Qwen Max,
+  Muse and MiMo. The picker shows the selected version. Saved chats with
+  an exact model ID keep that version while it remains available.
+
 ## 1.7.41
 
 - Follow 17 OpenRouter model families and show the resolved version in the

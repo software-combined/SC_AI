@@ -3,14 +3,16 @@ import json
 import unittest
 from unittest import mock
 
-from ai_router import (availability, catalogue, claude, codex_helpers, codex_route, model_prompt,
+from ai_router import (availability, catalogue, claude, codex_helpers, codex_route, model_families, model_prompt,
                        model_refresh, providers, registry, request_context)
-from ai_router.model_metadata import FAMILIES
+from ai_router.model_metadata import FAMILIES, LOCAL_FAMILIES, PUBLISHED_FAMILIES
 from tests.harness import stub_credentials, tmp_home
 from tests.test_availability import _Resp
 
 GROK = '~x-ai/grok-latest'
 PIN = 'x-ai/grok-4.7'
+QWEN = 'scg/qwen-max'
+QWEN_PIN = 'qwen/qwen3.8-max-0902'
 
 
 def family(alias=GROK, target=PIN, name='SpaceXSI: Grok 4.7'):
@@ -19,6 +21,13 @@ def family(alias=GROK, target=PIN, name='SpaceXSI: Grok 4.7'):
              'top_provider': {'max_completion_tokens': 24000},
              'architecture': {'input_modalities': ['text', 'image']},
              'reasoning': {'supported_efforts': ['high', 'medium', 'low']}, 'supported_parameters': ['tools']}]
+
+
+def release(slug, name, efforts=('low', 'high'), **changes):
+    return {'id': slug, 'name': name, 'context_length': 1000000,
+            'top_provider': {'max_completion_tokens': 131072},
+            'architecture': {'input_modalities': ['text', 'image', 'audio'], 'output_modalities': ['text']},
+            'reasoning': {'supported_efforts': list(efforts)}, 'supported_parameters': ['tools'], **changes}
 
 
 class FamilyTests(unittest.TestCase):
@@ -35,6 +44,46 @@ class FamilyTests(unittest.TestCase):
 
     def picker(self, filename='mixed-models.json'):
         return {r['slug']: r for r in json.loads((self.home / filename).read_text())['models']}
+
+    def assert_routes(self, slug, generation, target):
+        context = request_context.resolve(slug, generation)
+        for adapter, path, content in ((providers, '/responses', {'input': 'test'}),
+                                       (claude, '/v1/messages', {'messages': []})):
+            payload = {'model': slug, **content}
+            route = adapter.select(slug, path, catalogue=generation)
+            prepared = route.prepare(slug, path, payload, json.dumps(payload).encode(),
+                                     {}, stub_credentials(), context=context)
+            self.assertEqual(json.loads(prepared.body)['model'], target)
+
+    def test_local_family_tracks_a_new_release_on_both_wires_and_keeps_exact_chats(self):
+        pinned = release(QWEN_PIN, 'Qwen: Qwen3.8 Max (0902)')
+        self.refresh([pinned])
+        self.assertIn(QWEN, self.picker())
+        old = request_context.capture()
+        model_prompt.pending(self.home)
+        current = release('qwen/qwen4-max', 'Qwen: Qwen4 Max', ('none', 'low', 'high', 'xhigh'))
+        snap = self.refresh([pinned, current])
+        self.assertEqual(model_prompt.pending(self.home), [('qwen/qwen4-max', 'Qwen: Qwen4 Max')])
+        for filename in ('mixed-models.json', 'routed-models.json'):
+            rows = self.picker(filename)
+            self.assertEqual(set(rows), {QWEN})
+            self.assertEqual(rows[QWEN]['display_name'], 'Qwen: Qwen4 Max · OpenRouter')
+        self.assertEqual(registry.by_slug(QWEN).reasoning, ('low', 'high', 'xhigh'))
+        listing = claude.models_listing()['data']
+        self.assertEqual([claude.resolve(r['id']) for r in listing], [QWEN])
+        self.assert_routes(QWEN, old, QWEN_PIN)
+        self.assert_routes(QWEN_PIN, request_context.capture(), QWEN_PIN)
+        self.assert_routes(QWEN, request_context.capture(), current['id'])
+        rows = catalogue.merge({'models': []}, allowed=[QWEN_PIN], available=snap['models'])
+        self.assertEqual([r['slug'] for r in rows['models']], [QWEN_PIN])
+        with self.assertRaises(ValueError):
+            providers.select(QWEN, '/responses', allowed=[QWEN_PIN])
+        self.refresh([current])
+        self.assertEqual(set(self.picker()), {QWEN})
+        self.assertNotIn(QWEN_PIN, availability.combined_ids())
+        self.refresh([])
+        self.assertNotIn(QWEN, self.picker())
+        self.assertIsNone(registry.by_slug(QWEN))
 
     def test_both_pickers_and_both_wires_move_together_but_saved_pins_do_not(self):
         self.refresh(family())
@@ -54,16 +103,9 @@ class FamilyTests(unittest.TestCase):
         listing = claude.models_listing()['data']
         self.assertEqual([row['display_name'] for row in listing], ['SpaceXAI: Grok 5 · OpenRouter'])
         self.assertEqual(claude.resolve(listing[0]['id']), GROK)
-        for slug, generation, target in ((GROK, old, PIN), (PIN, request_context.capture(), PIN),
-                                         (GROK, request_context.capture(), 'x-ai/grok-5')):
-            context = request_context.resolve(slug, generation)
-            for adapter, path, content in ((providers, '/responses', {'input': 'test'}),
-                                           (claude, '/v1/messages', {'messages': []})):
-                payload = {'model': slug, **content}
-                route = adapter.select(slug, path, catalogue=generation)
-                prepared = route.prepare(slug, path, payload, json.dumps(payload).encode(),
-                                         {}, stub_credentials(), context=context)
-                self.assertEqual(json.loads(prepared.body)['model'], target)
+        self.assert_routes(GROK, old, PIN)
+        self.assert_routes(PIN, request_context.capture(), PIN)
+        self.assert_routes(GROK, request_context.capture(), 'x-ai/grok-5')
 
     def test_open_notice_cannot_acknowledge_a_later_release(self):
         self.refresh(family())
@@ -137,7 +179,7 @@ class FamilyTests(unittest.TestCase):
 
     def test_alias_profiles_stay_distinct_and_never_promote_unsupported_capabilities(self):
         self.assertEqual(len(FAMILIES), len(set(FAMILIES.values())))
-        for alias, pin in FAMILIES.items():
+        for alias, pin in PUBLISHED_FAMILIES.items():
             row = registry.by_slug(pin)
             with self.subTest(alias=alias):
                 self.assertEqual((row.provider, row.listed, row.tier), ('openrouter', True, 'verified'))
@@ -149,3 +191,93 @@ class FamilyTests(unittest.TestCase):
         model = registry.by_slug(alias)
         self.assertEqual((model.observed_item_types, model.apply_patch), ((), 'none'))
         self.assertEqual(model.reasoning, ('low', 'high'))
+
+    def test_each_local_family_follows_only_its_own_line(self):
+        successors = {
+            'scg/amazon-ergo': ('amazon/ergo-2.0', 'Amazon: Ergo 2.0'),
+            'scg/gemini-pro-preview': ('google/gemini-4-pro-preview', 'Google: Gemini 4 Pro Preview'),
+            'scg/gemini-argon': ('google/gemini-5-argon', 'Google: Gemini 5 Argon'),
+            'scg/gemini-hydrogen': ('google/gemini-5-hydrogen', 'Google: Gemini 5 Hydrogen'),
+            'scg/muse-ember': ('meta/muse-ember-1.2', 'Meta: Muse Ember 1.2'),
+            'scg/muse-spark': ('meta/muse-spark-1.4', 'Meta: Muse Spark 1.4'),
+            'scg/muse-wonder': ('meta/muse-wonder-1.1', 'Meta: Muse Wonder 1.1'),
+            'scg/minimax-m': ('minimax/minimax-m5', 'MiniMax: MiniMax M5'),
+            'scg/mistral-flash': ('mistralai/mistral-6-flash', 'Mistral: Mistral 6 Flash'),
+            'scg/mistral-nano': ('mistralai/mistral-6-nano', 'Mistral: Mistral 6 Nano'),
+            QWEN: ('qwen/qwen4-max', 'Qwen: Qwen4 Max'),
+            'scg/step': ('stepfun/step-6', 'StepFun: Step 6'),
+            'scg/mimo-flash': ('xiaomi/mimo-v3-flash', 'Xiaomi: MiMo-V3-Flash'),
+            'scg/mimo-pro': ('xiaomi/mimo-v3-pro', 'Xiaomi: MiMo-V3-Pro'),
+        }
+        self.assertEqual(set(successors), set(LOCAL_FAMILIES))
+        rows = [release(slug, name, ('none', 'low')) for slug, name in successors.values()]
+        self.refresh(rows)
+        self.assertEqual(set(self.picker()), set(successors))
+        for alias, (slug, name) in successors.items():
+            with self.subTest(alias=alias):
+                self.assertEqual(registry.by_slug(alias).upstream_id, slug)
+                self.assertNotIn('latest', self.picker()[alias]['display_name'].lower())
+
+    def test_compatibility_and_numeric_order_precede_snapshot_and_catalogue_order(self):
+        good = release('qwen/qwen3.10-max-0201', 'Qwen: Qwen3.10 Max (0201)')
+        duplicate = release('qwen/qwen5-max', 'Qwen: Qwen5 Max')
+        rows = [
+            good, release('qwen/qwen3.10-max-0101', 'Qwen: Qwen3.10 Max (0101)'),
+            release('qwen/qwen3.9-max-1231', 'Qwen: Qwen3.9 Max (1231)'),
+            release('qwen/qwen4-max', 'Qwen4 Max', ('high',)), duplicate, duplicate,
+            release('qwen/qwen6-max', 'Qwen6 Max', supported_parameters=[]),
+            release('qwen/qwen7-max', 'Qwen7 Max', architecture={'input_modalities': ['text']}),
+            release('qwen/qwen8-max', 'Qwen8 Max', context_length=True),
+            release('qwen/qwen9-max', 'Qwen9 Flash'), release('qwen/qwen10-max', 'Qwen9 Max'),
+            release('qwen/qwen11-max', 'Qwen11 Max', alias_target={'slug': QWEN_PIN}),
+            release('qwen/qwen12-max-prime', 'Qwen12 Max Prime'), release('qwen/qwen13-max:free', 'Qwen13 Max'),
+            release('other/qwen14-max', 'Qwen14 Max'), release('qwen/qwen15-max', 'Qwen15 Latest'),
+        ]
+        for order in (rows, reversed(rows)):
+            self.assertEqual(model_families.targets(order)[QWEN]['slug'], good['id'])
+        self.assertEqual(model_families.targets([release('qwen/qwen3.7-max', 'Qwen3.7 Max'),
+                                                 release('meta/muse-ember', 'Muse Ember')]), {})
+
+    def test_missing_efforts_do_not_give_a_successor_the_old_profile(self):
+        self.refresh([
+            release('amazon/ergo-1.0', 'Amazon Ergo', reasoning={'mandatory': True}),
+            release('amazon/ergo-2.0', 'Amazon Ergo 2.0', reasoning={'mandatory': True}),
+            release('xiaomi/mimo-v2.6-pro', 'Xiaomi: MiMo-V2.6-Pro', reasoning={'mandatory': False}),
+            release('xiaomi/mimo-v3-pro', 'Xiaomi: MiMo-V3-Pro', reasoning={'mandatory': False}),
+        ])
+        self.assertEqual(registry.by_slug('scg/amazon-ergo').upstream_id, 'amazon/ergo-1.0')
+        self.assertEqual(self.picker()['scg/amazon-ergo']['display_name'], 'Amazon: Ergo 1.0 · OpenRouter')
+        self.assertEqual(registry.by_slug('scg/mimo-pro').reasoning, ('none',))
+        self.assertEqual(registry.by_slug('scg/mimo-pro').auto_compact_token_limit, 400000)
+
+    def test_local_upgrades_keep_inputs_compaction_and_the_default_reasoning_mode(self):
+        rows = [
+            release('qwen/qwen4-max', 'Qwen4 Max'),
+            release('qwen/qwen5-max', 'Qwen5 Max',
+                    architecture={'input_modalities': ['text'], 'output_modalities': ['text']}),
+            release('xiaomi/mimo-v3-pro', 'MiMo V3 Pro', ('none',), context_length=64000),
+            release('xiaomi/mimo-v4-pro', 'MiMo V4 Pro',
+                    reasoning={'mandatory': True, 'supported_efforts': ['none', 'high']}),
+            release('amazon/ergo-2.0', 'Amazon Ergo'),
+        ]
+        self.refresh(rows)
+        self.assertEqual(registry.by_slug(QWEN).upstream_id, 'qwen/qwen4-max')
+        self.assertIsNone(registry.by_slug('scg/mimo-pro'))
+        self.assertEqual(self.picker()['scg/amazon-ergo']['display_name'], 'Amazon: Ergo 2.0 · OpenRouter')
+
+    def test_local_cache_cannot_override_the_family_or_floor(self):
+        self.refresh([release('qwen/qwen4-max', 'Qwen4 Max')])
+        model_refresh.apply(model_refresh.BUNDLED)
+        availability._SNAPSHOTS.clear()
+        self.assertIsNone(availability.restore(self.home, 'openrouter', 'other'))
+        availability.restore(self.home, 'openrouter', 'synthetic')
+        model_refresh.apply_fetched(model_refresh.BUNDLED)
+        self.assertEqual(registry.by_slug(QWEN).upstream_id, 'qwen/qwen4-max')
+        path = self.home / 'models-availability.json'
+        cache = json.loads(path.read_text())
+        for slug, name in [('qwen/qwen4-flash', 'Qwen4 Flash'), ('qwen/qwen3-max', 'Qwen3 Max')]:
+            cache['targets'][QWEN].update(slug=slug, name=name)
+            path.write_text(json.dumps(cache))
+            restored = availability.restore(self.home, 'openrouter', 'synthetic')
+            self.assertNotIn(QWEN, restored['models'])
+            self.assertIsNone(registry.by_slug(QWEN))
