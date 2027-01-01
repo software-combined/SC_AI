@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.41
+
+- Follow 17 OpenRouter model families and show the resolved version in the
+  picker. Reopen Codex to see a changed label. Saved exact model IDs still
+  use their original versions while OpenRouter serves them.
+- Add Claude Opus 5.6, Claude Sonnet 5.6 and Gemini Helium. Keep Muse Ember
+  1.1, GLM and GLM Flash. Hide the original Muse Ember entry.
+- Ship scg-review 0.8.1 and scg-optimise-ci 0.5.1 with updated guidance for
+  local checks and continuous integration.
+
 ## 1.7.40
 
 - Fix Worlds startup tests on Windows. Each simulated launch releases its lock

@@ -19,6 +19,7 @@ import sys
 from . import claude_compat, messages_events, outbound, provider_defs, request_context, transport
 from .errors import ClaudeSubscriptionRequired, PreparationError, UnknownModel, unsupported_route
 from . import registry
+from .model_metadata import FAMILIES
 from .clients import registry as client_table
 from .registry import by_slug, row_serves, upstream_id_for
 from .retired_slugs import EXTERNAL as RETIRED_EXTERNAL
@@ -77,16 +78,11 @@ def models_listing(allowed=None):
     defn = client_table.get('claude')
     ordered = sorted(registry.MODELS, key=lambda m: (m.tier != 'verified',
                                             m.display_name.casefold()))
+    visible = [entry for entry in ordered if defn.discovery_visible(entry)
+               and (allowset is None or not provider_defs.is_external(entry.provider) or entry.slug in allowset)
+               and client_table.available_for_picker(entry, avail)]
     rows = []
-    for entry in ordered:
-        if not defn.discovery_visible(entry):
-            continue
-        if (allowset is not None
-                and provider_defs.is_external(entry.provider)
-                and entry.slug not in allowset):
-            continue
-        if not client_table.available_for_picker(entry, avail):
-            continue
+    for entry in client_table.prefer_families(visible):
         alias = claude_alias(entry.slug)
         if alias is not None:
             row = {'id': alias, 'display_name': entry.display_name}
@@ -215,7 +211,7 @@ def select(model, path, openai_mode='subscription', anthropic_mode=None,
     slug = resolve(model, rows)
     if isinstance(model, str) and slug == model and (
             model.startswith(CLAUDE_ALIAS_PREFIX)
-            or (model in RETIRED_EXTERNAL and model not in rows)):
+            or (model not in rows and (model in RETIRED_EXTERNAL or model in FAMILIES or '~' + model in FAMILIES))):
         raise UnknownModel(model, ())
     entry = rows.get(slug) if isinstance(model, str) else None
     defn = provider_defs.get(entry.provider) if entry is not None else None

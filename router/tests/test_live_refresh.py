@@ -52,12 +52,12 @@ class LiveRefreshTests(unittest.TestCase):
         derived = derive(_row(), _live(reasoning={'supported_efforts': ['high']}))
         self.assertEqual(derived['reasoning'], ['low', 'high', 'max'])
 
-    def test_alias_row_keeps_tracking_name_despite_snapshot_target(self):
+    def test_alias_row_uses_snapshot_target_in_picker(self):
         live = _live(alias_target={'name': 'SpaceXAI: Grok 4.7', 'slug': 'x-ai/grok-4.7'})
         row = _row(slug='~x-ai/grok-latest',
                    display_name='SpaceXAI: Grok Latest \xb7 OpenRouter')
         self.assertEqual(derive(row, live)['display_name'],
-                         'SpaceXAI: Grok Latest \xb7 OpenRouter')
+                         'SpaceXAI: Grok 4.7 \xb7 OpenRouter')
 
     def test_plain_row_requalifies_from_alias_target(self):
         live = _live(alias_target={'name': 'DeepSeek: DeepSeek V4 Flash 0731',
@@ -101,7 +101,7 @@ class LiveRefreshTests(unittest.TestCase):
         self.assertEqual(out[0]['vendor'], 'SpaceXAI')
         self.assertEqual(out[0]['tier'], 'verified')
         self.assertEqual(out[0]['priority'], 101)
-        self.assertEqual(out[0]['display_name'], 'SpaceXAI: Grok Latest \xb7 OpenRouter')
+        self.assertEqual(out[0]['display_name'], 'SpaceXAI: Grok 4.7 \xb7 OpenRouter')
 
 
 if __name__ == '__main__':

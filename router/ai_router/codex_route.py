@@ -92,4 +92,4 @@ def ready(home):
     return bool(listed) and allowed is not None and all(
         codex_helpers.served_slug(row) in allowed
         and (row.get('slug') not in codex_helpers.ALIASES
-             or codex_helpers.LUNA_TWIN in slugs) for row in listed)
+             or not codex_helpers.LUNA_CHOICES.isdisjoint(slugs)) for row in listed)

@@ -19,7 +19,8 @@ from dataclasses import replace
 from pathlib import Path
 from .atomic_write import replace_text
 
-from . import catalogue, model_prompt, registry
+from . import availability, catalogue, model_families, model_prompt, registry
+from .model_metadata import FAMILIES
 
 LOG = logging.getLogger('codex_router')
 CACHE_NAME = 'models-cache.json'
@@ -102,7 +103,7 @@ def overlay(bundled, cached):
     compaction limit. Its schema profile and measured wire shapes stay pinned
     for the same upstream target.
     """
-    retired = catalogue.RETIRED_SLUGS
+    retired = catalogue.RETIRED_SLUGS.union(FAMILIES)
     bundled_by_slug = {row.slug: row for row in bundled}
     merged = [_pin_release(row, bundled_by_slug) for row in cached
               if row.slug in bundled_by_slug or row.slug not in retired]
@@ -118,7 +119,7 @@ def apply_fetched(models):
     written by a different release than the bundle being served, so neither
     may retire a pinned row or restore a retired one on its own.
     """
-    apply(overlay(BUNDLED, models))
+    availability.apply_feed(overlay(BUNDLED, models))
 
 
 def fetch(url, etag, _urlopen=urllib.request.urlopen):
@@ -162,13 +163,7 @@ def apply(models):
     without a rebuild would serve new slugs with stale gates, so the swap and
     the rebuild travel together in capabilities.rebuild (Plan 125).
     """
-    registry.MODELS = models
-    registry.BY_SLUG = {m.slug: m for m in models}
-    # catalogue reads its own import-time snapshot for the picker merge and
-    # the prompt's visible set, so it belongs to the same swap (Plan 125).
-    catalogue.MODELS = models
-    from . import capabilities
-    capabilities.rebuild(models)
+    model_families.apply(models, {})
 
 
 def check_pending(home):
