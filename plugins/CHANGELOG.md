@@ -1,5 +1,14 @@
 # Changelog
 
+## scg-optimise-ci 0.5.2 (2027-01-01)
+
+- Local runs clean up after themselves. Each run gives its tests a temporary folder of their own and
+  removes it at the end. Before, the files and caches that tests left there stayed and could fill the
+  disk. The next run also removes the folder of a run that ended by force.
+- Leftovers of earlier versions stay. Look in your temporary folder, for example for `ci-local-*` and
+  `jest_*`, and delete them yourself when no tests run.
+- The guide says what stays, and how to stop the same leak in a local runner of your own.
+
 ## scg-review 0.8.1 (2027-01-01)
 
 - Take the required checks from the repository's own CI configuration, and name each CI check that did
