@@ -349,7 +349,7 @@
     "points": [
       {
         "title": "Harnesses",
-        "body": "See which assistants are connected, change a connection with a review step before anything restarts, or remove one."
+        "body": "See which assistants are connected, change a connection with a review step before anything restarts, or remove one. Keep the recommended models in each assistant's menu, or tick the exact ones you want."
       },
       {
         "title": "Chat spend",
