@@ -1211,6 +1211,39 @@
     "priority": 136
   },
   {
+    "slug": "moonshotai/kimi-k3.2-flash",
+    "provider": "openrouter",
+    "upstream_id": "",
+    "display_name": "MoonshotAI: Kimi K3.2 Flash \u00b7 OpenRouter",
+    "vendor": "MoonshotAI",
+    "reasoning": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "default_reasoning": "low",
+    "modalities": [
+      "text",
+      "image"
+    ],
+    "excluded_efforts": [],
+    "schema_mode": "native",
+    "history_mode": "native",
+    "max_tools": null,
+    "drop_images": false,
+    "context_window": 1048576,
+    "max_output_tokens": 943718,
+    "reasoning_summary": "none",
+    "apply_patch": "none",
+    "experimental_tools": [],
+    "web_search": false,
+    "tier": "verified",
+    "listed": true,
+    "priority": 137
+  },
+  {
     "slug": "refuseless/kimi-k3.1-pro",
     "provider": "refuseless",
     "upstream_id": "kimi-k3.1-pro",
@@ -1232,7 +1265,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 137,
+    "priority": 138,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1268,7 +1301,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1050000,
-    "priority": 138,
+    "priority": 139,
     "max_output_tokens": 128000,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
@@ -1309,7 +1342,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 139
+    "priority": 140
   },
   {
     "slug": "openai/gpt-6.1-sol",
@@ -1342,7 +1375,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": false,
-    "priority": 140
+    "priority": 141
   },
   {
     "slug": "openai/gpt-6.1-terra",
@@ -1376,7 +1409,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 141
+    "priority": 142
   },
   {
     "slug": "openai/gpt-6.2-astra",
@@ -1409,7 +1442,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": false,
-    "priority": 142
+    "priority": 143
   },
   {
     "slug": "openai/gpt-6.2-sol",
@@ -1442,7 +1475,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 143
+    "priority": 144
   },
   {
     "slug": "openai/gpt-6.3-astra",
@@ -1476,7 +1509,7 @@
     "web_search": true,
     "tier": "verified",
     "listed": true,
-    "priority": 144
+    "priority": 145
   },
   {
     "slug": "openai/gpt-image-2",
@@ -1497,7 +1530,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 0,
-    "priority": 145,
+    "priority": 146,
     "max_output_tokens": 32768,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1526,7 +1559,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 0,
-    "priority": 146,
+    "priority": 147,
     "max_output_tokens": 32768,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1555,7 +1588,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 0,
-    "priority": 147,
+    "priority": 148,
     "max_output_tokens": 32768,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1593,7 +1626,7 @@
     "default_reasoning": "low",
     "context_window": 131072,
     "max_output_tokens": 32768,
-    "priority": 148,
+    "priority": 149,
     "protocols": [
       "responses"
     ]
@@ -1624,7 +1657,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 149
+    "priority": 150
   },
   {
     "slug": "openrouter/auto",
@@ -1652,7 +1685,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 150
+    "priority": 151
   },
   {
     "slug": "qwen/qwen3.8-max-0902",
@@ -1677,7 +1710,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1000000,
-    "priority": 151,
+    "priority": 152,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1707,7 +1740,7 @@
     "max_tools": 350,
     "drop_images": true,
     "context_window": 500000,
-    "priority": 152,
+    "priority": 153,
     "max_output_tokens": 450000,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1746,7 +1779,7 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 153
+    "priority": 154
   },
   {
     "slug": "xiaomi/mimo-v2.6-flash",
@@ -1773,7 +1806,7 @@
     "max_tools": null,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 154,
+    "priority": 155,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1807,7 +1840,7 @@
     "drop_images": false,
     "context_window": 1048576,
     "auto_compact_token_limit": 400000,
-    "priority": 155,
+    "priority": 156,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1836,7 +1869,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 156,
+    "priority": 157,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1871,7 +1904,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1048576,
-    "priority": 157,
+    "priority": 158,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "none",
@@ -1905,7 +1938,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1310720,
-    "priority": 158,
+    "priority": 159,
     "max_output_tokens": 131072,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
@@ -1933,7 +1966,7 @@
     "max_tools": 128,
     "drop_images": false,
     "context_window": 1310720,
-    "priority": 159,
+    "priority": 160,
     "max_output_tokens": 943718,
     "reasoning_summary": "none",
     "apply_patch": "freeform",
@@ -1970,6 +2003,6 @@
     "web_search": false,
     "tier": "verified",
     "listed": true,
-    "priority": 160
+    "priority": 161
   }
 ]

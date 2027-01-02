@@ -1,4 +1,4 @@
-"""Kimi K3.1 Pro replaces K3 in both client pickers and stale caches."""
+"""Kimi Flash and Pro in both client pickers and stale caches."""
 from dataclasses import replace
 import unittest
 
@@ -11,6 +11,19 @@ OLD = 'moonshotai/kimi-k3'
 
 
 class KimiRegistryTests(unittest.TestCase):
+    def test_flash_is_a_separate_verified_choice_in_both_clients(self):
+        slug = 'moonshotai/kimi-k3.2-flash'
+        row = registry.by_slug(slug)
+        self.assertIsNotNone(row)
+        self.assertEqual(row.display_name, 'MoonshotAI: Kimi K3.2 Flash · OpenRouter')
+        self.assertEqual(registry.upstream_id_for(row), slug)
+        self.assertEqual(row.reasoning, ('low', 'medium', 'high', 'xhigh', 'max'))
+        self.assertEqual(row.default_reasoning, 'low')
+        self.assertEqual(row.modalities, ('text', 'image'))
+        self.assertEqual(row.tier, 'verified')
+        for client in ('codex', 'claude'):
+            self.assertTrue(visible_for(row, client), client)
+
     def test_replacement_metadata_and_both_client_pickers(self):
         row = registry.by_slug(NEW)
         self.assertIsNotNone(row)
