@@ -47,6 +47,7 @@ LOCAL_FAMILIES = {
     'scg/minimax-m': ('minimax/minimax-m4', rf'minimax/minimax-m{_V}'),
     'scg/mistral-flash': ('mistralai/mistral-5-flash', rf'mistralai/mistral-{_V}-flash'),
     'scg/mistral-nano': ('mistralai/mistral-5-nano', rf'mistralai/mistral-{_V}-nano'),
+    'scg/kimi-flash': ('moonshotai/kimi-k3.2-flash', rf'moonshotai/kimi-k{_V}-flash'),
     'scg/qwen-max': ('qwen/qwen3.8-max-0902', rf'qwen/qwen{_V}-max(?:-([0-9]{{4}}))?'),
     'scg/step': ('stepfun/step-5', rf'stepfun/step-{_V}'),
     'scg/mimo-flash': ('xiaomi/mimo-v2.6-flash', rf'xiaomi/mimo-v{_V}-flash'),
