@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.48
+
+- Ship scg-optimise-ci 0.5.3. It explains how to move test suites between
+  groups before a group reaches its time limit.
+
 ## 1.7.47
 
 - Choose Kimi K3.2 Flash alongside Kimi Pro in Codex and Claude Code.
