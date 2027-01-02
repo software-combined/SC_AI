@@ -1,5 +1,10 @@
 # Changelog
 
+## scg-optimise-ci 0.5.3 (2027-01-02)
+
+- Time limits: compare the slowest full run of each test group with its limit, and act before the group
+  reaches it. Move a whole suite to the group with the most free time before you raise the limit.
+
 ## scg-optimise-ci 0.5.2 (2027-01-01)
 
 - Local runs clean up after themselves. Each run gives its tests a temporary folder of their own and
