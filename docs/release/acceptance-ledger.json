@@ -8465,5 +8465,126 @@
       "result": "pass"
     }
   ]
+},
+{
+  "kind": "model_routes_v1",
+  "observed_at": "2027-01-02T02:18:13.411774+00:00",
+  "model": "moonshotai/kimi-k3.2-flash",
+  "provider": "openrouter",
+  "capability_fingerprint": "061cb6bca2d66e6194048513261c03c6282546291a70ad5343d659f377f966b5",
+  "runtime_fingerprint": "7031715b8b96f2d0b252135efd3b3c75bc7bd90319f27308dbe8c3aa9782c05d",
+  "router_version": "1.7.47",
+  "router_revision": "e98ac34a65c0fe482afe676e7678bd5cc94c9ba7",
+  "routes": [
+    {
+      "protocol": "responses",
+      "client": "codex",
+      "client_version": "0.180.0-alpha.5.1",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "moonshotai/kimi-k3.2-flash",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "moonshotai/kimi-k3.2-flash",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "moonshotai/kimi-k3.2-flash",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "moonshotai/kimi-k3.2-flash",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "moonshotai/kimi-k3.2-flash",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "moonshotai/kimi-k3.2-flash",
+          "source": "response.completed.response.model"
+        },
+        {
+          "value": "moonshotai/kimi-k3.2-flash",
+          "source": "response.created.response.model"
+        },
+        {
+          "value": "moonshotai/kimi-k3.2-flash",
+          "source": "response.in_progress.response.model"
+        },
+        {
+          "value": "moonshotai/kimi-k3.2-flash",
+          "source": "response.completed.response.model"
+        }
+      ],
+      "served_efforts": [
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.created.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.in_progress.response.reasoning.effort"
+        },
+        {
+          "value": "low",
+          "source": "response.completed.response.reasoning.effort"
+        }
+      ],
+      "calls": 4,
+      "conformance": "pass",
+      "result": "pass"
+    },
+    {
+      "protocol": "messages",
+      "client": "claude",
+      "client_version": "2.1.358",
+      "requested_effort": "low",
+      "served_models": [
+        {
+          "value": "moonshotai/kimi-k3.2-flash",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "moonshotai/kimi-k3.2-flash",
+          "source": "message_start.message.model"
+        },
+        {
+          "value": "moonshotai/kimi-k3.2-flash",
+          "source": "message_start.message.model"
+        }
+      ],
+      "served_efforts": [],
+      "calls": 3,
+      "conformance": "pass",
+      "result": "pass"
+    }
+  ]
 }
 ]

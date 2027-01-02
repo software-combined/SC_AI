@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.47
+
+- Choose Kimi K3.2 Flash alongside Kimi Pro in Codex and Claude Code.
+  Crafted follows compatible Flash releases. Custom keeps the exact version you select.
+
 ## 1.7.46
 
 - If the desktop window fails to open, choose **Open Softcom AI** from the

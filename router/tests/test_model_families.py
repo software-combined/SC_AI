@@ -205,6 +205,7 @@ class FamilyTests(unittest.TestCase):
             'scg/minimax-m': ('minimax/minimax-m5', 'MiniMax: MiniMax M5'),
             'scg/mistral-flash': ('mistralai/mistral-6-flash', 'Mistral: Mistral 6 Flash'),
             'scg/mistral-nano': ('mistralai/mistral-6-nano', 'Mistral: Mistral 6 Nano'),
+            'scg/kimi-flash': ('moonshotai/kimi-k3.3-flash', 'MoonshotAI: Kimi K3.3 Flash'),
             QWEN: ('qwen/qwen4-max', 'Qwen: Qwen4 Max'),
             'scg/step': ('stepfun/step-6', 'StepFun: Step 6'),
             'scg/mimo-flash': ('xiaomi/mimo-v3-flash', 'Xiaomi: MiMo-V3-Flash'),
@@ -212,6 +213,7 @@ class FamilyTests(unittest.TestCase):
         }
         self.assertEqual(set(successors), set(LOCAL_FAMILIES))
         rows = [release(slug, name, ('none', 'low')) for slug, name in successors.values()]
+        rows.append(release('moonshotai/kimi-k4-pro', 'MoonshotAI: Kimi K4 Pro'))
         self.refresh(rows)
         self.assertEqual(set(self.picker()), set(successors))
         for alias, (slug, name) in successors.items():
