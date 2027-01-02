@@ -122,6 +122,12 @@ splits by measured time, if its gate does the same.
   seconds of checks for each part is the best balance. A small project needs no split.
 - First move work from the longest job to a short one, and look for the same check in two
   jobs. That costs nothing. Then find every rule and list that names the old place.
+- Do this before a group of tests reaches its time limit. Otherwise a slower machine can stop a run
+  in which no test failed. For each group, compare the slowest recent full run with the limit, on the
+  machine type of the real release. Act when less than about a quarter of the limit is left. Move a
+  whole suite to the group with the most free time before you split a suite, buy a bigger machine or
+  raise the limit. A higher limit hides the growth. Prove that each planned test still runs exactly
+  once, in full runs and in runs of only the affected checks.
 - The longest check that cannot be split sets the shortest wait. Split or speed up that
   one first. One full run fell from 9.5 to about 7.7 minutes when its longest job became two.
 - Count the processors that the longest suite really uses. One suite used six of eight. A
